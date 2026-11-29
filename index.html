@@ -8,21 +8,24 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: https://pbs.twimg.com; connect-src 'self' https://api.fxtwitter.com https://api.vxtwitter.com https://pbs.twimg.com; base-uri 'none'; form-action 'none'">
 <title>イベント予定帳｜Xアカウントからイベント情報</title>
 <meta name="description" content="歌手・俳優・芸人・アイドルなど、Xアカウントを入力すると、最新の投稿からライブ・舞台・イベントの日付、会場、時間を読み取って表示します。お気に入りに登録したアカウントのイベントをまとめて見られます。">
-<meta name="theme-color" content="#6C4DF6">
+<meta name="theme-color" content="#5F9FE8">
 <meta name="apple-mobile-web-app-title" content="イベント予定帳">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
+/* The colours are the icon's: the blue of its sky for what is filled (buttons, the chosen day), with the
+   dark of its lettering on it; a deeper blue of the same sky for words and lines, which the sky's own
+   blue would leave too pale to read on white. */
 :root {
-  --bg: #F6F5FB; --card: #FFFFFF; --ink: #1B1A24; --sub: #6B6A7B; --line: #E4E2EE;
-  --accent: #6C4DF6; --accent-ink: #FFFFFF; --soft: #EEEAFE; --sat: #2F6FDE; --sun: #D9365B; --ok: #1E8E5A; --warn: #A15C00;
-  --shadow: 0 1px 2px rgba(27, 26, 36, .06), 0 6px 20px rgba(27, 26, 36, .05);
+  --bg: #F2F7FD; --card: #FFFFFF; --ink: #17181C; --sub: #5F6B7A; --line: #DCE6F1;
+  --accent: #5F9FE8; --accent-ink: #17181C; --accent-text: #2A6FCB; --soft: #E4F0FD; --sat: #2F6FDE; --sun: #D9365B; --ok: #1E8E5A; --warn: #A15C00;
+  --shadow: 0 1px 2px rgba(23, 24, 28, .06), 0 6px 20px rgba(42, 111, 203, .07);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #111118; --card: #1B1B25; --ink: #F1F0F7; --sub: #A2A1B3; --line: #2E2D3B;
-    --accent: #9B8AFF; --accent-ink: #15131F; --soft: #272342; --sat: #7FA8FF; --sun: #FF7C97; --ok: #5DD39E; --warn: #F0B45B;
+    --bg: #0F151C; --card: #17202B; --ink: #EEF3F9; --sub: #9DAAB9; --line: #283544;
+    --accent: #7DB4F0; --accent-ink: #0E1620; --accent-text: #8EC0F5; --soft: #18304A; --sat: #7FA8FF; --sun: #FF7C97; --ok: #5DD39E; --warn: #F0B45B;
     --shadow: none;
   }
 }
@@ -33,7 +36,7 @@ body {
   font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
   padding-bottom: calc(76px + env(safe-area-inset-bottom));
 }
-a { color: var(--accent); }
+a { color: var(--accent-text); }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 h1, h2, h3, p { margin: 0; }
@@ -46,16 +49,16 @@ h1, h2, h3, p { margin: 0; }
 .brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 800; font-size: 19px; letter-spacing: .02em; }
 .brand svg { width: 32px; height: 32px; display: block; }
 .top .spacer { flex: 1; }
-.pill { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--accent); color: var(--accent); background: transparent; font-weight: 700; font-size: 14px; text-decoration: none; }
+.pill { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--accent-text); color: var(--accent-text); background: transparent; font-weight: 700; font-size: 14px; text-decoration: none; }
 
 .demo { background: var(--soft); color: var(--ink); font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.demo b { color: var(--accent); }
+.demo b { color: var(--accent-text); }
 
 /* Home */
 .hero { padding: 22px 0 6px; }
-.hero .date { color: var(--accent); font-weight: 800; font-size: 15px; letter-spacing: .03em; }
+.hero .date { color: var(--accent-text); font-weight: 800; font-size: 15px; letter-spacing: .03em; }
 .hero h1 { font-size: 26px; line-height: 1.3; font-weight: 800; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.hero h1 .count { color: var(--accent); font-size: 30px; }
+.hero h1 .count { color: var(--accent-text); font-size: 30px; }
 .hero h1 .count small { font-size: 15px; margin-left: 2px; }
 .lead { color: var(--sub); font-size: 14px; margin-top: 8px; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 0; }
@@ -65,9 +68,9 @@ h1, h2, h3, p { margin: 0; }
 
 .search { display: flex; gap: 8px; margin-top: 16px; }
 .search input { flex: 1; min-width: 0; height: 48px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); padding: 0 14px; outline: none; }
-.search input:focus, textarea:focus { border-color: var(--accent); }
+.search input:focus, textarea:focus { border-color: var(--accent-text); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 18px; border-radius: 14px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 800; text-decoration: none; white-space: nowrap; }
-.btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+.btn.ghost { background: transparent; color: var(--accent-text); border: 1.5px solid var(--accent-text); }
 .btn.small { min-height: 40px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
 .btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
 
@@ -87,7 +90,7 @@ h1, h2, h3, p { margin: 0; }
 .day .d { font-size: 24px; font-weight: 800; line-height: 1.15; }
 .day .mo { font-size: 10px; color: var(--sub); height: 14px; line-height: 14px; }
 .day .c { font-size: 11px; color: var(--sub); margin-top: 2px; }
-.day .c.has { color: var(--accent); font-weight: 800; }
+.day .c.has { color: var(--accent-text); font-weight: 800; }
 .day.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .day.on .wd, .day.on .mo, .day.on .c, .day.on .c.has { color: inherit; }
 
@@ -109,7 +112,7 @@ h1, h2, h3, p { margin: 0; }
 .ev .time.none b { font-size: 13px; color: var(--sub); font-weight: 700; line-height: 1.5; white-space: pre-line; }
 .ev h3 { font-size: 16px; line-height: 1.4; font-weight: 800; overflow-wrap: anywhere; }
 .ev .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
-.ev .tags span { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--soft); border-radius: 6px; padding: 1px 7px; }
+.ev .tags span { font-size: 11px; font-weight: 700; color: var(--accent-text); background: var(--soft); border-radius: 6px; padding: 1px 7px; }
 .ev .tags .free { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
 .ev .tags .pic { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
 .pics { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
@@ -123,11 +126,11 @@ h1, h2, h3, p { margin: 0; }
 .edit .f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--sub); min-width: 0; }
 .edit .f.wide { grid-column: 1 / -1; }
 .edit input { height: 44px; width: 100%; min-width: 0; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); padding: 0 12px; font-size: 16px; color: var(--ink); outline: none; -webkit-appearance: none; appearance: none; }
-.edit input:focus { border-color: var(--accent); }
+.edit input:focus { border-color: var(--accent-text); }
 .edit .links { grid-column: 1 / -1; margin-top: 2px; }
 .btn.danger { color: var(--sun); border-color: var(--sun); }
 .switch { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; }
-.switch input { width: 22px; height: 22px; accent-color: var(--accent); }
+.switch input { width: 22px; height: 22px; accent-color: var(--accent-text); }
 .ev .place { color: var(--sub); font-size: 13px; margin-top: 3px; display: flex; gap: 4px; align-items: flex-start; overflow-wrap: anywhere; }
 .ev .place svg { flex: 0 0 14px; width: 14px; height: 14px; margin-top: 3px; }
 .ev .who { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; flex-wrap: wrap; }
@@ -163,7 +166,7 @@ h1, h2, h3, p { margin: 0; }
 .idol .name { font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
 .idol .handle { color: var(--sub); font-size: 12px; }
 .idol .cnt { margin-left: auto; white-space: nowrap; font-size: 13px; color: var(--sub); text-align: right; }
-.idol .cnt b { color: var(--accent); font-size: 17px; }
+.idol .cnt b { color: var(--accent-text); font-size: 17px; }
 .star { width: 44px; height: 44px; border: 0; background: transparent; color: color-mix(in srgb, var(--sub) 38%, transparent); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
 .star svg { width: 24px; height: 24px; }
 .star[aria-pressed="true"] { color: #F5B301; }
@@ -194,8 +197,8 @@ footer.wrap { color: var(--sub); font-size: 12px; margin-top: 36px; margin-botto
 .tabs .wrap { display: grid; grid-template-columns: repeat(5, 1fr); padding: 0 4px; }
 .tabs a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 0 8px; color: var(--sub); text-decoration: none; font-size: 11px; font-weight: 700; }
 .tabs a svg { width: 24px; height: 24px; }
-.tabs a.on { color: var(--accent); }
-:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+.tabs a.on { color: var(--accent-text); }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent-text) 55%, transparent); outline-offset: 2px; }
 @media (min-width: 560px) { .hero h1 { font-size: 30px; } .day { flex-basis: 72px; } }
 /* The line under the top bar: what is being read, when it was read last */
 .status { font-size: 12px; color: var(--sub); border-bottom: 1px solid var(--line); background: var(--bg); }
@@ -203,7 +206,7 @@ footer.wrap { color: var(--sub); font-size: 12px; margin-top: 36px; margin-botto
 .status .bar { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .status .bar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
 .status.warn { color: var(--warn); }
-.status button { border: 0; background: transparent; color: var(--accent); font-weight: 800; font-size: 12px; padding: 6px 0 6px 8px; }
+.status button { border: 0; background: transparent; color: var(--accent-text); font-weight: 800; font-size: 12px; padding: 6px 0 6px 8px; }
 .icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
 .icon-btn svg { width: 20px; height: 20px; }
 .icon-btn.spin svg { animation: spin 1s linear infinite; }
@@ -232,7 +235,7 @@ footer.wrap { color: var(--sub); font-size: 12px; margin-top: 36px; margin-botto
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="#/" aria-label="イベント予定帳 ホーム">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#6C4DF6"/><rect x="13" y="17" width="38" height="34" rx="7" fill="#fff"/><path d="M13 24a7 7 0 0 1 7-7h24a7 7 0 0 1 7 7v4H13z" fill="#FFD166"/><rect x="22" y="11" width="5" height="12" rx="2.5" fill="#fff" stroke="#6C4DF6" stroke-width="2"/><rect x="37" y="11" width="5" height="12" rx="2.5" fill="#fff" stroke="#6C4DF6" stroke-width="2"/><path d="M32 31.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#6C4DF6"/></svg>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#5F9FE8"/><rect x="13" y="17" width="38" height="34" rx="7" fill="#fff"/><path d="M13 24a7 7 0 0 1 7-7h24a7 7 0 0 1 7 7v4H13z" fill="#FFD166"/><rect x="22" y="11" width="5" height="12" rx="2.5" fill="#fff" stroke="#2A6FCB" stroke-width="2"/><rect x="37" y="11" width="5" height="12" rx="2.5" fill="#fff" stroke="#2A6FCB" stroke-width="2"/><path d="M32 31.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#2A6FCB"/></svg>
     <span>イベント予定帳</span>
   </a>
   <span class="spacer"></span>

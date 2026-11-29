@@ -42,10 +42,6 @@ const font = fs.readFileSync(require.resolve('@fontsource/playfair-display/files
     const haze = x.createLinearGradient(0, 690, 0, H); haze.addColorStop(0, 'rgba(244,248,253,0)'); haze.addColorStop(0.22, 'rgba(244,248,253,.55)'); haze.addColorStop(0.5, 'rgba(246,249,253,.86)'); haze.addColorStop(1, 'rgba(250,252,255,.97)');
     x.fillStyle = haze; x.fillRect(0, 690, W, H - 690);
     for (let i = 0; i < 9; i++) streak(rnd() * W, 800 + rnd() * 120, 300 + rnd() * 300, 14 + rnd() * 16, 0.22 + rnd() * 0.16);
-    // the warm line between the two words
-    x.save(); x.translate(520, 520); x.rotate(-0.016); x.filter = 'blur(7px)';
-    const line = x.createLinearGradient(-500, 0, 500, 0); line.addColorStop(0, 'rgba(240,122,104,0)'); line.addColorStop(0.12, 'rgba(240,128,110,.78)'); line.addColorStop(0.8, 'rgba(240,128,110,.74)'); line.addColorStop(1, 'rgba(240,122,104,0)');
-    x.fillStyle = line; x.beginPath(); x.ellipse(0, 0, 480, 7, 0, 0, 7); x.fill(); x.restore();
     // the words: tall, heavy, condensed
     x.fillStyle = '#17181c'; x.textBaseline = 'alphabetic'; x.font = '900 322px "Icon Serif"'; x.letterSpacing = '5px';
     const squeeze = 630 / x.measureText('EVENT').width;
