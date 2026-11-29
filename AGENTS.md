@@ -25,7 +25,7 @@ added there too, on purpose. Accounts' pictures are drawn from their names, not 
 The letters in a picture are read on the visitor's device by the engine kept in this repository
 (`vendor/tesseract`: tesseract.js, its WebAssembly core and the Japanese data). A picture is never sent
 to an outside service to be read. Pictures are read sparingly (`lib/merge.mjs` picturePosts: only posts
-that talk about an event and name no day in words; each once) and what is read off a picture is kept
+that name no day in words and either talk about an event or say next to nothing; each once) and what is read off a picture is kept
 only with a time or a place beside the day, marked as read from a picture. The favourites (a hundred at most)
 live in the visitor's browser (localStorage) and nowhere else; there is no server.
 
