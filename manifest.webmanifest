@@ -1,7 +1,7 @@
 {
-  "name": "ライブ予定帳",
-  "short_name": "ライブ予定帳",
-  "description": "登録したアイドルのイベント情報",
+  "name": "イベント予定帳",
+  "short_name": "イベント予定帳",
+  "description": "Xアカウントからイベント情報",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

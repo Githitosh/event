@@ -22,7 +22,9 @@ live in the visitor's browser (localStorage) and nowhere else; there is no serve
 
 ## Events are read here
 
-`lib/extract.mjs` reads the events from the posts' words, with no outside service. Whatever comes from a
+`lib/extract.mjs` reads the events from the posts' words, with no outside service. Any kind of account
+and event is read (idols, singers, actors, comedians, writers; concerts, plays, talks, signings,
+exhibitions): do not narrow it to one genre. Whatever comes from a
 post or an account's name is shown as text (`textContent`), and only `https:` links are followed.
 
 ## Before a change is pushed

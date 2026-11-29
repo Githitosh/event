@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- The page may ask only its own files and the two readers of X. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.fxtwitter.com https://api.vxtwitter.com; base-uri 'none'; form-action 'none'">
-<title>ライブ予定帳｜アイドルのXアカウントからイベント情報</title>
-<meta name="description" content="アイドルのXアカウントを入力すると、最新の投稿からライブ・イベントの日付、会場、時間を読み取って表示します。お気に入りに登録したアカウントのイベントをまとめて見られます。">
+<title>イベント予定帳｜Xアカウントからイベント情報</title>
+<meta name="description" content="歌手・俳優・芸人・アイドルなど、Xアカウントを入力すると、最新の投稿からライブ・舞台・イベントの日付、会場、時間を読み取って表示します。お気に入りに登録したアカウントのイベントをまとめて見られます。">
 <meta name="theme-color" content="#6C4DF6">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -212,9 +212,9 @@ footer.wrap { color: var(--sub); font-size: 12px; margin-top: 36px; margin-botto
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="#/" aria-label="ライブ予定帳 ホーム">
+  <a class="brand" href="#/" aria-label="イベント予定帳 ホーム">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#6C4DF6"/><rect x="13" y="17" width="38" height="34" rx="7" fill="#fff"/><path d="M13 24a7 7 0 0 1 7-7h24a7 7 0 0 1 7 7v4H13z" fill="#FFD166"/><rect x="22" y="11" width="5" height="12" rx="2.5" fill="#fff" stroke="#6C4DF6" stroke-width="2"/><rect x="37" y="11" width="5" height="12" rx="2.5" fill="#fff" stroke="#6C4DF6" stroke-width="2"/><path d="M32 31.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#6C4DF6"/></svg>
-    <span>ライブ予定帳</span>
+    <span>イベント予定帳</span>
   </a>
   <span class="spacer"></span>
   <button class="icon-btn" id="reload" type="button" aria-label="最新の情報に更新" title="更新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
@@ -238,9 +238,10 @@ footer.wrap { color: var(--sub); font-size: 12px; margin-top: 36px; margin-botto
 </div></nav>
 
 <script type="module">
-/* ライブ予定帳: the page.
+/* イベント予定帳: the page.
 
-   Like ekibus: name an X account and its events show, read fresh; accounts kept as favourites (in this
+   Like ekibus: name an X account (a singer, an actor, a comedian, an idol: anybody) and its events
+   show, read fresh; accounts kept as favourites (in this
    browser, a hundred at most) show together.
 
    The posts are read by this browser from FxTwitter, and from vxTwitter when FxTwitter does not answer
@@ -248,7 +249,7 @@ footer.wrap { color: var(--sub); font-size: 12px; margin-top: 36px; margin-botto
    asked of anybody: no script, font or picture from another site (the Content-Security-Policy above
    holds the page to it). */
 import { readAccount, ReadFailed, resting } from './lib/readers.mjs';
-import { announcements, mergeAll, carryOver, RULES } from './lib/merge.mjs';
+import { announcements, mergeAll, carryOver, onDay, showDay, RULES } from './lib/merge.mjs';
 
 const MAX = 100;                 // favourites
 const FIRST_PAGES = 2;           // a first read goes about forty posts back; later reads take the latest twenty
@@ -331,7 +332,8 @@ const has = hdl => S.accounts.some(a => key(a.h) === key(hdl));
 const nameOf = hdl => (S.accounts.find(a => key(a.h) === key(hdl)) || {}).name || (S.look && key(S.look.h) === key(hdl) && S.look.name) || '@' + hdl;
 const listOf = hdl => { const c = S.cache[key(hdl)]; return c && Array.isArray(c.list) ? c.list : []; };
 const rebuild = () => { S.events = mergeAll(S.accounts.map(a => listOf(a.h)), S.today); };
-const within = (list, days) => { const end = addDays(S.today, days); return list.filter(e => e.date < end); };
+const within = (list, days) => { const end = addDays(S.today, days); return list.filter(e => showDay(e, S.today) < end); };
+const span = e => `${md(e.date)}(${WD[dow(e.date)]})〜${md(e.until)}(${WD[dow(e.until)]})`;
 
 /* ---------- reading ---------- */
 /* One account read now. Its events replace the ones kept; when it could not be read, what was kept stays. */
@@ -450,23 +452,24 @@ const STATE = { unread: '投稿を読み取れませんでした（あとでも�
 /* Made-up accounts and events, to see what the page looks like before anything is added. */
 function sample() {
   const t = todayIso(), sat0 = addDays(t, (6 - dow(t) + 7) % 7), sat = sat0 === t ? addDays(t, 7) : sat0;
-  const acc = [['sample_hoshizora', 'ほしぞらパレット（サンプル）'], ['sample_mikan', 'みかんソーダ（サンプル）'], ['sample_yoake', '夜明けのコーラス（サンプル）'], ['sample_ame', 'あめのち虹（サンプル）'], ['sample_kumo', 'くもりガラス（サンプル）']];
+  const acc = [['sample_singer', 'あおいろ音楽室（サンプル歌手）'], ['sample_actor', '森野さんぷる（サンプル俳優）'], ['sample_owarai', 'さんぷる寄席（サンプル芸人）'], ['sample_idol', 'ほしぞらパレット（サンプルアイドル）'], ['sample_writer', '本田さんぷる（サンプル作家）']];
   const cache = Object.fromEntries(acc.map(([hdl, name]) => [hdl, { at: Date.now(), tried: Date.now(), name, list: [], state: '' }]));
-  const ev = (date, open, start, title, venue, pref, price, kind, acts, ticket) => {
+  const ev = (date, until, open, start, title, venue, pref, price, kind, acts, ticket) => {
     for (const [i, turn] of acts) cache[acc[i][0]].list.push({
-      found: { date, open, start, turn, title, auto: false, venue, pref, price, kind },
-      src: { h: acc[i][0], post: '', at: new Date().toISOString(), ticket: ticket ? 'https://example.com/ticket' : '', link: '', text: `【出演情報】\n${md(date)}(${WD[dow(date)]})\n『${title}』\n📍${venue}\n${open ? `OPEN ${open} / ` : ''}START ${start}${turn ? `\n出番 ${turn}〜` : ''}\n（サンプルの投稿文です）` },
+      found: { date, until, open, start, turn, title, auto: false, venue, pref, price, kind },
+      src: { h: acc[i][0], post: '', at: new Date().toISOString(), ticket: ticket ? 'https://example.com/ticket' : '', link: '', text: `【出演情報】\n${md(date)}(${WD[dow(date)]})${until ? '〜' + md(until) : ''}\n『${title}』\n📍${venue}\n${open ? `開場 ${open} / ` : ''}${start ? `開演 ${start}` : ''}${turn ? `\n出番 ${turn}〜` : ''}\n（サンプルの投稿文です）` },
     });
   };
-  ev(t, '11:30', '12:00', 'サンプルアイドルまつり 昼の部', '渋谷サンプルホール', '東京都', '前売 ¥2,500 / 当日 ¥3,000（+1D）', 'フェス', [[0, '13:10'], [1, '14:00'], [3, '15:20']], true);
-  ev(t, '18:00', '18:30', 'ほしぞらパレット定期公演 vol.12', '新宿デモステージ', '東京都', '前売 ¥2,000', '定期公演', [[0, '']], true);
-  ev(t, '18:30', '19:00', 'なにわサンプルナイト', '心斎橋サンプルクラブ', '大阪府', '前売 ¥3,000（+1D）', '対バン', [[2, '19:40'], [4, '20:30']]);
-  ev(addDays(t, 1), '18:00', '18:30', '月曜から対バン', '池袋デモスタジオ', '東京都', '', '対バン', [[1, '19:10'], [4, '']]);
-  ev(addDays(t, 3), '17:30', '18:00', 'みかんソーダ 生誕祭', '渋谷サンプルシアター', '東京都', '前売 ¥3,500', '生誕祭', [[1, '']], true);
-  ev(sat, '10:30', '11:00', '週末サンプルフェス', '名古屋デモホール', '愛知県', '前売 ¥3,000', 'フェス', [[0, '12:25'], [2, '13:40'], [3, '']], true);
-  ev(addDays(sat, 1), '', '13:00', 'リリースイベント', '天神サンプル広場', '福岡県', '入場無料', 'リリースイベント', [[3, '']]);
-  ev(addDays(t, 12), '17:00', '18:00', '夜明けのコーラス ワンマンライブ「はじまりの日」', '横浜サンプルシアター', '神奈川県', '前売 ¥4,000 / 当日 ¥4,500', 'ワンマンライブ', [[2, '']], true);
-  ev(addDays(t, 20), '18:00', '18:30', 'ふゆのサンプル対バン', '札幌デモホール', '北海道', '', '対バン', [[4, ''], [0, '']]);
+  ev(t, '', '17:00', '18:00', 'あおいろ音楽室 LIVE TOUR 2026 "blue"', 'サンプルホール東京', '東京都', '前売 ¥6,800', 'ツアー', [[0, '']], true);
+  ev(addDays(t, -3), addDays(t, 6), '', '13:00', '舞台「さんぷるの森」', 'デモ劇場 小劇場', '東京都', '前売 ¥8,000', '舞台', [[1, '']], true);
+  ev(t, '', '18:30', '19:00', 'サンプル寄席 冬の陣', 'なんばサンプル花月', '大阪府', '前売 ¥3,000', 'お笑いライブ', [[2, '19:40']]);
+  ev(t, '', '11:30', '12:00', 'サンプルアイドルまつり', '渋谷サンプルホール', '東京都', '前売 ¥2,500 / 当日 ¥3,000（+1D）', 'フェス', [[3, '13:10']], true);
+  ev(addDays(t, 1), '', '', '19:00', '新刊発売記念トークショー＆サイン会', 'サンプル書店 新宿本店', '東京都', '', 'トークイベント', [[4, '']]);
+  ev(addDays(t, 3), '', '17:30', '18:30', 'あおいろ音楽室 LIVE TOUR 2026 "blue"', 'デモホール名古屋', '愛知県', '前売 ¥6,800', 'ツアー', [[0, '']], true);
+  ev(sat, '', '10:30', '11:00', '週末サンプルフェス', '名古屋デモホール', '愛知県', '前売 ¥3,000', 'フェス', [[3, '12:25'], [0, '15:00']], true);
+  ev(addDays(sat, 1), '', '', '13:00', '映画『さんぷるの夏』公開記念舞台挨拶', 'サンプルシネマズ天神', '福岡県', '', '上映・舞台挨拶', [[1, '']]);
+  ev(addDays(t, 12), addDays(t, 20), '', '', '個展「ひかりの標本」', '横浜サンプルギャラリー', '神奈川県', '入場無料', '展示', [[4, '']]);
+  ev(addDays(t, 20), '', '18:00', '18:30', 'サンプル寄席 単独ライブ', '札幌デモホール', '北海道', '', 'お笑いライブ', [[2, '']]);
   return { accounts: acc.map(([hdl, name]) => ({ h: hdl, name, added: t })), cache };
 }
 
@@ -476,9 +479,9 @@ function eventCard(e, opened) {
   const turn = !e.start && !e.open && e.acts.length === 1 ? e.acts[0].turn : '';
   const time = e.start || e.open || turn;
   const names = e.acts.map(a => nameOf(a.h));
-  const tags = [e.kind && e.kind !== 'ライブ' && e.kind !== 'イベント' && !e.title.includes(e.kind) ? h('span', { text: e.kind }) : null, e.price === '入場無料' ? h('span', { class: 'free', text: '入場無料' }) : null].filter(Boolean);
+  const tags = [e.kind && e.kind !== 'ライブ' && e.kind !== 'イベント' && !e.title.includes(e.kind) ? h('span', { text: e.kind }) : null, e.until ? h('span', { class: 'num', text: span(e) }) : null, e.price === '入場無料' ? h('span', { class: 'free', text: '入場無料' }) : null].filter(Boolean);
   const facts = [
-    ['日付', long(e.date)],
+    [e.until ? '期間' : '日付', e.until ? `${long(e.date)} 〜 ${md(e.until)}(${WD[dow(e.until)]})` : long(e.date)],
     e.open || e.start ? ['時間', [e.open && '開場 ' + e.open, e.start && '開演 ' + e.start].filter(Boolean).join(' ／ ')] : null,
     e.venue ? ['会場', e.venue + (e.pref ? `（${e.pref}）` : '')] : null,
     e.price ? ['料金', e.price] : null,
@@ -514,9 +517,11 @@ function byDay(list) {
   const out = [];
   let last = '';
   for (const e of list) {
-    if (e.date !== last) {
-      last = e.date;
-      out.push(h('h3', { class: 'dayhead ' + wdClass(e.date) }, h('span', null, md(e.date), h('span', { class: 'w', text: `(${WD[dow(e.date)]})` })), e.date === S.today ? h('span', { class: 'tag', text: '今日' }) : e.date === addDays(S.today, 1) ? h('span', { class: 'tag', text: '明日' }) : null));
+    /* A run that has begun is listed under today. */
+    const d = showDay(e, S.today);
+    if (d !== last) {
+      last = d;
+      out.push(h('h3', { class: 'dayhead ' + wdClass(d) }, h('span', null, md(d), h('span', { class: 'w', text: `(${WD[dow(d)]})` })), d === S.today ? h('span', { class: 'tag', text: '今日' }) : d === addDays(S.today, 1) ? h('span', { class: 'tag', text: '明日' }) : null));
     }
     out.push(eventCard(e));
   }
@@ -525,7 +530,7 @@ function byDay(list) {
 const empty = (title, text, ...more) => h('div', { class: 'empty' }, h('b', { text: title }), text, more);
 /* What to say when there is nothing to show at all. */
 function nothingYet() {
-  if (!S.accounts.length) return empty('まだアカウントがありません', 'アイドルのXアカウントを入力すると、そのアイドルのイベント情報が表示されます。',
+  if (!S.accounts.length) return empty('まだアカウントがありません', '歌手・俳優・芸人・アイドルなど、Xアカウントを入力すると、そのアカウントのイベント情報が表示されます。',
     h('a', { class: 'btn', href: '#/add', text: 'アカウントを入力する' }), DEMO ? null : h('a', { class: 'alt', href: '?demo=1', text: 'サンプル表示を見る（架空のデータ）' }));
   if (!S.events.length) return empty(run ? '読み取り中です…' : 'イベントの告知が見つかりませんでした', run ? 'お気に入りのアカウントの最新の投稿を読んでいます。' : 'お気に入りのアカウントの最近の投稿に、これからのイベントの告知がありませんでした。',
     run ? null : h('a', { class: 'btn', href: '#/add', text: 'アカウントを追加する' }));
@@ -545,7 +550,7 @@ function askBox(value) {
 function home() {
   const all = S.events;
   const month = within(all, 30);
-  const today = all.filter(e => e.date === S.today);
+  const today = all.filter(e => onDay(e, S.today));
   const venues = new Set(month.filter(e => e.venue).map(e => fold(e.venue)));
   const top = new Map();
   for (const e of month) for (const a of e.acts) top.set(a.h, (top.get(a.h) || 0) + 1);
@@ -556,13 +561,13 @@ function home() {
   const list = h('div');
   const head = h('div', { class: 'sec' });
   const showDay = () => {
-    const on = all.filter(e => e.date === S.day);
-    head.replaceChildren(h('h2', { text: S.day === S.today ? '今日のイベント' : `${md(S.day)}(${WD[dow(S.day)]})のイベント` }), h('span', { class: 'n num', text: on.length + '件' }));
+    const on = all.filter(e => onDay(e, S.day));
+    head.replaceChildren(h('h2', { text: `${md(S.day)}(${WD[dow(S.day)]})` + (S.day === S.today ? '・今日' : '') }), h('span', { class: 'n num', text: on.length + '件' }));
     list.replaceChildren(...(on.length ? on.map(e => eventCard(e)) : [nothingYet() || empty('この日のイベントは見つかっていません', '別の日を選ぶか、「さがす」から今後の予定を見られます。')]));
     for (const b of days.children) { const sel = b.dataset.day === S.day; b.classList.toggle('on', sel); b.setAttribute('aria-selected', String(sel)); }
   };
   for (let i = 0; i < 30; i++) {
-    const d = addDays(S.today, i), n = all.filter(e => e.date === d).length;
+    const d = addDays(S.today, i), n = all.filter(e => onDay(e, d)).length;
     days.append(h('button', { class: 'day num ' + wdClass(d), type: 'button', role: 'tab', 'data-day': d, onclick: () => { S.day = d; showDay(); } },
       h('span', { class: 'mo', text: i === 0 || d.endsWith('-01') ? Number(d.slice(5, 7)) + '月' : '' }),
       h('span', { class: 'wd', text: WD[dow(d)] }), h('span', { class: 'd', text: String(Number(d.slice(8))) }), h('span', { class: 'c' + (n ? ' has' : ''), text: n ? n + '件' : '–' })));
@@ -571,8 +576,8 @@ function home() {
   return [
     h('section', { class: 'hero' },
       h('p', { class: 'date num', text: long(S.today) }),
-      h('h1', null, '今日のアイドルイベント', h('span', { class: 'count num' }, String(today.length), h('small', { text: '件' }))),
-      h('p', { class: 'lead', text: 'アイドルのXアカウントを入力すると、最新の投稿からライブ・イベントの日付、会場、時間を読み取って表示します。' }),
+      h('h1', null, '今日のイベント', h('span', { class: 'count num' }, String(today.length), h('small', { text: '件' }))),
+      h('p', { class: 'lead', text: '歌手・俳優・芸人・アイドルなど、Xアカウントを入力すると、最新の投稿からライブ・舞台・イベントの日付、会場、時間を読み取って表示します。' }),
       askBox(''),
       S.accounts.length ? h('dl', { class: 'stats num' },
         h('div', null, h('dt', { text: 'お気に入り' }), h('dd', null, String(S.accounts.length), h('small', { style: 'font-size:12px;color:var(--sub);font-weight:400', text: ' / ' + MAX }))),
@@ -590,11 +595,11 @@ function home() {
 function weekend() {
   const d = dow(S.today);
   const days = d === 0 ? [S.today] : d === 6 ? [S.today, addDays(S.today, 1)] : [addDays(S.today, 6 - d), addDays(S.today, 7 - d)];
-  const list = S.events.filter(e => days.includes(e.date));
+  const list = S.events.filter(e => days.some(x => onDay(e, x)));
   return [
     h('section', { class: 'hero' },
       h('p', { class: 'date num', text: days.map(x => `${md(x)}(${WD[dow(x)]})`).join('・') }),
-      h('h1', null, '今週末のアイドルイベント', h('span', { class: 'count num' }, String(list.length), h('small', { text: '件' })))),
+      h('h1', null, '今週末のイベント', h('span', { class: 'count num' }, String(list.length), h('small', { text: '件' })))),
     list.length ? byDay(list) : h('div', { style: 'margin-top:18px' }, nothingYet() || empty('今週末のイベントは見つかっていません', '「さがす」から今後の予定を見られます。')),
   ];
 }
@@ -616,7 +621,7 @@ function search(params) {
     history.replaceState(null, '', '#/search' + (state.q || state.area ? '?' + new URLSearchParams(Object.entries(state).filter(([, v]) => v)) : ''));
     lastHash = location.hash;
   };
-  const q = h('input', { type: 'search', name: 'q', value: state.q, placeholder: 'アイドル・イベント・会場', 'aria-label': 'さがす', autocomplete: 'off', enterkeyhint: 'search', oninput: () => { state.q = q.value; show(); } });
+  const q = h('input', { type: 'search', name: 'q', value: state.q, placeholder: '名前・イベント・会場', 'aria-label': 'さがす', autocomplete: 'off', enterkeyhint: 'search', oninput: () => { state.q = q.value; show(); } });
   show();
   return [
     h('section', { class: 'hero' }, h('h1', { text: 'イベントをさがす' }), h('p', { class: 'lead', text: 'お気に入りのアカウントのイベントから、名前・会場・地域でさがします。' }),
@@ -630,7 +635,7 @@ function shareLink(box) {
   const url = location.origin + location.pathname + '?add=' + S.accounts.map(a => a.h).join(',');
   const done = text => box.replaceChildren(h('p', { class: 'msg good', text }));
   const show = () => { const f = h('input', { class: 'linkbox', readonly: true, value: url, 'aria-label': '共有リンク', onfocus: () => f.select() }); box.replaceChildren(h('p', { class: 'msg', text: 'このリンクをコピーして、別の端末で開いてください。' }), f); f.focus(); };
-  if (navigator.share) navigator.share({ title: 'ライブ予定帳', url }).catch(() => {});
+  if (navigator.share) navigator.share({ title: 'イベント予定帳', url }).catch(() => {});
   else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done('リンクをコピーしました。別の端末で開くと、同じ一覧を登録できます。'), show);
   else show();
 }
@@ -731,7 +736,7 @@ function add(params) {
   }
   return [
     h('section', { class: 'hero' }, h('h1', { text: 'アカウントを追加' }),
-      h('p', { class: 'lead', text: 'アイドルのXアカウントを入力すると、最新の投稿からイベント情報を読み取って表示します。お気に入りに登録すると、ほかのアカウントとまとめて見られます（' + MAX + '件まで）。' }),
+      h('p', { class: 'lead', text: '歌手・俳優・芸人・アイドルなど、Xアカウントを入力すると、最新の投稿からイベント情報を読み取って表示します。お気に入りに登録すると、ほかのアカウントとまとめて見られます（' + MAX + '件まで）。' }),
       askBox(q),
       h('p', { class: 'hint', text: '複数のアカウントを改行や空白で区切って入れると、まとめて登録できます。' })),
     shared.length ? h('div', { class: 'card' }, h('h2', { text: `共有された一覧（${shared.length}件）` }), h('p', { text: shared.map(x => '@' + x).join('　') }),

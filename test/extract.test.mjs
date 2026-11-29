@@ -155,7 +155,7 @@ test('a free show, and a title that is only the kind when none is written', () =
   assert.equal(e.kind, 'リリースイベント');
   assert.equal(e.start, '13:00');
   const f = one('12/8(火)\nOPEN 18:30 START 19:00\n新宿LOFT');
-  assert.equal(f.title, 'ライブ');
+  assert.equal(f.title, 'イベント');
   assert.equal(f.auto, true);
   assert.equal(f.venue, '新宿LOFT');
 });
@@ -173,10 +173,10 @@ test('a list keeps each day to itself', () => {
 12/20(日) 札幌 SPiCE
 ご予約お待ちしてます！`, POSTED);
   assert.deepEqual(list.map(e => [e.title, e.auto, e.venue, e.pref]), [
-    ['ライブ', true, '心斎橋VARON', '大阪府'],
-    ['ライブ', true, '名古屋 今池GROW', '愛知県'],
+    ['イベント', true, '心斎橋VARON', '大阪府'],
+    ['イベント', true, '名古屋 今池GROW', '愛知県'],
     ['ワンマンライブ', false, 'Spotify O-WEST', '東京都'],
-    ['ライブ', true, '札幌 SPiCE', '北海道'],
+    ['イベント', true, '札幌 SPiCE', '北海道'],
   ]);
 });
 
@@ -211,6 +211,109 @@ test('real ways of writing: the act\'s time on a bill, words quoted in a sentenc
   assert.deepEqual([f.date, f.title, f.venue, f.pref, f.start], ['2027-01-10', 'SAMPLE GIRLS GIRLS', 'ステラボール', '東京都', '']);
 });
 
+test('any kind of event: a singer\'s tour, each line led by its city', () => {
+  const list = extractEvents(`＜SAMPLE LIVE TOUR 2027 "blue"＞
+【大阪】1/16(土) Zepp Namba
+【愛知】1/23(土) Zepp Nagoya
+【東京】2/6(土)・7(日) 東京国際フォーラム ホールA
+【福岡】2/20(土) 福岡サンパレス
+チケット一般発売中！`, POSTED);
+  assert.deepEqual(list.map(e => [e.date, e.venue, e.pref]), [
+    ['2027-01-16', 'Zepp Namba', '大阪府'], ['2027-01-23', 'Zepp Nagoya', '愛知県'],
+    ['2027-02-06', '東京国際フォーラム ホールA', '東京都'], ['2027-02-07', '東京国際フォーラム ホールA', '東京都'], ['2027-02-20', '福岡サンパレス', '福岡県'],
+  ]);
+});
+
+test('any kind of event: halls under their own headings, and a hall the show is named after', () => {
+  const list = extractEvents(`■東京公演
+2027年1月9日(土) NHKホール
+開場17:00 / 開演18:00
+■大阪公演
+2027年1月16日(土) フェスティバルホール
+開場17:00 / 開演18:00`, POSTED);
+  assert.deepEqual(list.map(e => [e.date, e.title, e.venue, e.pref, e.start]), [['2027-01-09', '東京公演', 'NHKホール', '東京都', '18:00'], ['2027-01-16', '大阪公演', 'フェスティバルホール', '大阪府', '18:00']]);
+  const e = one('1月23日(土)東京国際フォーラム公演\n「Sample Premium Concert 2026 "Stray Cat" - hiss -」\n最速先行受付(年額会員対象)は、本日23:59までとなります。');
+  assert.deepEqual([e.date, e.title, e.venue, e.pref, e.kind], ['2027-01-23', 'Sample Premium Concert 2026 "Stray Cat" - hiss', '東京国際フォーラム', '東京都', 'コンサート']);
+  /* a festival: the act's own day and time, not the days the festival runs */
+  const f = one('LIVE｜「COUNTDOWN SAMPLE 26/27」\n\nさんぷるは、12月31日(木)20:05〜\nEARTH STAGEに出演いたします。\n\n開催日程：2026年12月26日(土)・27日(日)/29日(火)・30日(水)・31日(木)\n会場：幕張メッセ国際展示場1～11ホール・イベントホール');
+  assert.deepEqual([f.date, f.start, f.title, f.pref], ['2026-12-31', '20:05', 'COUNTDOWN SAMPLE 26/27', '千葉県']);
+});
+
+test('any kind of event: a play\'s run, an exhibition, a talk, a signing, a comedian\'s show', () => {
+  const play = one('舞台「さんぷるの森」\n2026年12月5日(土)〜12月14日(月)\n会場：新国立劇場 小劇場\nチケット好評発売中！');
+  assert.deepEqual([play.date, play.until, play.title, play.venue, play.pref, play.kind], ['2026-12-05', '2026-12-14', 'さんぷるの森', '新国立劇場 小劇場', '東京都', '舞台']);
+  /* a run that has begun is still on */
+  const on = one('個展「ひかりの標本」開催中です！\n11/20(金)〜12/6(日) 11:00〜19:00\n場所：渋谷サンプルギャラリー\n入場無料');
+  assert.deepEqual([on.date, on.until, on.kind, on.price], ['2026-11-20', '2026-12-06', '展示', '入場無料']);
+  /* one that is over is not */
+  assert.deepEqual(extractEvents('個展「ひかりの標本」\n11/1(日)〜11/15(日)\n場所：渋谷サンプルギャラリー', POSTED), []);
+  const talk = one('新刊発売記念トークショー＆サイン会を開催します！\n12月12日(土) 14:00〜\n会場：紀伊國屋書店 新宿本店 9階イベントスペース\n※要整理券');
+  assert.deepEqual([talk.date, talk.start, talk.venue, talk.pref, talk.kind], ['2026-12-12', '14:00', '紀伊國屋書店 新宿本店 9階イベントスペース', '東京都', 'トークイベント']);
+  const owarai = one('単独ライブ「さんぷる寄席」\n12/19(土) ルミネtheよしもと\n開場18:30 開演19:00\n前売3,000円');
+  assert.deepEqual([owarai.date, owarai.title, owarai.venue, owarai.pref, owarai.kind, owarai.price], ['2026-12-19', 'さんぷる寄席', 'ルミネtheよしもと', '東京都', 'お笑いライブ', '前売 ¥3,000']);
+  const greet = one('映画『さんぷるの夏』公開記念舞台挨拶\n12/6(日) 12:30の回上映後\n会場: TOHOシネマズ日比谷\n登壇者(予定): さんぷる太郎');
+  assert.deepEqual([greet.date, greet.title, greet.venue, greet.pref, greet.kind], ['2026-12-06', 'さんぷるの夏', 'TOHOシネマズ日比谷', '東京都', '上映・舞台挨拶']);
+});
+
+test('any kind of event: what is not one', () => {
+  for (const t of [
+    /* a television programme */
+    '今夜21時〜 サンプルテレビ「うたの時間」に出演します！ぜひご覧ください📺',
+    /* the days to apply, under a heading that says so */
+    '本日12:00より、追加公演「Sample Concert」の最速先行受付を開始いたしました。\n\n【最速先行/Fastest Lottery Advance】\n11月14日(土)12:00〜11月23日(月祝)23:59\n\n※年会費コースのみお申し込みいただけます。',
+    /* a deadline today, with "at" inside the title */
+    'Sample Live at anywhere 2026 “Stray Cat”- purr -内で紹介させていただくお便り受付は、本日23:59までとなります。',
+    /* a record coming out */
+    'New Single「あおいろ」12/9(水)発売！\n予約受付中です',
+    /* goods by mail */
+    'ツアーグッズの通販は12/1(火)18:00〜12/15(火)23:59です',
+  ]) assert.deepEqual(extractEvents(t, POSTED), [], t);
+  /* 発売中 is how things stand, not a day of sale: the show still counts */
+  const e = one('12/20(日) Zepp Haneda チケット発売中！\nOPEN 17:00 / START 18:00');
+  assert.deepEqual([e.date, e.venue, e.open], ['2026-12-20', 'Zepp Haneda', '17:00']);
+  /* a heading with its day in it; "会場MAP" is not the hall; これにて is not a place */
+  const y = one('【#SAMPLE超惑星 11/29(日)福岡DAY2】\n超惑星 福岡公演DAY2!\n会場MAPと場外ブースのご案内です🪐');
+  assert.deepEqual([y.date, y.title, y.venue, y.pref], ['2026-11-29', 'SAMPLE超惑星 福岡DAY2', '', '福岡県']);
+  const a = one('改めて\n2027/01/23(土) - hiss - 追加公演\n最初の一歩 これにて完結です。');
+  assert.deepEqual([a.date, a.venue], ['2027-01-23', '']);
+});
+
+test('any kind of event: a play on tour, a jazz club\'s way of writing, a shop\'s bulletin', () => {
+  const list = extractEvents(`🎄#さんぷるミュージカル 🎄
+稽古場より歌唱動画をお届け！
+
+ミュージカル『ジョン＆サンプル』
+🎟️チケット好評発売中🎟️
+
+✨日程・会場✨
+東京=12/4(金)～20(日) よみうり大手町ホール
+大阪=12/24(木)～27(日) 梅田芸術劇場シアター・ドラマシティ
+愛知=1/9(土)・10(日) 穂の国とよはし芸術劇場PLAT 主ホール
+※公演回毎に出演者が異なります。`, POSTED);
+  assert.deepEqual(list.map(e => [e.date, e.until, e.title, e.venue, e.pref, e.kind]), [
+    ['2026-12-04', '2026-12-20', 'ジョン&サンプル', 'よみうり大手町ホール', '東京都', '舞台'],
+    ['2026-12-24', '2026-12-27', 'ジョン&サンプル', '梅田芸術劇場シアター・ドラマシティ', '大阪府', '舞台'],
+    ['2027-01-09', '', 'ジョン&サンプル', '穂の国とよはし芸術劇場PLAT 主ホール', '愛知県', '舞台'],
+    ['2027-01-10', '', 'ジョン&サンプル', '穂の国とよはし芸術劇場PLAT 主ホール', '愛知県', '舞台'],
+  ]);
+  /* the heading in brackets is not the name; the line above the day is */
+  const jazz = extractEvents('【Starting tonight】\nさんぷる恒例のステージがついに今夜開幕！\n\nSAMPLE AND THE BOOM BAPS\n"King of Stage at Sample Note Tokyo 2026"\n2026 11.29 sun., 11.30 mon.', POSTED);
+  assert.deepEqual(jazz.map(e => [e.date, e.title]), [['2026-11-29', '"King of Stage at Sample Note Tokyo 2026"'], ['2026-11-30', '"King of Stage at Sample Note Tokyo 2026"']]);
+  const club = one('【当日のチケット販売について】\n本日の公演につきまして、当日もチケットを販売しております。\n\n11/29(日) \nさんぷる和美\nアルバム発売記念ワンマンライブ\nat Billboard Live TOKYO\n\n[1st]開場15:00 / 開演16:00\n[2nd]開場18:00 / 開演19:00');
+  assert.deepEqual([club.title, club.venue, club.pref, club.open, club.start], ['さんぷる和美', 'Billboard Live TOKYO', '東京都', '15:00', '16:00']);
+  /* several events in several rooms: not one event */
+  assert.deepEqual(extractEvents('本日11/29(日)サンプルレコード渋谷店ではイベントを開催🎊\n\n【イベント①】\nさんぷるシアター\nミニライブ＆特典会\n開演：12:00\n会場：屋上イベントスペース\n\n【イベント②】\nさんぷる愛\nミニライブ＆サイン会\n開演：17:00\n会場：8F クラシックフロア', POSTED), []);
+  /* a shop\'s campaign */
+  assert.deepEqual(extractEvents('【Sample Fes 2026 winter】\n\nサーキットフェスの開催を記念したコラボキャンペーンが決定！\n対象商品ご購入でポストカードが当たる抽選会を実施！\n\n＜開催期間＞\n12月1日(火)～12月7日(月)', POSTED), []);
+});
+
+test('any kind of event: a heading that is the name, a day inside a sentence, a club\'s own name', () => {
+  const e = one('【SAMPLE VEGAS2027】\n\n出演日が3月20日に決定！！❤︎\n\nさんぷるの最高潮を見せます🔥\n\n🎫オフィシャル3次先行受付スタート！');
+  assert.deepEqual([e.date, e.title], ['2027-03-20', 'SAMPLE VEGAS2027']);
+  const b = one('【ISSAMPLE】\n来年デビュー30周年を迎えるさんぷるが毎年大好評のツアーを開催。\n今回は3都市でスペシャルなステージをお届けします✨\nチケットは公式HPにて発売中です！\n\n■12/8(火)-9(水) ビルボードライブ東京\nISSAMPLE\nPremium Live at Billboard Live 2026\n[1st]開演17:30 [2nd]開演20:30\n\n@sample_staff\n#billboardlivetokyo');
+  assert.deepEqual([b.date, b.until, b.title, b.venue, b.pref, b.start], ['2026-12-08', '2026-12-09', 'ISSAMPLE', 'ビルボードライブ東京', '東京都', '17:30']);
+});
+
 test('places', () => {
   assert.equal(prefOf('新横浜NEW SIDE BEACH!!'), '神奈川県');
   assert.equal(prefOf('心斎橋VARON'), '大阪府');
@@ -219,6 +322,13 @@ test('places', () => {
   assert.equal(prefOf('光栄です'), '');
   assert.equal(venueIn('会場は新宿BLAZEです'), '新宿BLAZE');
   assert.equal(venueIn('日比谷野音でワンマン'), '日比谷野音');
+  assert.equal(venueIn('大阪 梅田芸術劇場シアター・ドラマシティ'), '梅田芸術劇場シアター・ドラマシティ');
+  assert.equal(venueIn('よみうり大手町ホール'), 'よみうり大手町ホール');
+  assert.equal(venueIn('渋谷にある大手町ホール'), '大手町ホール');
+  assert.equal(venueIn('素敵なホールでした'), '');
+  assert.equal(prefOf('日本ガイシホール'), '愛知県');
+  assert.equal(prefOf('愛知'), '愛知県');
+  assert.equal(prefOf('大阪 福島区のライブハウス'), '大阪府');
 });
 
 test('small things', () => {

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readAccount, ReadFailed, wake, resting } from '../lib/readers.mjs';
-import { announcements, mergeAll, linksOf, excerpt, addEvent, carryOver } from '../lib/merge.mjs';
+import { announcements, mergeAll, linksOf, excerpt, addEvent, carryOver, onDay, showDay } from '../lib/merge.mjs';
 
 const json = (status, body) => ({ status, ok: status >= 200 && status < 300, json: async () => body });
 const author = { screen_name: 'Sample_Idol', name: 'さんぷる', protected: false };
@@ -134,6 +134,21 @@ test('from posts to events, and several accounts\' events as one list', () => {
   assert.equal(mergeAll([a, b], '2026-12-06').length, 0);
 });
 
+test('a run of several days is on every day of it, and is listed from today while it lasts', () => {
+  const now = Date.parse('2026-11-29T03:00:00Z');
+  const p = (id, at, text) => ({ id, h: 'x', name: '', at, text, urls: [], sensitive: false });
+  const list = announcements([
+    p('1', '2026-11-18T10:00:00.000Z', '個展「ひかりの標本」\n11/20(金)〜12/6(日) 11:00〜19:00\n場所：渋谷サンプルギャラリー'),
+    p('2', '2026-11-25T10:00:00.000Z', '舞台「さんぷるの森」\n2026年12月5日(土)〜12月14日(月)\n会場：新国立劇場 小劇場'),
+    p('3', '2026-11-10T10:00:00.000Z', '写真展「おわった展」\n11/11(水)〜11/20(金)\n場所：渋谷サンプルギャラリー'),
+  ], 'actor_a', now);
+  const events = mergeAll([list], '2026-11-29');
+  assert.deepEqual(events.map(e => [e.title, e.date, e.until]), [['ひかりの標本', '2026-11-20', '2026-12-06'], ['さんぷるの森', '2026-12-05', '2026-12-14']]);
+  assert.deepEqual([onDay(events[0], '2026-11-29'), onDay(events[0], '2026-12-07'), onDay(events[1], '2026-12-04'), onDay(events[1], '2026-12-14')], [true, false, false, true]);
+  assert.deepEqual([showDay(events[0], '2026-11-29'), showDay(events[1], '2026-11-29')], ['2026-11-29', '2026-12-05']);
+  assert.equal(mergeAll([list], '2026-12-07').length, 1);
+});
+
 test('links and the words shown', () => {
   assert.deepEqual(linksOf([{ short: 'https://t.co/a', full: 'https://example.com/info', shown: 'example.com/info' }, { short: 'https://t.co/b', full: 'https://tiget.net/events/1', shown: 'tiget.net/events/1' }, { short: 'https://t.co/c', full: 'https://x.com/a/status/1', shown: 'x.com/a/status/1' }, { short: 'http://bad', full: 'javascript:alert(1)', shown: '' }]),
     { ticket: 'https://tiget.net/events/1', link: 'https://example.com/info' });
@@ -151,4 +166,9 @@ test('one account, one day: a later post fills in what the first left open', () 
   assert.equal(events.length, 2);
   assert.deepEqual([events[0].title, events[0].venue, events[0].open, events[0].acts.map(a => a.h + a.turn + a.post).join(' ')], ['ふゆのライブ', '新宿 BLAZE', '18:00', 'a19:00p2 b20:00p3']);
   assert.equal(events[1].title, '昼の部');
+  /* the same hall written shorter and fuller is one place, and the fuller name is kept */
+  const two = [];
+  addEvent(two, { ...blank, date: '2027-01-23', title: 'コンサート', auto: false, venue: '東京国際フォーラム', pref: '東京都' }, { h: 'a', post: 'p1', at: '2026-11-20T00:00:00Z', text: 't1' });
+  addEvent(two, { ...blank, date: '2027-01-23', open: '16:30', start: '17:30', title: 'コンサート', auto: false, venue: '東京国際フォーラム ホールA', pref: '東京都' }, { h: 'a', post: 'p2', at: '2026-11-13T00:00:00Z', text: 't2' });
+  assert.deepEqual(two.map(e => [e.venue, e.open, e.acts.length, e.acts[0].post]), [['東京国際フォーラム ホールA', '16:30', 1, 'p1']]);
 });
