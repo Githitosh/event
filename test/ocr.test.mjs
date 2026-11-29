@@ -83,6 +83,10 @@ test('which posts\' pictures are worth reading', () => {
   /* first the post that talks about a schedule, then those that say next to nothing in words */
   assert.deepEqual(ask.map(p => p.id), ['1', '2']);
   assert.equal(pictureWorth('今日は友達とカフェに行ってきました。パンケーキがふわふわでおいしかった〜！また行きたいな'), 0);
+  /* ten posts for an account: those that talk about an event first, then the newest */
+  const many = Array.from({ length: 14 }, (_, i) => post(i === 12 ? '12月のスケジュールです！' : 'みてね', { id: String(100 + i), at: new Date(NOW - (i + 1) * 3600e3).toISOString() }));
+  const ten = picturePosts(many, 'sample_idol', NOW).ask.map(p => p.id);
+  assert.deepEqual(ten, ['112', '100', '101', '102', '103', '104', '105', '106', '107', '108']);
   /* a picture's own description is read without reading letters */
   assert.deepEqual(ready.map(x => [x.found.date, x.found.venue, x.found.open, x.found.image]), [['2026-12-20', '渋谷Milkyway', '18:00', true]]);
   assert.equal(hinted('明日のタイテ出ました！'), true);
