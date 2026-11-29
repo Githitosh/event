@@ -8,24 +8,24 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: https://pbs.twimg.com; connect-src 'self' https://api.fxtwitter.com https://api.vxtwitter.com https://pbs.twimg.com; base-uri 'none'; form-action 'none'">
 <title>イベント予定帳｜Xアカウントからイベント情報</title>
 <meta name="description" content="歌手・俳優・芸人・アイドルなど、Xアカウントを入力すると、最新の投稿からライブ・舞台・イベントの日付、会場、時間を読み取って表示します。お気に入りに登録したアカウントのイベントをまとめて見られます。">
-<meta name="theme-color" content="#5F9FE8">
+<meta name="theme-color" content="#8FCDF7">
 <meta name="apple-mobile-web-app-title" content="イベント予定帳">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=4">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* The colours are the icon's: the blue of its sky for what is filled (buttons, the chosen day), with the
    dark of its lettering on it; a deeper blue of the same sky for words and lines, which the sky's own
    blue would leave too pale to read on white. */
 :root {
-  --bg: #F2F7FD; --card: #FFFFFF; --ink: #17181C; --sub: #5F6B7A; --line: #DCE6F1;
-  --accent: #5F9FE8; --accent-ink: #17181C; --accent-text: #2A6FCB; --soft: #E4F0FD; --sat: #2F6FDE; --sun: #D9365B; --ok: #1E8E5A; --warn: #A15C00;
-  --shadow: 0 1px 2px rgba(23, 24, 28, .06), 0 6px 20px rgba(42, 111, 203, .07);
+  --bg: #F1F8FE; --card: #FFFFFF; --ink: #17181C; --sub: #5F6B7A; --line: #DCE6F1;
+  --accent: #8FCDF7; --accent-ink: #17181C; --accent-text: #1F82D0; --soft: #E1F2FD; --sat: #2F6FDE; --sun: #D9365B; --ok: #1E8E5A; --warn: #A15C00;
+  --shadow: 0 1px 2px rgba(23, 24, 28, .06), 0 6px 20px rgba(31, 130, 208, .07);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0F151C; --card: #17202B; --ink: #EEF3F9; --sub: #9DAAB9; --line: #283544;
-    --accent: #7DB4F0; --accent-ink: #0E1620; --accent-text: #8EC0F5; --soft: #18304A; --sat: #7FA8FF; --sun: #FF7C97; --ok: #5DD39E; --warn: #F0B45B;
+    --accent: #8FCDF7; --accent-ink: #0E1620; --accent-text: #9AD4F9; --soft: #17344A; --sat: #7FA8FF; --sun: #FF7C97; --ok: #5DD39E; --warn: #F0B45B;
     --shadow: none;
   }
 }
@@ -235,7 +235,7 @@ footer.wrap { color: var(--sub); font-size: 12px; margin-top: 36px; margin-botto
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="#/" aria-label="イベント予定帳 ホーム">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#5F9FE8"/><rect x="13" y="17" width="38" height="34" rx="7" fill="#fff"/><path d="M13 24a7 7 0 0 1 7-7h24a7 7 0 0 1 7 7v4H13z" fill="#FFD166"/><rect x="22" y="11" width="5" height="12" rx="2.5" fill="#fff" stroke="#2A6FCB" stroke-width="2"/><rect x="37" y="11" width="5" height="12" rx="2.5" fill="#fff" stroke="#2A6FCB" stroke-width="2"/><path d="M32 31.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#2A6FCB"/></svg>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#8FCDF7"/><rect x="13" y="17" width="38" height="34" rx="7" fill="#fff"/><path d="M13 24a7 7 0 0 1 7-7h24a7 7 0 0 1 7 7v4H13z" fill="#FFD166"/><rect x="22" y="11" width="5" height="12" rx="2.5" fill="#fff" stroke="#1F82D0" stroke-width="2"/><rect x="37" y="11" width="5" height="12" rx="2.5" fill="#fff" stroke="#1F82D0" stroke-width="2"/><path d="M32 31.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#1F82D0"/></svg>
     <span>イベント予定帳</span>
   </a>
   <span class="spacer"></span>
