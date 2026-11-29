@@ -1,7 +1,7 @@
 /* Events as Google Calendar takes them. The events are made up. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { when, describe, googleLink, resource, calendarId, place } from '../lib/calendar.mjs';
+import { when, describe, googleLink, place } from '../lib/calendar.mjs';
 
 const act = (h, turn = '', keys = ['101:2026-12-05']) => ({ h, turn, post: `https://x.com/${h}/status/101`, at: '', text: '', pics: [], keys });
 const ev = (more = {}) => ({ id: 'x', date: '2026-12-05', until: '', open: '17:30', start: '18:00', title: 'サンプルフェス', venue: '新宿BLAZE', pref: '東京都', price: '前売 ¥3,000', kind: 'フェス', ticket: 'https://t.livepocket.jp/e/s', link: '', acts: [act('sample_idol', '19:20')], ...more });
@@ -26,18 +26,4 @@ test('the link that opens Google Calendar with the event filled in', () => {
   assert.deepEqual([day.searchParams.get('dates'), day.searchParams.get('stz'), day.searchParams.get('location')], ['20261205/20261206', null, null]);
   assert.equal(place(ev({ venue: '東京都 サンプルホール' })), '東京都 サンプルホール');
   assert.match(describe(ev({ image: true })), /投稿の画像から読み取った/);
-});
-
-test('the event as the Calendar API takes it, and an id that stays when the event is corrected', () => {
-  assert.deepEqual(resource(ev(), () => 'さんぷる'), {
-    summary: 'サンプルフェス', location: '新宿BLAZE　東京都', description: describe(ev(), () => 'さんぷる'),
-    start: { dateTime: '2026-12-05T18:00:00+09:00', timeZone: 'Asia/Tokyo' }, end: { dateTime: '2026-12-05T20:00:00+09:00', timeZone: 'Asia/Tokyo' },
-    source: { title: 'Xの投稿', url: 'https://x.com/sample_idol/status/101' },
-  });
-  assert.deepEqual([resource(ev({ until: '2026-12-14' })).start, resource(ev({ until: '2026-12-14' })).end], [{ date: '2026-12-05' }, { date: '2026-12-15' }]);
-  const id = calendarId(ev());
-  assert.match(id, /^ev[0-9a-f]{16}$/);                                   // letters a–v and digits only, as the API asks
-  assert.equal(calendarId(ev({ title: 'なおした名前', date: '2026-12-06', venue: '心斎橋VARON', start: '12:00' })), id);   // corrected by hand: the same entry
-  assert.notEqual(calendarId(ev({ acts: [act('sample_idol', '', ['102:2026-12-06'])] })), id);
-  assert.equal(calendarId(ev({ acts: [act('b', '', ['200:2026-12-05']), act('a', '', ['101:2026-12-05'])] })), id);     // whoever is listed first
 });

@@ -30,6 +30,12 @@ account, the owner's number; each once) and what is read off a picture is kept
 only with a time or a place beside the day, marked as read from a picture. The favourites (a hundred at most)
 live in the visitor's browser (localStorage) and nowhere else; there is no server.
 
+## Google Calendar
+
+An opened event has a link that opens Google Calendar with the event filled in (`lib/calendar.mjs`,
+the link Google's own guide gives). The owner chose this link over the Calendar API (2026-11-29): the
+page loads no script of Google's and asks Google nothing. Do not add the API or a sign-in without asking.
+
 ## Events are read here
 
 `lib/extract.mjs` reads the events from the posts' words, with no outside service. Any kind of account
