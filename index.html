@@ -21,14 +21,14 @@
    links, which the light blue would leave too pale to read on white. */
 :root {
   --bg: #FFFFFF; --card: #FFFFFF; --subtle: #F6F8FA; --ink: #1F2328; --sub: #59636E; --line: #D1D9E0;
-  --accent: #B3DCFA; --accent-ink: #1F2328; --accent-text: #2B8BD6; --soft: #E8F5FF; --neutral: rgba(129, 139, 152, .16);
+  --accent: #B3DCFA; --accent-ink: #1F2328; --accent-text: #2B8BD6; --soft: #E8F5FF; --go: #FFEDA8; --neutral: rgba(129, 139, 152, .16);
   --sat: #2B8BD6; --sun: #D1242F; --ok: #1A7F37; --warn: #9A6700;
   --r: 12px; --r-s: 10px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0D1117; --card: #0D1117; --subtle: #151B23; --ink: #F0F6FC; --sub: #9198A1; --line: #3D444D;
-    --accent: #B3DCFA; --accent-ink: #0D1117; --accent-text: #8AC8FF; --soft: #12233A; --neutral: rgba(101, 108, 118, .32);
+    --accent: #B3DCFA; --accent-ink: #0D1117; --accent-text: #8AC8FF; --go: #FFEDA8; --soft: #12233A; --neutral: rgba(101, 108, 118, .32);
     --sat: #8AC8FF; --sun: #FF7B72; --ok: #3FB950; --warn: #D29922;
   }
 }
@@ -232,6 +232,8 @@ textarea { display: block; width: 100%; min-height: 84px; margin-top: 12px; bord
 .ask { display: flex; gap: 8px; margin-top: 14px; }
 .ask textarea { flex: 1; min-width: 0; min-height: 44px; height: 44px; margin: 0; padding: 9px 12px; background: var(--card); resize: none; line-height: 1.5; }
 .ask textarea.tall { height: 120px; resize: vertical; }
+/* The button that shows an account's events is a pale yellow (the owner's choice), the yellow of the mark's calendar */
+.ask .btn { background: var(--go); }
 .result { margin-top: 16px; }
 .result .who { display: flex; align-items: center; gap: 12px; }
 .result .who .name { font-weight: 600; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
