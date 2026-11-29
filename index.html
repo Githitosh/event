@@ -273,6 +273,7 @@ footer.wrap { color: var(--sub); font-size: 12px; margin-top: 36px; margin-botto
 import { readAccount, ReadFailed, resting, picture } from './lib/readers.mjs';
 import { announcements, mergeAll, carryOver, onDay, showDay, picturePosts, eventsInPicture, RULES } from './lib/merge.mjs';
 import { PREPARATIONS, prepare, mergeReadings } from './lib/ocr.mjs';
+import { googleLink } from './lib/calendar.mjs';
 
 const MAX = 100;                 // favourites
 const FIRST_PAGES = 2;           // a first read goes about forty posts back; later reads take the latest twenty
@@ -645,9 +646,11 @@ function eventCard(e, opened) {
           gallery(a, post, shots),
           post ? h('a', { class: 'src', href: post, target: '_blank', rel: 'noopener', text: 'Xで投稿を見る ↗' }) : null);
       }),
-      ticket || link ? h('div', { class: 'links' },
+      h('div', { class: 'links' },
         ticket ? h('a', { class: 'btn small', href: ticket, target: '_blank', rel: 'noopener', text: 'チケット ↗' }) : null,
-        link ? h('a', { class: 'btn small ghost', href: link, target: '_blank', rel: 'noopener', text: '詳細 ↗' }) : null) : null,
+        link ? h('a', { class: 'btn small ghost', href: link, target: '_blank', rel: 'noopener', text: '詳細 ↗' }) : null,
+        /* Google's own page for making an event, with this one filled in: the reader saves it there. */
+        h('a', { class: 'btn small ghost', href: googleLink(e, nameOf), target: '_blank', rel: 'noopener', text: 'Googleカレンダーに追加 ↗' })),
       editor(e),
       h('p', { class: 'note', text: e.image ? '投稿の画像の文字を自動で読み取った情報です。読み違いがありえます。日付・会場は画像でご確認ください。' : '投稿から自動で読み取った情報です。お出かけ前に元の投稿をご確認ください。' })));
   if (opened) setTimeout(() => { for (const f of shots.splice(0)) f(); });
