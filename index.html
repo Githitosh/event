@@ -248,9 +248,10 @@ footer.wrap { color: var(--sub); font-size: 12px; margin-top: 36px; margin-botto
    asked of anybody: no script, font or picture from another site (the Content-Security-Policy above
    holds the page to it). */
 import { readAccount, ReadFailed, resting } from './lib/readers.mjs';
-import { announcements, mergeAll } from './lib/merge.mjs';
+import { announcements, mergeAll, carryOver, RULES } from './lib/merge.mjs';
 
 const MAX = 100;                 // favourites
+const FIRST_PAGES = 2;           // a first read goes about forty posts back; later reads take the latest twenty
 const TTL = 30 * 60e3;           // an account read less than half an hour ago is not read again by itself
 const RETRY = 5 * 60e3;          // an account that could not be read is left alone for five minutes
 const PARALLEL = 2, GAP = 500;   // two at a time, half a second between two reads
@@ -287,7 +288,7 @@ const dow = iso => new Date(ms(iso)).getUTCDay();
 const md = iso => `${Number(iso.slice(5, 7))}月${Number(iso.slice(8))}日`;
 const long = iso => `${iso.slice(0, 4)}年${md(iso)}(${WD[dow(iso)]})`;
 const wdClass = iso => (dow(iso) === 6 ? 'sat' : dow(iso) === 0 ? 'sun' : '');
-const clockOf = t => { const d = new Date(t + JST); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+const clockOf = t => { const d = new Date(t + JST), hm = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; return d.toISOString().slice(0, 10) === todayIso() ? hm : `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${hm}`; };
 const fold = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・\-_.,'’!?()「」『』【】[\]~〜:/|&+#@]+/g, '');
 const httpsOnly = u => (/^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '');
 const xPost = u => (/^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/status\/\d+$/.test(String(u || '')) ? u : '');
@@ -336,20 +337,22 @@ const within = (list, days) => { const end = addDays(S.today, days); return list
 /* One account read now. Its events replace the ones kept; when it could not be read, what was kept stays. */
 async function read(hdl) {
   const now = Date.now();
-  const r = await readAccount(hdl);
-  const old = S.cache[key(hdl)];
+  const had = S.cache[key(hdl)];
+  const old = had && had.v === RULES ? had : null;
+  const r = await readAccount(hdl, { pages: old && old.at ? 1 : FIRST_PAGES });
   const got = !r.unread && !r.locked;
   return {
-    h: r.h, name: r.name || (old && old.name) || '',
+    h: r.h, name: r.name || (had && had.name) || '',
     at: got ? now : (old && old.at) || 0, tried: now,
-    list: got ? announcements(r.posts, r.h, now) : (old && old.list) || [],
+    /* An announcement that has moved down the account's page since it was read stays until its day is over. */
+    list: got ? carryOver(old && old.list, announcements(r.posts, r.h, now), r.posts, now) : (old && old.list) || [],
     state: r.locked ? 'locked' : r.unread ? 'unread' : '',
   };
 }
 function keep(entry) {
   const a = S.accounts.find(x => key(x.h) === key(entry.h));
   if (a) { a.h = entry.h; if (entry.name) a.name = entry.name; }
-  S.cache[key(entry.h)] = { at: entry.at, tried: entry.tried, name: entry.name, list: entry.list, state: entry.state };
+  S.cache[key(entry.h)] = { v: RULES, at: entry.at, tried: entry.tried, name: entry.name, list: entry.list, state: entry.state };
 }
 const stale = (a, now) => { const c = S.cache[key(a.h)]; return !c || (now - (c.at || 0) > TTL && now - (c.tried || 0) > RETRY); };
 
@@ -753,6 +756,8 @@ function route(keepPlace) {
   for (const a of document.querySelectorAll('.tabs a')) { const on = a.dataset.tab === tab; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   if (keepPlace) window.scrollTo(0, y); else if (lastPath !== pathname) window.scrollTo(0, 0);
   lastPath = pathname; lastHash = location.hash;
+  /* What was read is on the screen now. */
+  dirty = false; showStatus();
 }
 window.addEventListener('hashchange', () => route());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false); });

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readAccount, ReadFailed, wake, resting } from '../lib/readers.mjs';
-import { announcements, mergeAll, linksOf, excerpt, addEvent } from '../lib/merge.mjs';
+import { announcements, mergeAll, linksOf, excerpt, addEvent, carryOver } from '../lib/merge.mjs';
 
 const json = (status, body) => ({ status, ok: status >= 200 && status < 300, json: async () => body });
 const author = { screen_name: 'Sample_Idol', name: 'さんぷる', protected: false };
@@ -36,6 +36,39 @@ test('FxTwitter: the account\'s own posts, without reposts and replies to others
   assert.equal(a.posts[0].at, '2026-11-28T10:00:00.000Z');
   assert.deepEqual(a.posts[0].urls, [{ short: 'https://t.co/aaa', full: 'https://t.livepocket.jp/e/sample', shown: 't.livepocket.jp/e/sample' }]);
   assert.deepEqual(asked, ['https://api.fxtwitter.com/2/profile/sample_idol/statuses?count=40']);
+});
+
+test('a first read goes further back: the page before, by FxTwitter\'s cursor', async () => {
+  wake();
+  const asked = [];
+  const pages = { '': [['9005', 'いちばん新しい'], ['9004', 'そのまえ']], C1: [['9004', 'そのまえ'], ['9003', 'もっとまえ']], C2: null };
+  const fetch = async url => {
+    asked.push(url);
+    const cursor = new URL(url).searchParams.get('cursor') || '';
+    if (!pages[cursor]) return json(404, { code: 404, results: [], cursor: { top: null, bottom: null } });
+    return json(200, { code: 200, results: pages[cursor].map(([id, t]) => fxPost(id, t)), cursor: { top: null, bottom: cursor === '' ? 'C1' : 'C2' } });
+  };
+  fetch.noWait = true;
+  assert.deepEqual((await readAccount('sample_idol', { fetch })).posts.map(p => p.id), ['9005', '9004']);
+  assert.equal(asked.length, 1);
+  asked.length = 0;
+  /* three pages asked for: the second comes, the third does not, and what came is kept */
+  assert.deepEqual((await readAccount('sample_idol', { fetch, pages: 3 })).posts.map(p => p.id), ['9005', '9004', '9003']);
+  assert.deepEqual(asked.map(u => new URL(u).searchParams.get('cursor')), [null, 'C1', 'C2']);
+});
+
+test('an announcement that has moved down the account\'s page stays until its day is over', () => {
+  const now = Date.parse('2026-11-29T03:00:00Z');
+  const p = (id, at, text) => ({ id, h: 'x', name: '', at, text, urls: [], sensitive: false });
+  const first = [p('10', '2026-11-20T10:00:00.000Z', '12/20(日) ワンマンライブ\n会場: 渋谷Milkyway\nOPEN 18:00'), p('11', '2026-11-21T10:00:00.000Z', '11/29(日) 対バン\n会場: 池袋EDGE\nOPEN 18:00'), p('12', '2026-11-22T10:00:00.000Z', '12/6(日) 新宿LOFT\nOPEN 18:00')];
+  const old = announcements(first, 'a', now);
+  assert.equal(old.length, 3);
+  /* a week later only newer posts are read; post 12 is still among them and now says something else */
+  const later = Date.parse('2026-12-01T03:00:00Z');
+  const posts = [p('12', '2026-11-22T10:00:00.000Z', '12/6(日)は中止になりました'), p('13', '2026-11-30T10:00:00.000Z', '12/13(日) 生誕祭\n会場: 渋谷 CLUB QUATTRO\nOPEN 17:30')];
+  const list = carryOver(old, announcements(posts, 'a', later), posts, later);
+  assert.deepEqual(list.map(x => x.found.date), ['2026-12-20', '2026-12-13']);
+  assert.deepEqual(mergeAll([list], '2026-12-01').map(e => e.title), ['生誕祭', 'ワンマンライブ']);
 });
 
 test('vxTwitter answers when FxTwitter does not', async () => {
