@@ -21,15 +21,15 @@
    links, which the light blue would leave too pale to read on white. */
 :root {
   --bg: #FFFFFF; --card: #FFFFFF; --subtle: #F6F8FA; --ink: #1F2328; --sub: #59636E; --line: #D1D9E0;
-  --accent: #8FCDF7; --accent-ink: #1F2328; --accent-text: #1F82D0; --soft: #DDF4FF; --neutral: rgba(129, 139, 152, .16);
-  --sat: #1F82D0; --sun: #D1242F; --ok: #1A7F37; --warn: #9A6700;
+  --accent: #B3DCFA; --accent-ink: #1F2328; --accent-text: #2B8BD6; --soft: #E8F5FF; --neutral: rgba(129, 139, 152, .16);
+  --sat: #2B8BD6; --sun: #D1242F; --ok: #1A7F37; --warn: #9A6700;
   --r: 12px; --r-s: 10px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0D1117; --card: #0D1117; --subtle: #151B23; --ink: #F0F6FC; --sub: #9198A1; --line: #3D444D;
-    --accent: #8FCDF7; --accent-ink: #0D1117; --accent-text: #79C0FF; --soft: #12233A; --neutral: rgba(101, 108, 118, .32);
-    --sat: #79C0FF; --sun: #FF7B72; --ok: #3FB950; --warn: #D29922;
+    --accent: #B3DCFA; --accent-ink: #0D1117; --accent-text: #8AC8FF; --soft: #12233A; --neutral: rgba(101, 108, 118, .32);
+    --sat: #8AC8FF; --sun: #FF7B72; --ok: #3FB950; --warn: #D29922;
   }
 }
 * { box-sizing: border-box; }
@@ -200,8 +200,6 @@ textarea { display: block; width: 100%; min-height: 84px; margin-top: 12px; bord
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); margin-right: 6px; }
 .dot.on { background: var(--ok); }
 
-footer.wrap { color: var(--sub); font-size: 12px; margin-top: 32px; margin-bottom: 10px; padding-top: 16px; border-top: 1px solid var(--line); line-height: 1.7; }
-
 /* The tabs at the foot */
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 .tabs .wrap { display: grid; grid-template-columns: repeat(5, 1fr); padding: 0 4px; }
@@ -256,11 +254,6 @@ footer.wrap { color: var(--sub); font-size: 12px; margin-top: 32px; margin-botto
 <div id="demo" class="demo" hidden><div class="wrap"><b>サンプル表示中</b>：グループ名・会場・イベントはすべて架空です。<a href="./">実際の表示に戻る</a></div></div>
 <main class="wrap" id="main"><p class="lead" style="padding:40px 0">読み込み中…</p></main>
 <noscript><p class="wrap">このページの表示には JavaScript が必要です。</p></noscript>
-<footer class="wrap">
-  イベント情報は、各アカウントのXの投稿から自動で読み取ったものです。読み取りには誤りがありえます。日時・会場・料金は、必ず各イベントの「Xで投稿を見る」から元の投稿でご確認ください。<br>
-  投稿は、このブラウザが FxTwitter・vxTwitter（Xの投稿を読むための外部サービス）から直接読みます。お気に入りの一覧は、このブラウザの中だけに保存されます。
-  <a id="repo" href="https://github.com/Githitosh/event" rel="noopener">GitHub</a>
-</footer>
 <nav class="tabs" aria-label="メニュー"><div class="wrap">
   <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>今日</a>
   <a href="#/weekend" data-tab="weekend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14.5h3M13 14.5h3"/></svg>今週末</a>
@@ -296,8 +289,6 @@ const RETRY = 5 * 60e3;          // an account that could not be read is left al
 const PARALLEL = 2, GAP = 500;   // two at a time, half a second between two reads
 const PICTURES = 80;             // pictures whose letters are read in one visit, at most
 const DAY = 86400e3, JST = 9 * 3600e3, WD = '日月火水木金土';
-const onPages = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);
-const REPO = onPages ? onPages[1] + '/' + (location.pathname.split('/').filter(Boolean)[0] || 'event') : 'Githitosh/event';
 const QUERY = new URLSearchParams(location.search);
 const DEMO = QUERY.has('demo');
 const main = document.getElementById('main');
@@ -779,7 +770,6 @@ function home() {
     h('section', { class: 'hero' },
       h('p', { class: 'date num', text: long(S.today) }),
       h('h1', null, '今日のイベント', h('span', { class: 'count num' }, String(today.length), h('small', { text: '件' }))),
-      h('p', { class: 'lead', text: '歌手・俳優・芸人・アイドルなど、Xアカウントを入力すると、最新の投稿からライブ・舞台・イベントの日付、会場、時間を読み取って表示します。' }),
       askBox(''),
       S.accounts.length ? h('p', { class: 'stats num' },
         h('span', null, icon(STAR), h('b', { text: String(S.accounts.length) }), ' / ' + MAX + ' お気に入り'),
@@ -991,7 +981,6 @@ reloadBtn.addEventListener('click', () => refresh(true));
 
 restore();
 S.day = S.today;
-document.getElementById('repo').href = 'https://github.com/' + REPO;
 document.getElementById('demo').hidden = !DEMO;
 if (QUERY.get('add') && !location.hash) location.hash = '#/add';
 route();
