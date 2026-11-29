@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readAccount, ReadFailed, wake, resting } from '../lib/readers.mjs';
-import { announcements, mergeAll, linksOf, excerpt, addEvent, carryOver, onDay, showDay } from '../lib/merge.mjs';
+import { announcements, mergeAll, linksOf, excerpt, addEvent, carryOver, onDay, showDay, editKey, applyEdit } from '../lib/merge.mjs';
 
 const json = (status, body) => ({ status, ok: status >= 200 && status < 300, json: async () => body });
 const author = { screen_name: 'Sample_Idol', name: 'さんぷる', protected: false };
@@ -147,6 +147,31 @@ test('a run of several days is on every day of it, and is listed from today whil
   assert.deepEqual([onDay(events[0], '2026-11-29'), onDay(events[0], '2026-12-07'), onDay(events[1], '2026-12-04'), onDay(events[1], '2026-12-14')], [true, false, false, true]);
   assert.deepEqual([showDay(events[0], '2026-11-29'), showDay(events[1], '2026-11-29')], ['2026-11-29', '2026-12-05']);
   assert.equal(mergeAll([list], '2026-12-07').length, 1);
+});
+
+test('an event corrected by hand, or put away', () => {
+  const now = Date.parse('2026-11-29T03:00:00Z');
+  const p = (id, at, text) => ({ id, h: 'x', name: '', at, text, urls: [], sensitive: false });
+  const a = announcements([p('3', '2026-11-28T10:00:00.000Z', '【出演情報】\n12/5(土)\n『サンプルフェス』\n📍新宿BLAZE\nOPEN 10:30 / START 11:00\n出番 14:25〜'), p('4', '2026-11-28T11:00:00.000Z', '12/20(日) ワンマン\n会場: 渋谷Milkyway\nOPEN 18:00')], 'Sample_Idol', now);
+  const b = announcements([p('7', '2026-11-28T09:00:00.000Z', '12/5(土) サンプルフェス\n新宿 BLAZE\n出番 12:10〜\nOPEN 10:30')], 'hoshi_group', now);
+  assert.equal(editKey(a[0].found, a[0].src), '3:2026-12-05');
+  /* nothing changed: as read, with the keys of what each act said */
+  const plain = mergeAll([a, b], '2026-11-29');
+  assert.deepEqual(plain.map(e => [e.title, !!e.edited, e.acts.map(x => x.keys.join()).join(' ')]), [['サンプルフェス', false, '3:2026-12-05 7:2026-12-05'], ['ワンマン', false, '4:2026-12-20']]);
+  /* the name, the day, a time and the place corrected, for both acts of the event: it stays one event */
+  const fix = { title: 'サンプルフェス 冬の陣', date: '2026-12-06', start: '12:00', venue: '心斎橋VARON', at: 1 };
+  const edits = { '3:2026-12-05': fix, '7:2026-12-05': fix };
+  const fixed = mergeAll([a, b], '2026-11-29', edits);
+  assert.deepEqual(fixed.map(e => [e.date, e.title, e.open, e.start, e.venue, e.pref, !!e.edited, e.acts.length]), [['2026-12-06', 'サンプルフェス 冬の陣', '10:30', '12:00', '心斎橋VARON', '大阪府', true, 2], ['2026-12-20', 'ワンマン', '18:00', '', '渋谷Milkyway', '東京都', false, 1]]);
+  /* the post read again says the same: the correction holds, under the day as it was read */
+  assert.deepEqual(fixed[0].acts.map(x => x.keys.join()), ['3:2026-12-05', '7:2026-12-05']);
+  /* put away: the other event stays; a time taken out; what makes no sense is not taken */
+  assert.deepEqual(mergeAll([a, b], '2026-11-29', { '4:2026-12-20': { hidden: true } }).map(e => e.title), ['サンプルフェス']);
+  assert.equal(mergeAll([a], '2026-11-29', { '4:2026-12-20': { open: '' } })[1].open, '');
+  const odd = applyEdit(a[1], { '4:2026-12-20': { title: '  ', date: 'あした', start: '25時', until: '2026-12-19' } });
+  assert.deepEqual([odd.found.title, odd.found.date, odd.found.start, odd.found.until], ['ワンマン', '2026-12-20', '', '']);
+  /* corrected to a day that is over: no longer listed */
+  assert.deepEqual(mergeAll([a], '2026-11-29', { '4:2026-12-20': { date: '2026-11-01' } }).map(e => e.title), ['サンプルフェス']);
 });
 
 test('links and the words shown', () => {

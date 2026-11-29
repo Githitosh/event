@@ -116,6 +116,15 @@ h1, h2, h3, p { margin: 0; }
 .pics img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
 .pics.big img { width: 100%; height: auto; max-height: 80vh; object-fit: contain; }
 .pics.big a { flex: 1 1 100%; }
+.ev .tags .hand { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.edit { margin-top: 12px; }
+.edit .form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.edit .f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--sub); min-width: 0; }
+.edit .f.wide { grid-column: 1 / -1; }
+.edit input { height: 44px; width: 100%; min-width: 0; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); padding: 0 12px; font-size: 16px; color: var(--ink); outline: none; -webkit-appearance: none; appearance: none; }
+.edit input:focus { border-color: var(--accent); }
+.edit .links { grid-column: 1 / -1; margin-top: 2px; }
+.btn.danger { color: var(--sun); border-color: var(--sun); }
 .switch { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; }
 .switch input { width: 22px; height: 22px; accent-color: var(--accent); }
 .ev .place { color: var(--sub); font-size: 13px; margin-top: 3px; display: flex; gap: 4px; align-items: flex-start; overflow-wrap: anywhere; }
@@ -325,7 +334,9 @@ function avatar(handle, name, size) {
    cache      what was read of each: { [name in small letters]: { at, tried, name, list, state } }
               list = [{ found, src }] (lib/merge.mjs), state = '' | 'unread' | 'locked' | 'notfound' */
 const S = { accounts: [], cache: {}, events: [], today: todayIso(), day: '', look: null, note: '' };
-const LS_ACCOUNTS = 'event.accounts.v1', LS_CACHE = 'event.cache.v1', LS_SEEN = 'event.pictures.v1', LS_PICS = 'event.pictures.on';
+const LS_ACCOUNTS = 'event.accounts.v1', LS_CACHE = 'event.cache.v1', LS_SEEN = 'event.pictures.v1', LS_PICS = 'event.pictures.on', LS_EDITS = 'event.edits.v1';
+/* edits: what the reader corrected or put away by hand, by announcement (lib/merge.mjs applyEdit). */
+S.edits = {};
 /* seen: what was read in the pictures of a post, by the post's id: { v, at, items } (a picture is read once). */
 S.seen = {}; S.pictures = true;
 function restore() {
@@ -338,7 +349,9 @@ function restore() {
     const seen = JSON.parse(localStorage.getItem(LS_SEEN) || '{}');
     S.seen = seen && typeof seen === 'object' && !Array.isArray(seen) ? seen : {};
     S.pictures = localStorage.getItem(LS_PICS) !== '0';
-  } catch (e) { S.accounts = []; S.cache = {}; S.seen = {}; }
+    const edits = JSON.parse(localStorage.getItem(LS_EDITS) || '{}');
+    S.edits = edits && typeof edits === 'object' && !Array.isArray(edits) ? edits : {};
+  } catch (e) { S.accounts = []; S.cache = {}; S.seen = {}; S.edits = {}; }
 }
 function save() {
   if (DEMO) return;
@@ -350,12 +363,15 @@ function save() {
     const newest = Object.entries(S.seen).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 400);
     localStorage.setItem(LS_SEEN, JSON.stringify(Object.fromEntries(newest)));
     localStorage.setItem(LS_PICS, S.pictures ? '1' : '0');
+    /* A correction is kept for two hundred days: its event is long over by then. */
+    for (const [k, v] of Object.entries(S.edits)) if (!v || Date.now() - (v.at || 0) > 200 * DAY) delete S.edits[k];
+    localStorage.setItem(LS_EDITS, JSON.stringify(S.edits));
   } catch (e) { /* no room, or a private window: the list still works until the page is closed */ }
 }
 const has = hdl => S.accounts.some(a => key(a.h) === key(hdl));
 const nameOf = hdl => (S.accounts.find(a => key(a.h) === key(hdl)) || {}).name || (S.look && key(S.look.h) === key(hdl) && S.look.name) || '@' + hdl;
 const listOf = hdl => { const c = S.cache[key(hdl)]; return c && Array.isArray(c.list) ? c.list : []; };
-const rebuild = () => { S.events = mergeAll(S.accounts.map(a => listOf(a.h)), S.today); };
+const rebuild = () => { S.events = mergeAll(S.accounts.map(a => listOf(a.h)), S.today, S.edits); };
 const within = (list, days) => { const end = addDays(S.today, days); return list.filter(e => showDay(e, S.today) < end); };
 const span = e => `${md(e.date)}(${WD[dow(e.date)]})〜${md(e.until)}(${WD[dow(e.until)]})`;
 
@@ -597,7 +613,7 @@ function eventCard(e, opened) {
   const turn = !e.start && !e.open && e.acts.length === 1 ? e.acts[0].turn : '';
   const time = e.start || e.open || turn;
   const names = e.acts.map(a => nameOf(a.h));
-  const tags = [e.kind && e.kind !== 'ライブ' && e.kind !== 'イベント' && !e.title.includes(e.kind) ? h('span', { text: e.kind }) : null, e.until ? h('span', { class: 'num', text: span(e) }) : null, e.price === '入場無料' ? h('span', { class: 'free', text: '入場無料' }) : null, e.image ? h('span', { class: 'pic', text: '画像から読み取り' }) : null].filter(Boolean);
+  const tags = [e.kind && e.kind !== 'ライブ' && e.kind !== 'イベント' && !e.title.includes(e.kind) ? h('span', { text: e.kind }) : null, e.until ? h('span', { class: 'num', text: span(e) }) : null, e.price === '入場無料' ? h('span', { class: 'free', text: '入場無料' }) : null, e.image ? h('span', { class: 'pic', text: '画像から読み取り' }) : null, e.edited ? h('span', { class: 'hand', text: '編集済み' }) : null].filter(Boolean);
   const facts = [
     [e.until ? '期間' : '日付', e.until ? `${long(e.date)} 〜 ${md(e.until)}(${WD[dow(e.until)]})` : long(e.date)],
     e.open || e.start ? ['時間', [e.open && '開場 ' + e.open, e.start && '開演 ' + e.start].filter(Boolean).join(' ／ ')] : null,
@@ -607,7 +623,7 @@ function eventCard(e, opened) {
   const ticket = httpsOnly(e.ticket), link = httpsOnly(e.link);
   /* The pictures of a post are fetched when its event is opened, not before. */
   const shots = [];
-  const card = h('details', { class: 'ev', 'data-id': e.id, open: opened || null, ontoggle: () => { if (card.open) for (const f of shots.splice(0)) f(); } },
+  const card = h('details', { class: 'ev', 'data-id': e.id, 'data-keys': e.acts.flatMap(a => a.keys || []).join(' '), open: opened || null, ontoggle: () => { if (card.open) for (const f of shots.splice(0)) f(); } },
     h('summary', null,
       h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time || '時間\n未定' }), time ? h('span', { text: e.start ? '開演' : e.open ? '開場' : '出番' }) : null),
       h('div', null,
@@ -632,9 +648,39 @@ function eventCard(e, opened) {
       ticket || link ? h('div', { class: 'links' },
         ticket ? h('a', { class: 'btn small', href: ticket, target: '_blank', rel: 'noopener', text: 'チケット ↗' }) : null,
         link ? h('a', { class: 'btn small ghost', href: link, target: '_blank', rel: 'noopener', text: '詳細 ↗' }) : null) : null,
+      editor(e),
       h('p', { class: 'note', text: e.image ? '投稿の画像の文字を自動で読み取った情報です。読み違いがありえます。日付・会場は画像でご確認ください。' : '投稿から自動で読み取った情報です。お出かけ前に元の投稿をご確認ください。' })));
   if (opened) setTimeout(() => { for (const f of shots.splice(0)) f(); });
   return card;
+}
+/* Correcting an event by hand: its name, day, times and place; putting it away; taking the correction
+   back. The correction is kept for every announcement the event was read from, in this browser. */
+function editor(e) {
+  const keys = e.acts.flatMap(a => a.keys || []);
+  if (DEMO || !keys.length) return null;
+  const box = h('div', { class: 'edit' });
+  const done = () => { rebuild(); save(); S.reopen = keys[0]; route(true); };
+  const put = edit => { for (const k of keys) S.edits[k] = { ...edit, at: Date.now() }; done(); };
+  const closed = () => box.replaceChildren(h('div', { class: 'links' },
+    h('button', { class: 'btn small ghost', type: 'button', onclick: open, text: '編集' }),
+    e.edited ? h('button', { class: 'btn small ghost', type: 'button', text: '元に戻す', onclick: () => { for (const k of keys) delete S.edits[k]; done(); } }) : null));
+  const clock = t => (/^([01]\d|2[0-3]):[0-5]\d$/.test(t || '') ? t : '');
+  const field = (label, input, wide) => h('label', { class: 'f' + (wide ? ' wide' : '') }, h('span', { text: label }), input);
+  const open = () => {
+    const title = h('input', { type: 'text', value: e.title, maxlength: '80', enterkeyhint: 'done' });
+    const date = h('input', { type: 'date', value: e.date }), until = h('input', { type: 'date', value: e.until || '' });
+    const doors = h('input', { type: 'time', value: clock(e.open) }), start = h('input', { type: 'time', value: clock(e.start) });
+    const venue = h('input', { type: 'text', value: e.venue, maxlength: '60', enterkeyhint: 'done' });
+    box.replaceChildren(h('div', { class: 'form' },
+      field('題名', title, true), field('日付', date), field('終了日（期間のとき）', until), field('開場', doors), field('開演', start), field('会場', venue, true),
+      h('div', { class: 'links' },
+        h('button', { class: 'btn small', type: 'button', text: '保存', onclick: () => put({ title: title.value, date: date.value || e.date, until: until.value, open: doors.value, start: start.value, venue: venue.value }) }),
+        h('button', { class: 'btn small ghost', type: 'button', text: 'やめる', onclick: closed }),
+        h('button', { class: 'btn small ghost danger', type: 'button', text: 'この予定を表示しない', onclick: () => { if (confirm('この予定を表示しないようにしますか？（「お気に入り」画面から元に戻せます）')) put({ hidden: true }); } }))));
+    title.focus();
+  };
+  closed();
+  return box;
 }
 /* The pictures of an act's post: small, or whole when the event was read from them. */
 function gallery(a, post, shots) {
@@ -764,6 +810,14 @@ function search(params) {
   ];
 }
 
+/* How many events were corrected or put away by hand, and a way back. */
+function edited() {
+  const all = Object.values(S.edits), away = all.filter(x => x && x.hidden).length, fixed = all.length - away;
+  if (!all.length) return null;
+  return h('div', { class: 'card' }, h('h2', { text: '手で直した予定' }),
+    h('p', { text: `直した予定 ${fixed} 件、表示しない予定 ${away} 件（投稿ごとに数えています）。読み直しても、直した内容はそのまま残ります。` }),
+    h('button', { class: 'btn ghost', type: 'button', text: 'すべて元に戻す', onclick: () => { if (confirm('手で直した内容と、表示しない設定をすべて取り消しますか？')) { S.edits = {}; rebuild(); save(); route(true); } } }));
+}
 /* A link that carries the list to another phone or computer. */
 function shareLink(box) {
   const url = location.origin + location.pathname + '?add=' + S.accounts.map(a => a.h).join(',');
@@ -796,6 +850,7 @@ function favs() {
       S.accounts.length && !DEMO ? h('button', { class: 'btn ghost', type: 'button', onclick: () => refresh(true), text: 'すべて更新' }) : null,
       S.accounts.length && !DEMO ? h('button', { class: 'btn ghost', type: 'button', onclick: () => shareLink(shareBox), text: '一覧を共有' }) : null),
     shareBox,
+    edited(),
     DEMO ? null : h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: S.pictures || null, onchange: ev => { S.pictures = ev.currentTarget.checked; save(); if (S.pictures) for (const a of S.accounts) pictures(a.h, (S.cache[key(a.h)] || {}).pending, items => { const c = S.cache[key(a.h)]; if (c) c.list = [...c.list, ...items]; }); showStatus(); } }),
       h('span', null, '画像の文字も読み取る', h('span', { class: 'note', style: 'display:block;margin:0', text: '日付や会場が画像にだけ書かれた告知を、この端末の中で読み取ります（はじめに約6MBを読み込みます）。' + pictureCount() }))),
   ];
@@ -805,7 +860,7 @@ function account(hdl) {
   const a = S.accounts.find(x => key(x.h) === key(hdl));
   if (!a) { location.replace('#/add?q=' + encodeURIComponent(hdl)); return []; }
   const c = S.cache[key(a.h)] || {};
-  const list = mergeAll([listOf(a.h)], S.today);
+  const list = mergeAll([listOf(a.h)], S.today, S.edits);
   const msg = h('p', { class: 'msg' + (STATE[c.state] ? ' bad' : ''), text: STATE[c.state] || (c.at ? '更新 ' + clockOf(c.at) : '') });
   const again = h('button', { class: 'btn ghost small', type: 'button', text: '最新の情報に更新', onclick: async () => {
     again.setAttribute('aria-disabled', 'true'); msg.className = 'msg'; msg.textContent = '読み取り中…';
@@ -839,7 +894,7 @@ function add(params) {
     showStatus();
   };
   const showOne = r => {
-    const list = mergeAll([r.list], S.today);
+    const list = mergeAll([r.list], S.today, S.edits);
     const act = h('div', { class: 'rowbtns' });
     const button = () => act.replaceChildren(has(r.h)
       ? h('a', { class: 'btn ghost', href: '#/favs', text: '登録済み（お気に入りを見る）' })
@@ -899,7 +954,8 @@ function route(keepPlace) {
   rebuild();
   const kids = view === 'weekend' ? weekend() : view === 'search' ? search(params) : view === 'favs' ? favs() : view === 'account' && parts[1] ? account(parts[1]) : view === 'add' ? add(params) : home();
   main.replaceChildren(...kids.flat(3).filter(Boolean));
-  for (const d of main.querySelectorAll('details.ev')) if (open.includes(d.dataset.id)) d.open = true;
+  for (const d of main.querySelectorAll('details.ev')) if (open.includes(d.dataset.id) || (S.reopen && (d.dataset.keys || '').split(' ').includes(S.reopen))) d.open = true;
+  S.reopen = '';
   const tab = view === 'account' ? 'favs' : ['weekend', 'search', 'favs', 'add'].includes(view) ? view : 'home';
   for (const a of document.querySelectorAll('.tabs a')) { const on = a.dataset.tab === tab; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   if (keepPlace) window.scrollTo(0, y); else if (lastPath !== pathname) window.scrollTo(0, 0);
