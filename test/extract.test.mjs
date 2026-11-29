@@ -314,6 +314,11 @@ test('any kind of event: a heading that is the name, a day inside a sentence, a 
   assert.deepEqual([b.date, b.until, b.title, b.venue, b.pref, b.start], ['2026-12-08', '2026-12-09', 'ISSAMPLE', 'ビルボードライブ東京', '東京都', '17:30']);
 });
 
+test('any kind of event: a line of praise and a work somebody is known for are not the name', () => {
+  const e = one('【Today\'s Artist】さんぷる和美\n\nスタジオサンプル映画『かぐやの物語』主題歌でも知られる彼女が、極上のひとときを描き出します。\n新年の始まりを華やかに彩る色彩豊かなアンサンブルと躍動感あふれるグルーヴが交差するステージをご堪能あれ\n\n1/5(火) ビルボードライブ東京\n[1st]開場17:00 開演18:00');
+  assert.deepEqual([e.date, e.venue, e.open, e.title], ['2027-01-05', 'ビルボードライブ東京', '17:00', 'さんぷる和美']);
+});
+
 test('places', () => {
   assert.equal(prefOf('新横浜NEW SIDE BEACH!!'), '神奈川県');
   assert.equal(prefOf('心斎橋VARON'), '大阪府');
