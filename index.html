@@ -263,6 +263,7 @@ footer.wrap { color: var(--sub); font-size: 12px; margin-top: 36px; margin-botto
    this device (vendor/tesseract, kept in this repository), one picture at a time, each picture once. */
 import { readAccount, ReadFailed, resting, picture } from './lib/readers.mjs';
 import { announcements, mergeAll, carryOver, onDay, showDay, picturePosts, eventsInPicture, RULES } from './lib/merge.mjs';
+import { PREPARATIONS, prepare, mergeReadings } from './lib/ocr.mjs';
 
 const MAX = 100;                 // favourites
 const FIRST_PAGES = 2;           // a first read goes about forty posts back; later reads take the latest twenty
@@ -402,13 +403,11 @@ async function letters(url) {
   }
   const res = await fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
   if (!res.ok) throw new Error('picture ' + res.status);
-  const { data } = await pic.engine.recognize(await grey(await res.blob()));
-  return (data && data.text) || '';
-}
-/* The picture in greys, no wider or higher than 1600: the engine reads letters better without colour
-   (a coloured mark beside a letter, such as a cursor, is no longer taken for a stroke of it). */
-async function grey(blob) {
-  if (typeof createImageBitmap !== 'function') return blob;
+  const blob = await res.blob();
+  /* The picture is read up to three times, each time made ready in another way (lib/ocr.mjs says why),
+     and each line is kept as two readings agree on it, or else as the surest reads it. When the first
+     two readings agree on every line, the third is not needed. */
+  let shot = null;
   try {
     const bmp = await createImageBitmap(blob);
     const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
@@ -416,11 +415,24 @@ async function grey(blob) {
     c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
     const x = c.getContext('2d', { willReadFrequently: true });
     x.drawImage(bmp, 0, 0, c.width, c.height);
-    const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
-    for (let i = 0; i < a.length; i += 4) a[i] = a[i + 1] = a[i + 2] = Math.round(0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]);
-    x.putImageData(d, 0, 0);
-    return c;
-  } catch (e) { return blob; }
+    shot = { c, x, first: x.getImageData(0, 0, c.width, c.height) };
+  } catch (e) { /* the browser cannot hand the pixels over: the picture is read once, as it is */ }
+  const linesOf = data => ((data && data.blocks) || []).flatMap(b => (b.paragraphs || []).flatMap(p => p.lines || [])).map(l => ({ text: l.text, confidence: l.confidence, y0: l.bbox.y0, y1: l.bbox.y1 }));
+  if (!shot) {
+    const { data } = await pic.engine.recognize(blob, {}, { blocks: true });
+    return mergeReadings([linesOf(data)]);
+  }
+  const readings = [];
+  for (const how of PREPARATIONS) {
+    const im = new ImageData(new Uint8ClampedArray(shot.first.data), shot.c.width, shot.c.height);
+    prepare(im.data, how);
+    shot.x.putImageData(im, 0, 0);
+    const { data } = await pic.engine.recognize(shot.c, {}, { blocks: true });
+    readings.push(linesOf(data));
+    const same = readings.length === 2 && readings[0].length === readings[1].length && readings[0].every((l, i) => l.text.replace(/\s+/g, '') === readings[1][i].text.replace(/\s+/g, ''));
+    if (same) break;
+  }
+  return mergeReadings(readings);
 }
 /* How the reading of pictures has gone, in a few words (for the favourites screen). */
 function pictureCount() {
@@ -444,7 +456,8 @@ function pictures(hdl, posts, sink) {
       let items = [], failed = false;
       try {
         for (const p of job.post.pics) {
-          items = eventsInPicture(await letters(picture(p.url, 'medium')), job.post, job.h);
+          const read = await letters(picture(p.url, 'medium'));
+          items = eventsInPicture(read.text, job.post, job.h, Date.now(), 1, read.unsure);
           if (items.length) break;
         }
       } catch (e) { if (e && e.engine) { pic.off = true; break; } failed = true; }

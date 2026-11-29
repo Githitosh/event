@@ -3,7 +3,7 @@
    The groups and events are not real. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tidyOcr, eventsInPicture } from '../lib/ocr.mjs';
+import { tidyOcr, eventsInPicture, mergeReadings, prepare, PREPARATIONS } from '../lib/ocr.mjs';
 import { picturePosts, addEvent, mergeAll, announcements } from '../lib/merge.mjs';
 import { readAccount, picture, wake } from '../lib/readers.mjs';
 import { hinted, nameIn, pictureWorth, extractEvents } from '../lib/extract.mjs';
@@ -55,6 +55,50 @@ test('a real post: the words say only "test", the plan is in the picture', () =>
   const [e] = eventsInPicture(READ, p, 'hn_git', NOW + 7 * 3600e3);
   assert.deepEqual([e.found.date, e.found.start, e.found.venue, e.found.pref, e.found.title, e.found.auto, e.found.image], ['2026-12-01', '07:00', '東京ドーム', '東京都', '犬の散歩', false, true]);
   assert.equal(e.src.post, 'https://x.com/hn_git/status/2126968684153569321');
+});
+
+test('three readings of one picture: what two agree on, or else the surest', () => {
+  /* what the engine really gave for the same picture made ready in three ways, on a device where the
+     reading in greys went wrong (散歩 read as 散才 beside a yellow cursor) */
+  const line = (text, confidence, y0, y1) => ({ text, confidence, y0, y1 });
+  const same = [line('イベ ント', 95, 40, 108), line('日 時 : 2026 年 12 月 1 日 qm 7:00 - 7:30', 81, 240, 284), line('会 場 : 東京 ドー ム', 91, 318, 362)];
+  const readings = [[...same, line('イベ ント : 犬 の 散 才', 51, 390, 440)], [...same, line('イベ ント : 犬 の 散歩', 92, 396, 440)], [...same, line('イベ ント : 犬 の 散歩', 76, 396, 440)]];
+  const m = mergeReadings(readings);
+  assert.equal(m.text, 'イベ ント\n日 時 : 2026 年 12 月 1 日 qm 7:00 - 7:30\n会 場 : 東京 ドー ム\nイベ ント : 犬 の 散歩');
+  assert.deepEqual(m.unsure, []);
+  const p = post('test', { id: '2126968684153569321', at: '2026-11-29T09:17:06.000Z' });
+  const [e] = eventsInPicture(m.text, p, 'hn_git', NOW + 7 * 3600e3, 1, m.unsure);
+  assert.deepEqual([e.found.date, e.found.start, e.found.venue, e.found.title], ['2026-12-01', '07:00', '東京ドーム', '犬の散歩']);
+  /* nobody agrees and the engine is not sure: the line's letters are kept for the day and the place,
+     but are not taken for the name */
+  const split = mergeReadings([[...same, line('イベ ント : 犬 の 散 才', 51, 390, 440)], [...same, line('イベ ント : 犬 の 散 旧', 74, 396, 440)], [...same, line('イベ ント : 犬 の 散 上', 73, 396, 440)]]);
+  assert.deepEqual(split.unsure, ['イベ ント : 犬 の 散 旧']);
+  const [u] = eventsInPicture(split.text, p, 'hn_git', NOW + 7 * 3600e3, 1, split.unsure);
+  assert.deepEqual([u.found.date, u.found.venue, u.found.title, u.found.auto], ['2026-12-01', '東京ドーム', '画像の告知', true]);
+  /* a line only one reading saw: kept when the engine was sure of it, dropped when it was noise */
+  const lone = mergeReadings([[line('12/5(土) 新宿 BLAZE', 90, 10, 50), line('ｧ ｩ', 20, 300, 320)], [line('12/5(土) 新宿 BLAZE', 88, 12, 50)], [line('OPEN 18:00', 93, 100, 140)]]);
+  assert.equal(lone.text, '12/5(土) 新宿 BLAZE\nOPEN 18:00');
+  /* two readings agree on a misread hall, the third names a hall this program knows: the third is kept */
+  const hall = mergeReadings([[line('12/20( 日 ) Spotify O-WEST ワン マン ライ ブ', 80, 10, 50)], [line('12/20( 日 ) Spotiy O-WEST ワン マン ライ ブ', 90, 10, 50)], [line('12/20( 日 ) Spotiy O-WEST ワン マン ライ ブ', 88, 11, 50)]]);
+  assert.equal(hall.text, '12/20( 日 ) Spotify O-WEST ワン マン ライ ブ');
+  /* one reading alone is taken as it is */
+  assert.equal(mergeReadings([[line('a', 30, 0, 10), line('b', 90, 20, 30)]]).text, 'a\nb');
+});
+
+test('a picture made ready in three ways', () => {
+  assert.deepEqual(PREPARATIONS, ['grey', 'ink', 'plain']);
+  /* dark grey letter, white ground, a yellow mark, a pink letter */
+  const px = () => Uint8ClampedArray.from([68, 68, 68, 255, 255, 255, 255, 255, 212, 167, 44, 255, 224, 65, 138, 255]);
+  const lum = a => [a[0], a[4], a[8], a[12]];
+  assert.deepEqual(lum(prepare(px(), 'grey')), [68, 255, 166, 121]);     // everything stays, in greys
+  assert.deepEqual(lum(prepare(px(), 'ink')), [0, 255, 255, 0]);         // the pale mark goes; the pink letter is ink
+  assert.deepEqual(lum(prepare(px(), 'plain')), [68, 255, 255, 255]);    // coloured marks go (and coloured letters with them)
+});
+
+test('a schedule in a picture keeps a row whose hall was misread', () => {
+  const read = '12 月スケジュール\n12/1(火) 渋谷 CYCLONE 対バン\n12/5(土) 新宿 ReNY 主催ライブ\n12/12(土) 心斎橋 VARON 大阪遠征\n12/20(日) Spotiy O-WEST ワンマンライブ\n12/27(日) 渋谷 Milkyway 生誕祭';
+  const list = eventsInPicture(read, post('12月のスケジュールです！'), 'sample_idol', NOW);
+  assert.deepEqual(list.map(x => [x.found.date, x.found.title, x.found.venue]), [['2026-12-01', '対バン', '渋谷 CYCLONE'], ['2026-12-05', '主催ライブ', '新宿 ReNY'], ['2026-12-12', '画像の告知', '心斎橋 VARON'], ['2026-12-20', 'ワンマンライブ', ''], ['2026-12-27', '生誕祭', '渋谷 Milkyway']]);
 });
 
 test('am and pm, 午前 and 午後', () => {
