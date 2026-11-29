@@ -319,6 +319,13 @@ test('any kind of event: a line of praise and a work somebody is known for are n
   assert.deepEqual([e.date, e.venue, e.open, e.title], ['2027-01-05', 'ビルボードライブ東京', '17:00', 'さんぷる和美']);
 });
 
+test('the name said to be the name: イベント: …', () => {
+  const e = one('テスト\n日時 : 2026年11月30日 am5:00-5:05\nイベント: 朝起きて歯磨きと髭剃り\n会場 : 日本武道館');
+  assert.deepEqual([e.date, e.start, e.title, e.venue, e.pref], ['2026-11-30', '05:00', '朝起きて歯磨きと髭剃り', '日本武道館', '東京都']);
+  const f = one('公演名：さんぷる冬の陣\n日程：12/20(日)\n会場：なんばグランド花月\n開演 19:00');
+  assert.deepEqual([f.date, f.title, f.venue, f.pref, f.start], ['2026-12-20', 'さんぷる冬の陣', 'なんばグランド花月', '大阪府', '19:00']);
+});
+
 test('places', () => {
   assert.equal(prefOf('新横浜NEW SIDE BEACH!!'), '神奈川県');
   assert.equal(prefOf('心斎橋VARON'), '大阪府');
