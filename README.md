@@ -92,7 +92,7 @@ Xアカウントを入力すると、そのアカウントの最新の投稿か�
 | `lib/merge.mjs` | 投稿 → そのアカウントのイベント、複数アカウントのイベントを1つの一覧に |
 | `lib/ocr.mjs` | 画像から読んだ文字を整えて、イベントにする |
 | `lib/calendar.mjs` | イベントを Google カレンダーの形にする |
-| `icon-180.png`・`icon-192.png`・`icon-512.png` | ホーム画面のアイコン（EVENT NEWS）。`tools/make-icon.js` が描いた絵で、写真は使っていません。文字は Playfair Display Black（SIL Open Font License） |
+| `icon-180.png`・`icon-192.png`・`icon-512.png` | ホーム画面のアイコン（画面の左上と同じ、水色の地に星のついたカレンダー）。`tools/make-icon.js` が描いた絵で、写真やよそのサイトの素材は使っていません |
 | `vendor/tesseract/` | 画像の文字を読むエンジン（tesseract.js 7.0.0、Apache-2.0）と日本語の学習データ |
 | `test/` | テスト（`node --test test/*.test.mjs`） |
 
