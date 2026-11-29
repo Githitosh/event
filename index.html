@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ライブ予定帳｜登録したアイドルのイベント情報</title>
+<meta name="description" content="登録したアイドルのXの告知投稿から、ライブ・イベントの日付、会場、時間をまとめた予定表です。">
+<meta name="theme-color" content="#6C4DF6">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root {
+  --bg: #F6F5FB; --card: #FFFFFF; --ink: #1B1A24; --sub: #6B6A7B; --line: #E4E2EE;
+  --accent: #6C4DF6; --accent-ink: #FFFFFF; --soft: #EEEAFE; --sat: #2F6FDE; --sun: #D9365B; --ok: #1E8E5A; --warn: #A15C00;
+  --shadow: 0 1px 2px rgba(27, 26, 36, .06), 0 6px 20px rgba(27, 26, 36, .05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111118; --card: #1B1B25; --ink: #F1F0F7; --sub: #A2A1B3; --line: #2E2D3B;
+    --accent: #9B8AFF; --accent-ink: #15131F; --soft: #272342; --sat: #7FA8FF; --sun: #FF7C97; --ok: #5DD39E; --warn: #F0B45B;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+a { color: var(--accent); }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* The top bar */
+.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 10px; height: 56px; }
+.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 800; font-size: 19px; letter-spacing: .02em; }
+.brand svg { width: 32px; height: 32px; display: block; }
+.top .spacer { flex: 1; }
+.pill { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--accent); color: var(--accent); background: transparent; font-weight: 700; font-size: 14px; text-decoration: none; }
+
+.demo { background: var(--soft); color: var(--ink); font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.demo b { color: var(--accent); }
+
+/* Home */
+.hero { padding: 22px 0 6px; }
+.hero .date { color: var(--accent); font-weight: 800; font-size: 15px; letter-spacing: .03em; }
+.hero h1 { font-size: 26px; line-height: 1.3; font-weight: 800; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.hero h1 .count { color: var(--accent); font-size: 30px; }
+.hero h1 .count small { font-size: 15px; margin-left: 2px; }
+.lead { color: var(--sub); font-size: 14px; margin-top: 8px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 0; }
+.stats div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.stats dt { color: var(--sub); font-size: 12px; }
+.stats dd { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.2; }
+
+.search { display: flex; gap: 8px; margin-top: 16px; }
+.search input { flex: 1; min-width: 0; height: 48px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); padding: 0 14px; outline: none; }
+.search input:focus, textarea:focus { border-color: var(--accent); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 18px; border-radius: 14px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 800; text-decoration: none; white-space: nowrap; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+.btn.small { min-height: 40px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
+.btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+.chips .label { color: var(--sub); font-size: 13px; font-weight: 700; margin-right: 2px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 14px; text-decoration: none; }
+.chip .n { color: var(--sub); font-size: 12px; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.chip.on .n { color: inherit; opacity: .85; }
+
+/* The strip of days */
+.days { display: flex; gap: 8px; overflow-x: auto; padding: 18px 16px 6px; margin: 0 -16px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: 16px; }
+.days::-webkit-scrollbar { display: none; }
+.day { flex: 0 0 64px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 8px 0 9px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.day .wd { font-size: 12px; font-weight: 700; color: var(--sub); }
+.day.sat .wd { color: var(--sat); } .day.sun .wd { color: var(--sun); }
+.day .d { font-size: 24px; font-weight: 800; line-height: 1.15; }
+.day .mo { font-size: 10px; color: var(--sub); height: 14px; line-height: 14px; }
+.day .c { font-size: 11px; color: var(--sub); margin-top: 2px; }
+.day .c.has { color: var(--accent); font-weight: 800; }
+.day.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.day.on .wd, .day.on .mo, .day.on .c, .day.on .c.has { color: inherit; }
+
+.sec { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 22px 0 10px; }
+.sec h2 { font-size: 18px; font-weight: 800; }
+.sec .n { color: var(--sub); font-size: 13px; }
+.dayhead { font-size: 15px; font-weight: 800; margin: 20px 0 8px; display: flex; align-items: center; gap: 8px; }
+.dayhead .tag { font-size: 11px; background: var(--accent); color: var(--accent-ink); border-radius: 6px; padding: 1px 6px; }
+.dayhead.sat .w { color: var(--sat); } .dayhead.sun .w { color: var(--sun); }
+.more { display: block; text-align: right; font-weight: 800; text-decoration: none; margin: 14px 0 0; }
+
+/* An event */
+.ev { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); margin: 0 0 10px; overflow: hidden; }
+.ev summary { list-style: none; display: grid; grid-template-columns: 62px 1fr 20px; gap: 12px; padding: 14px 12px 14px 14px; cursor: pointer; align-items: start; }
+.ev summary::-webkit-details-marker { display: none; }
+.ev .time { text-align: center; padding-top: 2px; }
+.ev .time b { display: block; font-size: 19px; line-height: 1.2; font-weight: 800; }
+.ev .time span { font-size: 11px; color: var(--sub); }
+.ev .time.none b { font-size: 13px; color: var(--sub); font-weight: 700; line-height: 1.5; white-space: pre-line; }
+.ev h3 { font-size: 16px; line-height: 1.4; font-weight: 800; overflow-wrap: anywhere; }
+.ev .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.ev .tags span { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--soft); border-radius: 6px; padding: 1px 7px; }
+.ev .tags .free { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.ev .place { color: var(--sub); font-size: 13px; margin-top: 3px; display: flex; gap: 4px; align-items: flex-start; overflow-wrap: anywhere; }
+.ev .place svg { flex: 0 0 14px; width: 14px; height: 14px; margin-top: 3px; }
+.ev .who { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; flex-wrap: wrap; }
+.ev .chev { width: 20px; height: 20px; color: var(--sub); margin-top: 2px; transition: transform .15s; }
+.ev[open] .chev { transform: rotate(180deg); }
+.ev .body { border-top: 1px solid var(--line); padding: 14px; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; margin: 0 0 12px; }
+.facts dt { color: var(--sub); white-space: nowrap; } .facts dd { margin: 0; overflow-wrap: anywhere; }
+.act { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 10px; }
+.act .head { display: flex; align-items: center; gap: 10px; }
+.act .name { font-weight: 800; font-size: 15px; line-height: 1.3; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.act .handle { color: var(--sub); font-size: 12px; }
+.act .turn { margin-left: auto; text-align: right; font-size: 12px; color: var(--sub); white-space: nowrap; }
+.act .turn b { display: block; font-size: 16px; color: var(--ink); }
+.act .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; color: var(--ink); margin-top: 10px; padding: 10px 12px; background: var(--bg); border-radius: 10px; max-height: 15em; overflow: auto; }
+.act .src { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700; }
+.links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.note { color: var(--sub); font-size: 12px; margin-top: 12px; }
+
+.av { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 800; line-height: 1; }
+.av.big { width: 44px; height: 44px; font-size: 19px; }
+.av.huge { width: 64px; height: 64px; font-size: 28px; }
+
+.empty { background: var(--card); border: 1px dashed var(--line); border-radius: 18px; padding: 26px 18px; text-align: center; color: var(--sub); font-size: 14px; }
+.empty b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+.empty .btn { margin-top: 14px; }
+.empty .alt { display: block; margin-top: 12px; font-size: 13px; }
+
+/* Idols */
+.idol { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 6px 10px 12px; margin-bottom: 8px; }
+.idol a.main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.idol .t { min-width: 0; }
+.idol .name { font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.idol .handle { color: var(--sub); font-size: 12px; }
+.idol .cnt { margin-left: auto; white-space: nowrap; font-size: 13px; color: var(--sub); text-align: right; }
+.idol .cnt b { color: var(--accent); font-size: 17px; }
+.star { width: 44px; height: 44px; border: 0; background: transparent; color: color-mix(in srgb, var(--sub) 38%, transparent); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+.star svg { width: 24px; height: 24px; }
+.star[aria-pressed="true"] { color: #F5B301; }
+.profile { display: flex; align-items: center; gap: 14px; padding: 22px 0 4px; }
+.profile h1 { font-size: 22px; line-height: 1.3; overflow-wrap: anywhere; }
+.profile .handle { color: var(--sub); font-size: 14px; }
+.back { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 700; text-decoration: none; }
+
+/* Register */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-top: 14px; box-shadow: var(--shadow); }
+.card h2 { font-size: 17px; font-weight: 800; }
+.card p { color: var(--sub); font-size: 14px; margin-top: 6px; }
+.card ol { margin: 10px 0 0; padding-left: 1.4em; font-size: 14px; }
+.card ol li { margin: 2px 0; }
+textarea { display: block; width: 100%; min-height: 84px; margin-top: 12px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--bg); padding: 12px 14px; outline: none; resize: vertical; }
+.card .btn { margin-top: 12px; width: 100%; }
+.hint { font-size: 13px; margin-top: 8px; min-height: 1.6em; color: var(--sub); }
+.hint.bad { color: var(--sun); }
+.state { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; margin: 12px 0 0; }
+.state dt { color: var(--sub); white-space: nowrap; } .state dd { margin: 0; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); margin-right: 6px; }
+.dot.on { background: var(--ok); }
+
+footer.wrap { color: var(--sub); font-size: 12px; margin-top: 36px; margin-bottom: 10px; line-height: 1.7; }
+
+/* The tabs at the foot */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: color-mix(in srgb, var(--card) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tabs .wrap { display: grid; grid-template-columns: repeat(5, 1fr); padding: 0 4px; }
+.tabs a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 0 8px; color: var(--sub); text-decoration: none; font-size: 11px; font-weight: 700; }
+.tabs a svg { width: 24px; height: 24px; }
+.tabs a.on { color: var(--accent); }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+@media (min-width: 560px) { .hero h1 { font-size: 30px; } .day { flex-basis: 72px; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#/" aria-label="ライブ予定帳 ホーム">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#6C4DF6"/><rect x="13" y="17" width="38" height="34" rx="7" fill="#fff"/><path d="M13 24a7 7 0 0 1 7-7h24a7 7 0 0 1 7 7v4H13z" fill="#FFD166"/><rect x="22" y="11" width="5" height="12" rx="2.5" fill="#fff" stroke="#6C4DF6" stroke-width="2"/><rect x="37" y="11" width="5" height="12" rx="2.5" fill="#fff" stroke="#6C4DF6" stroke-width="2"/><path d="M32 31.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#6C4DF6"/></svg>
+    <span>ライブ予定帳</span>
+  </a>
+  <span class="spacer"></span>
+  <a class="pill" href="#/add">＋ アイドルを登録</a>
+</div></header>
+<div id="demo" class="demo" hidden><div class="wrap"><b>サンプル表示中</b>：グループ名・会場・イベントはすべて架空です。<a href="./">実際の表示に戻る</a></div></div>
+<main class="wrap" id="main"><p class="lead" style="padding:40px 0">読み込み中…</p></main>
+<noscript><p class="wrap">このページの表示には JavaScript が必要です。</p></noscript>
+<footer class="wrap">
+  イベント情報は、登録した各アカウントのXの告知投稿から自動で読み取ったものです。読み取りには誤りがありえます。日時・会場・料金は、必ず各イベントの「Xで投稿を見る」から元の投稿でご確認ください。<br>
+  <span id="updated"></span> <a id="repo" href="https://github.com/Githitosh/event" rel="noopener">GitHub</a>
+</footer>
+<nav class="tabs" aria-label="メニュー"><div class="wrap">
+  <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>今日</a>
+  <a href="#/weekend" data-tab="weekend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>今週末</a>
+  <a href="#/search" data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>さがす</a>
+  <a href="#/idols" data-tab="idols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.900 1.900 6.500 5.500"/><path d="M16 5.300a3.500 3.500 0 0 1 0 6.400M18.500 14.900c1.700.8 2.700 2.400 3 5.100"/></svg>アイドル</a>
+  <a href="#/add" data-tab="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8 12h8"/></svg>登録</a>
+</div></nav>
+
+<script>
+'use strict';
+/* ライブ予定帳: the page.
+
+   It shows what the collector wrote (data/accounts.json, data/events.json, data/status.json) and asks
+   nothing else of anybody: no script, font or picture from another site, and X is never asked from here.
+   Registering an account opens an issue on this repository, already written; the collector takes it. */
+
+const DAY = 86400e3, JST = 9 * 3600e3, WD = '日月火水木金土';
+const onPages = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);
+const REPO = onPages ? onPages[1] + '/' + (location.pathname.split('/').filter(Boolean)[0] || 'event') : 'Githitosh/event';
+const DEMO = new URLSearchParams(location.search).has('demo');
+const main = document.getElementById('main');
+
+/* ---------- small things ---------- */
+function h(tag, props, ...kids) {
+  const el = tag === 'svg' || tag === 'path' ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.setAttribute('class', v);
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid);
+  return el;
+}
+const icon = (d, cls) => { const s = h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', class: cls }); s.append(h('path', { d })); return s; };
+const PIN = 'M12 21s-6.500-5.600-6.500-10.500a6.500 6.500 0 0 1 13 0C18.500 15.400 12 21 12 21zM12 12.500a2.200 2.200 0 1 0 0-4.400 2.200 2.200 0 0 0 0 4.400z';
+const CHEV = 'M6 9l6 6 6-6';
+const STAR = 'M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.800z';
+
+const todayIso = () => new Date(Date.now() + JST).toISOString().slice(0, 10);
+const ms = iso => Date.parse(iso + 'T00:00:00Z');
+const addDays = (iso, n) => new Date(ms(iso) + n * DAY).toISOString().slice(0, 10);
+const dow = iso => new Date(ms(iso)).getUTCDay();
+const md = iso => `${Number(iso.slice(5, 7))}月${Number(iso.slice(8))}日`;
+const long = iso => `${iso.slice(0, 4)}年${md(iso)}(${WD[dow(iso)]})`;
+const wdClass = iso => (dow(iso) === 6 ? 'sat' : dow(iso) === 0 ? 'sun' : '');
+const fold = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・\-_.,'’!?()「」『』【】[\]~〜:/|&+#@]+/g, '');
+const httpsOnly = u => (/^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '');
+const xPost = u => (/^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/status\/\d+$/.test(String(u || '')) ? u : '');
+
+/* A colour of its own for each account, from its name: no picture is fetched from X. */
+function avatar(handle, name, size) {
+  let n = 2166136261;
+  for (const c of String(handle).toLowerCase()) n = Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0;
+  n %= 360;
+  const first = [...String(name || handle || '?').replace(/^[\s@【「『(]+/, '')][0] || '?';
+  return h('span', { class: 'av' + (size ? ' ' + size : ''), style: `background:hsl(${n} 62% 46%)`, 'aria-hidden': 'true', text: first.toUpperCase() });
+}
+
+/* ---------- what the page knows ---------- */
+const S = { accounts: [], events: [], status: {}, names: new Map(), today: todayIso(), day: '', fav: new Set(), favOnly: false, failed: false };
+try { S.fav = new Set(JSON.parse(localStorage.getItem('event.fav') || '[]')); S.favOnly = localStorage.getItem('event.favOnly') === '1'; } catch (e) {}
+const saveFav = () => { try { localStorage.setItem('event.fav', JSON.stringify([...S.fav])); localStorage.setItem('event.favOnly', S.favOnly ? '1' : '0'); } catch (e) {} };
+const nameOf = hdl => (S.names.get(String(hdl).toLowerCase()) || {}).name || '@' + hdl;
+const isFav = hdl => S.fav.has(String(hdl).toLowerCase());
+const shown = e => !S.favOnly || !S.fav.size || e.acts.some(a => isFav(a.h));
+const upcoming = () => S.events.filter(e => e.date >= S.today && shown(e));
+const within = (list, days) => { const end = addDays(S.today, days); return list.filter(e => e.date < end); };
+
+/* The newest copy of a data file: the one beside the page, or the one in the repository itself (a commit
+   shows there a few minutes before the page is published again). */
+async function load(name) {
+  const ask = url => fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
+  const tries = [ask('data/' + name + '?t=' + Date.now())];
+  if (onPages) tries.push(ask(`https://raw.githubusercontent.com/${REPO}/main/data/${name}`));
+  const got = (await Promise.allSettled(tries)).filter(r => r.status === 'fulfilled' && r.value).map(r => r.value);
+  if (!got.length) throw new Error('unread');
+  return got.sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')))[0];
+}
+
+/* Made-up accounts and events, to see what the page looks like before anything is registered. */
+function sample() {
+  const t = S.today, sat = addDays(t, (6 - dow(t) + 7) % 7);
+  const acc = [['sample_hoshizora', 'ほしぞらパレット（サンプル）'], ['sample_mikan', 'みかんソーダ（サンプル）'], ['sample_yoake', '夜明けのコーラス（サンプル）'], ['sample_ame', 'あめのち虹（サンプル）'], ['sample_kumo', 'くもりガラス（サンプル）']];
+  const ev = (id, date, open, start, title, venue, pref, price, kind, acts, ticket) => ({ id, date, open, start, title, auto: false, venue, pref, price, kind, ticket: ticket ? 'https://example.com/ticket' : '', link: '',
+    acts: acts.map(([i, turn]) => ({ h: acc[i][0], turn, post: '', at: '', text: `【出演情報】\n${md(date)}(${WD[dow(date)]})\n『${title}』\n📍${venue}\nOPEN ${open} / START ${start}${turn ? `\n出番 ${turn}〜` : ''}\n（サンプルの投稿文です）` })) });
+  return {
+    accounts: acc.map(([hdl, name]) => ({ h: hdl, name, id: '0', added: t, read: '' })),
+    events: [
+      ev('s1', t, '11:30', '12:00', 'サンプルアイドルまつり 昼の部', '渋谷サンプルホール', '東京都', '前売 ¥2,500 / 当日 ¥3,000（+1D）', 'フェス', [[0, '13:10'], [1, '14:00'], [3, '15:20']], true),
+      ev('s2', t, '18:00', '18:30', 'ほしぞらパレット定期公演 vol.12', '新宿デモステージ', '東京都', '前売 ¥2,000', '定期公演', [[0, '']], true),
+      ev('s3', t, '18:30', '19:00', 'なにわサンプルナイト', '心斎橋サンプルクラブ', '大阪府', '前売 ¥3,000（+1D）', '対バン', [[2, '19:40'], [4, '20:30']]),
+      ev('s4', addDays(t, 1), '18:00', '18:30', '月曜から対バン', '池袋デモスタジオ', '東京都', '', '対バン', [[1, '19:10'], [4, '']]),
+      ev('s5', addDays(t, 3), '17:30', '18:00', 'みかんソーダ 生誕祭', '渋谷サンプルホール', '東京都', '前売 ¥3,500', '生誕祭', [[1, '']], true),
+      ev('s6', sat === t ? addDays(t, 7) : sat, '10:30', '11:00', '週末サンプルフェス', '名古屋デモホール', '愛知県', '前売 ¥3,000', 'フェス', [[0, '12:25'], [2, '13:40'], [3, '']], true),
+      ev('s7', addDays(sat === t ? addDays(t, 7) : sat, 1), '', '13:00', 'リリースイベント', '天神サンプル広場', '福岡県', '入場無料', 'リリースイベント', [[3, '']]),
+      ev('s8', addDays(t, 12), '17:00', '18:00', '夜明けのコーラス ワンマンライブ「はじまりの日」', '横浜サンプルシアター', '神奈川県', '前売 ¥4,000 / 当日 ¥4,500', 'ワンマンライブ', [[2, '']], true),
+      ev('s9', addDays(t, 20), '18:00', '18:30', 'ふゆのサンプル対バン', '札幌デモホール', '北海道', '', '対バン', [[4, ''], [0, '']]),
+    ],
+    status: { updated: new Date().toISOString(), auto: true, why: '', month: t.slice(0, 7), posts: 128, users: 5, cap: 1500 },
+  };
+}
+
+async function start() {
+  if (DEMO) {
+    Object.assign(S, sample());
+    document.getElementById('demo').hidden = false;
+  } else {
+    try {
+      const [a, e, st] = await Promise.all([load('accounts.json'), load('events.json'), load('status.json').catch(() => ({}))]);
+      S.accounts = Array.isArray(a.accounts) ? a.accounts : [];
+      S.events = (Array.isArray(e.events) ? e.events : []).filter(x => x && /^\d{4}-\d\d-\d\d$/.test(x.date) && Array.isArray(x.acts));
+      S.status = st || {};
+    } catch (err) { S.failed = true; }
+  }
+  for (const a of S.accounts) S.names.set(String(a.h).toLowerCase(), a);
+  S.day = S.today;
+  document.getElementById('repo').href = 'https://github.com/' + REPO;
+  const up = S.status.updated ? new Date(Date.parse(S.status.updated) + JST) : null;
+  document.getElementById('updated').textContent = up ? `最終更新 ${up.getUTCMonth() + 1}/${up.getUTCDate()} ${String(up.getUTCHours()).padStart(2, '0')}:${String(up.getUTCMinutes()).padStart(2, '0')}・` : '';
+  route();
+}
+
+/* ---------- pieces ---------- */
+function eventCard(e, opened) {
+  const time = e.start || e.open;
+  const names = e.acts.map(a => nameOf(a.h));
+  const tags = [e.kind && e.kind !== 'ライブ' && e.kind !== 'イベント' && !e.title.includes(e.kind) ? h('span', { text: e.kind }) : null, e.price === '入場無料' ? h('span', { class: 'free', text: '入場無料' }) : null].filter(Boolean);
+  const facts = [
+    ['日付', long(e.date)],
+    e.open || e.start ? ['時間', [e.open && '開場 ' + e.open, e.start && '開演 ' + e.start].filter(Boolean).join(' ／ ')] : null,
+    e.venue ? ['会場', e.venue + (e.pref ? `（${e.pref}）` : '')] : null,
+    e.price ? ['料金', e.price] : null,
+  ].filter(Boolean);
+  const ticket = httpsOnly(e.ticket), link = httpsOnly(e.link);
+  return h('details', { class: 'ev', open: opened || null },
+    h('summary', null,
+      h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time || '時間\n未定' }), time ? h('span', { text: e.start ? '開演' : '開場' }) : null),
+      h('div', null,
+        tags.length ? h('div', { class: 'tags' }, tags) : null,
+        h('h3', { text: e.title }),
+        e.venue ? h('p', { class: 'place' }, icon(PIN), h('span', { text: e.venue + (e.pref ? '・' + e.pref : '') })) : null,
+        h('p', { class: 'who' }, e.acts.slice(0, 4).map(a => avatar(a.h, nameOf(a.h))), h('span', { text: names.slice(0, 2).join('、') + (names.length > 2 ? ` ほか${names.length - 2}組` : '') }))),
+      icon(CHEV, 'chev')),
+    h('div', { class: 'body' },
+      h('dl', { class: 'facts' }, facts.map(([k, v]) => [h('dt', { text: k }), h('dd', { class: 'num', text: v })])),
+      e.acts.map(a => {
+        const post = xPost(a.post);
+        return h('div', { class: 'act' },
+          h('div', { class: 'head' },
+            avatar(a.h, nameOf(a.h), 'big'),
+            h('div', null, h('a', { class: 'name', href: '#/idol/' + encodeURIComponent(a.h), text: nameOf(a.h) }), h('div', { class: 'handle', text: '@' + a.h })),
+            a.turn ? h('div', { class: 'turn num' }, '出番', h('b', { text: a.turn + '〜' })) : null),
+          a.text ? h('div', { class: 'text', text: a.text }) : null,
+          post ? h('a', { class: 'src', href: post, target: '_blank', rel: 'noopener', text: 'Xで投稿を見る ↗' }) : null);
+      }),
+      ticket || link ? h('div', { class: 'links' },
+        ticket ? h('a', { class: 'btn small', href: ticket, target: '_blank', rel: 'noopener', text: 'チケット ↗' }) : null,
+        link ? h('a', { class: 'btn small ghost', href: link, target: '_blank', rel: 'noopener', text: '詳細 ↗' }) : null) : null,
+      h('p', { class: 'note', text: '投稿から自動で読み取った情報です。お出かけ前に元の投稿をご確認ください。' })));
+}
+function byDay(list) {
+  const out = [];
+  let last = '';
+  for (const e of list) {
+    if (e.date !== last) {
+      last = e.date;
+      out.push(h('h3', { class: 'dayhead ' + wdClass(e.date) }, h('span', null, md(e.date), h('span', { class: 'w', text: `(${WD[dow(e.date)]})` })), e.date === S.today ? h('span', { class: 'tag', text: '今日' }) : e.date === addDays(S.today, 1) ? h('span', { class: 'tag', text: '明日' }) : null));
+    }
+    out.push(eventCard(e));
+  }
+  return out;
+}
+const empty = (title, text, ...more) => h('div', { class: 'empty' }, h('b', { text: title }), text, more);
+/* What to say when there is nothing to show at all. */
+function nothingYet() {
+  if (S.failed) return empty('データを読み込めませんでした', '時間をおいて、もう一度開いてください。');
+  if (!S.accounts.length) return empty('まだアイドルが登録されていません', 'アイドルのXアカウントを登録すると、そのアイドルのイベント情報がここに表示されます。',
+    h('a', { class: 'btn', href: '#/add', text: 'アイドルを登録する' }), h('a', { class: 'alt', href: '?demo=1', text: 'サンプル表示を見る（架空のデータ）' }));
+  if (!S.events.some(e => e.date >= S.today)) return empty('まだイベント情報がありません',
+    S.status.auto ? '登録したアカウントの告知投稿を読み取ると、ここに表示されます。' : '告知投稿のURLを送ると、その投稿からイベント情報を読み取ります。',
+    h('a', { class: 'btn', href: '#/add', text: S.status.auto ? 'アイドルを追加する' : '投稿のURLを送る' }));
+  return null;
+}
+const favChip = () => (S.fav.size ? h('button', { class: 'chip' + (S.favOnly ? ' on' : ''), type: 'button', 'aria-pressed': String(S.favOnly), onclick: () => { S.favOnly = !S.favOnly; saveFav(); route(true); } }, '★ お気に入りだけ') : null);
+function star(hdl) {
+  const b = h('button', { class: 'star', type: 'button', 'aria-pressed': String(isFav(hdl)), 'aria-label': 'お気に入り', onclick: () => {
+    const k = String(hdl).toLowerCase();
+    if (S.fav.has(k)) S.fav.delete(k); else S.fav.add(k);
+    saveFav();
+    b.setAttribute('aria-pressed', String(S.fav.has(k)));
+  } });
+  const s = icon(STAR); s.setAttribute('fill', 'currentColor'); b.append(s);
+  return b;
+}
+
+/* ---------- the views ---------- */
+function home() {
+  const all = upcoming();
+  const month = within(all, 30);
+  const today = all.filter(e => e.date === S.today);
+  const venues = new Set(month.filter(e => e.venue).map(e => fold(e.venue)));
+  const top = new Map();
+  for (const e of month) for (const a of e.acts) top.set(a.h, (top.get(a.h) || 0) + 1);
+  const idols = [...top].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const areas = new Map();
+  for (const e of month) if (e.pref) areas.set(e.pref, (areas.get(e.pref) || 0) + 1);
+  const days = h('div', { class: 'days', role: 'tablist', 'aria-label': '日付' });
+  const list = h('div');
+  const head = h('div', { class: 'sec' });
+  const showDay = () => {
+    const on = all.filter(e => e.date === S.day);
+    head.replaceChildren(h('h2', { text: S.day === S.today ? '今日のイベント' : `${md(S.day)}(${WD[dow(S.day)]})のイベント` }), h('span', { class: 'n num', text: on.length + '件' }));
+    list.replaceChildren(...(on.length ? on.map(e => eventCard(e)) : [nothingYet() || empty('この日のイベントはまだありません', '別の日を選ぶか、「さがす」から今後の予定を見られます。')]));
+    for (const b of days.children) { const sel = b.dataset.day === S.day; b.classList.toggle('on', sel); b.setAttribute('aria-selected', String(sel)); }
+  };
+  for (let i = 0; i < 30; i++) {
+    const d = addDays(S.today, i), n = all.filter(e => e.date === d).length;
+    days.append(h('button', { class: 'day num ' + wdClass(d), type: 'button', role: 'tab', 'data-day': d, onclick: () => { S.day = d; showDay(); } },
+      h('span', { class: 'mo', text: i === 0 || d.endsWith('-01') ? Number(d.slice(5, 7)) + '月' : '' }),
+      h('span', { class: 'wd', text: WD[dow(d)] }), h('span', { class: 'd', text: String(Number(d.slice(8))) }), h('span', { class: 'c' + (n ? ' has' : ''), text: n ? n + '件' : '–' })));
+  }
+  const q = h('input', { type: 'search', name: 'q', placeholder: 'アイドル・イベント・会場', 'aria-label': 'さがす', autocomplete: 'off', enterkeyhint: 'search' });
+  showDay();
+  return [
+    h('section', { class: 'hero' },
+      h('p', { class: 'date num', text: long(S.today) }),
+      h('h1', null, '今日のアイドルイベント', h('span', { class: 'count num' }, String(today.length), h('small', { text: '件' }))),
+      h('p', { class: 'lead', text: '登録したアイドルのXの告知投稿から、ライブ・イベントの日付、会場、時間をまとめた予定表です。' }),
+      h('dl', { class: 'stats num' },
+        h('div', null, h('dt', { text: '登録アイドル' }), h('dd', { text: S.accounts.length.toLocaleString() })),
+        h('div', null, h('dt', { text: '今後30日の公演' }), h('dd', { text: month.length.toLocaleString() })),
+        h('div', null, h('dt', { text: '会場' }), h('dd', { text: venues.size.toLocaleString() }))),
+      h('form', { class: 'search', role: 'search', onsubmit: ev => { ev.preventDefault(); location.hash = '#/search?q=' + encodeURIComponent(q.value.trim()); } }, q, h('button', { class: 'btn', type: 'submit', text: '検索' })),
+      idols.length || S.fav.size ? h('div', { class: 'chips' }, h('span', { class: 'label', text: '登録アイドル' }), favChip(),
+        idols.map(([hdl, n]) => h('a', { class: 'chip', href: '#/idol/' + encodeURIComponent(hdl) }, nameOf(hdl), h('span', { class: 'n num', text: String(n) })))) : null),
+    days, head, list,
+    all.length ? h('a', { class: 'more', href: '#/search', text: `今後のイベント一覧（${all.length}件）›` }) : null,
+    areas.size ? [h('div', { class: 'sec' }, h('h2', { text: 'エリアでさがす' }), h('span', { class: 'n', text: '数字は今後30日の公演数' })),
+      h('div', { class: 'chips' }, [...areas].sort((a, b) => b[1] - a[1]).map(([p, n]) => h('a', { class: 'chip', href: '#/search?area=' + encodeURIComponent(p) }, p, h('span', { class: 'n num', text: String(n) }))))] : null,
+  ];
+}
+
+function weekend() {
+  const d = dow(S.today);
+  const days = d === 0 ? [S.today] : d === 6 ? [S.today, addDays(S.today, 1)] : [addDays(S.today, 6 - d), addDays(S.today, 7 - d)];
+  const list = upcoming().filter(e => days.includes(e.date));
+  return [
+    h('section', { class: 'hero' },
+      h('p', { class: 'date num', text: days.map(x => `${md(x)}(${WD[dow(x)]})`).join('・') }),
+      h('h1', null, '今週末のアイドルイベント', h('span', { class: 'count num' }, String(list.length), h('small', { text: '件' }))),
+      S.fav.size ? h('div', { class: 'chips' }, favChip()) : null),
+    list.length ? byDay(list) : h('div', { style: 'margin-top:18px' }, nothingYet() || empty('今週末のイベントはまだありません', '「さがす」から今後の予定を見られます。')),
+  ];
+}
+
+function search(params) {
+  const state = { q: params.get('q') || '', area: params.get('area') || '' };
+  const all = upcoming();
+  const areas = new Map();
+  for (const e of all) if (e.pref) areas.set(e.pref, (areas.get(e.pref) || 0) + 1);
+  const hay = e => fold([e.title, e.venue, e.pref, e.kind, e.price, ...e.acts.flatMap(a => [a.h, nameOf(a.h), a.text])].join(' '));
+  const index = all.map(e => [e, hay(e)]);
+  const out = h('div'), count = h('span', { class: 'n num' }), chips = h('div', { class: 'chips' });
+  const show = () => {
+    const words = state.q.split(/[\s　]+/).map(fold).filter(Boolean);
+    const list = index.filter(([e, t]) => (!state.area || e.pref === state.area) && words.every(w => t.includes(w))).map(([e]) => e);
+    count.textContent = list.length + '件';
+    out.replaceChildren(...(list.length ? byDay(list) : [nothingYet() || empty('見つかりませんでした', '言葉を短くするか、エリアを「全国」にしてみてください。')]));
+    chips.replaceChildren(favChip() || '', h('button', { class: 'chip' + (state.area ? '' : ' on'), type: 'button', onclick: () => { state.area = ''; show(); } }, '全国'),
+      ...[...areas].sort((a, b) => b[1] - a[1]).map(([p, n]) => h('button', { class: 'chip' + (state.area === p ? ' on' : ''), type: 'button', onclick: () => { state.area = state.area === p ? '' : p; show(); } }, p, h('span', { class: 'n num', text: String(n) }))));
+    history.replaceState(null, '', '#/search' + (state.q || state.area ? '?' + new URLSearchParams(Object.entries(state).filter(([, v]) => v)) : ''));
+  };
+  const q = h('input', { type: 'search', name: 'q', value: state.q, placeholder: 'アイドル・イベント・会場', 'aria-label': 'さがす', autocomplete: 'off', enterkeyhint: 'search', oninput: () => { state.q = q.value; show(); } });
+  show();
+  return [
+    h('section', { class: 'hero' }, h('h1', { text: 'イベントをさがす' }),
+      h('form', { class: 'search', role: 'search', onsubmit: ev => { ev.preventDefault(); q.blur(); } }, q, h('button', { class: 'btn', type: 'submit', text: '検索' })), chips),
+    h('div', { class: 'sec' }, h('h2', { text: '今後のイベント' }), count), out,
+  ];
+}
+
+function idols() {
+  const count = new Map();
+  for (const e of S.events) if (e.date >= S.today) for (const a of e.acts) count.set(a.h.toLowerCase(), (count.get(a.h.toLowerCase()) || 0) + 1);
+  const list = [...S.accounts].sort((a, b) => (isFav(b.h) - isFav(a.h)) || (count.get(b.h.toLowerCase()) || 0) - (count.get(a.h.toLowerCase()) || 0) || String(a.name || a.h).localeCompare(String(b.name || b.h), 'ja'));
+  return [
+    h('section', { class: 'hero' }, h('h1', null, '登録アイドル', h('span', { class: 'count num' }, String(list.length), h('small', { text: '組' }))),
+      h('p', { class: 'lead', text: '★を付けると、お気に入りのイベントだけを表示できます（この端末に保存されます）。' })),
+    h('div', { style: 'margin-top:16px' }, list.length ? list.map(a => h('div', { class: 'idol' },
+      h('a', { class: 'main', href: '#/idol/' + encodeURIComponent(a.h) }, avatar(a.h, a.name, 'big'),
+        h('div', { class: 't' }, h('div', { class: 'name', text: a.name || '@' + a.h }), h('div', { class: 'handle', text: '@' + a.h + (a.gone ? '・アカウントが見つかりません' : a.locked ? '・非公開アカウント' : '') })),
+        h('div', { class: 'cnt num' }, h('b', { text: String(count.get(a.h.toLowerCase()) || 0) }), ' 件')),
+      star(a.h))) : nothingYet()),
+    list.length ? h('a', { class: 'btn ghost', style: 'width:100%;margin-top:8px', href: '#/add', text: '＋ アイドルを登録する' }) : null,
+  ];
+}
+
+function idol(hdl) {
+  const a = S.names.get(hdl.toLowerCase());
+  if (!a) return [h('a', { class: 'back', href: '#/idols', text: '‹ 登録アイドル' }), h('div', { style: 'margin-top:16px' }, empty('このアカウントは登録されていません', '@' + hdl, h('a', { class: 'btn', href: '#/add', text: '登録する' })))];
+  const list = S.events.filter(e => e.date >= S.today && e.acts.some(x => x.h.toLowerCase() === a.h.toLowerCase()));
+  return [
+    h('a', { class: 'back', href: '#/idols', text: '‹ 登録アイドル' }),
+    h('section', { class: 'profile' }, avatar(a.h, a.name, 'huge'),
+      h('div', { style: 'min-width:0;flex:1' }, h('h1', { text: a.name || '@' + a.h }), h('a', { class: 'handle', href: 'https://x.com/' + encodeURIComponent(a.h), target: '_blank', rel: 'noopener', text: '@' + a.h + ' ↗' })),
+      star(a.h)),
+    h('div', { class: 'sec' }, h('h2', { text: '今後のイベント' }), h('span', { class: 'n num', text: list.length + '件' })),
+    list.length ? byDay(list) : empty('今後のイベントはまだありません', S.status.auto ? '告知の投稿があると、ここに表示されます。' : '告知投稿のURLを送ると、その投稿からイベント情報を読み取ります。', h('a', { class: 'btn', href: '#/add', text: S.status.auto ? '登録画面へ' : '投稿のURLを送る' })),
+  ];
+}
+
+/* The accounts and the post links written in a field, as the collector reads them. */
+function readField(text) {
+  const posts = [], handles = [];
+  const LINK = /https?:\/\/(?:mobile\.|www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/status(?:es)?\/(\d{1,20})/gi;
+  for (const m of text.matchAll(LINK)) if (!posts.includes(`https://x.com/${m[1]}/status/${m[2]}`)) posts.push(`https://x.com/${m[1]}/status/${m[2]}`);
+  const rest = text.replace(LINK, ' ');
+  const add = x => { if (/^[A-Za-z0-9_]{1,15}$/.test(x) && !/^(?:home|explore|search|i|intent|share|hashtag|settings|notifications|messages|compose|login|signup|status)$/i.test(x) && !handles.some(y => y.toLowerCase() === x.toLowerCase())) handles.push(x); };
+  for (const m of rest.matchAll(/https?:\/\/(?:mobile\.|www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})(?![A-Za-z0-9_]|\/status)/gi)) add(m[1]);
+  const plain = rest.replace(/https?:\/\/\S+/g, ' ');
+  for (const m of plain.matchAll(/(?:^|[^A-Za-z0-9_@.])@([A-Za-z0-9_]{1,15})(?![A-Za-z0-9_@.])/g)) add(m[1]);
+  for (const part of plain.split(/[\s,、]+/)) if (part.length >= 3 && /^[A-Za-z0-9_]{1,15}$/.test(part)) add(part);
+  return { handles, posts };
+}
+const issue = (title, body) => `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+/* A field, what was understood of it, and a button that opens the request on GitHub, already written. */
+function requestForm({ title, placeholder, button, want, rows }) {
+  const hint = h('p', { class: 'hint', 'aria-live': 'polite' });
+  const go = h('a', { class: 'btn', target: '_blank', rel: 'noopener', 'aria-disabled': 'true', text: button });
+  const field = h('textarea', { rows: rows || 3, placeholder, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': placeholder, oninput: () => {
+    const r = readField(field.value);
+    const lines = [...(want !== 'posts' ? r.handles.map(x => '@' + x) : []), ...(want !== 'handles' ? r.posts : [])];
+    hint.className = 'hint' + (field.value.trim() && !lines.length ? ' bad' : '');
+    hint.textContent = lines.length ? `送る内容：${lines.join('　')}` : field.value.trim() ? (want === 'posts' ? '投稿のURL（https://x.com/…/status/…）を入れてください。' : '@name か https://x.com/name の形で入れてください。') : '';
+    if (lines.length) { go.href = issue(title, lines.join('\n')); go.setAttribute('aria-disabled', 'false'); }
+    else { go.removeAttribute('href'); go.setAttribute('aria-disabled', 'true'); }
+  } });
+  return [field, hint, go];
+}
+function add() {
+  const st = S.status;
+  const WHY = { token: 'オフ（X公式APIのトークンが未設定です）', off: 'オフ（設定で止めています）', cap: '今月の読み取り上限に達したため、来月まで休みます', busy: 'オン（混み合っていたため、次回に続きを読みます）', refused: 'X公式APIに断られました（トークン・利用残高の確認が必要です）', error: 'オン（前回は読み取りに失敗しました。次回もう一度試します）' };
+  const on = !!st.auto && (!st.why || st.why === 'busy' || st.why === 'error');
+  return [
+    h('section', { class: 'hero' }, h('h1', { text: 'アイドルを登録' }), h('p', { class: 'lead', text: 'アイドルのXアカウントを登録すると、そのアイドルの告知投稿からイベント情報を読み取って表示します。' })),
+    h('div', { class: 'card' }, h('h2', { text: 'Xアカウントを登録する' }),
+      h('ol', null, h('li', { text: '下の欄にXアカウントを入れます（複数は改行で区切ります）。' }), h('li', { text: '「登録する」を押すとGitHubが開きます。内容はもう書いてあるので、そのまま緑のボタン（Create / Submit new issue）を押します。' }), h('li', { text: '数分後に登録され、イベント情報が表示されます。' })),
+      requestForm({ title: 'account', placeholder: '@name または https://x.com/name', button: '登録する（GitHubが開きます）' })),
+    h('div', { class: 'card' }, h('h2', { text: '告知投稿のURLから登録する（無料）' }),
+      h('p', { text: 'イベントを告知しているXの投稿のURLを送ると、その投稿だけを読み取ってイベントを追加します。投稿したアカウントも一緒に登録されます。' }),
+      requestForm({ title: 'post', placeholder: 'https://x.com/name/status/…', button: '投稿を送る（GitHubが開きます）', want: 'posts' })),
+    h('div', { class: 'card' }, h('h2', { text: '登録をやめる' }), h('p', { text: '一覧から外すと、そのアイドルのイベント情報も表示されなくなります。' }),
+      requestForm({ title: 'remove', placeholder: '@name', button: '登録をやめる（GitHubが開きます）', want: 'handles', rows: 2 })),
+    h('div', { class: 'card' }, h('h2', { text: '収集の状態' }),
+      h('dl', { class: 'state num' },
+        h('dt', { text: '自動収集' }), h('dd', null, h('span', { class: 'dot' + (on ? ' on' : '') }), on && !st.why ? 'オン（X公式API）' : WHY[st.why] || 'オフ'),
+        h('dt', { text: '登録アイドル' }), h('dd', { text: S.accounts.length + ' 組' }),
+        st.cap ? [h('dt', { text: '今月の読み取り' }), h('dd', { text: `投稿 ${st.posts || 0} 件 ／ 上限 ${st.cap} 件` })] : null,
+        st.updated ? [h('dt', { text: '最終更新' }), h('dd', { text: document.getElementById('updated').textContent.replace(/^最終更新 |・$/g, '') })] : null),
+      h('p', { text: 'Xの読み取りには公式APIだけを使います。登録を受け付けるのはこのサイトの持ち主だけです（ほかの方の申請は、持ち主の確認後に反映されます）。' })),
+  ];
+}
+
+/* ---------- which view ---------- */
+let lastPath = null;
+function route(keep) {
+  const [pathname, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
+  const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  const params = new URLSearchParams(query);
+  const view = parts[0] || 'home';
+  const kids = view === 'weekend' ? weekend() : view === 'search' ? search(params) : view === 'idols' ? idols() : view === 'idol' && parts[1] ? idol(parts[1]) : view === 'add' ? add() : home();
+  main.replaceChildren(...kids.flat(3).filter(Boolean));
+  const tab = view === 'idol' ? 'idols' : ['weekend', 'search', 'idols', 'add'].includes(view) ? view : 'home';
+  for (const a of document.querySelectorAll('.tabs a')) { const on = a.dataset.tab === tab; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  if (!keep && lastPath !== pathname) window.scrollTo(0, 0);
+  lastPath = pathname;
+}
+window.addEventListener('hashchange', () => route());
+start();
+</script>
+</body>
+</html>

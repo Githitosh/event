@@ -1,0 +1,73 @@
+# Collect: registers the X accounts the owner asks for and reads their announcements into data/.
+#
+# X is read through its official APIs only:
+#   - api.x.com/2 with the secret X_BEARER_TOKEN (X bills the posts it returns; config.json "x.monthlyPosts"
+#     is the month's limit). Without the secret nothing is read by itself and nothing is billed.
+#   - publish.x.com/oembed (free, no key) for posts the owner sends by their links.
+#
+# It runs four times a day, when the owner opens an issue titled "account", "remove" or "post" (somebody
+# else's issue waits for the label "ok"), and by hand (Actions → Collect → Run workflow).
+name: Collect
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  issues:
+    types: [opened, labeled]
+  workflow_dispatch:
+    inputs:
+      add:
+        description: '登録するXアカウント（@name を空白で区切る）'
+        type: string
+        required: false
+      posts:
+        description: '読み取る告知投稿のURL（空白で区切る・無料）'
+        type: string
+        required: false
+      remove:
+        description: '登録をやめるXアカウント（@name）'
+        type: string
+        required: false
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: collect
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: >-
+      github.event_name != 'issues' ||
+      (github.event.action == 'opened' && github.event.issue.user.login == github.repository_owner) ||
+      (github.event.action == 'labeled' && github.event.label.name == 'ok')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect
+        env:
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          ADD: ${{ inputs.add }}
+          POSTS: ${{ inputs.posts }}
+          REMOVE: ${{ inputs.remove }}
+        run: node collect.mjs --answers "$RUNNER_TEMP/answers.json"
+      - name: Save the data
+        run: |
+          git config user.name "event collector"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -q -m "Collect: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do
+            if git push -q; then exit 0; fi
+            git pull -q --rebase
+          done
+          echo "The data could not be pushed."; exit 1
+      # The issues are answered and closed only after the data is saved.
+      - name: Answer the requests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node collect.mjs --close "$RUNNER_TEMP/answers.json"

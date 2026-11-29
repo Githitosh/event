@@ -1,0 +1,12 @@
+name: アイドルを登録
+description: アイドルのXアカウントを登録します。そのアイドルのイベント情報がサイトに表示されます。
+title: "account"
+body:
+  - type: textarea
+    id: accounts
+    attributes:
+      label: Xアカウント
+      description: "@name または https://x.com/name を1行に1つずつ。イベント告知の投稿のURL（https://x.com/name/status/…）も書けます。"
+      placeholder: "@name"
+    validations:
+      required: true
