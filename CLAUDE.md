@@ -6,8 +6,11 @@ The owner decided (2026-11-29) that an account somebody named is read through Fx
 vxTwitter when FxTwitter does not answer: for a named account they answer what X itself shows.
 `lib/readers.mjs` is the only place that asks them.
 
-- Only these two hosts: `api.fxtwitter.com` and `api.vxtwitter.com`. Adding another reader, or another
-  outside service of any kind, is the owner's decision, not a coding agent's: ask first.
+- Only these two hosts read posts: `api.fxtwitter.com` and `api.vxtwitter.com`. Adding another reader,
+  or another outside service of any kind, is the owner's decision, not a coding agent's: ask first.
+- The owner also decided (2026-11-29) that the pictures attached to the posts are loaded, from X's own
+  picture host `pbs.twimg.com`, by the visitor's browser: many announcements have their day and place
+  only in the picture. Only pictures of posts (`https://pbs.twimg.com/media/…`), never profile pictures.
 - Only accounts somebody named are read. Nothing is searched; there are no search suggestions.
 - Gently: two reads at a time, half a second apart; a reader that says "too many" rests ten minutes; an
   account read within half an hour is not read again by itself. Do not make it faster.
@@ -15,9 +18,15 @@ vxTwitter when FxTwitter does not answer: for a named account they answer what X
 
 ## The page asks nobody else
 
-`index.html` loads no script, font, picture or data from another site. Its Content-Security-Policy
-allows connections to the two readers only: when a host is added, it is added there too, on purpose.
-Accounts' pictures are drawn from their names, not fetched from X. The favourites (a hundred at most)
+`index.html` loads no script, font or data from another site, and no picture but the posts' own. Its
+Content-Security-Policy allows the two readers and the picture host only: when a host is added, it is
+added there too, on purpose. Accounts' pictures are drawn from their names, not fetched from X.
+
+The letters in a picture are read on the visitor's device by the engine kept in this repository
+(`vendor/tesseract`: tesseract.js, its WebAssembly core and the Japanese data). A picture is never sent
+to an outside service to be read. Pictures are read sparingly (`lib/merge.mjs` picturePosts: only posts
+that talk about an event and name no day in words; each once) and what is read off a picture is kept
+only with a time or a place beside the day, marked as read from a picture. The favourites (a hundred at most)
 live in the visitor's browser (localStorage) and nowhere else; there is no server.
 
 ## Events are read here

@@ -1,0 +1,94 @@
+/* The words here are what the engine (vendor/tesseract, Japanese) really gave for pictures made for the
+   test in the way flyers, month schedules and timetables are made: letters apart, a slash read as 7.
+   The groups and events are not real. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { tidyOcr, eventsInPicture } from '../lib/ocr.mjs';
+import { picturePosts, addEvent, mergeAll, announcements } from '../lib/merge.mjs';
+import { readAccount, picture, wake } from '../lib/readers.mjs';
+import { hinted, nameIn } from '../lib/extract.mjs';
+
+const AT = '2026-11-29T03:00:00.000Z';
+const NOW = Date.parse(AT);
+const SCHEDULE = '12 月 スケ ジュ ー ル\n12/1( 火 ) 渋谷 CYCLONE 対 バ ン\n12/5( 土 ) 新宿 ReNY 主催 ライ ブ\n12/12( 土 ) 心斎橋 VARON 大 阪 遠征\n12/13( 日 ) 名 古屋 今池 GROW 対 バ パン\n12/20( 日 ) Spotify O-WEST ワシ キジ ライプ\n12727( 日 ) 渋谷 Milkyway 生誕 祭\n12731( 木 ) 豊洲 PIT カウ シド タウ ジン\n\nご 予約 は DM ま た は リプ で 受付 中 !\n';
+const TIMETABLE = 'TIME TABLE\n\n11/30( 月 ) 池袋 EDGE _ OPEN 18:00 / START 18:30\n| 18:3018:55 くも り ガ ラス\n\n| 19:00 へ 19:25 みか ん ソー ダ\n\n| 19:3019:55 ほし ぞ ら パレ ッ ト\n\n終演 後 特典 会 21:10…22:00\n';
+const FLYER = 'ON 中 境 MIMMWN 間 陣 VIE 2.0 27\n画 庫 誠 誠 誠 放\n\nコー フス\n\n2027.1.23 sAr\n\nZepp Shinjuku (TOKYO)\n\n開場 17:00 ノ 開演 18:00\n\n全席 指定 6,800 円 (税込 )\n';
+const post = (text, more = {}) => ({ id: '77', h: 'sample_idol', name: 'さんぷる', at: AT, text, urls: [], sensitive: false, pics: [{ url: 'https://pbs.twimg.com/media/AAAAAAAA?format=jpg&name=small', alt: '' }], ...more });
+
+test('the words of a picture are made whole again', () => {
+  const t = tidyOcr(SCHEDULE, AT);
+  assert.match(t, /^12\/1\(火\) 渋谷 CYCLONE 対バン$/m);
+  /* the slash read as 7: the weekday in brackets says which day it is */
+  assert.match(t, /^12\/27\(日\) 渋谷 Milkyway 生誕祭$/m);
+  assert.match(t, /^12\/31\(木\) 豊洲 PIT /m);
+  assert.match(tidyOcr('会 場 : 新宿 BLAZE\n前 売 \\3,000 / 当日 \\3,500', AT), /^会場:新宿 BLAZE\n前売 ¥3,000 \/ 当日 ¥3,500$/);
+  /* a number that is no day of that weekday is left as it was read */
+  assert.match(tidyOcr('12799(日) なにか', AT), /12799\(日\)/);
+  assert.match(tidyOcr('1212(土) 心斎橋 VARON', AT), /^12\/12\(土\) 心斎橋 VARON$/);
+});
+
+test('a month\'s schedule in a picture: one event for each day, named by its kind', () => {
+  const list = eventsInPicture(SCHEDULE, post('12月のスケジュールです！'), 'sample_idol', NOW);
+  assert.deepEqual(list.map(x => [x.found.date, x.found.title, x.found.venue, x.found.pref]), [
+    ['2026-12-01', '対バン', '渋谷 CYCLONE', '東京都'], ['2026-12-05', '主催ライブ', '新宿 ReNY', '東京都'], ['2026-12-12', '画像の告知', '心斎橋 VARON', '大阪府'],
+    ['2026-12-13', '画像の告知', '名古屋 今池 GROW', '愛知県'], ['2026-12-20', '画像の告知', 'Spotify O-WEST', '東京都'], ['2026-12-27', '生誕祭', '渋谷 Milkyway', '東京都'], ['2026-12-31', '画像の告知', '豊洲 PIT', '東京都'],
+  ]);
+  assert.ok(list.every(x => x.found.image && x.found.auto && x.src.pics.length === 1 && x.src.post === 'https://x.com/sample_idol/status/77'));
+});
+
+test('a timetable and a flyer in a picture; the post\'s own name for the event is kept', () => {
+  const [t] = eventsInPicture(TIMETABLE, post('明日のタイテ出ました！'), 'sample_idol', NOW);
+  assert.deepEqual([t.found.date, t.found.open, t.found.start, t.found.venue, t.found.title], ['2026-11-30', '18:00', '18:30', '池袋 EDGE', '画像の告知']);
+  const [f] = eventsInPicture(FLYER, post('【解禁】\nワンマンライブ『夜明けのコーラス』開催決定！\n詳細は画像をご覧ください'), 'sample_idol', NOW);
+  assert.deepEqual([f.found.date, f.found.open, f.found.start, f.found.venue, f.found.pref, f.found.title, f.found.auto], ['2027-01-23', '17:00', '18:00', 'Zepp Shinjuku (TOKYO)', '東京都', '夜明けのコーラス', false]);
+  /* letters that say no day with a time or a place give nothing */
+  assert.deepEqual(eventsInPicture('ほし ぞ ら\n= ゃ\n12720dB\nあめ の ち 虹 7 くも り', post('告知です'), 'sample_idol', NOW), []);
+  assert.deepEqual(eventsInPicture('12/5(土)\nかわいい', post('告知です'), 'sample_idol', NOW), []);
+});
+
+test('which posts\' pictures are worth reading', () => {
+  const posts = [
+    post('12月のスケジュールです！', { id: '1', at: '2026-11-28T10:00:00.000Z' }),
+    post('おはよう☀️', { id: '2' }),
+    post('【出演情報】\n12/5(土)\n『サンプルフェス』\n📍新宿BLAZE\nOPEN 10:30', { id: '3' }),
+    post('今日のライブありがとうございました！', { id: '4' }),
+    post('詳細は画像で！ライブ告知です', { id: '5', pics: [] }),
+    post('次のライブはこちら！', { id: '6', at: '2026-10-01T10:00:00.000Z' }),
+    post('ライブのお知らせ（説明つき）', { id: '7', pics: [{ url: 'https://pbs.twimg.com/media/BBBBBBBB?format=jpg&name=small', alt: '12/20(日) ワンマンライブ 会場：渋谷Milkyway OPEN 18:00 START 18:30' }] }),
+    post('ラジオ出演情報📻 今夜21時から放送！', { id: '8' }),
+  ];
+  const { ready, ask } = picturePosts(posts, 'sample_idol', NOW);
+  assert.deepEqual(ask.map(p => p.id), ['1']);
+  /* a picture's own description is read without reading letters */
+  assert.deepEqual(ready.map(x => [x.found.date, x.found.venue, x.found.open, x.found.image]), [['2026-12-20', '渋谷Milkyway', '18:00', true]]);
+  assert.equal(hinted('明日のタイテ出ました！'), true);
+  assert.equal(hinted('おなかすいた'), false);
+  assert.equal(nameIn('【解禁】\nワンマンライブ『夜明けのコーラス』開催決定！'), '夜明けのコーラス');
+  assert.equal(nameIn('12月のスケジュールです！'), '');
+});
+
+test('an event read from a picture is marked so, until a post says it in words', () => {
+  const p = post('12月のスケジュールです！');
+  const pic = eventsInPicture(SCHEDULE, p, 'sample_idol', NOW);
+  const events = mergeAll([pic], '2026-11-29');
+  assert.equal(events.length, 7);
+  assert.ok(events.every(e => e.image && e.acts[0].image && e.acts[0].pics.length === 1));
+  /* the same day and place said in a post's words: no longer "from a picture", and the name is the post's */
+  const words = announcements([post('12/20(日) ワンマンライブ「はじまりの日」\n@ Spotify O-WEST\nOPEN 17:00 / START 18:00', { id: '88', at: '2026-11-29T04:00:00.000Z' })], 'sample_idol', NOW);
+  const both = mergeAll([[...pic, ...words]], '2026-11-29');
+  const e = both.find(x => x.date === '2026-12-20');
+  assert.deepEqual([both.length, e.title, e.image, e.open, e.acts.length, e.acts[0].image], [7, 'はじまりの日', false, '17:00', 1, false]);
+});
+
+test('the readers tell a post\'s pictures by their addresses on X\'s picture host only', async () => {
+  assert.equal(picture('https://pbs.twimg.com/media/HYQnWhma4AADd9i.jpg'), 'https://pbs.twimg.com/media/HYQnWhma4AADd9i?format=jpg&name=small');
+  assert.equal(picture('https://pbs.twimg.com/media/HYQnWhma4AADd9i?format=png&name=orig', 'medium'), 'https://pbs.twimg.com/media/HYQnWhma4AADd9i?format=png&name=medium');
+  for (const bad of ['https://evil.example/media/x.jpg', 'https://pbs.twimg.com.evil.example/media/abcdefgh.jpg', 'javascript:alert(1)', 'https://pbs.twimg.com/ext_tw_video_thumb/1/pu/img/x.jpg', '']) assert.equal(picture(bad), '', bad);
+  wake();
+  const json = (status, body) => ({ status, ok: status === 200, json: async () => body });
+  const fx = async () => json(200, { code: 200, cursor: {}, results: [{ id: '1', text: 'スケジュール', author: { screen_name: 'a_idol', name: 'A' }, created_timestamp: 1795860000, media: { photos: [{ type: 'photo', url: 'https://pbs.twimg.com/media/AAAAAAAA.jpg', altText: '説明' }, { url: 'https://evil.example/x.jpg' }], videos: [{ url: 'https://video.twimg.com/x.mp4' }] } }] });
+  assert.deepEqual((await readAccount('a_idol', { fetch: fx })).posts[0].pics, [{ url: 'https://pbs.twimg.com/media/AAAAAAAA?format=jpg&name=small', alt: '説明' }]);
+  wake();
+  const vx = async url => (url.includes('fxtwitter') ? json(404, { code: 404 }) : json(200, { screen_name: 'b_idol', name: 'B', latest_tweets: [{ tweetID: '2', user_screen_name: 'b_idol', user_name: 'B', text: 'タイテ', date_epoch: 1795860000, media_extended: [{ type: 'image', url: 'https://pbs.twimg.com/media/BBBBBBBB.png', altText: null }, { type: 'video', url: 'https://video.twimg.com/y.mp4', thumbnail_url: 'https://pbs.twimg.com/ext_tw_video_thumb/1/pu/img/y.jpg' }] }] }));
+  assert.deepEqual((await readAccount('b_idol', { fetch: vx })).posts[0].pics, [{ url: 'https://pbs.twimg.com/media/BBBBBBBB?format=png&name=small', alt: '' }]);
+});

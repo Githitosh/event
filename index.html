@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- The page may ask only its own files and the two readers of X. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.fxtwitter.com https://api.vxtwitter.com; base-uri 'none'; form-action 'none'">
+<!-- The page may ask only its own files, the two readers of X, and X's picture host for the pictures of
+     the posts it shows. The letters in a picture are read on this device (vendor/tesseract, WebAssembly). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: https://pbs.twimg.com; connect-src 'self' https://api.fxtwitter.com https://api.vxtwitter.com https://pbs.twimg.com; base-uri 'none'; form-action 'none'">
 <title>イベント予定帳｜Xアカウントからイベント情報</title>
 <meta name="description" content="歌手・俳優・芸人・アイドルなど、Xアカウントを入力すると、最新の投稿からライブ・舞台・イベントの日付、会場、時間を読み取って表示します。お気に入りに登録したアカウントのイベントをまとめて見られます。">
 <meta name="theme-color" content="#6C4DF6">
@@ -109,6 +110,14 @@ h1, h2, h3, p { margin: 0; }
 .ev .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
 .ev .tags span { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--soft); border-radius: 6px; padding: 1px 7px; }
 .ev .tags .free { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.ev .tags .pic { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.pics { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.pics a { display: block; line-height: 0; }
+.pics img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+.pics.big img { width: 100%; height: auto; max-height: 80vh; object-fit: contain; }
+.pics.big a { flex: 1 1 100%; }
+.switch { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; }
+.switch input { width: 22px; height: 22px; accent-color: var(--accent); }
 .ev .place { color: var(--sub); font-size: 13px; margin-top: 3px; display: flex; gap: 4px; align-items: flex-start; overflow-wrap: anywhere; }
 .ev .place svg { flex: 0 0 14px; width: 14px; height: 14px; margin-top: 3px; }
 .ev .who { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; flex-wrap: wrap; }
@@ -246,16 +255,21 @@ footer.wrap { color: var(--sub); font-size: 12px; margin-top: 36px; margin-botto
 
    The posts are read by this browser from FxTwitter, and from vxTwitter when FxTwitter does not answer
    (lib/readers.mjs); the events are read from the posts' words here (lib/extract.mjs). Nothing else is
-   asked of anybody: no script, font or picture from another site (the Content-Security-Policy above
-   holds the page to it). */
-import { readAccount, ReadFailed, resting } from './lib/readers.mjs';
-import { announcements, mergeAll, carryOver, onDay, showDay, RULES } from './lib/merge.mjs';
+   asked of anybody, but for the pictures of the posts shown, which come from X's own picture host
+   (pbs.twimg.com): no script or font from another site (the Content-Security-Policy above holds the
+   page to it).
+
+   Many announcements have their day and place only in the picture. Such a picture's letters are read on
+   this device (vendor/tesseract, kept in this repository), one picture at a time, each picture once. */
+import { readAccount, ReadFailed, resting, picture } from './lib/readers.mjs';
+import { announcements, mergeAll, carryOver, onDay, showDay, picturePosts, eventsInPicture, RULES } from './lib/merge.mjs';
 
 const MAX = 100;                 // favourites
 const FIRST_PAGES = 2;           // a first read goes about forty posts back; later reads take the latest twenty
 const TTL = 30 * 60e3;           // an account read less than half an hour ago is not read again by itself
 const RETRY = 5 * 60e3;          // an account that could not be read is left alone for five minutes
 const PARALLEL = 2, GAP = 500;   // two at a time, half a second between two reads
+const PICTURES = 80;             // pictures whose letters are read in one visit, at most
 const DAY = 86400e3, JST = 9 * 3600e3, WD = '日月火水木金土';
 const onPages = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);
 const REPO = onPages ? onPages[1] + '/' + (location.pathname.split('/').filter(Boolean)[0] || 'event') : 'Githitosh/event';
@@ -310,7 +324,9 @@ function avatar(handle, name, size) {
    cache      what was read of each: { [name in small letters]: { at, tried, name, list, state } }
               list = [{ found, src }] (lib/merge.mjs), state = '' | 'unread' | 'locked' | 'notfound' */
 const S = { accounts: [], cache: {}, events: [], today: todayIso(), day: '', look: null, note: '' };
-const LS_ACCOUNTS = 'event.accounts.v1', LS_CACHE = 'event.cache.v1';
+const LS_ACCOUNTS = 'event.accounts.v1', LS_CACHE = 'event.cache.v1', LS_SEEN = 'event.pictures.v1', LS_PICS = 'event.pictures.on';
+/* seen: what was read in the pictures of a post, by the post's id: { v, at, items } (a picture is read once). */
+S.seen = {}; S.pictures = true;
 function restore() {
   if (DEMO) return Object.assign(S, sample());
   try {
@@ -318,7 +334,10 @@ function restore() {
     S.accounts = (Array.isArray(a) ? a : []).filter(x => x && /^[A-Za-z0-9_]{1,15}$/.test(x.h)).slice(0, MAX);
     const c = JSON.parse(localStorage.getItem(LS_CACHE) || '{}');
     S.cache = c && typeof c === 'object' && !Array.isArray(c) ? c : {};
-  } catch (e) { S.accounts = []; S.cache = {}; }
+    const seen = JSON.parse(localStorage.getItem(LS_SEEN) || '{}');
+    S.seen = seen && typeof seen === 'object' && !Array.isArray(seen) ? seen : {};
+    S.pictures = localStorage.getItem(LS_PICS) !== '0';
+  } catch (e) { S.accounts = []; S.cache = {}; S.seen = {}; }
 }
 function save() {
   if (DEMO) return;
@@ -327,6 +346,9 @@ function save() {
     const keep = {};
     for (const a of S.accounts) if (S.cache[key(a.h)]) keep[key(a.h)] = S.cache[key(a.h)];
     localStorage.setItem(LS_CACHE, JSON.stringify(keep));
+    const newest = Object.entries(S.seen).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 400);
+    localStorage.setItem(LS_SEEN, JSON.stringify(Object.fromEntries(newest)));
+    localStorage.setItem(LS_PICS, S.pictures ? '1' : '0');
   } catch (e) { /* no room, or a private window: the list still works until the page is closed */ }
 }
 const has = hdl => S.accounts.some(a => key(a.h) === key(hdl));
@@ -344,18 +366,81 @@ async function read(hdl) {
   const old = had && had.v === RULES ? had : null;
   const r = await readAccount(hdl, { pages: old && old.at ? 1 : FIRST_PAGES });
   const got = !r.unread && !r.locked;
+  /* Posts that talk about an event but name no day in words: what their pictures say. A picture read
+     before is not read again; the others wait their turn (pictures()). */
+  const { ready, ask } = got ? picturePosts(r.posts, r.h, now) : { ready: [], ask: [] };
+  const known = p => { const k = S.seen[p.id]; return k && k.v === RULES && (!k.failed || now - k.at < DAY) ? k : null; };
+  const fresh = got ? [...announcements(r.posts, r.h, now), ...ready, ...ask.flatMap(p => (known(p) || {}).items || [])] : [];
   return {
     h: r.h, name: r.name || (had && had.name) || '',
     at: got ? now : (old && old.at) || 0, tried: now,
     /* An announcement that has moved down the account's page since it was read stays until its day is over. */
-    list: got ? carryOver(old && old.list, announcements(r.posts, r.h, now), r.posts, now) : (old && old.list) || [],
+    list: got ? carryOver(old && old.list, fresh, r.posts, now) : (old && old.list) || [],
     state: r.locked ? 'locked' : r.unread ? 'unread' : '',
+    pending: got ? ask.filter(p => !known(p)).map(p => ({ id: p.id, at: p.at, text: p.text, pics: p.pics.slice(0, 2) })) : (old && old.pending) || [],
   };
 }
 function keep(entry) {
   const a = S.accounts.find(x => key(x.h) === key(entry.h));
   if (a) { a.h = entry.h; if (entry.name) a.name = entry.name; }
-  S.cache[key(entry.h)] = { v: RULES, at: entry.at, tried: entry.tried, name: entry.name, list: entry.list, state: entry.state };
+  S.cache[key(entry.h)] = { v: RULES, at: entry.at, tried: entry.tried, name: entry.name, list: entry.list, state: entry.state, pending: entry.pending || [] };
+  pictures(entry.h, entry.pending, items => { const c = S.cache[key(entry.h)]; if (c) c.list = [...c.list, ...items]; });
+}
+
+/* ---------- the letters in pictures ----------
+   One picture at a time, each post's pictures once. The engine (vendor/tesseract: about six megabytes,
+   kept by the browser after the first time) starts only when a picture is waiting, and is let go a
+   minute after the last one. A picture that cannot be fetched or read is left alone for a day. */
+const pic = { jobs: [], ids: new Set(), busy: false, done: 0, total: 0, asked: 0, engine: null, off: false, rest: 0 };
+async function letters(url) {
+  if (!pic.engine) {
+    try {
+      const T = (await import('./vendor/tesseract/tesseract.esm.min.js')).default;
+      const at = p => new URL(p, document.baseURI).href;
+      pic.engine = await T.createWorker('jpn', 1, { workerPath: at('vendor/tesseract/worker.min.js'), corePath: at('vendor/tesseract/core'), langPath: at('vendor/tesseract/lang'), gzip: true, workerBlobURL: false });
+    } catch (e) { throw Object.assign(new Error('the engine did not start'), { engine: true }); }
+  }
+  const res = await fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (!res.ok) throw new Error('picture ' + res.status);
+  const { data } = await pic.engine.recognize(await res.blob());
+  return (data && data.text) || '';
+}
+/* How the reading of pictures has gone, in a few words (for the favourites screen). */
+function pictureCount() {
+  const all = Object.values(S.seen).filter(k => k && k.v === RULES);
+  const bad = all.filter(k => k.failed).length, hit = all.filter(k => (k.items || []).length).length;
+  if (pic.off) return ' この端末では、画像の読み取りを始められませんでした。';
+  return all.length ? ` これまでに画像つきの投稿 ${all.length} 件を調べ、${hit} 件からイベントを読み取りました` + (bad ? `（${bad} 件は画像を取得できませんでした）。` : '。') : '';
+}
+function pictures(hdl, posts, sink) {
+  if (DEMO || !S.pictures || pic.off) return;
+  for (const post of posts || []) {
+    /* A post whose pictures are waiting or being read is not asked for twice. */
+    if (pic.asked >= PICTURES || pic.ids.has(post.id)) continue;
+    pic.ids.add(post.id); pic.jobs.push({ h: hdl, post, sink }); pic.total++; pic.asked++;
+  }
+  if (pic.busy || !pic.jobs.length) return;
+  pic.busy = true; clearTimeout(pic.rest); showStatus();
+  (async () => {
+    while (pic.jobs.length && !pic.off && S.pictures) {
+      const job = pic.jobs.shift();
+      let items = [], failed = false;
+      try {
+        for (const p of job.post.pics) {
+          items = eventsInPicture(await letters(picture(p.url, 'medium')), job.post, job.h);
+          if (items.length) break;
+        }
+      } catch (e) { if (e && e.engine) { pic.off = true; break; } failed = true; }
+      S.seen[job.post.id] = { v: RULES, at: Date.now(), items, ...(failed ? { failed: true } : {}) };
+      const c = S.cache[key(job.h)];
+      if (c && c.pending) c.pending = c.pending.filter(p => p.id !== job.post.id);
+      if (items.length) { job.sink(items); dirty = true; }
+      pic.done++; showStatus();
+    }
+    pic.busy = false; pic.jobs.length = 0; pic.ids.clear(); pic.done = pic.total = 0;
+    save(); showStatus(); redraw(true);
+    pic.rest = setTimeout(() => { if (!pic.busy && pic.engine) { pic.engine.terminate(); pic.engine = null; } }, 60e3);
+  })();
 }
 const stale = (a, now) => { const c = S.cache[key(a.h)]; return !c || (now - (c.at || 0) > TTL && now - (c.tried || 0) > RETRY); };
 
@@ -403,7 +488,7 @@ function redraw(last) {
   dirty = false;
   route(true);
 }
-setInterval(() => { if (run) redraw(false); }, 2000);
+setInterval(() => { if (run || pic.busy) redraw(false); }, 2000);
 
 function showStatus(pending) {
   const box = statusBox.firstElementChild;
@@ -412,6 +497,8 @@ function showStatus(pending) {
   statusBox.classList.toggle('warn', !run && !!S.note);
   if (run) {
     box.replaceChildren(h('span', { class: 'num', text: `読み取り中… ${run.done}/${run.total}` }), h('span', { class: 'bar' }, h('i', { style: `width:${Math.round(100 * run.done / run.total)}%` })));
+  } else if (pic.busy && pic.total) {
+    box.replaceChildren(h('span', { class: 'num', text: `画像の文字を読み取り中… ${pic.done}/${pic.total}` }), h('span', { class: 'bar' }, h('i', { style: `width:${Math.round(100 * pic.done / pic.total)}%` })));
   } else if (S.note) {
     box.replaceChildren(h('span', { text: S.note === 'offline' ? '通信できませんでした。保存してある情報を表示しています。' : '読み取り先が混み合っています。しばらくしてから更新してください。' }));
   } else if (pending || dirty) {
@@ -480,7 +567,7 @@ function eventCard(e, opened) {
   const turn = !e.start && !e.open && e.acts.length === 1 ? e.acts[0].turn : '';
   const time = e.start || e.open || turn;
   const names = e.acts.map(a => nameOf(a.h));
-  const tags = [e.kind && e.kind !== 'ライブ' && e.kind !== 'イベント' && !e.title.includes(e.kind) ? h('span', { text: e.kind }) : null, e.until ? h('span', { class: 'num', text: span(e) }) : null, e.price === '入場無料' ? h('span', { class: 'free', text: '入場無料' }) : null].filter(Boolean);
+  const tags = [e.kind && e.kind !== 'ライブ' && e.kind !== 'イベント' && !e.title.includes(e.kind) ? h('span', { text: e.kind }) : null, e.until ? h('span', { class: 'num', text: span(e) }) : null, e.price === '入場無料' ? h('span', { class: 'free', text: '入場無料' }) : null, e.image ? h('span', { class: 'pic', text: '画像から読み取り' }) : null].filter(Boolean);
   const facts = [
     [e.until ? '期間' : '日付', e.until ? `${long(e.date)} 〜 ${md(e.until)}(${WD[dow(e.until)]})` : long(e.date)],
     e.open || e.start ? ['時間', [e.open && '開場 ' + e.open, e.start && '開演 ' + e.start].filter(Boolean).join(' ／ ')] : null,
@@ -488,7 +575,9 @@ function eventCard(e, opened) {
     e.price ? ['料金', e.price] : null,
   ].filter(Boolean);
   const ticket = httpsOnly(e.ticket), link = httpsOnly(e.link);
-  return h('details', { class: 'ev', 'data-id': e.id, open: opened || null },
+  /* The pictures of a post are fetched when its event is opened, not before. */
+  const shots = [];
+  const card = h('details', { class: 'ev', 'data-id': e.id, open: opened || null, ontoggle: () => { if (card.open) for (const f of shots.splice(0)) f(); } },
     h('summary', null,
       h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time || '時間\n未定' }), time ? h('span', { text: e.start ? '開演' : e.open ? '開場' : '出番' }) : null),
       h('div', null,
@@ -507,12 +596,26 @@ function eventCard(e, opened) {
             h('div', null, has(a.h) ? h('a', { class: 'name', href: '#/account/' + encodeURIComponent(a.h), text: nameOf(a.h) }) : h('span', { class: 'name', text: nameOf(a.h) }), h('div', { class: 'handle', text: '@' + a.h })),
             a.turn ? h('div', { class: 'turn num' }, '出番', h('b', { text: a.turn + '〜' })) : null),
           a.text ? h('div', { class: 'text', text: a.text }) : null,
+          gallery(a, post, shots),
           post ? h('a', { class: 'src', href: post, target: '_blank', rel: 'noopener', text: 'Xで投稿を見る ↗' }) : null);
       }),
       ticket || link ? h('div', { class: 'links' },
         ticket ? h('a', { class: 'btn small', href: ticket, target: '_blank', rel: 'noopener', text: 'チケット ↗' }) : null,
         link ? h('a', { class: 'btn small ghost', href: link, target: '_blank', rel: 'noopener', text: '詳細 ↗' }) : null) : null,
-      h('p', { class: 'note', text: '投稿から自動で読み取った情報です。お出かけ前に元の投稿をご確認ください。' })));
+      h('p', { class: 'note', text: e.image ? '投稿の画像の文字を自動で読み取った情報です。読み違いがありえます。日付・会場は画像でご確認ください。' : '投稿から自動で読み取った情報です。お出かけ前に元の投稿をご確認ください。' })));
+  if (opened) setTimeout(() => { for (const f of shots.splice(0)) f(); });
+  return card;
+}
+/* The pictures of an act's post: small, or whole when the event was read from them. */
+function gallery(a, post, shots) {
+  const urls = (a.pics || []).map(u => picture(u, a.image ? 'medium' : 'small')).filter(Boolean).slice(0, 4);
+  if (!urls.length) return null;
+  const box = h('div', { class: 'pics' + (a.image ? ' big' : '') });
+  shots.push(() => box.replaceChildren(...urls.map(u => {
+    const img = h('img', { src: u, alt: '投稿の画像', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
+    return post ? h('a', { href: post, target: '_blank', rel: 'noopener' }, img) : img;
+  })));
+  return box;
 }
 function byDay(list) {
   const out = [];
@@ -543,7 +646,7 @@ function askBox(value) {
     oninput: () => field.classList.toggle('tall', /\n/.test(field.value) || field.value.length > 60),
     onkeydown: ev => { if (ev.key === 'Enter' && !ev.shiftKey && !/\n/.test(field.value) && !ev.isComposing) { ev.preventDefault(); go(); } } });
   field.value = value || '';
-  const go = () => { const v = field.value.trim(); if (v) { field.blur(); location.hash = '#/add?q=' + encodeURIComponent(v); if (lastHash === location.hash) route(); } };
+  const go = () => { const v = field.value.trim(); if (v) { field.blur(); S.look = null; location.hash = '#/add?q=' + encodeURIComponent(v); if (lastHash === location.hash) route(); } };
   return h('div', { class: 'ask' }, field, h('button', { class: 'btn', type: 'button', onclick: go, text: 'イベントを見る' }));
 }
 
@@ -663,6 +766,8 @@ function favs() {
       S.accounts.length && !DEMO ? h('button', { class: 'btn ghost', type: 'button', onclick: () => refresh(true), text: 'すべて更新' }) : null,
       S.accounts.length && !DEMO ? h('button', { class: 'btn ghost', type: 'button', onclick: () => shareLink(shareBox), text: '一覧を共有' }) : null),
     shareBox,
+    DEMO ? null : h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: S.pictures || null, onchange: ev => { S.pictures = ev.currentTarget.checked; save(); if (S.pictures) for (const a of S.accounts) pictures(a.h, (S.cache[key(a.h)] || {}).pending, items => { const c = S.cache[key(a.h)]; if (c) c.list = [...c.list, ...items]; }); showStatus(); } }),
+      h('span', null, '画像の文字も読み取る', h('span', { class: 'note', style: 'display:block;margin:0', text: '日付や会場が画像にだけ書かれた告知を、この端末の中で読み取ります（はじめに約6MBを読み込みます）。' + pictureCount() }))),
   ];
 }
 
@@ -720,11 +825,16 @@ function add(params) {
   };
   if (names.length === 1) {
     const hdl = names[0];
-    if (S.look && key(S.look.h) === key(hdl) && Date.now() - S.look.tried < 60e3) showOne(S.look);
+    if (S.look && key(S.look.h) === key(hdl)) showOne(S.look);
     else {
       out.replaceChildren(h('p', { class: 'msg', text: `@${hdl} の最新の投稿を読み取っています…` }));
       const token = (add.token = {});
-      read(hdl).then(r => { S.look = r; if (has(r.h)) { keep(r); rebuild(); save(); showStatus(); } if (add.token === token) showOne(r); },
+      read(hdl).then(r => {
+        S.look = r;
+        if (has(r.h)) { keep(r); rebuild(); save(); showStatus(); }
+        else pictures(r.h, r.pending, items => { r.list = [...r.list, ...items]; const c = S.cache[key(r.h)]; if (c && has(r.h)) c.list = [...c.list, ...items]; });
+        if (add.token === token) showOne(r);
+      },
         e => { if (add.token === token) out.replaceChildren(h('p', { class: 'msg bad', text: (e instanceof ReadFailed && WHY[e.why]) || '読み取れませんでした。しばらくしてからもう一度お試しください。' })); });
     }
   } else if (names.length > 1) {
@@ -779,6 +889,7 @@ if (QUERY.get('add') && !location.hash) location.hash = '#/add';
 route();
 showStatus();
 refresh(false);
+for (const a of S.accounts) pictures(a.h, (S.cache[key(a.h)] || {}).pending, items => { const c = S.cache[key(a.h)]; if (c) c.list = [...c.list, ...items]; });
 </script>
 </body>
 </html>
