@@ -82,7 +82,7 @@ test('a birthday show with the year written', () => {
 会場：渋谷Milkyway
 開場 18:00／開演 18:30`);
   assert.equal(e.date, '2026-12-13');
-  assert.equal(e.title, 'さくら生誕祭 ~Happy Birthday~');
+  assert.equal(e.title, 'さくら生誕祭 〜Happy Birthday〜');
   assert.equal(e.venue, '渋谷Milkyway');
   assert.equal(e.kind, '生誕祭');
   assert.equal(e.open, '18:00');
@@ -183,6 +183,32 @@ test('a list keeps each day to itself', () => {
 test('"after the show" is not looking back', () => {
   const e = one('＼本日／\n「テストアイドルまつり」\n会場：新宿BLAZE\n出番 14:00〜14:25\nOPEN 11:30\n物販は終演後！');
   assert.deepEqual([e.date, e.title, e.venue, e.turn, e.open], ['2026-11-29', 'テストアイドルまつり', '新宿BLAZE', '14:00', '11:30']);
+});
+
+test('real ways of writing: deadlines, sales, broadcasts are not the event', () => {
+  /* the day to apply by is not the day of the tour */
+  assert.deepEqual(extractEvents('🎀【本日まで】 #サンプル 5周年ツアー プレイガイド最速先行受付🎀\n\n『SAMPLE 5th ANNIVERSARY TOUR』\n\n▼プレイガイド最速先行🎫\n受付期間：～11/29(日)23:59', POSTED), []);
+  /* a sale that starts today */
+  assert.deepEqual(extractEvents('／\n 16th Single SAMPLE LIVE!!\n＼\n\n本日11月29日(日)12:00より\n一般発売がスタート*!(^^)!*\n\nご応募をお待ちしております🌸', POSTED), []);
+  /* a radio programme */
+  assert.deepEqual(extractEvents('📻✨#サンプルメディア情報✨📻\n\n@sample_radio にて❤️\n「さんぷるのねえ、聞いて？」をお届けします📻\n\n📅11/29(日) 19:30-20:00', POSTED), []);
+  assert.deepEqual(extractEvents('ラジオ「青いサンプル室」に出演決定！\n📻11月29日9:30〜放送！', POSTED), []);
+  /* a notice in front of the event: the name is the event\'s own line */
+  const e = one('🎫💛＼お申し込みは本日まで！／12/17（木）さんぷる生誕祭2026 プレリザーブ受付中💛🎫\n\nプレリザーブ受付は本日23:59までです！\nお忘れなく！✔️\n\n楽しみにしていてください🐈‍⬛🎸\n\n📅12/17（木）\nSAMPLE GROUP さんぷる 生誕祭 2026\n📍SGCホール有明    \n開場　17:30／開演　19:00\n\n⏰受付期間：～11/29(日) 23:59');
+  assert.deepEqual([e.date, e.title, e.venue, e.pref, e.open, e.start], ['2026-12-17', 'SAMPLE GROUP さんぷる 生誕祭 2026', 'SGCホール有明', '東京都', '17:30', '19:00']);
+  /* a tag in brackets is not the name; the day that is streamed, not the day to pay by */
+  const f = one('＼＼【本日まで】🧡さんぷる 生誕オンライン特典会🧡／／\n\n📅 配信日時 \n2026年12月2日（水）18:30〜予定🎂\n\n⚠️ 入金期限 \n本日2026年11月29日（日）23:59まで');
+  assert.deepEqual([f.date, f.start, f.title], ['2026-12-02', '18:30', 'さんぷる 生誕オンライン特典会']);
+  /* a long hall name with its reading in brackets */
+  const g = one('【本日まで】\n🏝️ #SAMPLEEXPO HAWAII2027\nファンクラブツアー3次募集🏝️\n\n2027年3月8日(月) \n「SAMPLEEXPO HAWAII 2027」\n📍TOM MOFFATT WAIKIKI SHELL(トム・モファット・ワイキキ・シェル)\n\n🗓️お申し込み期間:〜11/29(日)23:59まで');
+  assert.deepEqual([g.date, g.title, g.venue], ['2027-03-08', 'SAMPLEEXPO HAWAII 2027', 'TOM MOFFATT WAIKIKI SHELL']);
+});
+
+test('real ways of writing: the act\'s time on a bill, words quoted in a sentence, the time of a sale', () => {
+  const e = one('【 #サンプル遠征 11/29 2日目  】\n\n本日のLIVEでは📱\n「SE〜1曲目」まで、スマートフォンで動画撮影が可能です\n\n▷ 対バンライブ\n「SAMPLE IDOL FESTIVAL 2026 AUTUMN」\n📍 MOONDOG\n\n🎤 LIVE：11:05〜11:25\n📸 特典会：11:40〜13:30\n\n▷ オフ会\n15:00-受付開始');
+  assert.deepEqual([e.date, e.title, e.venue, e.turn, e.start], ['2026-11-29', 'SAMPLE IDOL FESTIVAL 2026 AUTUMN', 'MOONDOG', '11:05', '']);
+  const f = one('【LIVE情報🎙️】\n\n1月10日(日)\n\n 『SAMPLE GIRLS GIRLS』\n\n会場：ステラボール\n\n本日11/26 20:00より抽選申込開始🎟', '2026-11-26T12:00:00Z');
+  assert.deepEqual([f.date, f.title, f.venue, f.pref, f.start], ['2027-01-10', 'SAMPLE GIRLS GIRLS', 'ステラボール', '東京都', '']);
 });
 
 test('places', () => {

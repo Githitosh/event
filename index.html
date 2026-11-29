@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ライブ予定帳｜登録したアイドルのイベント情報</title>
-<meta name="description" content="登録したアイドルのXの告知投稿から、ライブ・イベントの日付、会場、時間をまとめた予定表です。">
+<!-- The page may ask only its own files and the two readers of X. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.fxtwitter.com https://api.vxtwitter.com; base-uri 'none'; form-action 'none'">
+<title>ライブ予定帳｜アイドルのXアカウントからイベント情報</title>
+<meta name="description" content="アイドルのXアカウントを入力すると、最新の投稿からライブ・イベントの日付、会場、時間を読み取って表示します。お気に入りに登録したアカウントのイベントをまとめて見られます。">
 <meta name="theme-color" content="#6C4DF6">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -176,6 +178,36 @@ footer.wrap { color: var(--sub); font-size: 12px; margin-top: 36px; margin-botto
 .tabs a.on { color: var(--accent); }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
 @media (min-width: 560px) { .hero h1 { font-size: 30px; } .day { flex-basis: 72px; } }
+/* The line under the top bar: what is being read, when it was read last */
+.status { font-size: 12px; color: var(--sub); border-bottom: 1px solid var(--line); background: var(--bg); }
+.status .wrap { display: flex; align-items: center; gap: 10px; min-height: 30px; }
+.status .bar { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.status .bar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.status.warn { color: var(--warn); }
+.status button { border: 0; background: transparent; color: var(--accent); font-weight: 800; font-size: 12px; padding: 6px 0 6px 8px; }
+.icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn.spin svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .icon-btn.spin svg { animation: none; } .status .bar i { transition: none; } }
+
+/* Asking for an account */
+.ask { display: flex; gap: 8px; margin-top: 14px; }
+.ask textarea { flex: 1; min-width: 0; min-height: 48px; height: 48px; margin: 0; padding: 11px 14px; background: var(--card); resize: none; line-height: 1.5; }
+.ask textarea.tall { height: 120px; resize: vertical; }
+.result { margin-top: 16px; }
+.result .who { display: flex; align-items: center; gap: 12px; }
+.result .who .name { font-weight: 800; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+.result .who .handle { color: var(--sub); font-size: 13px; }
+.msg { margin-top: 12px; font-size: 14px; color: var(--sub); }
+.msg.bad { color: var(--sun); }
+.msg.good { color: var(--ok); }
+.rm { width: 44px; height: 44px; border: 0; background: transparent; color: var(--sub); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+.rm svg { width: 20px; height: 20px; }
+.idol .handle.bad { color: var(--warn); }
+.rowbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.rowbtns .btn { flex: 1 1 140px; }
+.linkbox { display: block; width: 100%; margin-top: 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); padding: 10px 12px; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -185,36 +217,50 @@ footer.wrap { color: var(--sub); font-size: 12px; margin-top: 36px; margin-botto
     <span>ライブ予定帳</span>
   </a>
   <span class="spacer"></span>
-  <a class="pill" href="#/add">＋ アイドルを登録</a>
+  <button class="icon-btn" id="reload" type="button" aria-label="最新の情報に更新" title="更新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+  <a class="pill" href="#/add">＋ 追加</a>
 </div></header>
+<div class="status" id="status" role="status" aria-live="polite" hidden><div class="wrap"></div></div>
 <div id="demo" class="demo" hidden><div class="wrap"><b>サンプル表示中</b>：グループ名・会場・イベントはすべて架空です。<a href="./">実際の表示に戻る</a></div></div>
 <main class="wrap" id="main"><p class="lead" style="padding:40px 0">読み込み中…</p></main>
 <noscript><p class="wrap">このページの表示には JavaScript が必要です。</p></noscript>
 <footer class="wrap">
-  イベント情報は、登録した各アカウントのXの告知投稿から自動で読み取ったものです。読み取りには誤りがありえます。日時・会場・料金は、必ず各イベントの「Xで投稿を見る」から元の投稿でご確認ください。<br>
-  <span id="updated"></span> <a id="repo" href="https://github.com/Githitosh/event" rel="noopener">GitHub</a>
+  イベント情報は、各アカウントのXの投稿から自動で読み取ったものです。読み取りには誤りがありえます。日時・会場・料金は、必ず各イベントの「Xで投稿を見る」から元の投稿でご確認ください。<br>
+  投稿は、このブラウザが FxTwitter・vxTwitter（Xの投稿を読むための外部サービス）から直接読みます。お気に入りの一覧は、このブラウザの中だけに保存されます。
+  <a id="repo" href="https://github.com/Githitosh/event" rel="noopener">GitHub</a>
 </footer>
 <nav class="tabs" aria-label="メニュー"><div class="wrap">
   <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>今日</a>
-  <a href="#/weekend" data-tab="weekend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>今週末</a>
+  <a href="#/weekend" data-tab="weekend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14.5h3M13 14.5h3"/></svg>今週末</a>
   <a href="#/search" data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>さがす</a>
-  <a href="#/idols" data-tab="idols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.900 1.900 6.500 5.500"/><path d="M16 5.300a3.500 3.500 0 0 1 0 6.400M18.500 14.900c1.700.8 2.700 2.400 3 5.100"/></svg>アイドル</a>
-  <a href="#/add" data-tab="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8 12h8"/></svg>登録</a>
+  <a href="#/favs" data-tab="favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>お気に入り</a>
+  <a href="#/add" data-tab="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>追加</a>
 </div></nav>
 
-<script>
-'use strict';
+<script type="module">
 /* ライブ予定帳: the page.
 
-   It shows what the collector wrote (data/accounts.json, data/events.json, data/status.json) and asks
-   nothing else of anybody: no script, font or picture from another site, and X is never asked from here.
-   Registering an account opens an issue on this repository, already written; the collector takes it. */
+   Like ekibus: name an X account and its events show, read fresh; accounts kept as favourites (in this
+   browser, a hundred at most) show together.
 
+   The posts are read by this browser from FxTwitter, and from vxTwitter when FxTwitter does not answer
+   (lib/readers.mjs); the events are read from the posts' words here (lib/extract.mjs). Nothing else is
+   asked of anybody: no script, font or picture from another site (the Content-Security-Policy above
+   holds the page to it). */
+import { readAccount, ReadFailed, resting } from './lib/readers.mjs';
+import { announcements, mergeAll } from './lib/merge.mjs';
+
+const MAX = 100;                 // favourites
+const TTL = 30 * 60e3;           // an account read less than half an hour ago is not read again by itself
+const RETRY = 5 * 60e3;          // an account that could not be read is left alone for five minutes
+const PARALLEL = 2, GAP = 500;   // two at a time, half a second between two reads
 const DAY = 86400e3, JST = 9 * 3600e3, WD = '日月火水木金土';
 const onPages = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);
 const REPO = onPages ? onPages[1] + '/' + (location.pathname.split('/').filter(Boolean)[0] || 'event') : 'Githitosh/event';
-const DEMO = new URLSearchParams(location.search).has('demo');
+const QUERY = new URLSearchParams(location.search);
+const DEMO = QUERY.has('demo');
 const main = document.getElementById('main');
+const statusBox = document.getElementById('status'), reloadBtn = document.getElementById('reload');
 
 /* ---------- small things ---------- */
 function h(tag, props, ...kids) {
@@ -230,9 +276,9 @@ function h(tag, props, ...kids) {
   return el;
 }
 const icon = (d, cls) => { const s = h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', class: cls }); s.append(h('path', { d })); return s; };
-const PIN = 'M12 21s-6.500-5.600-6.500-10.500a6.500 6.500 0 0 1 13 0C18.500 15.400 12 21 12 21zM12 12.500a2.200 2.200 0 1 0 0-4.400 2.200 2.200 0 0 0 0 4.400z';
+const PIN = 'M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21zM12 12.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z';
 const CHEV = 'M6 9l6 6 6-6';
-const STAR = 'M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.800z';
+const CROSS = 'M6 6l12 12M18 6L6 18';
 
 const todayIso = () => new Date(Date.now() + JST).toISOString().slice(0, 10);
 const ms = iso => Date.parse(iso + 'T00:00:00Z');
@@ -241,81 +287,184 @@ const dow = iso => new Date(ms(iso)).getUTCDay();
 const md = iso => `${Number(iso.slice(5, 7))}月${Number(iso.slice(8))}日`;
 const long = iso => `${iso.slice(0, 4)}年${md(iso)}(${WD[dow(iso)]})`;
 const wdClass = iso => (dow(iso) === 6 ? 'sat' : dow(iso) === 0 ? 'sun' : '');
+const clockOf = t => { const d = new Date(t + JST); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
 const fold = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・\-_.,'’!?()「」『』【】[\]~〜:/|&+#@]+/g, '');
 const httpsOnly = u => (/^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '');
 const xPost = u => (/^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/status\/\d+$/.test(String(u || '')) ? u : '');
+const key = hdl => String(hdl).toLowerCase();
+const sleep = t => new Promise(r => setTimeout(r, t));
 
 /* A colour of its own for each account, from its name: no picture is fetched from X. */
 function avatar(handle, name, size) {
   let n = 2166136261;
-  for (const c of String(handle).toLowerCase()) n = Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0;
-  n %= 360;
+  for (const c of key(handle)) n = Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0;
   const first = [...String(name || handle || '?').replace(/^[\s@【「『(]+/, '')][0] || '?';
-  return h('span', { class: 'av' + (size ? ' ' + size : ''), style: `background:hsl(${n} 62% 46%)`, 'aria-hidden': 'true', text: first.toUpperCase() });
+  return h('span', { class: 'av' + (size ? ' ' + size : ''), style: `background:hsl(${n % 360} 62% 46%)`, 'aria-hidden': 'true', text: first.toUpperCase() });
 }
 
-/* ---------- what the page knows ---------- */
-const S = { accounts: [], events: [], status: {}, names: new Map(), today: todayIso(), day: '', fav: new Set(), favOnly: false, failed: false };
-try { S.fav = new Set(JSON.parse(localStorage.getItem('event.fav') || '[]')); S.favOnly = localStorage.getItem('event.favOnly') === '1'; } catch (e) {}
-const saveFav = () => { try { localStorage.setItem('event.fav', JSON.stringify([...S.fav])); localStorage.setItem('event.favOnly', S.favOnly ? '1' : '0'); } catch (e) {} };
-const nameOf = hdl => (S.names.get(String(hdl).toLowerCase()) || {}).name || '@' + hdl;
-const isFav = hdl => S.fav.has(String(hdl).toLowerCase());
-const shown = e => !S.favOnly || !S.fav.size || e.acts.some(a => isFav(a.h));
-const upcoming = () => S.events.filter(e => e.date >= S.today && shown(e));
+/* ---------- what the page knows ----------
+   accounts   the favourites, in the order they were added: [{ h, name, added }]
+   cache      what was read of each: { [name in small letters]: { at, tried, name, list, state } }
+              list = [{ found, src }] (lib/merge.mjs), state = '' | 'unread' | 'locked' | 'notfound' */
+const S = { accounts: [], cache: {}, events: [], today: todayIso(), day: '', look: null, note: '' };
+const LS_ACCOUNTS = 'event.accounts.v1', LS_CACHE = 'event.cache.v1';
+function restore() {
+  if (DEMO) return Object.assign(S, sample());
+  try {
+    const a = JSON.parse(localStorage.getItem(LS_ACCOUNTS) || '[]');
+    S.accounts = (Array.isArray(a) ? a : []).filter(x => x && /^[A-Za-z0-9_]{1,15}$/.test(x.h)).slice(0, MAX);
+    const c = JSON.parse(localStorage.getItem(LS_CACHE) || '{}');
+    S.cache = c && typeof c === 'object' && !Array.isArray(c) ? c : {};
+  } catch (e) { S.accounts = []; S.cache = {}; }
+}
+function save() {
+  if (DEMO) return;
+  try {
+    localStorage.setItem(LS_ACCOUNTS, JSON.stringify(S.accounts));
+    const keep = {};
+    for (const a of S.accounts) if (S.cache[key(a.h)]) keep[key(a.h)] = S.cache[key(a.h)];
+    localStorage.setItem(LS_CACHE, JSON.stringify(keep));
+  } catch (e) { /* no room, or a private window: the list still works until the page is closed */ }
+}
+const has = hdl => S.accounts.some(a => key(a.h) === key(hdl));
+const nameOf = hdl => (S.accounts.find(a => key(a.h) === key(hdl)) || {}).name || (S.look && key(S.look.h) === key(hdl) && S.look.name) || '@' + hdl;
+const listOf = hdl => { const c = S.cache[key(hdl)]; return c && Array.isArray(c.list) ? c.list : []; };
+const rebuild = () => { S.events = mergeAll(S.accounts.map(a => listOf(a.h)), S.today); };
 const within = (list, days) => { const end = addDays(S.today, days); return list.filter(e => e.date < end); };
 
-/* The newest copy of a data file: the one beside the page, or the one in the repository itself (a commit
-   shows there a few minutes before the page is published again). */
-async function load(name) {
-  const ask = url => fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
-  const tries = [ask('data/' + name + '?t=' + Date.now())];
-  if (onPages) tries.push(ask(`https://raw.githubusercontent.com/${REPO}/main/data/${name}`));
-  const got = (await Promise.allSettled(tries)).filter(r => r.status === 'fulfilled' && r.value).map(r => r.value);
-  if (!got.length) throw new Error('unread');
-  return got.sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')))[0];
-}
-
-/* Made-up accounts and events, to see what the page looks like before anything is registered. */
-function sample() {
-  const t = S.today, sat = addDays(t, (6 - dow(t) + 7) % 7);
-  const acc = [['sample_hoshizora', 'ほしぞらパレット（サンプル）'], ['sample_mikan', 'みかんソーダ（サンプル）'], ['sample_yoake', '夜明けのコーラス（サンプル）'], ['sample_ame', 'あめのち虹（サンプル）'], ['sample_kumo', 'くもりガラス（サンプル）']];
-  const ev = (id, date, open, start, title, venue, pref, price, kind, acts, ticket) => ({ id, date, open, start, title, auto: false, venue, pref, price, kind, ticket: ticket ? 'https://example.com/ticket' : '', link: '',
-    acts: acts.map(([i, turn]) => ({ h: acc[i][0], turn, post: '', at: '', text: `【出演情報】\n${md(date)}(${WD[dow(date)]})\n『${title}』\n📍${venue}\nOPEN ${open} / START ${start}${turn ? `\n出番 ${turn}〜` : ''}\n（サンプルの投稿文です）` })) });
+/* ---------- reading ---------- */
+/* One account read now. Its events replace the ones kept; when it could not be read, what was kept stays. */
+async function read(hdl) {
+  const now = Date.now();
+  const r = await readAccount(hdl);
+  const old = S.cache[key(hdl)];
+  const got = !r.unread && !r.locked;
   return {
-    accounts: acc.map(([hdl, name]) => ({ h: hdl, name, id: '0', added: t, read: '' })),
-    events: [
-      ev('s1', t, '11:30', '12:00', 'サンプルアイドルまつり 昼の部', '渋谷サンプルホール', '東京都', '前売 ¥2,500 / 当日 ¥3,000（+1D）', 'フェス', [[0, '13:10'], [1, '14:00'], [3, '15:20']], true),
-      ev('s2', t, '18:00', '18:30', 'ほしぞらパレット定期公演 vol.12', '新宿デモステージ', '東京都', '前売 ¥2,000', '定期公演', [[0, '']], true),
-      ev('s3', t, '18:30', '19:00', 'なにわサンプルナイト', '心斎橋サンプルクラブ', '大阪府', '前売 ¥3,000（+1D）', '対バン', [[2, '19:40'], [4, '20:30']]),
-      ev('s4', addDays(t, 1), '18:00', '18:30', '月曜から対バン', '池袋デモスタジオ', '東京都', '', '対バン', [[1, '19:10'], [4, '']]),
-      ev('s5', addDays(t, 3), '17:30', '18:00', 'みかんソーダ 生誕祭', '渋谷サンプルホール', '東京都', '前売 ¥3,500', '生誕祭', [[1, '']], true),
-      ev('s6', sat === t ? addDays(t, 7) : sat, '10:30', '11:00', '週末サンプルフェス', '名古屋デモホール', '愛知県', '前売 ¥3,000', 'フェス', [[0, '12:25'], [2, '13:40'], [3, '']], true),
-      ev('s7', addDays(sat === t ? addDays(t, 7) : sat, 1), '', '13:00', 'リリースイベント', '天神サンプル広場', '福岡県', '入場無料', 'リリースイベント', [[3, '']]),
-      ev('s8', addDays(t, 12), '17:00', '18:00', '夜明けのコーラス ワンマンライブ「はじまりの日」', '横浜サンプルシアター', '神奈川県', '前売 ¥4,000 / 当日 ¥4,500', 'ワンマンライブ', [[2, '']], true),
-      ev('s9', addDays(t, 20), '18:00', '18:30', 'ふゆのサンプル対バン', '札幌デモホール', '北海道', '', '対バン', [[4, ''], [0, '']]),
-    ],
-    status: { updated: new Date().toISOString(), auto: true, why: '', month: t.slice(0, 7), posts: 128, users: 5, cap: 1500 },
+    h: r.h, name: r.name || (old && old.name) || '',
+    at: got ? now : (old && old.at) || 0, tried: now,
+    list: got ? announcements(r.posts, r.h, now) : (old && old.list) || [],
+    state: r.locked ? 'locked' : r.unread ? 'unread' : '',
   };
 }
+function keep(entry) {
+  const a = S.accounts.find(x => key(x.h) === key(entry.h));
+  if (a) { a.h = entry.h; if (entry.name) a.name = entry.name; }
+  S.cache[key(entry.h)] = { at: entry.at, tried: entry.tried, name: entry.name, list: entry.list, state: entry.state };
+}
+const stale = (a, now) => { const c = S.cache[key(a.h)]; return !c || (now - (c.at || 0) > TTL && now - (c.tried || 0) > RETRY); };
 
-async function start() {
-  if (DEMO) {
-    Object.assign(S, sample());
-    document.getElementById('demo').hidden = false;
+let run = null, dirty = false;
+/* The favourites that are due (or all of them) are read, two at a time. */
+function refresh(all) {
+  if (DEMO) return;
+  const now = Date.now();
+  const due = S.accounts.filter(a => (all ? now - ((S.cache[key(a.h)] || {}).tried || 0) > 15e3 : stale(a, now)))
+    .sort((a, b) => ((S.cache[key(a.h)] || {}).at || 0) - ((S.cache[key(b.h)] || {}).at || 0)).map(a => a.h);
+  if (run) { for (const x of due) if (!run.todo.includes(x)) { run.todo.push(x); run.total++; } return showStatus(); }
+  if (!due.length) return showStatus();
+  S.note = '';
+  run = { todo: due, done: 0, total: due.length };
+  showStatus();
+  const worker = async () => {
+    while (run.todo.length) {
+      const hdl = run.todo.shift();
+      if (has(hdl)) {
+        try { keep(await read(hdl)); }
+        catch (e) {
+          const c = S.cache[key(hdl)] || (S.cache[key(hdl)] = { at: 0, name: '', list: [], state: '' });
+          c.tried = Date.now();
+          if (e instanceof ReadFailed && e.why === 'notfound') c.state = 'notfound';
+          else if (e instanceof ReadFailed && (e.why === 'busy' || e.why === 'offline')) { S.note = e.why; run.todo.length = 0; }
+          else c.state = 'unread';
+        }
+        dirty = true;
+      }
+      run.done++;
+      showStatus();
+      if (run.todo.length) await sleep(GAP);
+    }
+  };
+  Promise.all(Array.from({ length: Math.min(PARALLEL, due.length) }, worker)).then(() => {
+    run = null; save(); showStatus(); redraw(true);
+  });
+}
+/* While accounts are being read the list fills in, unless somebody is reading an event or typing. */
+function redraw(last) {
+  if (!dirty) return;
+  const busy = main.querySelector('details[open]') || /^(?:INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
+  if (busy && !last) return;
+  if (busy) return showStatus(true);
+  dirty = false;
+  route(true);
+}
+setInterval(() => { if (run) redraw(false); }, 2000);
+
+function showStatus(pending) {
+  const box = statusBox.firstElementChild;
+  reloadBtn.classList.toggle('spin', !!run);
+  reloadBtn.hidden = DEMO || !S.accounts.length;
+  statusBox.classList.toggle('warn', !run && !!S.note);
+  if (run) {
+    box.replaceChildren(h('span', { class: 'num', text: `読み取り中… ${run.done}/${run.total}` }), h('span', { class: 'bar' }, h('i', { style: `width:${Math.round(100 * run.done / run.total)}%` })));
+  } else if (S.note) {
+    box.replaceChildren(h('span', { text: S.note === 'offline' ? '通信できませんでした。保存してある情報を表示しています。' : '読み取り先が混み合っています。しばらくしてから更新してください。' }));
+  } else if (pending || dirty) {
+    box.replaceChildren(h('span', { text: '新しい情報があります。' }), h('button', { type: 'button', onclick: () => { dirty = false; showStatus(); route(true); } }, '表示を更新'));
   } else {
-    try {
-      const [a, e, st] = await Promise.all([load('accounts.json'), load('events.json'), load('status.json').catch(() => ({}))]);
-      S.accounts = Array.isArray(a.accounts) ? a.accounts : [];
-      S.events = (Array.isArray(e.events) ? e.events : []).filter(x => x && /^\d{4}-\d\d-\d\d$/.test(x.date) && Array.isArray(x.acts));
-      S.status = st || {};
-    } catch (err) { S.failed = true; }
+    const times = S.accounts.map(a => (S.cache[key(a.h)] || {}).at || 0).filter(Boolean);
+    box.replaceChildren(times.length ? h('span', { class: 'num', text: `最終更新 ${clockOf(Math.max(...times))}` }) : '');
   }
-  for (const a of S.accounts) S.names.set(String(a.h).toLowerCase(), a);
-  S.day = S.today;
-  document.getElementById('repo').href = 'https://github.com/' + REPO;
-  const up = S.status.updated ? new Date(Date.parse(S.status.updated) + JST) : null;
-  document.getElementById('updated').textContent = up ? `最終更新 ${up.getUTCMonth() + 1}/${up.getUTCDate()} ${String(up.getUTCHours()).padStart(2, '0')}:${String(up.getUTCMinutes()).padStart(2, '0')}・` : '';
-  route();
+  statusBox.hidden = DEMO || !box.textContent;
+}
+
+/* ---------- favourites ---------- */
+function register(entry) {
+  if (has(entry.h)) { keep(entry); return 'already'; }
+  if (S.accounts.length >= MAX) return 'full';
+  S.accounts.push({ h: entry.h, name: entry.name || '', added: S.today });
+  if (entry.at || entry.state) keep(entry);
+  rebuild(); save();
+  return 'added';
+}
+function unregister(hdl) {
+  S.accounts = S.accounts.filter(a => key(a.h) !== key(hdl));
+  delete S.cache[key(hdl)];
+  rebuild(); save();
+}
+/* The accounts written in a field: @name, a link to the account, or names apart by spaces or lines. */
+function namesIn(text) {
+  const out = [];
+  const add = x => { if (/^[A-Za-z0-9_]{1,15}$/.test(x) && !/^(?:home|explore|search|i|intent|share|hashtag|settings|notifications|messages|compose|login|signup|status)$/i.test(x) && !out.some(y => key(y) === key(x))) out.push(x); };
+  const rest = String(text || '').replace(/https?:\/\/(?:mobile\.|www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})(?:[/?#]\S*)?/gi, (m, x) => { add(x); return ' '; });
+  const plain = rest.replace(/https?:\/\/\S+/g, ' ');
+  for (const m of plain.matchAll(/(?:^|[^A-Za-z0-9_@.])@([A-Za-z0-9_]{1,15})(?![A-Za-z0-9_@.])/g)) add(m[1]);
+  for (const part of plain.split(/[\s,、]+/)) if (part.length >= 2 && /^[A-Za-z0-9_]{1,15}$/.test(part)) add(part);
+  return out;
+}
+const WHY = { notfound: 'アカウントが見つかりません。名前（@のあと）を確かめてください。', busy: '読み取り先が混み合っています。しばらくしてからもう一度お試しください。', offline: '通信できませんでした。電波の状態を確かめて、もう一度お試しください。' };
+const STATE = { unread: '投稿を読み取れませんでした（あとでもう一度試します）', locked: '非公開のアカウントのため読めません', notfound: 'アカウントが見つかりません' };
+
+/* Made-up accounts and events, to see what the page looks like before anything is added. */
+function sample() {
+  const t = todayIso(), sat0 = addDays(t, (6 - dow(t) + 7) % 7), sat = sat0 === t ? addDays(t, 7) : sat0;
+  const acc = [['sample_hoshizora', 'ほしぞらパレット（サンプル）'], ['sample_mikan', 'みかんソーダ（サンプル）'], ['sample_yoake', '夜明けのコーラス（サンプル）'], ['sample_ame', 'あめのち虹（サンプル）'], ['sample_kumo', 'くもりガラス（サンプル）']];
+  const cache = Object.fromEntries(acc.map(([hdl, name]) => [hdl, { at: Date.now(), tried: Date.now(), name, list: [], state: '' }]));
+  const ev = (date, open, start, title, venue, pref, price, kind, acts, ticket) => {
+    for (const [i, turn] of acts) cache[acc[i][0]].list.push({
+      found: { date, open, start, turn, title, auto: false, venue, pref, price, kind },
+      src: { h: acc[i][0], post: '', at: new Date().toISOString(), ticket: ticket ? 'https://example.com/ticket' : '', link: '', text: `【出演情報】\n${md(date)}(${WD[dow(date)]})\n『${title}』\n📍${venue}\n${open ? `OPEN ${open} / ` : ''}START ${start}${turn ? `\n出番 ${turn}〜` : ''}\n（サンプルの投稿文です）` },
+    });
+  };
+  ev(t, '11:30', '12:00', 'サンプルアイドルまつり 昼の部', '渋谷サンプルホール', '東京都', '前売 ¥2,500 / 当日 ¥3,000（+1D）', 'フェス', [[0, '13:10'], [1, '14:00'], [3, '15:20']], true);
+  ev(t, '18:00', '18:30', 'ほしぞらパレット定期公演 vol.12', '新宿デモステージ', '東京都', '前売 ¥2,000', '定期公演', [[0, '']], true);
+  ev(t, '18:30', '19:00', 'なにわサンプルナイト', '心斎橋サンプルクラブ', '大阪府', '前売 ¥3,000（+1D）', '対バン', [[2, '19:40'], [4, '20:30']]);
+  ev(addDays(t, 1), '18:00', '18:30', '月曜から対バン', '池袋デモスタジオ', '東京都', '', '対バン', [[1, '19:10'], [4, '']]);
+  ev(addDays(t, 3), '17:30', '18:00', 'みかんソーダ 生誕祭', '渋谷サンプルシアター', '東京都', '前売 ¥3,500', '生誕祭', [[1, '']], true);
+  ev(sat, '10:30', '11:00', '週末サンプルフェス', '名古屋デモホール', '愛知県', '前売 ¥3,000', 'フェス', [[0, '12:25'], [2, '13:40'], [3, '']], true);
+  ev(addDays(sat, 1), '', '13:00', 'リリースイベント', '天神サンプル広場', '福岡県', '入場無料', 'リリースイベント', [[3, '']]);
+  ev(addDays(t, 12), '17:00', '18:00', '夜明けのコーラス ワンマンライブ「はじまりの日」', '横浜サンプルシアター', '神奈川県', '前売 ¥4,000 / 当日 ¥4,500', 'ワンマンライブ', [[2, '']], true);
+  ev(addDays(t, 20), '18:00', '18:30', 'ふゆのサンプル対バン', '札幌デモホール', '北海道', '', '対バン', [[4, ''], [0, '']]);
+  return { accounts: acc.map(([hdl, name]) => ({ h: hdl, name, added: t })), cache };
 }
 
 /* ---------- pieces ---------- */
@@ -330,7 +479,7 @@ function eventCard(e, opened) {
     e.price ? ['料金', e.price] : null,
   ].filter(Boolean);
   const ticket = httpsOnly(e.ticket), link = httpsOnly(e.link);
-  return h('details', { class: 'ev', open: opened || null },
+  return h('details', { class: 'ev', 'data-id': e.id, open: opened || null },
     h('summary', null,
       h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time || '時間\n未定' }), time ? h('span', { text: e.start ? '開演' : '開場' }) : null),
       h('div', null,
@@ -346,7 +495,7 @@ function eventCard(e, opened) {
         return h('div', { class: 'act' },
           h('div', { class: 'head' },
             avatar(a.h, nameOf(a.h), 'big'),
-            h('div', null, h('a', { class: 'name', href: '#/idol/' + encodeURIComponent(a.h), text: nameOf(a.h) }), h('div', { class: 'handle', text: '@' + a.h })),
+            h('div', null, has(a.h) ? h('a', { class: 'name', href: '#/account/' + encodeURIComponent(a.h), text: nameOf(a.h) }) : h('span', { class: 'name', text: nameOf(a.h) }), h('div', { class: 'handle', text: '@' + a.h })),
             a.turn ? h('div', { class: 'turn num' }, '出番', h('b', { text: a.turn + '〜' })) : null),
           a.text ? h('div', { class: 'text', text: a.text }) : null,
           post ? h('a', { class: 'src', href: post, target: '_blank', rel: 'noopener', text: 'Xで投稿を見る ↗' }) : null);
@@ -371,35 +520,31 @@ function byDay(list) {
 const empty = (title, text, ...more) => h('div', { class: 'empty' }, h('b', { text: title }), text, more);
 /* What to say when there is nothing to show at all. */
 function nothingYet() {
-  if (S.failed) return empty('データを読み込めませんでした', '時間をおいて、もう一度開いてください。');
-  if (!S.accounts.length) return empty('まだアイドルが登録されていません', 'アイドルのXアカウントを登録すると、そのアイドルのイベント情報がここに表示されます。',
-    h('a', { class: 'btn', href: '#/add', text: 'アイドルを登録する' }), h('a', { class: 'alt', href: '?demo=1', text: 'サンプル表示を見る（架空のデータ）' }));
-  if (!S.events.some(e => e.date >= S.today)) return empty('まだイベント情報がありません',
-    S.status.auto ? '登録したアカウントの告知投稿を読み取ると、ここに表示されます。' : '告知投稿のURLを送ると、その投稿からイベント情報を読み取ります。',
-    h('a', { class: 'btn', href: '#/add', text: S.status.auto ? 'アイドルを追加する' : '投稿のURLを送る' }));
+  if (!S.accounts.length) return empty('まだアカウントがありません', 'アイドルのXアカウントを入力すると、そのアイドルのイベント情報が表示されます。',
+    h('a', { class: 'btn', href: '#/add', text: 'アカウントを入力する' }), DEMO ? null : h('a', { class: 'alt', href: '?demo=1', text: 'サンプル表示を見る（架空のデータ）' }));
+  if (!S.events.length) return empty(run ? '読み取り中です…' : 'イベントの告知が見つかりませんでした', run ? 'お気に入りのアカウントの最新の投稿を読んでいます。' : 'お気に入りのアカウントの最近の投稿に、これからのイベントの告知がありませんでした。',
+    run ? null : h('a', { class: 'btn', href: '#/add', text: 'アカウントを追加する' }));
   return null;
 }
-const favChip = () => (S.fav.size ? h('button', { class: 'chip' + (S.favOnly ? ' on' : ''), type: 'button', 'aria-pressed': String(S.favOnly), onclick: () => { S.favOnly = !S.favOnly; saveFav(); route(true); } }, '★ お気に入りだけ') : null);
-function star(hdl) {
-  const b = h('button', { class: 'star', type: 'button', 'aria-pressed': String(isFav(hdl)), 'aria-label': 'お気に入り', onclick: () => {
-    const k = String(hdl).toLowerCase();
-    if (S.fav.has(k)) S.fav.delete(k); else S.fav.add(k);
-    saveFav();
-    b.setAttribute('aria-pressed', String(S.fav.has(k)));
-  } });
-  const s = icon(STAR); s.setAttribute('fill', 'currentColor'); b.append(s);
-  return b;
+/* The field where an account is named. One name: its events show at once. Several: they are added. */
+function askBox(value) {
+  const field = h('textarea', { rows: 1, placeholder: '@アカウント名', 'aria-label': 'Xアカウント（@name または https://x.com/name）', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'search',
+    oninput: () => field.classList.toggle('tall', /\n/.test(field.value) || field.value.length > 60),
+    onkeydown: ev => { if (ev.key === 'Enter' && !ev.shiftKey && !/\n/.test(field.value) && !ev.isComposing) { ev.preventDefault(); go(); } } });
+  field.value = value || '';
+  const go = () => { const v = field.value.trim(); if (v) { field.blur(); location.hash = '#/add?q=' + encodeURIComponent(v); if (lastHash === location.hash) route(); } };
+  return h('div', { class: 'ask' }, field, h('button', { class: 'btn', type: 'button', onclick: go, text: 'イベントを見る' }));
 }
 
 /* ---------- the views ---------- */
 function home() {
-  const all = upcoming();
+  const all = S.events;
   const month = within(all, 30);
   const today = all.filter(e => e.date === S.today);
   const venues = new Set(month.filter(e => e.venue).map(e => fold(e.venue)));
   const top = new Map();
   for (const e of month) for (const a of e.acts) top.set(a.h, (top.get(a.h) || 0) + 1);
-  const idols = [...top].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const chips = [...top].sort((a, b) => b[1] - a[1]).slice(0, 8);
   const areas = new Map();
   for (const e of month) if (e.pref) areas.set(e.pref, (areas.get(e.pref) || 0) + 1);
   const days = h('div', { class: 'days', role: 'tablist', 'aria-label': '日付' });
@@ -408,7 +553,7 @@ function home() {
   const showDay = () => {
     const on = all.filter(e => e.date === S.day);
     head.replaceChildren(h('h2', { text: S.day === S.today ? '今日のイベント' : `${md(S.day)}(${WD[dow(S.day)]})のイベント` }), h('span', { class: 'n num', text: on.length + '件' }));
-    list.replaceChildren(...(on.length ? on.map(e => eventCard(e)) : [nothingYet() || empty('この日のイベントはまだありません', '別の日を選ぶか、「さがす」から今後の予定を見られます。')]));
+    list.replaceChildren(...(on.length ? on.map(e => eventCard(e)) : [nothingYet() || empty('この日のイベントは見つかっていません', '別の日を選ぶか、「さがす」から今後の予定を見られます。')]));
     for (const b of days.children) { const sel = b.dataset.day === S.day; b.classList.toggle('on', sel); b.setAttribute('aria-selected', String(sel)); }
   };
   for (let i = 0; i < 30; i++) {
@@ -417,20 +562,19 @@ function home() {
       h('span', { class: 'mo', text: i === 0 || d.endsWith('-01') ? Number(d.slice(5, 7)) + '月' : '' }),
       h('span', { class: 'wd', text: WD[dow(d)] }), h('span', { class: 'd', text: String(Number(d.slice(8))) }), h('span', { class: 'c' + (n ? ' has' : ''), text: n ? n + '件' : '–' })));
   }
-  const q = h('input', { type: 'search', name: 'q', placeholder: 'アイドル・イベント・会場', 'aria-label': 'さがす', autocomplete: 'off', enterkeyhint: 'search' });
   showDay();
   return [
     h('section', { class: 'hero' },
       h('p', { class: 'date num', text: long(S.today) }),
       h('h1', null, '今日のアイドルイベント', h('span', { class: 'count num' }, String(today.length), h('small', { text: '件' }))),
-      h('p', { class: 'lead', text: '登録したアイドルのXの告知投稿から、ライブ・イベントの日付、会場、時間をまとめた予定表です。' }),
-      h('dl', { class: 'stats num' },
-        h('div', null, h('dt', { text: '登録アイドル' }), h('dd', { text: S.accounts.length.toLocaleString() })),
+      h('p', { class: 'lead', text: 'アイドルのXアカウントを入力すると、最新の投稿からライブ・イベントの日付、会場、時間を読み取って表示します。' }),
+      askBox(''),
+      S.accounts.length ? h('dl', { class: 'stats num' },
+        h('div', null, h('dt', { text: 'お気に入り' }), h('dd', null, String(S.accounts.length), h('small', { style: 'font-size:12px;color:var(--sub);font-weight:400', text: ' / ' + MAX }))),
         h('div', null, h('dt', { text: '今後30日の公演' }), h('dd', { text: month.length.toLocaleString() })),
-        h('div', null, h('dt', { text: '会場' }), h('dd', { text: venues.size.toLocaleString() }))),
-      h('form', { class: 'search', role: 'search', onsubmit: ev => { ev.preventDefault(); location.hash = '#/search?q=' + encodeURIComponent(q.value.trim()); } }, q, h('button', { class: 'btn', type: 'submit', text: '検索' })),
-      idols.length || S.fav.size ? h('div', { class: 'chips' }, h('span', { class: 'label', text: '登録アイドル' }), favChip(),
-        idols.map(([hdl, n]) => h('a', { class: 'chip', href: '#/idol/' + encodeURIComponent(hdl) }, nameOf(hdl), h('span', { class: 'n num', text: String(n) })))) : null),
+        h('div', null, h('dt', { text: '会場' }), h('dd', { text: venues.size.toLocaleString() }))) : null,
+      chips.length ? h('div', { class: 'chips' }, h('span', { class: 'label', text: 'お気に入り' }),
+        chips.map(([hdl, n]) => h('a', { class: 'chip', href: '#/account/' + encodeURIComponent(hdl) }, nameOf(hdl), h('span', { class: 'n num', text: String(n) })))) : null),
     days, head, list,
     all.length ? h('a', { class: 'more', href: '#/search', text: `今後のイベント一覧（${all.length}件）›` }) : null,
     areas.size ? [h('div', { class: 'sec' }, h('h2', { text: 'エリアでさがす' }), h('span', { class: 'n', text: '数字は今後30日の公演数' })),
@@ -441,140 +585,187 @@ function home() {
 function weekend() {
   const d = dow(S.today);
   const days = d === 0 ? [S.today] : d === 6 ? [S.today, addDays(S.today, 1)] : [addDays(S.today, 6 - d), addDays(S.today, 7 - d)];
-  const list = upcoming().filter(e => days.includes(e.date));
+  const list = S.events.filter(e => days.includes(e.date));
   return [
     h('section', { class: 'hero' },
       h('p', { class: 'date num', text: days.map(x => `${md(x)}(${WD[dow(x)]})`).join('・') }),
-      h('h1', null, '今週末のアイドルイベント', h('span', { class: 'count num' }, String(list.length), h('small', { text: '件' }))),
-      S.fav.size ? h('div', { class: 'chips' }, favChip()) : null),
-    list.length ? byDay(list) : h('div', { style: 'margin-top:18px' }, nothingYet() || empty('今週末のイベントはまだありません', '「さがす」から今後の予定を見られます。')),
+      h('h1', null, '今週末のアイドルイベント', h('span', { class: 'count num' }, String(list.length), h('small', { text: '件' })))),
+    list.length ? byDay(list) : h('div', { style: 'margin-top:18px' }, nothingYet() || empty('今週末のイベントは見つかっていません', '「さがす」から今後の予定を見られます。')),
   ];
 }
 
 function search(params) {
   const state = { q: params.get('q') || '', area: params.get('area') || '' };
-  const all = upcoming();
+  const all = S.events;
   const areas = new Map();
   for (const e of all) if (e.pref) areas.set(e.pref, (areas.get(e.pref) || 0) + 1);
-  const hay = e => fold([e.title, e.venue, e.pref, e.kind, e.price, ...e.acts.flatMap(a => [a.h, nameOf(a.h), a.text])].join(' '));
-  const index = all.map(e => [e, hay(e)]);
+  const index = all.map(e => [e, fold([e.title, e.venue, e.pref, e.kind, e.price, ...e.acts.flatMap(a => [a.h, nameOf(a.h), a.text])].join(' '))]);
   const out = h('div'), count = h('span', { class: 'n num' }), chips = h('div', { class: 'chips' });
   const show = () => {
     const words = state.q.split(/[\s　]+/).map(fold).filter(Boolean);
     const list = index.filter(([e, t]) => (!state.area || e.pref === state.area) && words.every(w => t.includes(w))).map(([e]) => e);
     count.textContent = list.length + '件';
     out.replaceChildren(...(list.length ? byDay(list) : [nothingYet() || empty('見つかりませんでした', '言葉を短くするか、エリアを「全国」にしてみてください。')]));
-    chips.replaceChildren(favChip() || '', h('button', { class: 'chip' + (state.area ? '' : ' on'), type: 'button', onclick: () => { state.area = ''; show(); } }, '全国'),
+    chips.replaceChildren(h('button', { class: 'chip' + (state.area ? '' : ' on'), type: 'button', onclick: () => { state.area = ''; show(); } }, '全国'),
       ...[...areas].sort((a, b) => b[1] - a[1]).map(([p, n]) => h('button', { class: 'chip' + (state.area === p ? ' on' : ''), type: 'button', onclick: () => { state.area = state.area === p ? '' : p; show(); } }, p, h('span', { class: 'n num', text: String(n) }))));
     history.replaceState(null, '', '#/search' + (state.q || state.area ? '?' + new URLSearchParams(Object.entries(state).filter(([, v]) => v)) : ''));
+    lastHash = location.hash;
   };
   const q = h('input', { type: 'search', name: 'q', value: state.q, placeholder: 'アイドル・イベント・会場', 'aria-label': 'さがす', autocomplete: 'off', enterkeyhint: 'search', oninput: () => { state.q = q.value; show(); } });
   show();
   return [
-    h('section', { class: 'hero' }, h('h1', { text: 'イベントをさがす' }),
-      h('form', { class: 'search', role: 'search', onsubmit: ev => { ev.preventDefault(); q.blur(); } }, q, h('button', { class: 'btn', type: 'submit', text: '検索' })), chips),
+    h('section', { class: 'hero' }, h('h1', { text: 'イベントをさがす' }), h('p', { class: 'lead', text: 'お気に入りのアカウントのイベントから、名前・会場・地域でさがします。' }),
+      h('div', { class: 'search', role: 'search' }, q, h('button', { class: 'btn', type: 'button', onclick: () => q.blur(), text: '検索' })), chips),
     h('div', { class: 'sec' }, h('h2', { text: '今後のイベント' }), count), out,
   ];
 }
 
-function idols() {
+/* A link that carries the list to another phone or computer. */
+function shareLink(box) {
+  const url = location.origin + location.pathname + '?add=' + S.accounts.map(a => a.h).join(',');
+  const done = text => box.replaceChildren(h('p', { class: 'msg good', text }));
+  const show = () => { const f = h('input', { class: 'linkbox', readonly: true, value: url, 'aria-label': '共有リンク', onfocus: () => f.select() }); box.replaceChildren(h('p', { class: 'msg', text: 'このリンクをコピーして、別の端末で開いてください。' }), f); f.focus(); };
+  if (navigator.share) navigator.share({ title: 'ライブ予定帳', url }).catch(() => {});
+  else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done('リンクをコピーしました。別の端末で開くと、同じ一覧を登録できます。'), show);
+  else show();
+}
+function favs() {
   const count = new Map();
-  for (const e of S.events) if (e.date >= S.today) for (const a of e.acts) count.set(a.h.toLowerCase(), (count.get(a.h.toLowerCase()) || 0) + 1);
-  const list = [...S.accounts].sort((a, b) => (isFav(b.h) - isFav(a.h)) || (count.get(b.h.toLowerCase()) || 0) - (count.get(a.h.toLowerCase()) || 0) || String(a.name || a.h).localeCompare(String(b.name || b.h), 'ja'));
+  for (const e of S.events) for (const a of e.acts) count.set(key(a.h), (count.get(key(a.h)) || 0) + 1);
+  const shareBox = h('div');
+  const row = a => {
+    const c = S.cache[key(a.h)] || {};
+    const bad = STATE[c.state];
+    return h('div', { class: 'idol' },
+      h('a', { class: 'main', href: '#/account/' + encodeURIComponent(a.h) }, avatar(a.h, a.name, 'big'),
+        h('div', { class: 't' }, h('div', { class: 'name', text: a.name || '@' + a.h }),
+          h('div', { class: 'handle num' + (bad ? ' bad' : ''), text: '@' + a.h + '・' + (bad || (c.at ? '更新 ' + clockOf(c.at) : 'まだ読んでいません')) })),
+        h('div', { class: 'cnt num' }, h('b', { text: String(count.get(key(a.h)) || 0) }), ' 件')),
+      h('button', { class: 'rm', type: 'button', 'aria-label': `${a.name || a.h} をお気に入りから外す`, onclick: () => { if (confirm(`${a.name || '@' + a.h} をお気に入りから外しますか？`)) { unregister(a.h); route(true); showStatus(); } } }, icon(CROSS)));
+  };
   return [
-    h('section', { class: 'hero' }, h('h1', null, '登録アイドル', h('span', { class: 'count num' }, String(list.length), h('small', { text: '組' }))),
-      h('p', { class: 'lead', text: '★を付けると、お気に入りのイベントだけを表示できます（この端末に保存されます）。' })),
-    h('div', { style: 'margin-top:16px' }, list.length ? list.map(a => h('div', { class: 'idol' },
-      h('a', { class: 'main', href: '#/idol/' + encodeURIComponent(a.h) }, avatar(a.h, a.name, 'big'),
-        h('div', { class: 't' }, h('div', { class: 'name', text: a.name || '@' + a.h }), h('div', { class: 'handle', text: '@' + a.h + (a.gone ? '・アカウントが見つかりません' : a.locked ? '・非公開アカウント' : '') })),
-        h('div', { class: 'cnt num' }, h('b', { text: String(count.get(a.h.toLowerCase()) || 0) }), ' 件')),
-      star(a.h))) : nothingYet()),
-    list.length ? h('a', { class: 'btn ghost', style: 'width:100%;margin-top:8px', href: '#/add', text: '＋ アイドルを登録する' }) : null,
+    h('section', { class: 'hero' }, h('h1', null, 'お気に入り', h('span', { class: 'count num' }, String(S.accounts.length), h('small', { text: ' / ' + MAX }))),
+      h('p', { class: 'lead', text: 'お気に入りのアカウントのイベントを、まとめて表示します。一覧はこのブラウザに保存されます。' })),
+    h('div', { style: 'margin-top:16px' }, S.accounts.length ? S.accounts.map(row) : nothingYet()),
+    h('div', { class: 'rowbtns' },
+      h('a', { class: 'btn', href: '#/add', text: '＋ アカウントを追加' }),
+      S.accounts.length && !DEMO ? h('button', { class: 'btn ghost', type: 'button', onclick: () => refresh(true), text: 'すべて更新' }) : null,
+      S.accounts.length && !DEMO ? h('button', { class: 'btn ghost', type: 'button', onclick: () => shareLink(shareBox), text: '一覧を共有' }) : null),
+    shareBox,
   ];
 }
 
-function idol(hdl) {
-  const a = S.names.get(hdl.toLowerCase());
-  if (!a) return [h('a', { class: 'back', href: '#/idols', text: '‹ 登録アイドル' }), h('div', { style: 'margin-top:16px' }, empty('このアカウントは登録されていません', '@' + hdl, h('a', { class: 'btn', href: '#/add', text: '登録する' })))];
-  const list = S.events.filter(e => e.date >= S.today && e.acts.some(x => x.h.toLowerCase() === a.h.toLowerCase()));
-  return [
-    h('a', { class: 'back', href: '#/idols', text: '‹ 登録アイドル' }),
-    h('section', { class: 'profile' }, avatar(a.h, a.name, 'huge'),
-      h('div', { style: 'min-width:0;flex:1' }, h('h1', { text: a.name || '@' + a.h }), h('a', { class: 'handle', href: 'https://x.com/' + encodeURIComponent(a.h), target: '_blank', rel: 'noopener', text: '@' + a.h + ' ↗' })),
-      star(a.h)),
-    h('div', { class: 'sec' }, h('h2', { text: '今後のイベント' }), h('span', { class: 'n num', text: list.length + '件' })),
-    list.length ? byDay(list) : empty('今後のイベントはまだありません', S.status.auto ? '告知の投稿があると、ここに表示されます。' : '告知投稿のURLを送ると、その投稿からイベント情報を読み取ります。', h('a', { class: 'btn', href: '#/add', text: S.status.auto ? '登録画面へ' : '投稿のURLを送る' })),
-  ];
-}
-
-/* The accounts and the post links written in a field, as the collector reads them. */
-function readField(text) {
-  const posts = [], handles = [];
-  const LINK = /https?:\/\/(?:mobile\.|www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/status(?:es)?\/(\d{1,20})/gi;
-  for (const m of text.matchAll(LINK)) if (!posts.includes(`https://x.com/${m[1]}/status/${m[2]}`)) posts.push(`https://x.com/${m[1]}/status/${m[2]}`);
-  const rest = text.replace(LINK, ' ');
-  const add = x => { if (/^[A-Za-z0-9_]{1,15}$/.test(x) && !/^(?:home|explore|search|i|intent|share|hashtag|settings|notifications|messages|compose|login|signup|status)$/i.test(x) && !handles.some(y => y.toLowerCase() === x.toLowerCase())) handles.push(x); };
-  for (const m of rest.matchAll(/https?:\/\/(?:mobile\.|www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})(?![A-Za-z0-9_]|\/status)/gi)) add(m[1]);
-  const plain = rest.replace(/https?:\/\/\S+/g, ' ');
-  for (const m of plain.matchAll(/(?:^|[^A-Za-z0-9_@.])@([A-Za-z0-9_]{1,15})(?![A-Za-z0-9_@.])/g)) add(m[1]);
-  for (const part of plain.split(/[\s,、]+/)) if (part.length >= 3 && /^[A-Za-z0-9_]{1,15}$/.test(part)) add(part);
-  return { handles, posts };
-}
-const issue = (title, body) => `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-/* A field, what was understood of it, and a button that opens the request on GitHub, already written. */
-function requestForm({ title, placeholder, button, want, rows }) {
-  const hint = h('p', { class: 'hint', 'aria-live': 'polite' });
-  const go = h('a', { class: 'btn', target: '_blank', rel: 'noopener', 'aria-disabled': 'true', text: button });
-  const field = h('textarea', { rows: rows || 3, placeholder, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': placeholder, oninput: () => {
-    const r = readField(field.value);
-    const lines = [...(want !== 'posts' ? r.handles.map(x => '@' + x) : []), ...(want !== 'handles' ? r.posts : [])];
-    hint.className = 'hint' + (field.value.trim() && !lines.length ? ' bad' : '');
-    hint.textContent = lines.length ? `送る内容：${lines.join('　')}` : field.value.trim() ? (want === 'posts' ? '投稿のURL（https://x.com/…/status/…）を入れてください。' : '@name か https://x.com/name の形で入れてください。') : '';
-    if (lines.length) { go.href = issue(title, lines.join('\n')); go.setAttribute('aria-disabled', 'false'); }
-    else { go.removeAttribute('href'); go.setAttribute('aria-disabled', 'true'); }
+function account(hdl) {
+  const a = S.accounts.find(x => key(x.h) === key(hdl));
+  if (!a) { location.replace('#/add?q=' + encodeURIComponent(hdl)); return []; }
+  const c = S.cache[key(a.h)] || {};
+  const list = mergeAll([listOf(a.h)], S.today);
+  const msg = h('p', { class: 'msg' + (STATE[c.state] ? ' bad' : ''), text: STATE[c.state] || (c.at ? '更新 ' + clockOf(c.at) : '') });
+  const again = h('button', { class: 'btn ghost small', type: 'button', text: '最新の情報に更新', onclick: async () => {
+    again.setAttribute('aria-disabled', 'true'); msg.className = 'msg'; msg.textContent = '読み取り中…';
+    try { keep(await read(a.h)); rebuild(); save(); route(true); showStatus(); }
+    catch (e) { again.setAttribute('aria-disabled', 'false'); msg.className = 'msg bad'; msg.textContent = (e instanceof ReadFailed && WHY[e.why]) || '読み取れませんでした。'; }
   } });
-  return [field, hint, go];
-}
-function add() {
-  const st = S.status;
-  const WHY = { token: 'オフ（X公式APIのトークンが未設定です）', off: 'オフ（設定で止めています）', cap: '今月の読み取り上限に達したため、来月まで休みます', busy: 'オン（混み合っていたため、次回に続きを読みます）', refused: 'X公式APIに断られました（トークン・利用残高の確認が必要です）', error: 'オン（前回は読み取りに失敗しました。次回もう一度試します）' };
-  const on = !!st.auto && (!st.why || st.why === 'busy' || st.why === 'error');
   return [
-    h('section', { class: 'hero' }, h('h1', { text: 'アイドルを登録' }), h('p', { class: 'lead', text: 'アイドルのXアカウントを登録すると、そのアイドルの告知投稿からイベント情報を読み取って表示します。' })),
-    h('div', { class: 'card' }, h('h2', { text: 'Xアカウントを登録する' }),
-      h('ol', null, h('li', { text: '下の欄にXアカウントを入れます（複数は改行で区切ります）。' }), h('li', { text: '「登録する」を押すとGitHubが開きます。内容はもう書いてあるので、そのまま緑のボタン（Create / Submit new issue）を押します。' }), h('li', { text: '数分後に登録され、イベント情報が表示されます。' })),
-      requestForm({ title: 'account', placeholder: '@name または https://x.com/name', button: '登録する（GitHubが開きます）' })),
-    h('div', { class: 'card' }, h('h2', { text: '告知投稿のURLから登録する（無料）' }),
-      h('p', { text: 'イベントを告知しているXの投稿のURLを送ると、その投稿だけを読み取ってイベントを追加します。投稿したアカウントも一緒に登録されます。' }),
-      requestForm({ title: 'post', placeholder: 'https://x.com/name/status/…', button: '投稿を送る（GitHubが開きます）', want: 'posts' })),
-    h('div', { class: 'card' }, h('h2', { text: '登録をやめる' }), h('p', { text: '一覧から外すと、そのアイドルのイベント情報も表示されなくなります。' }),
-      requestForm({ title: 'remove', placeholder: '@name', button: '登録をやめる（GitHubが開きます）', want: 'handles', rows: 2 })),
-    h('div', { class: 'card' }, h('h2', { text: '収集の状態' }),
-      h('dl', { class: 'state num' },
-        h('dt', { text: '自動収集' }), h('dd', null, h('span', { class: 'dot' + (on ? ' on' : '') }), on && !st.why ? 'オン（X公式API）' : WHY[st.why] || 'オフ'),
-        h('dt', { text: '登録アイドル' }), h('dd', { text: S.accounts.length + ' 組' }),
-        st.cap ? [h('dt', { text: '今月の読み取り' }), h('dd', { text: `投稿 ${st.posts || 0} 件 ／ 上限 ${st.cap} 件` })] : null,
-        st.updated ? [h('dt', { text: '最終更新' }), h('dd', { text: document.getElementById('updated').textContent.replace(/^最終更新 |・$/g, '') })] : null),
-      h('p', { text: 'Xの読み取りには公式APIだけを使います。登録を受け付けるのはこのサイトの持ち主だけです（ほかの方の申請は、持ち主の確認後に反映されます）。' })),
+    h('a', { class: 'back', href: '#/favs', text: '‹ お気に入り' }),
+    h('section', { class: 'profile' }, avatar(a.h, a.name, 'huge'),
+      h('div', { style: 'min-width:0;flex:1' }, h('h1', { text: a.name || '@' + a.h }), h('a', { class: 'handle', href: 'https://x.com/' + encodeURIComponent(a.h), target: '_blank', rel: 'noopener', text: '@' + a.h + ' ↗' }))),
+    DEMO ? null : h('div', { class: 'rowbtns' }, again), msg,
+    h('div', { class: 'sec' }, h('h2', { text: '今後のイベント' }), h('span', { class: 'n num', text: list.length + '件' })),
+    list.length ? byDay(list) : empty('イベントの告知が見つかりませんでした', 'このアカウントの最近の投稿に、これからのイベントの告知がありませんでした。'),
+  ];
+}
+
+/* Naming an account: its events at once, and a button that keeps it. */
+function add(params) {
+  const q = params.get('q') || '';
+  const names = namesIn(q);
+  const shared = namesIn((QUERY.get('add') || '').replace(/,/g, ' ')).filter(x => !has(x));
+  const out = h('div', { class: 'result' });
+  const room = () => MAX - S.accounts.length;
+  const addMany = (list, box) => {
+    const left = list.filter(x => !has(x));
+    const take = left.slice(0, Math.max(0, room()));
+    for (const x of take) register({ h: x, name: '' });
+    refresh(false);
+    box.replaceChildren(h('p', { class: 'msg good', text: `${take.length}件をお気に入りに登録しました。最新の投稿を読み取っています。` + (take.length < left.length ? `（お気に入りは${MAX}件までのため、${left.length - take.length}件は登録していません）` : '') }),
+      h('a', { class: 'btn', href: '#/favs', text: 'お気に入りを見る' }));
+    showStatus();
+  };
+  const showOne = r => {
+    const list = mergeAll([r.list], S.today);
+    const act = h('div', { class: 'rowbtns' });
+    const button = () => act.replaceChildren(has(r.h)
+      ? h('a', { class: 'btn ghost', href: '#/favs', text: '登録済み（お気に入りを見る）' })
+      : room() <= 0 ? h('p', { class: 'msg bad', text: `お気に入りは${MAX}件までです。どれかを外すと登録できます。` })
+        : h('button', { class: 'btn', type: 'button', text: 'お気に入りに登録', onclick: () => { register(r); showStatus(); button(); } }));
+    button();
+    out.replaceChildren(
+      h('div', { class: 'card' },
+        h('div', { class: 'who' }, avatar(r.h, r.name, 'big'), h('div', { style: 'min-width:0;flex:1' }, h('div', { class: 'name', text: r.name || '@' + r.h }), h('a', { class: 'handle', href: 'https://x.com/' + encodeURIComponent(r.h), target: '_blank', rel: 'noopener', text: '@' + r.h + ' ↗' }))),
+        STATE[r.state] ? h('p', { class: 'msg bad', text: STATE[r.state] }) : null, act),
+      h('div', { class: 'sec' }, h('h2', { text: '今後のイベント' }), h('span', { class: 'n num', text: list.length + '件' })),
+      ...(list.length ? byDay(list) : [empty(r.state ? 'イベント情報を表示できません' : 'イベントの告知が見つかりませんでした', r.state ? STATE[r.state] : 'このアカウントの最近の投稿に、これからのイベントの告知がありませんでした。')]));
+  };
+  if (names.length === 1) {
+    const hdl = names[0];
+    if (S.look && key(S.look.h) === key(hdl) && Date.now() - S.look.tried < 60e3) showOne(S.look);
+    else {
+      out.replaceChildren(h('p', { class: 'msg', text: `@${hdl} の最新の投稿を読み取っています…` }));
+      const token = (add.token = {});
+      read(hdl).then(r => { S.look = r; if (has(r.h)) { keep(r); rebuild(); save(); showStatus(); } if (add.token === token) showOne(r); },
+        e => { if (add.token === token) out.replaceChildren(h('p', { class: 'msg bad', text: (e instanceof ReadFailed && WHY[e.why]) || '読み取れませんでした。しばらくしてからもう一度お試しください。' })); });
+    }
+  } else if (names.length > 1) {
+    const fresh = names.filter(x => !has(x));
+    out.replaceChildren(h('div', { class: 'card' }, h('h2', { text: `${names.length}件のアカウント` }), h('p', { text: names.map(x => '@' + x).join('　') }),
+      fresh.length ? h('button', { class: 'btn', type: 'button', text: `${Math.min(fresh.length, Math.max(0, room()))}件をお気に入りに登録`, 'aria-disabled': String(room() <= 0), onclick: ev => addMany(fresh, ev.currentTarget.parentNode) }) : h('p', { class: 'msg', text: 'すべて登録済みです。' }),
+      room() < fresh.length ? h('p', { class: 'msg bad', text: `お気に入りは${MAX}件までです（あと${Math.max(0, room())}件）。` }) : null));
+  } else if (q) {
+    out.replaceChildren(h('p', { class: 'msg bad', text: '@name か https://x.com/name の形で入れてください。' }));
+  }
+  return [
+    h('section', { class: 'hero' }, h('h1', { text: 'アカウントを追加' }),
+      h('p', { class: 'lead', text: 'アイドルのXアカウントを入力すると、最新の投稿からイベント情報を読み取って表示します。お気に入りに登録すると、ほかのアカウントとまとめて見られます（' + MAX + '件まで）。' }),
+      askBox(q),
+      h('p', { class: 'hint', text: '複数のアカウントを改行や空白で区切って入れると、まとめて登録できます。' })),
+    shared.length ? h('div', { class: 'card' }, h('h2', { text: `共有された一覧（${shared.length}件）` }), h('p', { text: shared.map(x => '@' + x).join('　') }),
+      h('button', { class: 'btn', type: 'button', text: `${Math.min(shared.length, Math.max(0, room()))}件をお気に入りに登録`, onclick: ev => { const box = ev.currentTarget.parentNode; addMany(shared, box); history.replaceState(null, '', location.pathname + location.hash); QUERY.delete('add'); } })) : null,
+    out,
   ];
 }
 
 /* ---------- which view ---------- */
-let lastPath = null;
-function route(keep) {
+let lastPath = null, lastHash = null;
+function route(keepPlace) {
   const [pathname, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
-  const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  const parts = pathname.split('/').filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
   const params = new URLSearchParams(query);
   const view = parts[0] || 'home';
-  const kids = view === 'weekend' ? weekend() : view === 'search' ? search(params) : view === 'idols' ? idols() : view === 'idol' && parts[1] ? idol(parts[1]) : view === 'add' ? add() : home();
+  const open = keepPlace ? [...main.querySelectorAll('details[open]')].map(d => d.dataset.id) : [];
+  const y = window.scrollY;
+  if (S.today !== todayIso()) { S.today = todayIso(); S.day = S.today; }
+  rebuild();
+  const kids = view === 'weekend' ? weekend() : view === 'search' ? search(params) : view === 'favs' ? favs() : view === 'account' && parts[1] ? account(parts[1]) : view === 'add' ? add(params) : home();
   main.replaceChildren(...kids.flat(3).filter(Boolean));
-  const tab = view === 'idol' ? 'idols' : ['weekend', 'search', 'idols', 'add'].includes(view) ? view : 'home';
+  for (const d of main.querySelectorAll('details.ev')) if (open.includes(d.dataset.id)) d.open = true;
+  const tab = view === 'account' ? 'favs' : ['weekend', 'search', 'favs', 'add'].includes(view) ? view : 'home';
   for (const a of document.querySelectorAll('.tabs a')) { const on = a.dataset.tab === tab; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
-  if (!keep && lastPath !== pathname) window.scrollTo(0, 0);
-  lastPath = pathname;
+  if (keepPlace) window.scrollTo(0, y); else if (lastPath !== pathname) window.scrollTo(0, 0);
+  lastPath = pathname; lastHash = location.hash;
 }
 window.addEventListener('hashchange', () => route());
-start();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false); });
+reloadBtn.addEventListener('click', () => refresh(true));
+
+restore();
+S.day = S.today;
+document.getElementById('repo').href = 'https://github.com/' + REPO;
+document.getElementById('demo').hidden = !DEMO;
+if (QUERY.get('add') && !location.hash) location.hash = '#/add';
+route();
+showStatus();
+refresh(false);
 </script>
 </body>
 </html>

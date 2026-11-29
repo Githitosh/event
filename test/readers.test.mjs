@@ -1,0 +1,121 @@
+/* The readers, asked through a stand-in for fetch whose answers have the shape FxTwitter and vxTwitter
+   really give (looked at on 2026-11-29). The accounts and posts are written for the test. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readAccount, ReadFailed, wake, resting } from '../lib/readers.mjs';
+import { announcements, mergeAll, linksOf, excerpt, addEvent } from '../lib/merge.mjs';
+
+const json = (status, body) => ({ status, ok: status >= 200 && status < 300, json: async () => body });
+const author = { screen_name: 'Sample_Idol', name: 'さんぷる', protected: false };
+const fxPost = (id, text, more = {}) => ({ type: 'status', id, url: `https://x.com/Sample_Idol/status/${id}`, text, author, created_at: 'Sat Nov 28 10:00:00 +0000 2026', created_timestamp: 1795860000, possibly_sensitive: false, replying_to: null, reposted_by: null,
+  raw_text: { text, facets: [] }, ...more });
+/* A fetch that answers from a table of address → answer, and notes what was asked. */
+function standIn(table, asked = []) {
+  return async url => {
+    asked.push(url);
+    const hit = Object.keys(table).find(k => url.startsWith(k));
+    if (!hit) return json(404, { code: 404, message: 'User not found' });
+    const a = table[hit];
+    if (a instanceof Error) throw a;
+    return a;
+  };
+}
+
+test('FxTwitter: the account\'s own posts, without reposts and replies to others', async () => {
+  wake();
+  const asked = [];
+  const fetch = standIn({ 'https://api.fxtwitter.com/2/profile/sample_idol/statuses': json(200, { code: 200, results: [
+    fxPost('9003', '【出演情報】\n12/5(土)\n『サンプルフェス』\n📍新宿BLAZE\nOPEN 10:30 / START 11:00\n出番 14:25〜\n🎫 https://t.livepocket.jp/e/sample', { raw_text: { text: '… https://t.co/aaa', facets: [{ type: 'url', original: 'https://t.co/aaa', replacement: 'https://t.livepocket.jp/e/sample', display: 't.livepocket.jp/e/sample' }, { type: 'hashtag', original: 'x' }] } }),
+    fxPost('9002', 'よそのグループの告知', { author: { screen_name: 'other', name: 'よそ' }, reposted_by: { screen_name: 'Sample_Idol' } }),
+    fxPost('9001', '@fan ありがとう！', { replying_to: { screen_name: 'fan', post: '1' } }),
+    fxPost('9000', '続きです（自分への返信）', { replying_to: { screen_name: 'sample_idol', post: '2' } }),
+  ], cursor: { top: null, bottom: null } }) }, asked);
+  const a = await readAccount('sample_idol', { fetch });
+  assert.deepEqual([a.h, a.name, a.via, a.unread, a.locked], ['Sample_Idol', 'さんぷる', 'fx', false, false]);
+  assert.deepEqual(a.posts.map(p => p.id), ['9003', '9000']);
+  assert.equal(a.posts[0].at, '2026-11-28T10:00:00.000Z');
+  assert.deepEqual(a.posts[0].urls, [{ short: 'https://t.co/aaa', full: 'https://t.livepocket.jp/e/sample', shown: 't.livepocket.jp/e/sample' }]);
+  assert.deepEqual(asked, ['https://api.fxtwitter.com/2/profile/sample_idol/statuses?count=40']);
+});
+
+test('vxTwitter answers when FxTwitter does not', async () => {
+  wake();
+  const asked = [];
+  const fetch = standIn({ 'https://api.vxtwitter.com/hoshi_group': json(200, { screen_name: 'hoshi_group', name: 'ほしぐみ', protected: false, latest_tweets: [
+    { tweetID: '8002', user_screen_name: 'hoshi_group', user_name: 'ほしぐみ', text: '12月13日(日)\nほしぐみ定期公演 vol.8\n会場：渋谷Milkyway\n開場 18:00／開演 18:30 https://tiget.net/events/1', date_epoch: 1795860000, replyingTo: null, possibly_sensitive: false },
+    { tweetID: '8001', user_screen_name: 'other', user_name: 'x', text: 'RT @other: repost', date_epoch: 1795850000, retweet: {} },
+    { tweetID: '8000', user_screen_name: 'hoshi_group', user_name: 'ほしぐみ', text: '@fan thanks', date_epoch: 1795840000, replyingTo: 'fan' },
+  ] }) }, asked);
+  const a = await readAccount('hoshi_group', { fetch });
+  assert.deepEqual([a.h, a.name, a.via, a.posts.map(p => p.id).join()], ['hoshi_group', 'ほしぐみ', 'vx', '8002']);
+  assert.deepEqual(asked, ['https://api.fxtwitter.com/2/profile/hoshi_group/statuses?count=40', 'https://api.vxtwitter.com/hoshi_group?with_tweets=true']);
+  assert.deepEqual(linksOf(a.posts[0].urls), { ticket: 'https://tiget.net/events/1', link: '' });
+});
+
+test('no posts from anybody: the account\'s own page says whether it is there', async () => {
+  wake();
+  const there = standIn({ 'https://api.fxtwitter.com/quiet_idol': json(200, { code: 200, message: 'OK', user: { screen_name: 'Quiet_Idol', name: 'しずか', protected: false } }) });
+  assert.deepEqual(await readAccount('quiet_idol', { fetch: there }), { h: 'Quiet_Idol', name: 'しずか', posts: [], via: 'fx', locked: false, unread: true });
+  const locked = standIn({ 'https://api.fxtwitter.com/locked_idol': json(200, { code: 200, user: { screen_name: 'locked_idol', name: 'かぎ', protected: true } }) });
+  assert.deepEqual([(await readAccount('locked_idol', { fetch: locked })).locked, (await readAccount('locked_idol', { fetch: locked })).unread], [true, false]);
+  await assert.rejects(() => readAccount('nobody_here', { fetch: standIn({}) }), e => e instanceof ReadFailed && e.why === 'notfound');
+});
+
+test('"too many" rests a reader; with both resting nothing is asked; no network is said so', async () => {
+  wake();
+  const asked = [];
+  const busy = standIn({ 'https://api.fxtwitter.com/2/': json(429, {}), 'https://api.vxtwitter.com/': json(429, {}), 'https://api.fxtwitter.com/a_idol': json(200, { code: 200, user: { screen_name: 'a_idol', name: 'A' } }) }, asked);
+  const a = await readAccount('a_idol', { fetch: busy });
+  assert.equal(a.unread, true);
+  assert.equal(resting(), true);
+  asked.length = 0;
+  await assert.rejects(() => readAccount('b_idol', { fetch: busy }), e => e.why === 'busy');
+  assert.deepEqual(asked, []);
+  wake();
+  await assert.rejects(() => readAccount('c_idol', { fetch: async () => { throw new TypeError('Failed to fetch'); } }), e => e.why === 'offline');
+});
+
+test('only a name is put into the address', async () => {
+  wake();
+  const asked = [];
+  await assert.rejects(() => readAccount('a/../../b?x=1#', { fetch: standIn({}, asked) }));
+  assert.ok(asked.every(u => /^https:\/\/api\.(?:fx|vx)twitter\.com\/(?:2\/profile\/)?ab(?:x1)?[/?]|^https:\/\/api\.fxtwitter\.com\/abx1$/.test(u)), asked.join(' '));
+});
+
+test('from posts to events, and several accounts\' events as one list', () => {
+  const now = Date.parse('2026-11-29T03:00:00Z');
+  const p = (id, at, text, urls = []) => ({ id, h: 'x', name: '', at, text, urls, sensitive: false });
+  const a = announcements([
+    p('3', '2026-11-28T10:00:00.000Z', '【出演情報】\n12/5(土)\n『サンプルフェス』\n📍新宿BLAZE\nOPEN 10:30 / START 11:00\n出番 14:25〜', [{ short: 'https://t.co/a', full: 'https://t.livepocket.jp/e/s', shown: 't.livepocket.jp/e/s' }]),
+    p('2', '2026-11-20T10:00:00.000Z', '12/5(土) サンプルフェスに出演します！'),
+    p('1', '2026-11-27T10:00:00.000Z', '11/27 渋谷CYCLONE ありがとうございました！'),
+    { ...p('4', '2026-11-28T11:00:00.000Z', '12/6(日) 新宿LOFT\nOPEN 18:00'), sensitive: true },
+  ], 'Sample_Idol', now);
+  assert.equal(a.length, 2);
+  const b = announcements([p('7', '2026-11-28T09:00:00.000Z', '12/5(土) サンプルフェス\n新宿 BLAZE\n出番 12:10〜\nOPEN 10:30')], 'hoshi_group', now);
+  const events = mergeAll([a, b], '2026-11-29');
+  assert.equal(events.length, 1);
+  const e = events[0];
+  assert.deepEqual([e.date, e.title, e.venue, e.pref, e.open, e.start, e.ticket], ['2026-12-05', 'サンプルフェス', '新宿BLAZE', '東京都', '10:30', '11:00', 'https://t.livepocket.jp/e/s']);
+  assert.deepEqual(e.acts.map(x => [x.h, x.turn, x.post]), [['Sample_Idol', '14:25', 'https://x.com/Sample_Idol/status/3'], ['hoshi_group', '12:10', 'https://x.com/hoshi_group/status/7']]);
+  assert.equal(mergeAll([a, b], '2026-12-06').length, 0);
+});
+
+test('links and the words shown', () => {
+  assert.deepEqual(linksOf([{ short: 'https://t.co/a', full: 'https://example.com/info', shown: 'example.com/info' }, { short: 'https://t.co/b', full: 'https://tiget.net/events/1', shown: 'tiget.net/events/1' }, { short: 'https://t.co/c', full: 'https://x.com/a/status/1', shown: 'x.com/a/status/1' }, { short: 'http://bad', full: 'javascript:alert(1)', shown: '' }]),
+    { ticket: 'https://tiget.net/events/1', link: 'https://example.com/info' });
+  assert.equal(excerpt('チケット→ https://t.livepocket.jp/e/sample-long-address です', [{ short: 'https://t.co/a', full: 'https://t.livepocket.jp/e/sample-long-address', shown: 't.livepocket.jp/e/sam…' }]), 'チケット→ t.livepocket.jp/e/sam… です');
+  assert.equal([...excerpt('あ'.repeat(400), [])].length, 240);
+});
+
+test('one account, one day: a later post fills in what the first left open', () => {
+  const events = [];
+  const blank = { open: '', start: '', turn: '', venue: '', pref: '', price: '', kind: '' };
+  addEvent(events, { ...blank, date: '2026-12-05', title: 'ライブ', auto: true }, { h: 'a', post: 'p1', at: '2026-11-20T00:00:00Z', text: 't1' });
+  addEvent(events, { ...blank, date: '2026-12-05', open: '18:00', start: '18:30', turn: '19:00', title: 'ふゆのライブ', auto: false, venue: '新宿 BLAZE', pref: '東京都' }, { h: 'A', post: 'p2', at: '2026-11-25T00:00:00Z', text: 't2' });
+  addEvent(events, { ...blank, date: '2026-12-05', open: '18:00', turn: '20:00', title: 'べつの名前', auto: false, venue: '新宿BLAZE' }, { h: 'b', post: 'p3', at: '2026-11-26T00:00:00Z', text: 't3' });
+  addEvent(events, { ...blank, date: '2026-12-05', open: '11:00', title: '昼の部', auto: false, venue: '新宿BLAZE' }, { h: 'c', post: 'p4', at: '2026-11-26T00:00:00Z', text: 't4' });
+  assert.equal(events.length, 2);
+  assert.deepEqual([events[0].title, events[0].venue, events[0].open, events[0].acts.map(a => a.h + a.turn + a.post).join(' ')], ['ふゆのライブ', '新宿 BLAZE', '18:00', 'a19:00p2 b20:00p3']);
+  assert.equal(events[1].title, '昼の部');
+});

@@ -1,7 +1,7 @@
 name: Test
 on:
   push:
-    paths: ['lib/**', 'test/**', 'collect.mjs', '.github/workflows/test.yml']
+    paths: ['lib/**', 'test/**', '.github/workflows/test.yml']
   pull_request:
 permissions:
   contents: read
