@@ -472,7 +472,9 @@ function sample() {
 
 /* ---------- pieces ---------- */
 function eventCard(e, opened) {
-  const time = e.start || e.open;
+  /* With no doors or start written, a single act's own time is the time to show. */
+  const turn = !e.start && !e.open && e.acts.length === 1 ? e.acts[0].turn : '';
+  const time = e.start || e.open || turn;
   const names = e.acts.map(a => nameOf(a.h));
   const tags = [e.kind && e.kind !== 'ライブ' && e.kind !== 'イベント' && !e.title.includes(e.kind) ? h('span', { text: e.kind }) : null, e.price === '入場無料' ? h('span', { class: 'free', text: '入場無料' }) : null].filter(Boolean);
   const facts = [
@@ -484,7 +486,7 @@ function eventCard(e, opened) {
   const ticket = httpsOnly(e.ticket), link = httpsOnly(e.link);
   return h('details', { class: 'ev', 'data-id': e.id, open: opened || null },
     h('summary', null,
-      h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time || '時間\n未定' }), time ? h('span', { text: e.start ? '開演' : '開場' }) : null),
+      h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time || '時間\n未定' }), time ? h('span', { text: e.start ? '開演' : e.open ? '開場' : '出番' }) : null),
       h('div', null,
         tags.length ? h('div', { class: 'tags' }, tags) : null,
         h('h3', { text: e.title }),
