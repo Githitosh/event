@@ -644,6 +644,7 @@ const pullEnd = ev => {
   pullPlace(50, true);
   refresh(true);
   pullOver();
+  newer(true);
 };
 document.addEventListener('touchend', pullEnd);
 document.addEventListener('touchcancel', pullEnd);
@@ -1051,10 +1052,48 @@ function route(keepPlace) {
   lastPath = pathname; lastHash = location.hash;
   /* What was read is on the screen now. */
   dirty = false; showStatus();
+  /* (a newer page that was waiting for a quiet moment) */
+  if (site.newer) setTimeout(renew);
+}
+
+/* ---------- a newer page ----------
+   The page stays open on a phone for days, and pulling it down no longer asks the browser for it again
+   (the pull reads the accounts). So the page asks its own site whether it has been published anew: one
+   small request to its own address, for the time it was last published (Last-Modified). Nobody else is
+   asked. When it has been, the page's own files are fetched afresh and the page loads itself again: at
+   once when nothing is being written and no event is open, else at the next quiet moment. */
+const OWN = ['./', 'lib/readers.mjs', 'lib/merge.mjs', 'lib/ocr.mjs', 'lib/calendar.mjs', 'lib/memo.mjs', 'lib/extract.mjs', 'lib/places.mjs', 'manifest.webmanifest'];
+const site = { loaded: 0, asked: 0, newer: 0, going: false };
+const HERE = location.pathname + location.search;
+const stampOf = res => (res && res.ok ? Date.parse(res.headers.get('last-modified') || '') || 0 : 0);
+/* When the page that is running was published: the copy of it the browser keeps says so (asked of the
+   browser's own store; the site is asked only if the browser kept none). */
+const loadedAt = fetch(HERE, { cache: 'force-cache' }).then(stampOf, () => 0);
+const quiet = () => !main.querySelector('details[open]') && !/^(?:INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
+async function renew() {
+  if (!site.newer || site.going || !quiet()) return;
+  /* Once for one publishing: were the page still the old one after loading again, it would not go round. */
+  try { if (sessionStorage.getItem('event.renewed') === String(site.newer)) return; sessionStorage.setItem('event.renewed', String(site.newer)); } catch (e) { return; }
+  site.going = true;
+  save();
+  await Promise.all(OWN.map(u => fetch(u, { cache: 'reload' }).catch(() => null)));
+  location.reload();
+}
+/* Asked when the page is opened or comes back to the front (a minute apart at least), and when the
+   reader asks for the latest (the button, the pull). */
+async function newer(asked) {
+  if (site.newer) return renew();
+  if (!site.loaded) site.loaded = await loadedAt;
+  if (!site.loaded || (!asked && Date.now() - site.asked < 60e3)) return;
+  site.asked = Date.now();
+  try {
+    const at = stampOf(await fetch(HERE, { method: 'HEAD', cache: 'no-store' }));
+    if (at > site.loaded + 1000) { site.newer = at; renew(); }
+  } catch (e) { /* no connection: asked another time */ }
 }
 window.addEventListener('hashchange', () => route());
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false); });
-reloadBtn.addEventListener('click', () => refresh(true));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(false); newer(); } });
+reloadBtn.addEventListener('click', () => { refresh(true); newer(true); });
 
 restore();
 S.day = S.today;
@@ -1063,6 +1102,7 @@ if (QUERY.get('add') && !location.hash) location.hash = '#/add';
 route();
 showStatus();
 refresh(false);
+newer();
 for (const a of S.accounts) pictures(a.h, (S.cache[key(a.h)] || {}).pending, items => { const c = S.cache[key(a.h)]; if (c) c.list = [...c.list, ...items]; });
 </script>
 </body>

@@ -23,6 +23,10 @@ the posts' pictures are fetched only to have their letters read. Its Content-Sec
 two readers and the picture host only (the picture host for fetching, not for showing): when a host is
 added, it is added there too, on purpose. Accounts' pictures are drawn from their names, not fetched from X.
 
+The page asks its own site, and only its own site, whether it has been published anew (the time in
+Last-Modified of its own address), and then loads itself again at a quiet moment: it stays open on a
+phone for days, and pulling it down reads the accounts instead of asking the browser for the page.
+
 The letters in a picture are read on the visitor's device by the engine kept in this repository
 (`vendor/tesseract`: tesseract.js, its WebAssembly core and the Japanese data). A picture is never sent
 to an outside service to be read. Pictures are read sparingly (`lib/merge.mjs` picturePosts: only posts
