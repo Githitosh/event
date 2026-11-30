@@ -43,9 +43,12 @@ Each event has a box of its own: its day as the heading, with the link to the po
 (the owner asked for it there, a line above the row), and under it the row, which says what, when, where
 and who. Opened, an event shows its memo, the link to Google Calendar and the editing, and nothing else:
 what the row says is not said again, and the post's picture is not shown. The memo starts as the whole words of the post
-(`wholeText` in `lib/extract.mjs`, `memoOf` in `lib/merge.mjs`), can be rewritten by hand like the name
-or the day, and travels to Google Calendar at the top of the event's description (`lib/calendar.mjs`
-cuts a memo too long for a link's address, and says so).
+(`wholeText` in `lib/extract.mjs`, `memoOf` in `lib/merge.mjs`) and, for an event read from a picture,
+the words read off the picture under them. It can be rewritten by hand like the name or the day, and
+travels to Google Calendar at the top of the event's description (`lib/calendar.mjs` cuts a memo too
+long for a link's address, and says so). When the name, day, times or place are corrected by hand, the
+same words in the memo are corrected with them (`lib/memo.mjs`): the row and the memo must not say
+different things.
 
 ## Events are read here
 

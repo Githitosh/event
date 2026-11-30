@@ -286,6 +286,7 @@ import { readAccount, ReadFailed, resting, picture } from './lib/readers.mjs';
 import { announcements, mergeAll, memoOf, carryOver, onDay, showDay, picturePosts, eventsInPicture, RULES } from './lib/merge.mjs';
 import { PREPARATIONS, prepare, mergeReadings } from './lib/ocr.mjs';
 import { googleLink } from './lib/calendar.mjs';
+import { syncMemo } from './lib/memo.mjs';
 
 const MAX = 100;                 // favourites
 const FIRST_PAGES = 2;           // a first read goes about forty posts back; later reads take the latest twenty
@@ -352,6 +353,19 @@ const LS_ACCOUNTS = 'event.accounts.v1', LS_CACHE = 'event.cache.v1', LS_SEEN = 
 S.edits = {};
 /* seen: what was read in the pictures of a post, by the post's id: { v, at, items } (a picture is read once). */
 S.seen = {}; S.pictures = true;
+/* In the store, the words of a post (and of its picture) are written once, however many events were read
+   from it: a month's schedule gives twenty events from one post, and the store is small. A list kept the
+   earlier way (each event with its own copy) is still read. */
+const pack = list => {
+  const srcs = [], at = new Map();
+  const items = (Array.isArray(list) ? list : []).filter(it => it && it.found && it.src).map(it => {
+    const k = JSON.stringify(it.src);
+    if (!at.has(k)) { at.set(k, srcs.length); srcs.push(it.src); }
+    return { found: it.found, s: at.get(k) };
+  });
+  return { srcs, items };
+};
+const unpack = p => (Array.isArray(p) ? p : p && Array.isArray(p.items) && Array.isArray(p.srcs) ? p.items.map(it => ({ found: it && it.found, src: p.srcs[it && it.s] })).filter(it => it.found && it.src) : []);
 function restore() {
   if (DEMO) return Object.assign(S, sample());
   try {
@@ -359,8 +373,10 @@ function restore() {
     S.accounts = (Array.isArray(a) ? a : []).filter(x => x && /^[A-Za-z0-9_]{1,15}$/.test(x.h)).slice(0, MAX);
     const c = JSON.parse(localStorage.getItem(LS_CACHE) || '{}');
     S.cache = c && typeof c === 'object' && !Array.isArray(c) ? c : {};
+    for (const [k, v] of Object.entries(S.cache)) { if (v && typeof v === 'object') v.list = unpack(v.list); else delete S.cache[k]; }
     const seen = JSON.parse(localStorage.getItem(LS_SEEN) || '{}');
     S.seen = seen && typeof seen === 'object' && !Array.isArray(seen) ? seen : {};
+    for (const [k, v] of Object.entries(S.seen)) { if (v && typeof v === 'object') v.items = unpack(v.items); else delete S.seen[k]; }
     S.pictures = localStorage.getItem(LS_PICS) !== '0';
     const edits = JSON.parse(localStorage.getItem(LS_EDITS) || '{}');
     S.edits = edits && typeof edits === 'object' && !Array.isArray(edits) ? edits : {};
@@ -371,10 +387,10 @@ function save() {
   try {
     localStorage.setItem(LS_ACCOUNTS, JSON.stringify(S.accounts));
     const keep = {};
-    for (const a of S.accounts) if (S.cache[key(a.h)]) keep[key(a.h)] = S.cache[key(a.h)];
+    for (const a of S.accounts) if (S.cache[key(a.h)]) keep[key(a.h)] = { ...S.cache[key(a.h)], list: pack(S.cache[key(a.h)].list) };
     localStorage.setItem(LS_CACHE, JSON.stringify(keep));
     const newest = Object.entries(S.seen).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 400);
-    localStorage.setItem(LS_SEEN, JSON.stringify(Object.fromEntries(newest)));
+    localStorage.setItem(LS_SEEN, JSON.stringify(Object.fromEntries(newest.map(([id, k]) => [id, { ...k, items: pack(k.items) }]))));
     localStorage.setItem(LS_PICS, S.pictures ? '1' : '0');
     /* A correction is kept for two hundred days: its event is long over by then. */
     for (const [k, v] of Object.entries(S.edits)) if (!v || Date.now() - (v.at || 0) > 200 * DAY) delete S.edits[k];
@@ -399,7 +415,10 @@ async function read(hdl) {
   /* Posts that talk about an event but name no day in words: what their pictures say. A picture read
      before is not read again; the others wait their turn (pictures()). */
   const { ready, ask } = got ? picturePosts(r.posts, r.h, now) : { ready: [], ask: [] };
-  const known = p => { const k = S.seen[p.id]; return k && k.v === RULES && (!k.failed || now - k.at < DAY) ? k : null; };
+  /* (A picture read before the words read off it were kept with its events is read once more: the
+     memo of its events needs them.) */
+  const whole = k => !(k.items || []).some(it => it && it.src && it.src.read == null);
+  const known = p => { const k = S.seen[p.id]; return k && k.v === RULES && whole(k) && (!k.failed || now - k.at < DAY) ? k : null; };
   const fresh = got ? [...announcements(r.posts, r.h, now), ...ready, ...ask.flatMap(p => (known(p) || {}).items || [])] : [];
   return {
     h: r.h, name: r.name || (had && had.name) || '',
@@ -712,7 +731,8 @@ function eventCard(e, opened) {
       editor(e, google, memo) || h('div', { class: 'links' }, google)));
 }
 /* Correcting an event by hand: its name, day, times, place and memo; putting it away; taking the correction
-   back. The correction is kept for every announcement the event was read from, in this browser. */
+   back. The correction is kept for every announcement the event was read from, in this browser.
+   The memo follows the rest: a name, day, time or place corrected is corrected in the memo's words too. */
 function editor(e, google, memo) {
   const keys = e.acts.flatMap(a => a.keys || []);
   if (DEMO || !keys.length) return null;
@@ -736,7 +756,12 @@ function editor(e, google, memo) {
     box.replaceChildren(h('div', { class: 'form' },
       field('題名', title, true), field('日付', date), field('終了日（期間のとき）', until), field('開場', doors), field('開演', start), field('会場', venue, true), field('メモ', note, true),
       h('div', { class: 'links' },
-        h('button', { class: 'btn small', type: 'button', text: '保存', onclick: () => put({ title: title.value, date: date.value || e.date, until: until.value, open: doors.value, start: start.value, venue: venue.value, ...(note.value.trim() === asRead.trim() ? {} : { memo: note.value }) }) }),
+        h('button', { class: 'btn small', type: 'button', text: '保存', onclick: () => {
+          const now = { title: title.value, date: date.value || e.date, until: until.value, open: doors.value, start: start.value, venue: venue.value };
+          /* What was corrected above is corrected in the memo too, where the memo says it (lib/memo.mjs). */
+          const memoNow = syncMemo(note.value, e, now);
+          put({ ...now, ...(memoNow.trim() === asRead.trim() ? {} : { memo: memoNow }) });
+        } }),
         h('button', { class: 'btn small ghost', type: 'button', text: 'やめる', onclick: closed }),
         h('button', { class: 'btn small ghost danger', type: 'button', text: 'この予定を表示しない', onclick: () => { if (confirm('この予定を表示しないようにしますか？（「お気に入り」画面から元に戻せます）')) put({ hidden: true }); } }))));
     shown(false);
