@@ -18,9 +18,10 @@ vxTwitter when FxTwitter does not answer: for a named account they answer what X
 
 ## The page asks nobody else
 
-`index.html` loads no script, font or data from another site, and no picture but the posts' own. Its
-Content-Security-Policy allows the two readers and the picture host only: when a host is added, it is
-added there too, on purpose. Accounts' pictures are drawn from their names, not fetched from X.
+`index.html` loads no script, font or data from another site, and shows no picture from another site:
+the posts' pictures are fetched only to have their letters read. Its Content-Security-Policy allows the
+two readers and the picture host only (the picture host for fetching, not for showing): when a host is
+added, it is added there too, on purpose. Accounts' pictures are drawn from their names, not fetched from X.
 
 The letters in a picture are read on the visitor's device by the engine kept in this repository
 (`vendor/tesseract`: tesseract.js, its WebAssembly core and the Japanese data). A picture is never sent
@@ -35,6 +36,15 @@ live in the visitor's browser (localStorage) and nowhere else; there is no serve
 An opened event has a link that opens Google Calendar with the event filled in (`lib/calendar.mjs`,
 the link Google's own guide gives). The owner chose this link over the Calendar API (2026-11-29): the
 page loads no script of Google's and asks Google nothing. Do not add the API or a sign-in without asking.
+
+## An event on the page: the owner's choices (2026-11-30)
+
+The row says what, when, where and who, and carries the link to the post on X at its top right. Opened,
+an event shows its memo, the link to Google Calendar and the editing, and nothing else: what the row says
+is not said again, and the post's picture is not shown. The memo starts as the whole words of the post
+(`wholeText` in `lib/extract.mjs`, `memoOf` in `lib/merge.mjs`), can be rewritten by hand like the name
+or the day, and travels to Google Calendar at the top of the event's description (`lib/calendar.mjs`
+cuts a memo too long for a link's address, and says so).
 
 ## Events are read here
 

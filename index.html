@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- The page may ask only its own files, the two readers of X, and X's picture host for the pictures of
-     the posts it shows. The letters in a picture are read on this device (vendor/tesseract, WebAssembly). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: https://pbs.twimg.com; connect-src 'self' https://api.fxtwitter.com https://api.vxtwitter.com https://pbs.twimg.com; base-uri 'none'; form-action 'none'">
+     the posts, whose letters are read on this device (vendor/tesseract, WebAssembly). No picture of X's
+     is shown on the page. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.fxtwitter.com https://api.vxtwitter.com https://pbs.twimg.com; base-uri 'none'; form-action 'none'">
 <title>イベント予定帳｜Xアカウントからイベント情報</title>
 <meta name="description" content="歌手・俳優・芸人・アイドルなど、Xアカウントを入力すると、最新の投稿からライブ・舞台・イベントの日付、会場、時間を読み取って表示します。お気に入りに登録したアカウントのイベントをまとめて見られます。">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
@@ -126,16 +127,12 @@ h1, h2, h3, p { margin: 0; }
 .ev .tags span { font-size: 12px; font-weight: 500; line-height: 18px; color: var(--accent-text); background: var(--soft); border: 1px solid color-mix(in srgb, var(--accent-text) 30%, transparent); border-radius: 2em; padding: 0 8px; }
 .ev .tags .free, .ev .tags .hand { color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); border-color: color-mix(in srgb, var(--ok) 32%, transparent); }
 .ev .tags .pic { color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); border-color: color-mix(in srgb, var(--warn) 32%, transparent); }
-.pics { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.pics a { display: block; line-height: 0; }
-.pics img { width: 96px; height: 96px; object-fit: cover; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--subtle); }
-.pics.big img { width: 100%; height: auto; max-height: 80vh; object-fit: contain; }
-.pics.big a { flex: 1 1 100%; }
 .edit { margin-top: 12px; }
 .edit .form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .edit .f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink); min-width: 0; }
 .edit .f.wide { grid-column: 1 / -1; }
 .edit input { height: 42px; width: 100%; min-width: 0; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--card); padding: 0 12px; font-size: 16px; font-weight: 400; color: var(--ink); outline: none; -webkit-appearance: none; appearance: none; }
+.edit textarea { margin: 0; min-height: 132px; padding: 10px 12px; font-size: 16px; font-weight: 400; color: var(--ink); }
 .edit .links { grid-column: 1 / -1; margin-top: 2px; }
 .btn.danger { color: var(--sun); }
 .switch { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; }
@@ -146,16 +143,12 @@ h1, h2, h3, p { margin: 0; }
 .ev .chev { width: 20px; height: 20px; color: var(--sub); margin-top: 2px; transition: transform .15s; }
 .ev[open] .chev { transform: rotate(180deg); }
 .ev .body { border-top: 1px solid var(--line); padding: 14px; }
-.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; margin: 0 0 12px; }
-.facts dt { color: var(--sub); white-space: nowrap; } .facts dd { margin: 0; overflow-wrap: anywhere; }
-.act { border: 1px solid var(--line); border-radius: var(--r-s); padding: 12px; margin-top: 10px; }
-.act .head { display: flex; align-items: center; gap: 10px; }
-.act .name { font-weight: 600; font-size: 15px; line-height: 1.3; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
-.act .handle { color: var(--sub); font-size: 12px; }
-.act .turn { margin-left: auto; text-align: right; font-size: 12px; color: var(--sub); white-space: nowrap; }
-.act .turn b { display: block; font-size: 16px; font-weight: 600; color: var(--ink); }
-.act .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; color: var(--ink); margin-top: 10px; padding: 10px 12px; background: var(--subtle); border-radius: var(--r-s); max-height: 15em; overflow: auto; }
-.act .src { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; }
+.ev .body > :first-child { margin-top: 0; }
+/* The post an event was read from, at the top right of its row: one touch, without opening the event */
+.ev .xlink { float: right; margin: -6px 0 -3px 10px; padding: 6px 0; font-size: 12px; line-height: 18px; font-weight: 600; white-space: nowrap; text-decoration: none; }
+/* The memo: the post's words, or the reader's own */
+.memo .label { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.memo .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; padding: 10px 12px; background: var(--subtle); border-radius: var(--r-s); max-height: 18em; overflow: auto; }
 .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .note { color: var(--sub); font-size: 12px; margin-top: 12px; }
 
@@ -281,14 +274,15 @@ textarea { display: block; width: 100%; min-height: 84px; margin-top: 12px; bord
 
    The posts are read by this browser from FxTwitter, and from vxTwitter when FxTwitter does not answer
    (lib/readers.mjs); the events are read from the posts' words here (lib/extract.mjs). Nothing else is
-   asked of anybody, but for the pictures of the posts shown, which come from X's own picture host
-   (pbs.twimg.com): no script or font from another site (the Content-Security-Policy above holds the
-   page to it).
+   asked of anybody, but for the pictures of the posts whose letters are read, which come from X's own
+   picture host (pbs.twimg.com): no script or font from another site (the Content-Security-Policy above
+   holds the page to it).
 
    Many announcements have their day and place only in the picture. Such a picture's letters are read on
-   this device (vendor/tesseract, kept in this repository), one picture at a time, each picture once. */
+   this device (vendor/tesseract, kept in this repository), one picture at a time, each picture once.
+   The picture itself is not shown: the link on an event's row opens its post on X. */
 import { readAccount, ReadFailed, resting, picture } from './lib/readers.mjs';
-import { announcements, mergeAll, carryOver, onDay, showDay, picturePosts, eventsInPicture, RULES } from './lib/merge.mjs';
+import { announcements, mergeAll, memoOf, carryOver, onDay, showDay, picturePosts, eventsInPicture, RULES } from './lib/merge.mjs';
 import { PREPARATIONS, prepare, mergeReadings } from './lib/ocr.mjs';
 import { googleLink } from './lib/calendar.mjs';
 
@@ -685,91 +679,72 @@ function sample() {
 }
 
 /* ---------- pieces ---------- */
+/* The memo as it is shown: its https links can be followed, the rest is words. */
+const linked = text => String(text).split(/(https:\/\/[\w\-.~:/?#@!$&()*+,;=%]+)/).flatMap((part, i) => {
+  if (!(i % 2)) return part ? [part] : [];
+  const tail = (/[.,;:!?)]+$/.exec(part) || [''])[0], url = httpsOnly(part.slice(0, part.length - tail.length));
+  return url ? [h('a', { href: url, target: '_blank', rel: 'noopener', text: url }), ...(tail ? [tail] : [])] : [part];
+});
+/* An event: a row that says what, when, where and who, with the link to its post on X at its top right;
+   opened, its memo (the post's words, or the reader's own), the link to Google Calendar and the editing.
+   What the row already says is not said again below it (the owner's choice). */
 function eventCard(e, opened) {
   /* With no doors or start written, a single act's own time is the time to show. */
   const turn = !e.start && !e.open && e.acts.length === 1 ? e.acts[0].turn : '';
   const time = e.start || e.open || turn;
   const names = e.acts.map(a => nameOf(a.h));
   const tags = [e.kind && e.kind !== 'ライブ' && e.kind !== 'イベント' && !e.title.includes(e.kind) ? h('span', { text: e.kind }) : null, e.until ? h('span', { class: 'num', text: span(e) }) : null, e.price === '入場無料' ? h('span', { class: 'free', text: '入場無料' }) : null, e.image ? h('span', { class: 'pic', text: '画像から読み取り' }) : null, e.edited ? h('span', { class: 'hand', text: '編集済み' }) : null].filter(Boolean);
-  const facts = [
-    [e.until ? '期間' : '日付', e.until ? `${long(e.date)} 〜 ${md(e.until)}(${WD[dow(e.until)]})` : long(e.date)],
-    e.open || e.start ? ['時間', [e.open && '開場 ' + e.open, e.start && '開演 ' + e.start].filter(Boolean).join(' ／ ')] : null,
-    e.venue ? ['会場', e.venue + (e.pref ? `（${e.pref}）` : '')] : null,
-    e.price ? ['料金', e.price] : null,
-  ].filter(Boolean);
-  const ticket = httpsOnly(e.ticket), link = httpsOnly(e.link);
-  /* The pictures of a post are fetched when its event is opened, not before. */
-  const shots = [];
-  const card = h('details', { class: 'ev', 'data-id': e.id, 'data-keys': e.acts.flatMap(a => a.keys || []).join(' '), open: opened || null, ontoggle: () => { if (card.open) for (const f of shots.splice(0)) f(); } },
+  /* The post the event was read from (the first account's, when several announced it: the memo names the others). */
+  const post = e.acts.map(a => xPost(a.post)).find(Boolean);
+  const memo = memoOf(e, nameOf);
+  /* Google's own page for making an event, with this one filled in, the memo with it: the reader saves it there. */
+  const google = h('a', { class: 'btn small ghost', href: googleLink(e, nameOf, memo), target: '_blank', rel: 'noopener', text: 'Googleカレンダーに追加 ↗' });
+  return h('details', { class: 'ev', 'data-id': e.id, 'data-keys': e.acts.flatMap(a => a.keys || []).join(' '), open: opened || null },
     h('summary', null,
       h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time || '時間\n未定' }), time ? h('span', { text: e.start ? '開演' : e.open ? '開場' : '出番' }) : null),
       h('div', null,
+        post ? h('a', { class: 'xlink', href: post, target: '_blank', rel: 'noopener', text: 'Xの投稿を見る ↗' }) : null,
         tags.length ? h('div', { class: 'tags' }, tags) : null,
         h('h3', { text: e.title }),
         e.venue ? h('p', { class: 'place' }, icon(PIN), h('span', { text: e.venue + (e.pref ? '・' + e.pref : '') })) : null,
         h('p', { class: 'who' }, e.acts.slice(0, 4).map(a => avatar(a.h, nameOf(a.h))), h('span', { text: names.slice(0, 2).join('、') + (names.length > 2 ? ` ほか${names.length - 2}組` : '') }))),
       icon(CHEV, 'chev')),
     h('div', { class: 'body' },
-      h('dl', { class: 'facts' }, facts.map(([k, v]) => [h('dt', { text: k }), h('dd', { class: 'num', text: v })])),
-      e.acts.map(a => {
-        const post = xPost(a.post);
-        return h('div', { class: 'act' },
-          h('div', { class: 'head' },
-            avatar(a.h, nameOf(a.h), 'big'),
-            h('div', null, has(a.h) ? h('a', { class: 'name', href: '#/account/' + encodeURIComponent(a.h), text: nameOf(a.h) }) : h('span', { class: 'name', text: nameOf(a.h) }), h('div', { class: 'handle', text: '@' + a.h })),
-            a.turn ? h('div', { class: 'turn num' }, '出番', h('b', { text: a.turn + '〜' })) : null),
-          a.text ? h('div', { class: 'text', text: a.text }) : null,
-          gallery(a, post, shots),
-          post ? h('a', { class: 'src', href: post, target: '_blank', rel: 'noopener', text: 'Xで投稿を見る ↗' }) : null);
-      }),
-      h('div', { class: 'links' },
-        ticket ? h('a', { class: 'btn small', href: ticket, target: '_blank', rel: 'noopener', text: 'チケット ↗' }) : null,
-        link ? h('a', { class: 'btn small ghost', href: link, target: '_blank', rel: 'noopener', text: '詳細 ↗' }) : null,
-        /* Google's own page for making an event, with this one filled in: the reader saves it there. */
-        h('a', { class: 'btn small ghost', href: googleLink(e, nameOf), target: '_blank', rel: 'noopener', text: 'Googleカレンダーに追加 ↗' })),
-      editor(e),
-      h('p', { class: 'note', text: e.image ? '投稿の画像の文字を自動で読み取った情報です。読み違いがありえます。日付・会場は画像でご確認ください。' : '投稿から自動で読み取った情報です。お出かけ前に元の投稿をご確認ください。' })));
-  if (opened) setTimeout(() => { for (const f of shots.splice(0)) f(); });
-  return card;
+      memo ? h('div', { class: 'memo' }, h('div', { class: 'label', text: 'メモ' }), h('div', { class: 'text' }, linked(memo))) : null,
+      editor(e, google, memo) || h('div', { class: 'links' }, google)));
 }
-/* Correcting an event by hand: its name, day, times and place; putting it away; taking the correction
+/* Correcting an event by hand: its name, day, times, place and memo; putting it away; taking the correction
    back. The correction is kept for every announcement the event was read from, in this browser. */
-function editor(e) {
+function editor(e, google, memo) {
   const keys = e.acts.flatMap(a => a.keys || []);
   if (DEMO || !keys.length) return null;
   const box = h('div', { class: 'edit' });
   const done = () => { rebuild(); save(); S.reopen = keys[0]; route(true); };
   const put = edit => { for (const k of keys) S.edits[k] = { ...edit, at: Date.now() }; done(); };
-  const closed = () => box.replaceChildren(h('div', { class: 'links' },
+  const shown = on => { const m = box.parentNode && box.parentNode.querySelector('.memo'); if (m) m.hidden = !on; };
+  const closed = () => { shown(true); box.replaceChildren(h('div', { class: 'links' }, google,
     h('button', { class: 'btn small ghost', type: 'button', onclick: open, text: '編集' }),
-    e.edited ? h('button', { class: 'btn small ghost', type: 'button', text: '元に戻す', onclick: () => { for (const k of keys) delete S.edits[k]; done(); } }) : null));
+    e.edited ? h('button', { class: 'btn small ghost', type: 'button', text: '元に戻す', onclick: () => { for (const k of keys) delete S.edits[k]; done(); } }) : null)); };
   const clock = t => (/^([01]\d|2[0-3]):[0-5]\d$/.test(t || '') ? t : '');
   const field = (label, input, wide) => h('label', { class: 'f' + (wide ? ' wide' : '') }, h('span', { text: label }), input);
+  /* The memo as the post gives it: a memo left as that is not kept as a correction, and follows the post. */
+  const asRead = memoOf({ ...e, memo: undefined }, nameOf);
   const open = () => {
     const title = h('input', { type: 'text', value: e.title, maxlength: '80', enterkeyhint: 'done' });
     const date = h('input', { type: 'date', value: e.date }), until = h('input', { type: 'date', value: e.until || '' });
     const doors = h('input', { type: 'time', value: clock(e.open) }), start = h('input', { type: 'time', value: clock(e.start) });
     const venue = h('input', { type: 'text', value: e.venue, maxlength: '60', enterkeyhint: 'done' });
+    const note = h('textarea', { rows: '6', maxlength: '2000', text: memo });
     box.replaceChildren(h('div', { class: 'form' },
-      field('題名', title, true), field('日付', date), field('終了日（期間のとき）', until), field('開場', doors), field('開演', start), field('会場', venue, true),
+      field('題名', title, true), field('日付', date), field('終了日（期間のとき）', until), field('開場', doors), field('開演', start), field('会場', venue, true), field('メモ', note, true),
       h('div', { class: 'links' },
-        h('button', { class: 'btn small', type: 'button', text: '保存', onclick: () => put({ title: title.value, date: date.value || e.date, until: until.value, open: doors.value, start: start.value, venue: venue.value }) }),
+        h('button', { class: 'btn small', type: 'button', text: '保存', onclick: () => put({ title: title.value, date: date.value || e.date, until: until.value, open: doors.value, start: start.value, venue: venue.value, ...(note.value.trim() === asRead.trim() ? {} : { memo: note.value }) }) }),
         h('button', { class: 'btn small ghost', type: 'button', text: 'やめる', onclick: closed }),
         h('button', { class: 'btn small ghost danger', type: 'button', text: 'この予定を表示しない', onclick: () => { if (confirm('この予定を表示しないようにしますか？（「お気に入り」画面から元に戻せます）')) put({ hidden: true }); } }))));
+    shown(false);
     title.focus();
   };
   closed();
-  return box;
-}
-/* The pictures of an act's post: small, or whole when the event was read from them. */
-function gallery(a, post, shots) {
-  const urls = (a.pics || []).map(u => picture(u, a.image ? 'medium' : 'small')).filter(Boolean).slice(0, 4);
-  if (!urls.length) return null;
-  const box = h('div', { class: 'pics' + (a.image ? ' big' : '') });
-  shots.push(() => box.replaceChildren(...urls.map(u => {
-    const img = h('img', { src: u, alt: '投稿の画像', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
-    return post ? h('a', { href: post, target: '_blank', rel: 'noopener' }, img) : img;
-  })));
   return box;
 }
 function byDay(list) {
