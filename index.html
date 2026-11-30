@@ -334,6 +334,9 @@ const long = iso => `${iso.slice(0, 4)}年${md(iso)}(${WD[dow(iso)]})`;
 const wdClass = iso => (dow(iso) === 6 ? 'sat' : dow(iso) === 0 ? 'sun' : '');
 const clockOf = t => { const d = new Date(t + JST), hm = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; return d.toISOString().slice(0, 10) === todayIso() ? hm : `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${hm}`; };
 const fold = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・\-_.,'’!?()「」『』【】[\]~〜:/|&+#@]+/g, '');
+/* A prefecture as it is shown: 東京, 神奈川, 大阪, without 都, 府 or 県 (the owner's choice); 北海道 as it is.
+   Kept whole everywhere else (what is stored, the place sent to Google Calendar). */
+const short = p => (p === '北海道' ? p : String(p || '').replace(/[都府県]$/, ''));
 const httpsOnly = u => (/^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '');
 const xPost = u => (/^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/status\/\d+$/.test(String(u || '')) ? u : '');
 const key = hdl => String(hdl).toLowerCase();
@@ -728,7 +731,7 @@ function eventCard(e, opened) {
       h('div', null,
         tags.length ? h('div', { class: 'tags' }, tags) : null,
         h('h3', { text: e.title }),
-        e.venue ? h('p', { class: 'place' }, icon(PIN), h('span', { text: e.venue + (e.pref ? '・' + e.pref : '') })) : null,
+        e.venue ? h('p', { class: 'place' }, icon(PIN), h('span', { text: e.venue + (e.pref ? '・' + short(e.pref) : '') })) : null,
         h('p', { class: 'who' }, e.acts.slice(0, 4).map(a => avatar(a.h, nameOf(a.h))), h('span', { text: names.slice(0, 2).join('、') + (names.length > 2 ? ` ほか${names.length - 2}組` : '') }))),
       icon(CHEV, 'chev')),
     h('div', { class: 'body' },
@@ -761,7 +764,7 @@ function editor(e, google, memo) {
     /* The prefecture: it follows the place as the place is typed (箱根 → 神奈川県), until it is chosen by
        hand, for a place whose name does not say it, or says it wrong. */
     let chose = false;
-    const pref = h('select', { onchange: () => { chose = true; } }, h('option', { value: '', text: '（なし）' }), PREFS.map(p => h('option', { value: p, text: p, selected: p === e.pref || null })));
+    const pref = h('select', { onchange: () => { chose = true; } }, h('option', { value: '', text: '（なし）' }), PREFS.map(p => h('option', { value: p, text: short(p), selected: p === e.pref || null })));
     venue.addEventListener('input', () => { if (!chose) pref.value = prefOfPlace(venue.value); });
     const note = h('textarea', { rows: '6', maxlength: '2000', text: memo });
     box.replaceChildren(h('div', { class: 'form' },
@@ -866,7 +869,7 @@ function home() {
     days, head, list,
     all.length ? h('a', { class: 'more', href: '#/search', text: `今後のイベント一覧（${all.length}件）›` }) : null,
     areas.size ? [h('div', { class: 'sec' }, h('h2', { text: 'エリアでさがす' }), h('span', { class: 'n', text: '数字は今後30日の公演数' })),
-      h('div', { class: 'chips' }, [...areas].sort((a, b) => b[1] - a[1]).map(([p, n]) => h('a', { class: 'chip', href: '#/search?area=' + encodeURIComponent(p) }, p, h('span', { class: 'n num', text: String(n) }))))] : null,
+      h('div', { class: 'chips' }, [...areas].sort((a, b) => b[1] - a[1]).map(([p, n]) => h('a', { class: 'chip', href: '#/search?area=' + encodeURIComponent(p) }, short(p), h('span', { class: 'n num', text: String(n) }))))] : null,
   ];
 }
 
@@ -895,7 +898,7 @@ function search(params) {
     count.textContent = list.length + '件';
     out.replaceChildren(...(list.length ? byDay(list) : [nothingYet() || empty('見つかりませんでした', '言葉を短くするか、エリアを「全国」にしてみてください。')]));
     chips.replaceChildren(h('button', { class: 'chip' + (state.area ? '' : ' on'), type: 'button', onclick: () => { state.area = ''; show(); } }, '全国'),
-      ...[...areas].sort((a, b) => b[1] - a[1]).map(([p, n]) => h('button', { class: 'chip' + (state.area === p ? ' on' : ''), type: 'button', onclick: () => { state.area = state.area === p ? '' : p; show(); } }, p, h('span', { class: 'n num', text: String(n) }))));
+      ...[...areas].sort((a, b) => b[1] - a[1]).map(([p, n]) => h('button', { class: 'chip' + (state.area === p ? ' on' : ''), type: 'button', onclick: () => { state.area = state.area === p ? '' : p; show(); } }, short(p), h('span', { class: 'n num', text: String(n) }))));
     history.replaceState(null, '', '#/search' + (state.q || state.area ? '?' + new URLSearchParams(Object.entries(state).filter(([, v]) => v)) : ''));
     lastHash = location.hash;
   };

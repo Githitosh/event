@@ -69,6 +69,8 @@ asked where a place is. An empty answer is better than a wrong one: a name that 
 common word or a place elsewhere is known only with 市 after it, or not at all. The wide list only says
 where a place already found is (`prefOfPlace`); what is taken for a place in a sentence stays with the
 short list of districts (`prefOf`). The reader can choose the prefecture by hand in the editing.
+On the page a prefecture is shown without 都, 府 or 県 (東京, 神奈川; 北海道 as it is): the owner's choice
+(2026-11-30). It is kept whole in what is stored and in the place sent to Google Calendar.
 
 ## Before a change is pushed
 
