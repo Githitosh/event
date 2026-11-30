@@ -140,8 +140,6 @@ h1, h2, h3, p { margin: 0; }
 .edit textarea { margin: 0; min-height: 132px; padding: 10px 12px; font-size: 16px; font-weight: 400; color: var(--ink); }
 .edit .links { grid-column: 1 / -1; margin-top: 2px; }
 .btn.danger { color: var(--sun); }
-.switch { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; }
-.switch input { width: 22px; height: 22px; accent-color: var(--accent-text); }
 .ev .place { color: var(--sub); font-size: 13px; margin-top: 3px; display: flex; gap: 4px; align-items: flex-start; overflow-wrap: anywhere; }
 .ev .place svg { flex: 0 0 14px; width: 14px; height: 14px; margin-top: 3px; }
 .ev .who { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; flex-wrap: wrap; }
@@ -154,7 +152,6 @@ h1, h2, h3, p { margin: 0; }
 .memo .label .hand { font-weight: 500; line-height: 18px; color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); border: 1px solid color-mix(in srgb, var(--ok) 32%, transparent); border-radius: 2em; padding: 0 8px; }
 .memo .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; padding: 10px 12px; background: var(--subtle); border-radius: var(--r-s); max-height: 18em; overflow: auto; }
 .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.note { color: var(--sub); font-size: 12px; margin-top: 12px; }
 
 .av { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; }
 .av.big { width: 40px; height: 40px; font-size: 18px; }
@@ -355,11 +352,11 @@ function avatar(handle, name, size) {
    cache      what was read of each: { [name in small letters]: { at, tried, name, list, state } }
               list = [{ found, src }] (lib/merge.mjs), state = '' | 'unread' | 'locked' | 'notfound' */
 const S = { accounts: [], cache: {}, events: [], today: todayIso(), day: '', look: null, note: '' };
-const LS_ACCOUNTS = 'event.accounts.v1', LS_CACHE = 'event.cache.v1', LS_SEEN = 'event.pictures.v1', LS_PICS = 'event.pictures.on', LS_EDITS = 'event.edits.v1';
+const LS_ACCOUNTS = 'event.accounts.v1', LS_CACHE = 'event.cache.v1', LS_SEEN = 'event.pictures.v1', LS_EDITS = 'event.edits.v1';
 /* edits: what the reader corrected or put away by hand, by announcement (lib/merge.mjs applyEdit). */
 S.edits = {};
 /* seen: what was read in the pictures of a post, by the post's id: { v, at, items } (a picture is read once). */
-S.seen = {}; S.pictures = true;
+S.seen = {};
 /* In the store, the words of a post (and of its picture) are written once, however many events were read
    from it: a month's schedule gives twenty events from one post, and the store is small. A list kept the
    earlier way (each event with its own copy) is still read. */
@@ -384,7 +381,6 @@ function restore() {
     const seen = JSON.parse(localStorage.getItem(LS_SEEN) || '{}');
     S.seen = seen && typeof seen === 'object' && !Array.isArray(seen) ? seen : {};
     for (const [k, v] of Object.entries(S.seen)) { if (v && typeof v === 'object') v.items = unpack(v.items); else delete S.seen[k]; }
-    S.pictures = localStorage.getItem(LS_PICS) !== '0';
     const edits = JSON.parse(localStorage.getItem(LS_EDITS) || '{}');
     S.edits = edits && typeof edits === 'object' && !Array.isArray(edits) ? edits : {};
   } catch (e) { S.accounts = []; S.cache = {}; S.seen = {}; S.edits = {}; }
@@ -398,7 +394,8 @@ function save() {
     localStorage.setItem(LS_CACHE, JSON.stringify(keep));
     const newest = Object.entries(S.seen).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 400);
     localStorage.setItem(LS_SEEN, JSON.stringify(Object.fromEntries(newest.map(([id, k]) => [id, { ...k, items: pack(k.items) }]))));
-    localStorage.setItem(LS_PICS, S.pictures ? '1' : '0');
+    /* The letters in pictures are always read (the owner's choice): a switch kept from before is taken away. */
+    localStorage.removeItem('event.pictures.on');
     /* A correction is kept for two hundred days: its event is long over by then. */
     for (const [k, v] of Object.entries(S.edits)) if (!v || Date.now() - (v.at || 0) > 200 * DAY) delete S.edits[k];
     localStorage.setItem(LS_EDITS, JSON.stringify(S.edits));
@@ -489,15 +486,8 @@ async function letters(url) {
   }
   return mergeReadings(readings);
 }
-/* How the reading of pictures has gone, in a few words (for the favourites screen). */
-function pictureCount() {
-  const all = Object.values(S.seen).filter(k => k && k.v === RULES);
-  const bad = all.filter(k => k.failed).length, hit = all.filter(k => (k.items || []).length).length;
-  if (pic.off) return ' この端末では、画像の読み取りを始められませんでした。';
-  return all.length ? ` これまでに画像つきの投稿 ${all.length} 件を調べ、${hit} 件からイベントを読み取りました` + (bad ? `（${bad} 件は画像を取得できませんでした）。` : '。') : '';
-}
 function pictures(hdl, posts, sink) {
-  if (DEMO || !S.pictures || pic.off) return;
+  if (DEMO || pic.off) return;
   for (const post of posts || []) {
     /* A post whose pictures are waiting or being read is not asked for twice. */
     if (pic.asked >= PICTURES || pic.ids.has(post.id)) continue;
@@ -506,7 +496,7 @@ function pictures(hdl, posts, sink) {
   if (pic.busy || !pic.jobs.length) return;
   pic.busy = true; clearTimeout(pic.rest); showStatus();
   (async () => {
-    while (pic.jobs.length && !pic.off && S.pictures) {
+    while (pic.jobs.length && !pic.off) {
       const job = pic.jobs.shift();
       let items = [], failed = false;
       try {
@@ -952,8 +942,6 @@ function favs() {
       S.accounts.length && !DEMO ? h('button', { class: 'btn ghost', type: 'button', onclick: () => shareLink(shareBox), text: '一覧を共有' }) : null),
     shareBox,
     edited(),
-    DEMO ? null : h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: S.pictures || null, onchange: ev => { S.pictures = ev.currentTarget.checked; save(); if (S.pictures) for (const a of S.accounts) pictures(a.h, (S.cache[key(a.h)] || {}).pending, items => { const c = S.cache[key(a.h)]; if (c) c.list = [...c.list, ...items]; }); showStatus(); } }),
-      h('span', null, '画像の文字も読み取る', h('span', { class: 'note', style: 'display:block;margin:0', text: '日付や会場が画像にだけ書かれた告知を、この端末の中で読み取ります（はじめに約6MBを読み込みます）。' + pictureCount() }))),
   ];
 }
 
