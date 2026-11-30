@@ -148,7 +148,8 @@ h1, h2, h3, p { margin: 0; }
 .ev .body { border-top: 1px solid var(--line); padding: 14px; }
 .ev .body > :first-child { margin-top: 0; }
 /* The memo: the post's words, or the reader's own */
-.memo .label { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.memo .label { font-size: 12px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.memo .label .hand { font-weight: 500; line-height: 18px; color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); border: 1px solid color-mix(in srgb, var(--ok) 32%, transparent); border-radius: 2em; padding: 0 8px; }
 .memo .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; padding: 10px 12px; background: var(--subtle); border-radius: var(--r-s); max-height: 18em; overflow: auto; }
 .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .note { color: var(--sub); font-size: 12px; margin-top: 12px; }
@@ -727,12 +728,13 @@ function eventCard(e, opened) {
         h('p', { class: 'who' }, e.acts.slice(0, 4).map(a => avatar(a.h, nameOf(a.h))), h('span', { text: names.slice(0, 2).join('、') + (names.length > 2 ? ` ほか${names.length - 2}組` : '') }))),
       icon(CHEV, 'chev')),
     h('div', { class: 'body' },
-      memo ? h('div', { class: 'memo' }, h('div', { class: 'label', text: 'メモ' }), h('div', { class: 'text' }, linked(memo))) : null,
+      memo ? h('div', { class: 'memo' }, h('div', { class: 'label' }, 'メモ', e.noted ? h('span', { class: 'hand', text: '編集済み' }) : null), h('div', { class: 'text' }, linked(memo))) : null,
       editor(e, google, memo) || h('div', { class: 'links' }, google)));
 }
 /* Correcting an event by hand: its name, day, times, place and memo; putting it away; taking the correction
    back. The correction is kept for every announcement the event was read from, in this browser.
-   The memo follows the rest: a name, day, time or place corrected is corrected in the memo's words too. */
+   The memo follows the rest: a name, day, time or place corrected is corrected in the memo's words too.
+   Nothing follows the memo: the memo rewritten changes the memo only. */
 function editor(e, google, memo) {
   const keys = e.acts.flatMap(a => a.keys || []);
   if (DEMO || !keys.length) return null;
@@ -742,7 +744,7 @@ function editor(e, google, memo) {
   const shown = on => { const m = box.parentNode && box.parentNode.querySelector('.memo'); if (m) m.hidden = !on; };
   const closed = () => { shown(true); box.replaceChildren(h('div', { class: 'links' }, google,
     h('button', { class: 'btn small ghost', type: 'button', onclick: open, text: '編集' }),
-    e.edited ? h('button', { class: 'btn small ghost', type: 'button', text: '元に戻す', onclick: () => { for (const k of keys) delete S.edits[k]; done(); } }) : null)); };
+    e.edited || e.noted ? h('button', { class: 'btn small ghost', type: 'button', text: '元に戻す', onclick: () => { for (const k of keys) delete S.edits[k]; done(); } }) : null)); };
   const clock = t => (/^([01]\d|2[0-3]):[0-5]\d$/.test(t || '') ? t : '');
   const field = (label, input, wide) => h('label', { class: 'f' + (wide ? ' wide' : '') }, h('span', { text: label }), input);
   /* The memo as the post gives it: a memo left as that is not kept as a correction, and follows the post. */
@@ -757,10 +759,20 @@ function editor(e, google, memo) {
       field('題名', title, true), field('日付', date), field('終了日（期間のとき）', until), field('開場', doors), field('開演', start), field('会場', venue, true), field('メモ', note, true),
       h('div', { class: 'links' },
         h('button', { class: 'btn small', type: 'button', text: '保存', onclick: () => {
-          const now = { title: title.value, date: date.value || e.date, until: until.value, open: doors.value, start: start.value, venue: venue.value };
-          /* What was corrected above is corrected in the memo too, where the memo says it (lib/memo.mjs). */
-          const memoNow = syncMemo(note.value, e, now);
-          put({ ...now, ...(memoNow.trim() === asRead.trim() ? {} : { memo: memoNow }) });
+          /* Only what was changed here is kept as a correction, beside the corrections made before. So
+             the memo rewritten alone is a matter of the memo alone: the row stays as it was read (the
+             owner's choice), and is not marked as corrected. */
+          const shown = { title: e.title, date: e.date, until: e.until || '', open: clock(e.open), start: clock(e.start), venue: e.venue || '' };
+          const typed = { title: title.value.trim(), date: date.value || e.date, until: until.value, open: doors.value, start: start.value, venue: venue.value.trim() };
+          const had = S.edits[keys[0]] || {}, next = {};
+          for (const k of ['title', 'date', 'until', 'open', 'start', 'venue', 'memo']) if (k in had) next[k] = had[k];
+          const changed = {};
+          for (const k of Object.keys(typed)) if (typed[k] !== shown[k]) changed[k] = next[k] = typed[k];
+          /* What was corrected in the row is corrected in the memo too, where the memo says it
+             (lib/memo.mjs). The other way round nothing follows: the memo changes the memo only. */
+          const memoNow = syncMemo(note.value, e, { title: e.title, venue: e.venue, date: e.date, until: e.until, open: e.open, start: e.start, ...changed });
+          if (memoNow.trim() === asRead.trim()) delete next.memo; else next.memo = memoNow;
+          if (Object.keys(next).length) put(next); else { for (const k of keys) delete S.edits[k]; done(); }
         } }),
         h('button', { class: 'btn small ghost', type: 'button', text: 'やめる', onclick: closed }),
         h('button', { class: 'btn small ghost danger', type: 'button', text: 'この予定を表示しない', onclick: () => { if (confirm('この予定を表示しないようにしますか？（「お気に入り」画面から元に戻せます）')) put({ hidden: true }); } }))));

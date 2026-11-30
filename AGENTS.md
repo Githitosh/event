@@ -48,7 +48,9 @@ the words read off the picture under them. It can be rewritten by hand like the 
 travels to Google Calendar at the top of the event's description (`lib/calendar.mjs` cuts a memo too
 long for a link's address, and says so). When the name, day, times or place are corrected by hand, the
 same words in the memo are corrected with them (`lib/memo.mjs`): the row and the memo must not say
-different things.
+different things. It goes one way only (the owner's choice): the memo rewritten changes the memo alone,
+leaves the row as it was read and does not mark the row as corrected. Only what was really changed is
+kept as a correction.
 
 ## Events are read here
 
