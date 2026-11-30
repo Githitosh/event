@@ -777,7 +777,7 @@ function editor(e, google, memo) {
           if (Object.keys(next).length) put(next); else { for (const k of keys) delete S.edits[k]; done(); }
         } }),
         h('button', { class: 'btn small ghost', type: 'button', text: 'やめる', onclick: closed }),
-        h('button', { class: 'btn small ghost danger', type: 'button', text: 'この予定を表示しない', onclick: () => { if (confirm('この予定を表示しないようにしますか？（「お気に入り」画面から元に戻せます）')) put({ hidden: true }); } }))));
+        h('button', { class: 'btn small ghost danger', type: 'button', text: 'この予定を表示しない', onclick: () => { if (confirm('この予定を表示しないようにしますか？（「お気に入り」画面から元に戻せます）')) put({ ...(S.edits[keys[0]] || {}), hidden: true }); } }))));
     shown(false);
     title.focus();
   };
@@ -901,13 +901,23 @@ function search(params) {
   ];
 }
 
-/* How many events were corrected or put away by hand, and a way back. */
+/* What was corrected and what was put away by hand: how many of each, and for each its own way back
+   (the owner asked for the two apart). A correction made before an event was put away is kept under it,
+   so the two do not undo each other: shown again, the event still has its correction. */
+const CORRECTED = ['title', 'date', 'until', 'open', 'start', 'venue', 'pref', 'memo'];
 function edited() {
-  const all = Object.values(S.edits), away = all.filter(x => x && x.hidden).length, fixed = all.length - away;
-  if (!all.length) return null;
+  const all = Object.values(S.edits).filter(Boolean);
+  const fixed = all.filter(x => CORRECTED.some(k => k in x)).length, away = all.filter(x => x.hidden).length;
+  if (!fixed && !away) return null;
+  const back = (question, rest) => () => {
+    if (!confirm(question)) return;
+    for (const [k, x] of Object.entries(S.edits)) { const left = rest(x || {}); if (Object.keys(left).some(f => f !== 'at')) S.edits[k] = left; else delete S.edits[k]; }
+    rebuild(); save(); route(true);
+  };
   return h('div', { class: 'card' }, h('h2', { text: '手で直した予定' }),
-    h('p', { text: `直した予定 ${fixed} 件、表示しない予定 ${away} 件（投稿ごとに数えています）。読み直しても、直した内容はそのまま残ります。` }),
-    h('button', { class: 'btn ghost', type: 'button', text: 'すべて元に戻す', onclick: () => { if (confirm('手で直した内容と、表示しない設定をすべて取り消しますか？')) { S.edits = {}; rebuild(); save(); route(true); } } }));
+    h('p', { text: `直した予定 ${fixed} 件、表示しない予定 ${away} 件（投稿ごとに数えています）。読み直しても、そのまま残ります。` }),
+    fixed ? h('button', { class: 'btn ghost', type: 'button', text: '直した予定を元に戻す', onclick: back('手で直した内容（題名・日付・時刻・会場・メモ）を、すべて読み取ったままに戻しますか？', x => Object.fromEntries(Object.entries(x).filter(([f]) => !CORRECTED.includes(f)))) }) : null,
+    away ? h('button', { class: 'btn ghost', type: 'button', text: '表示しない予定を元に戻す', onclick: back('表示しないようにした予定を、すべてまた表示しますか？', x => Object.fromEntries(Object.entries(x).filter(([f]) => f !== 'hidden'))) }) : null);
 }
 /* A link that carries the list to another phone or computer. */
 function shareLink(box) {

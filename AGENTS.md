@@ -54,7 +54,8 @@ long for a link's address, and says so). When the name, day, times or place are 
 same words in the memo are corrected with them (`lib/memo.mjs`): the row and the memo must not say
 different things. It goes one way only (the owner's choice): the memo rewritten changes the memo alone,
 leaves the row as it was read and does not mark the row as corrected. Only what was really changed is
-kept as a correction.
+kept as a correction. What was corrected and what was put away are taken back apart (the owner's
+choice): a correction made before an event was put away stays under it.
 
 ## Events are read here
 
