@@ -63,6 +63,13 @@ and event is read (idols, singers, actors, comedians, writers; concerts, plays, 
 exhibitions): do not narrow it to one genre. Whatever comes from a
 post or an account's name is shown as text (`textContent`), and only `https:` links are followed.
 
+The prefecture of a place is told from lists kept here (`lib/places.mjs`, `lib/towns.mjs`: the cities of
+Japan, the wards of Tokyo, places known by a name of their own), written by hand; no outside service is
+asked where a place is. An empty answer is better than a wrong one: a name that is also a family name, a
+common word or a place elsewhere is known only with 市 after it, or not at all. The wide list only says
+where a place already found is (`prefOfPlace`); what is taken for a place in a sentence stays with the
+short list of districts (`prefOf`). The reader can choose the prefecture by hand in the editing.
+
 ## Before a change is pushed
 
 `node --test test/*.test.mjs`. A change to what is read from a post's words comes with a post written

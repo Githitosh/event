@@ -184,6 +184,16 @@ test('an event corrected by hand, or put away', () => {
   assert.deepEqual([one.edited, one.noted, one.start, one.title, memoOf(one)], [true, true, '18:30', 'ワンマン', 'めも']);
   assert.equal(memoOf(mergeAll([a], '2026-11-29', { '4:2026-12-20': { memo: '' } })[1]), '');       // a memo emptied stays empty
   assert.equal([...memoOf(mergeAll([a], '2026-11-29', { '4:2026-12-20': { memo: 'あ'.repeat(5000) } })[1])].length, 2000);
+  /* the prefecture: the one the corrected place is in; or the one chosen by hand, also none */
+  const where = edit => { const x = mergeAll([a], '2026-11-29', { '4:2026-12-20': edit })[1]; return [x.venue, x.pref, !!x.edited]; };
+  assert.deepEqual(where({}), ['渋谷Milkyway', '東京都', false]);
+  assert.deepEqual(where({ venue: '箱根' }), ['箱根', '神奈川県', true]);
+  assert.deepEqual(where({ venue: 'ともだちの家' }), ['ともだちの家', '', true]);
+  assert.deepEqual(where({ venue: 'ともだちの家', pref: '長野県' }), ['ともだちの家', '長野県', true]);
+  assert.deepEqual(where({ pref: '神奈川県' }), ['渋谷Milkyway', '神奈川県', true]);
+  assert.deepEqual(where({ pref: '' }), ['渋谷Milkyway', '', true]);
+  assert.deepEqual(where({ pref: '東京都' }), ['渋谷Milkyway', '東京都', false]);            // as the place itself says: not a correction
+  assert.deepEqual(where({ pref: 'どこか県' }), ['渋谷Milkyway', '東京都', false]);          // not a prefecture: not taken
   /* corrected to a day that is over: no longer listed */
   assert.deepEqual(mergeAll([a], '2026-11-29', { '4:2026-12-20': { date: '2026-11-01' } }).map(e => e.title), ['サンプルフェス']);
 });

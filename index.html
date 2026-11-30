@@ -135,6 +135,8 @@ h1, h2, h3, p { margin: 0; }
 .edit .f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink); min-width: 0; }
 .edit .f.wide { grid-column: 1 / -1; }
 .edit input { height: 42px; width: 100%; min-width: 0; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--card); padding: 0 12px; font-size: 16px; font-weight: 400; color: var(--ink); outline: none; -webkit-appearance: none; appearance: none; }
+.edit select { height: 42px; width: 100%; min-width: 0; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--card); padding: 0 10px; font-size: 16px; font-weight: 400; color: var(--ink); }
+.edit select:focus { outline: none; border-color: var(--accent-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-text) 25%, transparent); }
 .edit textarea { margin: 0; min-height: 132px; padding: 10px 12px; font-size: 16px; font-weight: 400; color: var(--ink); }
 .edit .links { grid-column: 1 / -1; margin-top: 2px; }
 .btn.danger { color: var(--sun); }
@@ -288,6 +290,7 @@ import { announcements, mergeAll, memoOf, carryOver, onDay, showDay, picturePost
 import { PREPARATIONS, prepare, mergeReadings } from './lib/ocr.mjs';
 import { googleLink } from './lib/calendar.mjs';
 import { syncMemo } from './lib/memo.mjs';
+import { PREFS, prefOfPlace } from './lib/places.mjs';
 
 const MAX = 100;                 // favourites
 const FIRST_PAGES = 2;           // a first read goes about forty posts back; later reads take the latest twenty
@@ -755,18 +758,23 @@ function editor(e, google, memo) {
     const date = h('input', { type: 'date', value: e.date }), until = h('input', { type: 'date', value: e.until || '' });
     const doors = h('input', { type: 'time', value: clock(e.open) }), start = h('input', { type: 'time', value: clock(e.start) });
     const venue = h('input', { type: 'text', value: e.venue, maxlength: '60', enterkeyhint: 'done' });
+    /* The prefecture: it follows the place as the place is typed (箱根 → 神奈川県), until it is chosen by
+       hand, for a place whose name does not say it, or says it wrong. */
+    let chose = false;
+    const pref = h('select', { onchange: () => { chose = true; } }, h('option', { value: '', text: '（なし）' }), PREFS.map(p => h('option', { value: p, text: p, selected: p === e.pref || null })));
+    venue.addEventListener('input', () => { if (!chose) pref.value = prefOfPlace(venue.value); });
     const note = h('textarea', { rows: '6', maxlength: '2000', text: memo });
     box.replaceChildren(h('div', { class: 'form' },
-      field('題名', title, true), field('日付', date), field('終了日（期間のとき）', until), field('開場', doors), field('開演', start), field('会場', venue, true), field('メモ', note, true),
+      field('題名', title, true), field('日付', date), field('終了日（期間のとき）', until), field('開場', doors), field('開演', start), field('会場', venue, true), field('都道府県', pref, true), field('メモ', note, true),
       h('div', { class: 'links' },
         h('button', { class: 'btn small', type: 'button', text: '保存', onclick: () => {
           /* Only what was changed here is kept as a correction, beside the corrections made before. So
              the memo rewritten alone is a matter of the memo alone: the row stays as it was read (the
              owner's choice), and is not marked as corrected. */
-          const shown = { title: e.title, date: e.date, until: e.until || '', open: clock(e.open), start: clock(e.start), venue: e.venue || '' };
-          const typed = { title: title.value.trim(), date: date.value || e.date, until: until.value, open: doors.value, start: start.value, venue: venue.value.trim() };
+          const shown = { title: e.title, date: e.date, until: e.until || '', open: clock(e.open), start: clock(e.start), venue: e.venue || '', pref: e.pref || '' };
+          const typed = { title: title.value.trim(), date: date.value || e.date, until: until.value, open: doors.value, start: start.value, venue: venue.value.trim(), pref: pref.value };
           const had = S.edits[keys[0]] || {}, next = {};
-          for (const k of ['title', 'date', 'until', 'open', 'start', 'venue', 'memo']) if (k in had) next[k] = had[k];
+          for (const k of ['title', 'date', 'until', 'open', 'start', 'venue', 'pref', 'memo']) if (k in had) next[k] = had[k];
           const changed = {};
           for (const k of Object.keys(typed)) if (typed[k] !== shown[k]) changed[k] = next[k] = typed[k];
           /* What was corrected in the row is corrected in the memo too, where the memo says it
@@ -1062,7 +1070,7 @@ function route(keepPlace) {
    small request to its own address, for the time it was last published (Last-Modified). Nobody else is
    asked. When it has been, the page's own files are fetched afresh and the page loads itself again: at
    once when nothing is being written and no event is open, else at the next quiet moment. */
-const OWN = ['./', 'lib/readers.mjs', 'lib/merge.mjs', 'lib/ocr.mjs', 'lib/calendar.mjs', 'lib/memo.mjs', 'lib/extract.mjs', 'lib/places.mjs', 'manifest.webmanifest'];
+const OWN = ['./', 'lib/readers.mjs', 'lib/merge.mjs', 'lib/ocr.mjs', 'lib/calendar.mjs', 'lib/memo.mjs', 'lib/extract.mjs', 'lib/places.mjs', 'lib/towns.mjs', 'manifest.webmanifest'];
 const site = { loaded: 0, asked: 0, newer: 0, going: false };
 const HERE = location.pathname + location.search;
 const stampOf = res => (res && res.ok ? Date.parse(res.headers.get('last-modified') || '') || 0 : 0);
