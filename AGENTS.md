@@ -39,9 +39,10 @@ page loads no script of Google's and asks Google nothing. Do not add the API or 
 
 ## An event on the page: the owner's choices (2026-11-30)
 
-The row says what, when, where and who, and carries the link to the post on X at its top right. Opened,
-an event shows its memo, the link to Google Calendar and the editing, and nothing else: what the row says
-is not said again, and the post's picture is not shown. The memo starts as the whole words of the post
+Each event has a box of its own: its day as the heading, with the link to the post on X beside the day
+(the owner asked for it there, a line above the row), and under it the row, which says what, when, where
+and who. Opened, an event shows its memo, the link to Google Calendar and the editing, and nothing else:
+what the row says is not said again, and the post's picture is not shown. The memo starts as the whole words of the post
 (`wholeText` in `lib/extract.mjs`, `memoOf` in `lib/merge.mjs`), can be rewritten by hand like the name
 or the day, and travels to Google Calendar at the top of the event's description (`lib/calendar.mjs`
 cuts a memo too long for a link's address, and says so).

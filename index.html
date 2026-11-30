@@ -106,10 +106,13 @@ h1, h2, h3, p { margin: 0; }
 .sec .n { color: var(--sub); font-size: 13px; }
 .more { display: block; text-align: right; font-weight: 600; font-size: 14px; text-decoration: none; margin: 14px 0 0; }
 
-/* A box of rows: one line around, a line between the rows, a grey bar for its heading */
-.box { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--card); margin: 0 0 14px; }
+/* A box: one line around, a grey bar for its heading (an event's day), a line between what is in it */
+.box { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--card); margin: 0 0 12px; }
 .hero + .box { margin-top: 18px; }
 .dayhead { font-size: 14px; font-weight: 600; margin: 0; padding: 9px 14px; background: var(--subtle); display: flex; align-items: center; gap: 8px; }
+.dayhead h3 { font: inherit; }
+/* The post an event was read from, beside its day: one touch, without opening the event */
+.dayhead .xlink { margin: -6px 0 -6px auto; padding: 6px 0; font-size: 13px; font-weight: 600; white-space: nowrap; text-decoration: none; }
 .dayhead .tag { font-size: 12px; background: var(--accent); color: var(--accent-ink); border-radius: 2em; padding: 0 8px; }
 .dayhead.sat .w { color: var(--sat); } .dayhead.sun .w { color: var(--sun); }
 
@@ -144,8 +147,6 @@ h1, h2, h3, p { margin: 0; }
 .ev[open] .chev { transform: rotate(180deg); }
 .ev .body { border-top: 1px solid var(--line); padding: 14px; }
 .ev .body > :first-child { margin-top: 0; }
-/* The post an event was read from, at the top right of its row: one touch, without opening the event */
-.ev .xlink { float: right; margin: -6px 0 -3px 10px; padding: 6px 0; font-size: 12px; line-height: 18px; font-weight: 600; white-space: nowrap; text-decoration: none; }
 /* The memo: the post's words, or the reader's own */
 .memo .label { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
 .memo .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; padding: 10px 12px; background: var(--subtle); border-radius: var(--r-s); max-height: 18em; overflow: auto; }
@@ -685,17 +686,15 @@ const linked = text => String(text).split(/(https:\/\/[\w\-.~:/?#@!$&()*+,;=%]+)
   const tail = (/[.,;:!?)]+$/.exec(part) || [''])[0], url = httpsOnly(part.slice(0, part.length - tail.length));
   return url ? [h('a', { href: url, target: '_blank', rel: 'noopener', text: url }), ...(tail ? [tail] : [])] : [part];
 });
-/* An event: a row that says what, when, where and who, with the link to its post on X at its top right;
-   opened, its memo (the post's words, or the reader's own), the link to Google Calendar and the editing.
-   What the row already says is not said again below it (the owner's choice). */
+/* An event: a row that says what, when, where and who; opened, its memo (the post's words, or the
+   reader's own), the link to Google Calendar and the editing. What the row already says is not said
+   again below it (the owner's choice). The link to its post on X is beside its day (eventBox). */
 function eventCard(e, opened) {
   /* With no doors or start written, a single act's own time is the time to show. */
   const turn = !e.start && !e.open && e.acts.length === 1 ? e.acts[0].turn : '';
   const time = e.start || e.open || turn;
   const names = e.acts.map(a => nameOf(a.h));
   const tags = [e.kind && e.kind !== 'ライブ' && e.kind !== 'イベント' && !e.title.includes(e.kind) ? h('span', { text: e.kind }) : null, e.until ? h('span', { class: 'num', text: span(e) }) : null, e.price === '入場無料' ? h('span', { class: 'free', text: '入場無料' }) : null, e.image ? h('span', { class: 'pic', text: '画像から読み取り' }) : null, e.edited ? h('span', { class: 'hand', text: '編集済み' }) : null].filter(Boolean);
-  /* The post the event was read from (the first account's, when several announced it: the memo names the others). */
-  const post = e.acts.map(a => xPost(a.post)).find(Boolean);
   const memo = memoOf(e, nameOf);
   /* Google's own page for making an event, with this one filled in, the memo with it: the reader saves it there. */
   const google = h('a', { class: 'btn small ghost', href: googleLink(e, nameOf, memo), target: '_blank', rel: 'noopener', text: 'Googleカレンダーに追加 ↗' });
@@ -703,7 +702,6 @@ function eventCard(e, opened) {
     h('summary', null,
       h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time || '時間\n未定' }), time ? h('span', { text: e.start ? '開演' : e.open ? '開場' : '出番' }) : null),
       h('div', null,
-        post ? h('a', { class: 'xlink', href: post, target: '_blank', rel: 'noopener', text: 'Xの投稿を見る ↗' }) : null,
         tags.length ? h('div', { class: 'tags' }, tags) : null,
         h('h3', { text: e.title }),
         e.venue ? h('p', { class: 'place' }, icon(PIN), h('span', { text: e.venue + (e.pref ? '・' + e.pref : '') })) : null,
@@ -747,22 +745,21 @@ function editor(e, google, memo) {
   closed();
   return box;
 }
-function byDay(list) {
-  const out = [];
-  let last = '', box = null;
-  for (const e of list) {
-    /* A run that has begun is listed under today. */
-    const d = showDay(e, S.today);
-    if (d !== last) {
-      last = d;
-      /* One box for a day: the day is its heading, the events its rows. */
-      box = h('div', { class: 'box' }, h('h3', { class: 'dayhead ' + wdClass(d) }, h('span', null, md(d), h('span', { class: 'w', text: `(${WD[dow(d)]})` })), d === S.today ? h('span', { class: 'tag', text: '今日' }) : d === addDays(S.today, 1) ? h('span', { class: 'tag', text: '明日' }) : null));
-      out.push(box);
-    }
-    box.append(eventCard(e));
-  }
-  return out;
+/* An event in its box: its day as the heading, and beside the day the link to its post on X (the owner's
+   choice: beside the day, a line above the event's row); under them the event's row. Each event has a box
+   of its own, so that every link is beside its own day, also when several events are on one day.
+   The post is the first account's when several announced the event: the memo names the others. */
+function eventBox(e, d) {
+  const post = e.acts.map(a => xPost(a.post)).find(Boolean);
+  return h('div', { class: 'box' },
+    h('div', { class: 'dayhead ' + wdClass(d) },
+      h('h3', null, md(d), h('span', { class: 'w', text: `(${WD[dow(d)]})` })),
+      d === S.today ? h('span', { class: 'tag', text: '今日' }) : d === addDays(S.today, 1) ? h('span', { class: 'tag', text: '明日' }) : null,
+      post ? h('a', { class: 'xlink', href: post, target: '_blank', rel: 'noopener', text: 'Xの投稿を見る ↗' }) : null),
+    eventCard(e));
 }
+/* A list of events, each under its day. A run that has begun is listed under today. */
+const byDay = list => list.map(e => eventBox(e, showDay(e, S.today)));
 const empty = (title, text, ...more) => h('div', { class: 'empty' }, h('b', { text: title }), text, more);
 /* What to say when there is nothing to show at all. */
 function nothingYet() {
@@ -799,8 +796,7 @@ function home() {
   const showDay = () => {
     const on = all.filter(e => onDay(e, S.day));
     head.replaceChildren(h('h2', { text: `${md(S.day)}(${WD[dow(S.day)]})` + (S.day === S.today ? '・今日' : '') }), h('span', { class: 'n num', text: on.length + '件' }));
-    list.className = on.length ? 'box' : '';
-    list.replaceChildren(...(on.length ? on.map(e => eventCard(e)) : [nothingYet() || empty('この日のイベントは見つかっていません', '別の日を選ぶか、「さがす」から今後の予定を見られます。')]));
+    list.replaceChildren(...(on.length ? on.map(e => eventBox(e, S.day)) : [nothingYet() || empty('この日のイベントは見つかっていません', '別の日を選ぶか、「さがす」から今後の予定を見られます。')]));
     for (const b of days.children) { const sel = b.dataset.day === S.day; b.classList.toggle('on', sel); b.setAttribute('aria-selected', String(sel)); }
   };
   for (let i = 0; i < 30; i++) {
