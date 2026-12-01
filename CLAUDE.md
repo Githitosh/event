@@ -253,6 +253,8 @@ The owner's wording (2026-12-01), in both languages, in the app and the page and
   says 「@追加」 ("@ Add"), not 「＋ 追加」: a plus did not say what is added (the owner, 2026-12-01).
 - The setting that chooses between Japanese and English is called 「言語」 ("Language"), not
   「ことば」, in the settings and wherever the terms and the notes name it (the owner, 2026-12-01).
+- The button that brings back an event put away (the settings' list) says 「表示する」 ("Show"), not
+  「また表示する」 (the owner, 2026-12-01).
  Japanese is the first language. The calendar is the reader's choice, not the language's (the owner,
 2026-12-01): weeks begin on Monday and Japan's holidays are marked until the reader chooses otherwise in
 the settings (Monday or Sunday; Japan, the United States, none: `lib/dates.mjs`). There is no "auto"
