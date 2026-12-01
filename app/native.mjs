@@ -38,7 +38,7 @@ const local = {
   set: async (key, text) => { localStorage.setItem(PREFIX + key, text); },
   remove: async key => { localStorage.removeItem(PREFIX + key); },
 };
-export const bulky = key => key === 'seen' || String(key).startsWith('cache/');
+export const bulky = key => key === 'seen' || key === 'pics' || String(key).startsWith('cache/');
 export const backend = routed(() => 'local', { local });
 
 /* Everything the page wrote in this browser, gone. */
