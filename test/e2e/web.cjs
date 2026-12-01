@@ -1,0 +1,196 @@
+/* web.cjs: what only the web page has, in a browser the width of a phone (the journey the page shares
+   with its app is test/e2e/run.cjs).
+
+     node test/e2e/web.cjs        (needs Playwright with its Chromium)
+
+   The two readers of X are stood in for here, so the test asks nobody; the clock is set to noon of
+   1 December 2026 in Japan. What this shows: what the page kept before it shared its code with the app
+   is there after the first screen; the terms say what is true of a page; reminders say that they are
+   not here; pulling the page down reads the favourites again; the page opens with no connection once it
+   has been opened; and it loads itself again when the site was published anew. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium, devices } = require('playwright');
+
+const NOW = '2026-12-01T03:00:00Z';
+const ROOT = path.resolve(__dirname, '..', '..');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.gz': 'application/gzip', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】\n12/5(土)『サンプルフェス 冬の陣』\n📍新宿BLAZE\nOPEN 17:30 / START 18:00' };
+
+(async () => {
+  /* The site: its files as they lie in the repository, with the time it was "published" (the test moves it). */
+  const site = { published: Date.parse('2026-11-30T10:00:00Z'), mark: 'one', asked: [] };
+  const server = http.createServer((req, res) => {
+    const name = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const file = path.join(ROOT, name.endsWith('/') ? name + 'index.html' : name);
+    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404).end('not found'); return; }
+    site.asked.push(req.method + ' ' + name);
+    const head = { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'last-modified': new Date(site.published).toUTCString(), 'cache-control': 'max-age=600' };
+    if (req.method === 'HEAD') { res.writeHead(200, head).end(); return; }
+    res.writeHead(200, head).end(name.endsWith('/') ? fs.readFileSync(file, 'utf8').replace('</body>', `<i id="mark" hidden>${site.mark}</i></body>`) : fs.readFileSync(file));
+  });
+  await new Promise(done => server.listen(0, '127.0.0.1', done));
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const browser = await chromium.launch();
+  const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, hasTouch: true });
+  const net = { asked: [] }, trouble = [];
+  await context.route(u => ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'].includes(u.host), route => {
+    const url = new URL(route.request().url());
+    net.asked.push(url.host + url.pathname);
+    const m = /^\/2\/profile\/([^/]+)\/statuses$/.exec(url.pathname);
+    if (url.host === 'api.fxtwitter.com' && m && m[1] === 'sample_idol') {
+      const results = url.searchParams.get('cursor') ? [] : [{ id: POST.id, author: { screen_name: 'sample_idol', name: 'ほしぞらパレット' }, created_timestamp: Date.parse(POST.at) / 1000, text: POST.text }];
+      return route.fulfill({ json: { code: 200, results, cursor: { bottom: 'older' } }, headers: { 'access-control-allow-origin': '*' } });
+    }
+    return route.fulfill({ status: 404, json: { code: 404 }, headers: { 'access-control-allow-origin': '*' } });
+  });
+  /* The connection as the test says it is. The network is really cut (setOffline); what the browser says
+     of it (navigator.onLine and its events), which this browser leaves unchanged when the network is cut
+     this way, is said here, as in the journey the page shares with its app. */
+  await context.addInitScript(() => {
+    window.__off = sessionStorage.getItem('__off') === '1';
+    Object.defineProperty(Navigator.prototype, 'onLine', { configurable: true, get: () => !window.__off });
+  });
+  const page = await context.newPage();
+  page.on('pageerror', e => trouble.push('error: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED|ERR_FAILED|404|Failed to load resource/i.test(m.text())) trouble.push('console: ' + m.text()); });
+  page.on('dialog', d => d.accept());
+  await page.clock.install({ time: new Date(NOW) });
+  const text = sel => page.locator(sel).first().innerText();
+  const go = async hash => { await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(200); };
+  const step = async (name, run) => { process.stdout.write('· ' + name + ' … '); await run(); console.log('ok'); };
+  const kept = () => page.evaluate(() => Object.keys(localStorage).sort());
+  const connection = async on => {
+    await page.evaluate(v => { sessionStorage.setItem('__off', v ? '0' : '1'); window.__off = !v; window.dispatchEvent(new Event(v ? 'online' : 'offline')); }, on);
+    await context.setOffline(!on);
+  };
+
+  await step('what the page kept before (event.*.v1) is there after the first screen, under the app\'s names', async () => {
+    await page.goto(base + '?demo=1');             // any page of the site, to reach its storage
+    await page.evaluate(() => {
+      const now = Date.now();
+      const src = { h: 'sample_idol', post: 'https://x.com/sample_idol/status/1001', at: '2026-11-29T03:00:00.000Z', text: '【出演情報】\n12/5(土)『サンプルフェス 冬の陣』\n📍新宿BLAZE\nOPEN 17:30 / START 18:00', ticket: '', link: '', pics: [] };
+      const found = { date: '2026-12-05', until: '', open: '17:30', start: '18:00', turn: '', title: 'サンプルフェス 冬の陣', auto: false, venue: '新宿BLAZE', pref: '東京都', price: '', kind: '' };
+      localStorage.clear();
+      localStorage.setItem('event.accounts.v1', JSON.stringify([{ h: 'sample_idol', name: 'ほしぞらパレット' }]));
+      localStorage.setItem('event.cache.v1', JSON.stringify({ sample_idol: { v: 6, at: now, tried: now, name: 'ほしぞらパレット', list: { srcs: [src], items: [{ found, s: 0 }] }, state: '', pending: [] } }));
+      localStorage.setItem('event.pictures.v1', '{}');
+      localStorage.setItem('event.edits.v1', JSON.stringify({ '1001:2026-12-05': { title: '手で直した題名', at: now } }));
+      localStorage.setItem('event.pictures.on', '1');
+    });
+    await page.goto(base); await page.waitForSelector('.welcome h1');
+    /* a reader who used the page before agrees to the terms once, like anybody: nothing is read until then */
+    assert.equal(await page.locator('.tabs').isVisible(), false);
+    assert.deepEqual(net.asked, []);
+    assert.deepEqual((await kept()).filter(k => k !== 'eventbook.settings'), ['eventbook.accounts', 'eventbook.cache/sample_idol', 'eventbook.edits', 'eventbook.seen']);   // the old pieces are gone
+    await page.click('#agree'); await page.waitForSelector('.tabs');
+    await go('#/favs');
+    assert.deepEqual(await page.locator('.idol .name').allInnerTexts(), ['ほしぞらパレット']);
+    await go('#/search');
+    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['手で直した題名']);       // the event, and the correction made to it
+    assert.match(await text('details.ev .place'), /新宿BLAZE・東京/);
+    assert.deepEqual(net.asked, [], 'read a moment ago: nobody is asked');
+  });
+
+  await step('the terms and the other pages say what is true of a page; reminders say that they are not here', async () => {
+    await go('#/how');
+    assert.match(await text('.legal'), /このページは、アプリ「イベント予定帳」の Web版です。/);
+    assert.match(await text('.legal'), /データは、このブラウザの保存領域（このサイト用）に書き込みます。/);
+    assert.match(await text('.legal'), /（通知（リマインダー）は、Web版では使えません）/);
+    assert.doesNotMatch(await text('.legal'), /アプリ専用の保存領域|ブラウザの保存領域（一定期間で消えることがあります）は使いません/);
+    await go('#/privacy');
+    assert.match(await text('.legal'), /次の情報は、この端末のブラウザの保存領域（このサイト用）に保存されます。/);
+    assert.match(await text('.legal'), /iPhone の Safari では、7日間開かなかった場合/);
+    await go('#/terms');
+    assert.match(await text('.legal'), /ブラウザでこのサイトのデータを消すと、保存した内容は消えます。/);
+    assert.match(await text('.legal'), /どのような場合も、開発者は一切の責任を負いません/);         // the owner's words stay
+    await go('#/licenses');
+    assert.doesNotMatch(await text('.legal'), /Capacitor/);
+    assert.match(await text('.legal'), /tesseract\.js 7\.0\.0/);
+    await go('#/settings');
+    await page.waitForFunction(() => /この環境では通知を使えません。/.test((document.querySelector('#set-remind') || {}).textContent || ''));
+    await page.locator('#set-remind input[name="eve"]').click();
+    assert.equal(await page.locator('#set-remind input[name="eve"]').isChecked(), false);       // it cannot be turned on
+    assert.match(await text('#set-about'), /バージョン Web/);
+    /* in English too */
+    await page.click('#set-lang button[data-value="en"]'); await go('#/how');
+    assert.match(await text('.legal'), /This page is the web version of the app "Event Book"\./);
+    await go('#/settings'); await page.click('#set-lang button[data-value="ja"]');
+  });
+
+  await step('a list shared from the page as it was before (…?add=name,name) opens the adding screen with its names', async () => {
+    await page.goto(base + '?add=sample_idol,sample_actor,not%20a%20name'.replace('%20a%20name', '_ok'));
+    await page.waitForSelector('.result .card');
+    assert.ok(/#\/add\?q=/.test(page.url()) && !/[?&]add=/.test(page.url()), page.url());
+    assert.match(await text('.result .card'), /@sample_idol\s*@sample_actor\s*@not_ok/);
+    await page.goto(base); await page.waitForSelector('.tabs');
+  });
+
+  await step('pulled down from the top, the favourites are read again', async () => {
+    await go('#/');
+    await page.clock.fastForward(20e3);            // (an account tried in the last quarter of a minute is left alone)
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y]) => ({ x, y })) });
+    net.asked.length = 0;
+    await touch('touchStart', [[195, 300]]);
+    for (let i = 1; i <= 12; i++) { await touch('touchMove', [[195, 300 + i * 15]]); await page.waitForTimeout(16); }
+    assert.ok(await page.evaluate(() => document.getElementById('pull').classList.contains('ready')));
+    await touch('touchEnd', []);
+    await page.waitForFunction(() => !document.querySelector('#reload.spin'), null, { timeout: 15000 });
+    assert.deepEqual(net.asked.filter(a => a.includes('/statuses')), ['api.fxtwitter.com/2/profile/sample_idol/statuses']);
+  });
+
+  await step('with no connection the page opens all the same, from the copy the browser keeps, and shows what it has', async () => {
+    /* the browser has taken the page's files into its keeping */
+    await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller || navigator.serviceWorker.ready.then(() => true), null, { timeout: 15000 });
+    await page.reload(); await page.waitForSelector('.tabs');
+    await page.waitForFunction(async () => { const c = await caches.open('eventbook-page-v1'); const k = (await c.keys()).map(r => new URL(r.url).pathname); return ['/', '/app/main.mjs', '/app/core.mjs', '/app/native.mjs', '/app/web.mjs', '/lib/merge.mjs', '/lib/i18n.mjs'].every(p => k.includes(p)); }, null, { timeout: 15000 });
+    /* nothing of anybody else's is in it, nor the engine's Japanese data */
+    const keptFiles = await page.evaluate(async () => (await (await caches.open('eventbook-page-v1')).keys()).map(r => r.url));
+    assert.ok(keptFiles.every(u => u.startsWith(base) && !u.includes('traineddata')), keptFiles.join(' '));
+    net.asked.length = 0;
+    await connection(false);
+    await page.reload(); await page.waitForSelector('.tabs');
+    assert.match(await text('#status'), /オフライン：この端末に保存した情報を表示しています/);
+    await go('#/search');
+    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['手で直した題名']);
+    /* and a correction can be made there */
+    await page.locator('details.ev h3').click();
+    await page.locator('details.ev .edit button', { hasText: '編集' }).click();
+    await page.locator('details.ev .edit input[type=text]').first().fill('機内で直した題名');
+    await page.locator('details.ev .edit button', { hasText: '保存' }).click();
+    await page.waitForFunction(() => [...document.querySelectorAll('details.ev h3')].some(x => x.textContent === '機内で直した題名'));
+    assert.deepEqual(net.asked, [], 'nobody is asked while there is no connection');
+    await connection(true);
+    await page.reload(); await page.waitForSelector('.tabs'); await go('#/search');
+    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['機内で直した題名']);
+  });
+
+  await step('published anew: the page loads itself again, at a quiet moment, once', async () => {
+    const mark = () => page.evaluate(() => document.getElementById('mark').textContent);
+    assert.equal(await mark(), 'one');
+    /* published while an event is open: the page is not taken away */
+    site.published += 3600e3; site.mark = 'two';
+    await page.locator('details.ev h3').click();
+    await page.locator('#reload').click(); await page.waitForTimeout(800);
+    assert.equal(await mark(), 'one');
+    /* the event closed, the reader moves on: the page loads itself again, in the same place */
+    await page.locator('details.ev h3').click();
+    await page.locator('.tabs a[data-tab=favs]').click();
+    await page.waitForFunction(() => document.getElementById('mark') && document.getElementById('mark').textContent === 'two', null, { timeout: 20000 });
+    await page.waitForSelector('.idol');
+    assert.ok(/#\/favs$/.test(page.url()), page.url());
+    assert.deepEqual(await page.locator('.idol .name').allInnerTexts(), ['ほしぞらパレット']);
+    /* once for one publishing */
+    const loads = () => site.asked.filter(a => a === 'GET /').length;
+    const n = loads(); await page.waitForTimeout(600); await page.locator('#reload').click(); await page.waitForTimeout(800);
+    assert.equal(loads(), n);
+  });
+
+  assert.deepEqual(trouble, []);
+  await browser.close();
+  server.close();
+  console.log('all ok');
+})().catch(e => { console.error('\nFAILED\n', e); process.exit(1); });

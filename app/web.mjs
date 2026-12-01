@@ -1,0 +1,169 @@
+/* web.mjs: what only the web page has (the app has no file of this name).
+
+   1. What the page kept before it shared its code with the app is taken over, once.
+   2. The words of the terms and the other pages (app/legal.mjs, the app's own text, kept word for word)
+      say a few things that are true of the app and not of a web page: where the data is kept, that it
+      starts with no connection, that it gives reminders. Those passages, and only those, are said here
+      as they are true of the page. Every one is listed below, so that the owner can see what differs.
+   3. The page notices that it was published anew, and loads itself again at a quiet moment.
+   4. The page opens with no connection, as the app does: the browser keeps a copy of its files (sw.js). */
+import { PAGES } from './legal.mjs';
+
+/* ---------- 1. what the page kept before ----------
+   event.accounts.v1 / event.cache.v1 / event.pictures.v1 / event.edits.v1 (one piece each) become the
+   app's pieces: accounts, cache/<name>, seen, edits. The small pieces first; the old bulky pieces are
+   taken away before the new ones are written, so that both never fill the browser's room together.
+   (What was read can be read again; the favourites and the corrections cannot.) */
+export function carryOver(PREFIX, store = localStorage, today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)) {
+  try {
+    if (store.getItem(PREFIX + 'accounts') != null) return false;
+    const old = k => { try { return JSON.parse(store.getItem(k) || 'null'); } catch (e) { return null; } };
+    const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+    const accounts = old('event.accounts.v1');
+    if (!Array.isArray(accounts)) return false;
+    const kept = accounts.filter(a => a && /^[A-Za-z0-9_]{1,15}$/.test(a.h)).slice(0, 100);
+    const cache = obj(old('event.cache.v1')) || {}, seen = obj(old('event.pictures.v1')), edits = obj(old('event.edits.v1'));
+    const put = (k, v) => { try { store.setItem(PREFIX + k, JSON.stringify(v)); } catch (e) { /* no room: read again later */ } };
+    put('accounts', kept.map(a => ({ h: a.h, name: typeof a.name === 'string' ? a.name : '', added: today })));
+    if (edits) put('edits', edits);
+    for (const k of ['event.cache.v1', 'event.pictures.v1']) store.removeItem(k);
+    for (const a of kept) { const c = obj(cache[a.h.toLowerCase()]); if (c) put('cache/' + a.h.toLowerCase(), c); }
+    if (seen) put('seen', seen);
+    for (const k of ['event.accounts.v1', 'event.edits.v1', 'event.pictures.on']) store.removeItem(k);
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ---------- 2. the words that are true of the page ----------
+   [page, language, the app's words (found once in that page), the page's words]. `whole` says that the
+   paragraph the words are found in is replaced whole; '' takes a list's item, or a section, away. */
+const CLEARED_JA = 'ブラウザによっては、しばらく開かなかったサイトの保存内容を自動で消すことがあります（iPhone の Safari では、7日間開かなかった場合。ホーム画面に追加したページは対象外とされています）。';
+const CLEARED_EN = 'Some browsers clear by themselves what a site kept when it has not been opened for a while (Safari on an iPhone: after seven days without a visit; a page added to the home screen is said to be exempt).';
+export const WEB_WORDS = [
+  /* Terms: what erases the data */
+  ['terms', 'ja', '本アプリを削除すると、端末の中のデータは消えます。', 'ブラウザでこのサイトのデータを消すと、保存した内容は消えます。' + CLEARED_JA],
+  ['terms', 'en', 'Deleting the App erases the data on the device.', "Clearing this site's data in your browser erases what is kept. " + CLEARED_EN],
+  /* Privacy: where it is kept, no connection, the engine, reminders, erasing */
+  ['privacy', 'ja', '次の情報は、この端末（本アプリ専用の保存領域）に保存されます。', '次の情報は、この端末のブラウザの保存領域（このサイト用）に保存されます。'],
+  ['privacy', 'en', "The following is kept on this device (in the App's own storage).", "The following is kept on this device, in your browser's storage for this site."],
+  ['privacy', 'ja', '端末自体のバックアップ（iCloud や Google のバックアップ）を使っている場合', 'ブラウザの保存領域は、ブラウザでこのサイトのデータを消すと消えます。' + CLEARED_JA + '残しておきたい場合は、設定の「バックアップを書き出す」でファイルにしてください。', 'whole'],
+  ['privacy', 'en', "If you use your device's own backup (iCloud or Google backup)", "Your browser's storage for this site is erased when you clear the site's data in the browser. " + CLEARED_EN + ' To keep your data, write a backup file from Settings.', 'whole'],
+  ['privacy', 'ja', '機内モードなど通信できないときは、端末に保存済みの予定を表示します。', '機内モードなど通信できないときは、ブラウザが控えているこのページを開き、端末に保存済みの予定を表示します（この端末で一度も開いたことがないとき、ブラウザが控えを消したあとは、開けません）。'],
+  ['privacy', 'en', 'Without a connection (in flight mode, for one), the App shows the events already kept on your device.', "Without a connection (in flight mode, for one), the page opens from the copy your browser keeps of it and shows the events already kept on your device (not when it was never opened on this device, or after the browser has cleared that copy)."],
+  ['privacy', 'ja', '本アプリに同梱した読み取りエンジンが', 'このサイトに置いてある読み取りエンジンが'],
+  ['privacy', 'en', 'by an engine that is part of the App.', 'by an engine that is kept on this site.'],
+  ['privacy', 'ja', 'リマインダーは、端末が自分で出す通知（ローカル通知）です。', 'Web版では、通知（リマインダー）は使えません。通知の許可を求めることもありません。', 'whole'],
+  ['privacy', 'en', 'Reminders are local notifications given by your device itself.', 'On the web there are no reminders (notifications), and permission for notifications is never asked.', 'whole'],
+  ['privacy', 'ja', 'または本アプリの削除で、端末の中のデータは消えます。', 'またはブラウザでこのサイトのデータを消すことで、端末の中のデータは消えます。'],
+  ['privacy', 'en', 'or deleting the App, erases the data on the device.', "or clearing this site's data in your browser, erases the data on the device."],
+  /* "アプリ": how it works */
+  ['how', 'ja', 'このアプリは、アプリ本体に画面とプログラムをすべて入れてあります。', 'このページは、アプリ「イベント予定帳」の Web版です。アプリ版と同じ画面・同じプログラムで動きます。ブラウザで開くページですが、一度開くと、ブラウザがページの控えを持つので、機内モードでも開いて、保存済みの予定を見たり、直したりできます。控えはブラウザが消すことがあります。そのときは、通信できるところで開き直してください。', 'whole'],
+  ['how', 'en', 'Every screen and all the code of this app are inside the app itself.', 'This page is the web version of the app "Event Book". It runs the same screens and the same code as the app. It is a page opened in a browser, but once it has been opened the browser keeps a copy of it, so it opens in flight mode, and what is kept can be seen and corrected there. A browser may clear that copy; open the page again where there is a connection then.', 'whole'],
+  ['how', 'ja', 'リマインダーの通知を受け取る（お知らせする日と時刻は、設定で選べます）', '（通知（リマインダー）は、Web版では使えません）', 'whole'],
+  ['how', 'en', 'Getting reminders (you choose the day and the time in Settings)', '(Reminders are not available on the web.)', 'whole'],
+  ['how', 'ja', 'データは、端末のアプリ専用の保存領域に書き込みます。', 'データは、このブラウザの保存領域（このサイト用）に書き込みます。ブラウザでこのサイトのデータを消すと消えます。' + CLEARED_JA, 'whole'],
+  ['how', 'en', "Data is written to the app's own storage on the device", "Data is written to this browser's storage for this site. It is erased when you clear the site's data in the browser. " + CLEARED_EN, 'whole'],
+  /* Licences: what the page carries (no Capacitor), and where it is kept */
+  ['licenses', 'ja', 'このアプリには、次のオープンソースソフトウェアが入っています。', 'このページには、次のオープンソースソフトウェアが入っています。どれもこのサイト自身に置いてあり、よそのサイトから読み込むことはありません。', 'whole'],
+  ['licenses', 'en', 'This app includes the following open-source software.', 'This page includes the following open-source software. All of it is kept on this site itself; nothing is loaded from another site.', 'whole'],
+  ['licenses', 'ja', 'Capacitor 8 と公式プラグイン', ''],
+  ['licenses', 'en', 'Capacitor 8 and its official plugins', ''],
+  ['licenses', 'ja', 'Apache License 2.0 / MIT License の全文', 'Apache License 2.0 の全文'],
+  ['licenses', 'en', 'Full text of the Apache License 2.0 and the MIT License', 'Full text of the Apache License 2.0'],
+  ['licenses', 'ja', '各ライセンスの全文は、このアプリのソースコード', '全文は、このページのソースコード（https://github.com/Githitosh/event）の vendor/tesseract に入っています。', 'whole'],
+  ['licenses', 'en', "The full texts are in this app's source code", "The full text is in this page's source code (https://github.com/Githitosh/event), under vendor/tesseract.", 'whole'],
+];
+/* The pages with the page's words in them. → the entries that were not found exactly once (none, if the
+   app's text has not moved from under them: test/web.test.mjs holds that). */
+export function webWords(pages = PAGES, table = WEB_WORDS) {
+  const missed = [];
+  for (const entry of table) {
+    const [name, lang, find, to, whole] = entry, pg = pages[name] && pages[name][lang];
+    let hits = 0;
+    const say = s => { if (typeof s !== 'string' || !s.includes(find)) return s; hits++; return whole ? to : s.replace(find, to); };
+    if (pg) {
+      pg.intro = say(pg.intro);
+      for (const sec of pg.sections) {
+        sec.h = say(sec.h);
+        sec.p = sec.p.map(x => (Array.isArray(x) ? x.map(say).filter(Boolean) : say(x))).filter(x => (Array.isArray(x) ? x.length : x));
+      }
+      pg.sections = pg.sections.filter(sec => sec.h);
+    }
+    if (hits !== 1) missed.push(entry);
+  }
+  return missed;
+}
+
+/* ---------- 3. a newer page ----------
+   The page stays open on a phone for days, and pulling it down reads the accounts instead of asking the
+   browser for the page. So the page asks its own site whether it has been published anew: one small
+   request to its own address, for the time it was last published (Last-Modified). Nobody else is asked.
+   When it has been, the page's own files are fetched afresh and the page loads itself again: at once
+   when nothing is being written and no event is open, else at the next quiet moment. Once for one
+   publishing. Asked when the page is opened or comes back to the front (a minute apart at least), and
+   when the reader asks for the latest (the button at the top). */
+const site = { loaded: 0, asked: 0, newer: 0, going: false };
+const HERE = typeof location === 'object' ? location.pathname + location.search : '';
+const stampOf = res => (res && res.ok ? Date.parse(res.headers.get('last-modified') || '') || 0 : 0);
+/* When the page that is running was published: the copy of it the browser keeps says so. */
+const loadedAt = typeof fetch === 'function' && HERE ? fetch(HERE, { cache: 'force-cache' }).then(stampOf, () => 0) : Promise.resolve(0);
+const quiet = () => !document.querySelector('details[open], dialog[open]') && !/^(?:INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+async function renew() {
+  if (!site.newer || site.going || !quiet()) return;
+  /* Once for one publishing: were the page still the old one after loading again, it would not go round. */
+  try { if (sessionStorage.getItem('eventbook.renewed') === String(site.newer)) return; sessionStorage.setItem('eventbook.renewed', String(site.newer)); } catch (e) { return; }
+  site.going = true;
+  /* The page's own files, as the browser lists what it loaded from this site. */
+  const own = new Set([HERE]);
+  try { for (const r of performance.getEntriesByType('resource')) if (r.name.startsWith(location.origin + '/') && !r.name.includes('/vendor/')) own.add(r.name); } catch (e) { /* the page itself, then */ }
+  await Promise.all([...own].map(u => fetch(u, { cache: 'reload' }).catch(() => null)));
+  location.reload();
+}
+export async function checkNewer(asked) {
+  if (!HERE) return;
+  if (site.newer) return renew();
+  if (!site.loaded) site.loaded = await loadedAt;
+  if (!site.loaded || (!asked && Date.now() - site.asked < 60e3)) return;
+  site.asked = Date.now();
+  try {
+    const at = stampOf(await fetch(HERE, { method: 'HEAD', cache: 'no-store' }));
+    if (at > site.loaded + 1000) { site.newer = at; renew(); }
+  } catch (e) { /* no connection: asked another time */ }
+}
+/* ---------- 4. the page with no connection ----------
+   The browser is asked to keep a copy of the page's own files and to answer with it when the site cannot
+   be reached (sw.js says how; with a connection the site is always asked, as before). The files this
+   page loaded before the worker stood in between (the first visit) are told to it, so that the very
+   next opening already needs no connection. Where a browser has no such worker, the page is as it was. */
+function keepForLater() {
+  if (!('serviceWorker' in navigator)) return;
+  /* (a page the worker already stands before has had its files kept as they were fetched) */
+  const first = !navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(reg => {
+    if (!first) return;
+    const urls = new Set([location.origin + location.pathname]);
+    try { for (const r of performance.getEntriesByType('resource')) if (r.name.startsWith(location.origin + '/')) urls.add(r.name.split('#')[0]); } catch (e) { /* the page itself, then */ }
+    if (reg.active) reg.active.postMessage({ type: 'keep', urls: [...urls] });
+  }).catch(() => { /* no worker here: the page needs a connection to open */ });
+}
+
+/* ---------- 5. a list shared from the page as it was before ----------
+   "一覧を共有" used to give a link (…?add=name,name). Such a link still opens the adding screen with its
+   names in the field; the app's own way since (a text to paste into "追加") is read there as well. */
+function sharedList() {
+  const m = /[?&]add=([A-Za-z0-9_,]{1,2000})(?:&|$)/.exec(location.search);
+  if (!m || location.hash) return;
+  const names = m[1].split(',').filter(x => /^[A-Za-z0-9_]{1,15}$/.test(x)).slice(0, 100);
+  if (names.length) history.replaceState(null, '', location.pathname + '#/add?q=' + encodeURIComponent(names.map(x => '@' + x).join(' ')));
+}
+
+if (typeof document === 'object') {
+  sharedList();
+  webWords();
+  if (document.readyState === 'complete') keepForLater(); else window.addEventListener('load', keepForLater);
+  window.addEventListener('hashchange', () => { if (site.newer) setTimeout(renew, 50); });
+  document.addEventListener('click', ev => { if (ev.target && ev.target.closest && ev.target.closest('#reload')) checkNewer(true); });
+  /* (pulled down from the top: the mark turns, as when the button is pressed) */
+  document.addEventListener('touchend', () => setTimeout(() => { if (document.querySelector('#pull.spin')) checkNewer(true); }, 0));
+  checkNewer();
+}

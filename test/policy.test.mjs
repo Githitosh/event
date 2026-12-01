@@ -1,0 +1,95 @@
+/* The owner's rules (AGENTS.md), held by a test: the page asks only its own site, the two readers and X's
+   picture host, loads nothing from another site, and runs the app's code as it is, with no building. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
+
+const at = p => new URL('../' + p, import.meta.url);
+const files = async dir => Promise.all((await readdir(at(dir))).filter(f => /\.(mjs|html)$/.test(f)).map(async f => [dir + f, await readFile(at(dir + f), 'utf8')]));
+const READERS = ['api.fxtwitter.com', 'api.vxtwitter.com'], PICTURES = 'pbs.twimg.com';
+/* The two files that are the page's own (the app has its own native.mjs, and no web.mjs). */
+const WEB = ['app/native.mjs', 'app/web.mjs'];
+
+test('the page may ask its own site, the two readers and the picture host, and nobody else', async () => {
+  const html = await readFile(at('index.html'), 'utf8');
+  const csp = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
+  const part = name => (csp.split(';').map(s => s.trim()).find(s => s.startsWith(name + ' ')) || '').split(' ').slice(1);
+  const own = ["'self'"];
+  assert.deepEqual(part('default-src'), own);
+  assert.deepEqual(part('connect-src').sort(), [...own, ...READERS.map(h => 'https://' + h), 'https://' + PICTURES].sort());
+  /* The picture host may be fetched from, to read a picture's letters; no picture of X's is shown. */
+  assert.deepEqual(part('img-src').sort(), [...own, 'data:'].sort());
+  /* No script stands in the page itself, so none is allowed to; the engine that reads pictures is WebAssembly. */
+  assert.deepEqual(part('script-src').sort(), [...own, "'wasm-unsafe-eval'"].sort());
+  assert.deepEqual(part('worker-src'), own);
+  assert.deepEqual([part('base-uri'), part('form-action')], [["'none'"], ["'none'"]]);
+  /* No script, style, font or picture from another site in the page itself, and one script: the app's. */
+  assert.deepEqual([...html.matchAll(/<(?:script|link|img|iframe)[^>]+(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => /^(?:[a-z]+:)?\/\//i.test(u)), []);
+  assert.equal(/@import|url\(\s*['"]?https?:/i.test(html), false);
+  assert.deepEqual([...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(m => [/src="([^"]+)"/.exec(m[0])[1], m[1].trim()]), [['app/main.mjs', '']]);
+});
+
+test('the only addresses that are asked are in lib/readers.mjs; the picture host is asked for pictures of posts only; the page asks its own site whether it is new', async () => {
+  const all = [...await files('lib/'), ...await files('app/')];
+  for (const [name, code] of all) {
+    const fetched = /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/.test(code);
+    if (name === 'lib/readers.mjs') { for (const h of READERS) assert.ok(code.includes('https://' + h), h); continue; }
+    /* core.mjs fetches a picture's bytes to read its letters: the address comes from readers.mjs picture(). */
+    if (name === 'app/core.mjs') { assert.equal((code.match(/\bfetch\(/g) || []).length, 1); assert.match(code, /letters\(picture\(p\.url, 'medium'\)\)/); continue; }
+    /* web.mjs asks the page's own address when it was published, and fetches the page's own files afresh:
+       HERE is the page's own path, `u` an address of this site that the browser itself loaded. */
+    if (name === 'app/web.mjs') {
+      assert.deepEqual((code.match(/\bfetch\(([^,)]+)/g) || []).map(x => x.replace(/^fetch\(/, '')), ['HERE', 'u', 'HERE']);
+      assert.match(code, /r\.name\.startsWith\(location\.origin \+ '\/'\)/);
+      for (const h of [...READERS, PICTURES]) assert.equal(code.includes(h), false, name + ' names a host');
+      continue;
+    }
+    assert.equal(fetched, false, name + ' asks the network');
+    for (const h of READERS) assert.equal(code.includes('https://' + h), false, name + ' names a reader');
+  }
+  const hosts = new Set(all.flatMap(([, code]) => [...code.matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)].map(m => m[1].toLowerCase())));
+  /* Addresses that are only written or opened as links (the post on X, Google's page for a new event,
+     the contact page), or stand in the sample and in the standards' names. */
+  const known = [...READERS, PICTURES, 'x.com', 'calendar.google.com', 'github.com', 'example.com', 'www.w3.org', 'eventbook.githitosh.github.io'];
+  for (const h of hosts) assert.ok(known.includes(h), 'an address nobody decided on: ' + h);
+  /* No picture is put on a screen at all: accounts' marks are drawn from their names. */
+  for (const [name, code] of all) assert.equal(/h\('img'|<img\b|new Image\(/.test(code), false, name + ' shows a picture');
+});
+
+test('the worker that keeps the page for a time with no connection keeps this site\'s files only, and prefers the site to its copy', async () => {
+  const sw = await readFile(at('sw.js'), 'utf8');
+  const said = sw.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.equal(/https?:\/\//.test(said), false, 'no address is written in it');
+  for (const h of [...READERS, PICTURES]) assert.equal(sw.includes(h), false, h);
+  assert.match(said, /const mine = url => url\.origin === self\.location\.origin && url\.pathname\.startsWith\(HOME\)/);
+  assert.match(said, /if \(!mine\(url\)\) return;/);                       // what is asked of anybody else is not touched
+  assert.match(said, /if \(req\.method !== 'GET'\) return;/);
+  /* the site first; the copy only when the site cannot be reached */
+  assert.ok(said.indexOf('await fetch(req)') > 0 && said.indexOf('await fetch(req)') < said.indexOf('caches.match('));
+  assert.equal((said.match(/\bfetch\(/g) || []).length, 1);
+  /* it is the page that asks for it, by its own name */
+  assert.match(await readFile(at('app/web.mjs'), 'utf8'), /navigator\.serviceWorker\.register\('sw\.js'\)/);
+});
+
+test('only the page\'s own two files touch the browser\'s storage, and nothing of Google\'s is loaded', async () => {
+  for (const [name, code] of [...await files('lib/'), ...await files('app/')]) {
+    const said = code.replace(/\/\*[\s\S]*?\*\//g, '');   // what the code does, not what its notes say
+    if (!WEB.includes(name)) assert.equal(/\b(?:localStorage|sessionStorage|indexedDB|document\.cookie)\b/.test(said), false, name);
+    assert.equal(/\b(?:indexedDB|document\.cookie)\b/.test(said), false, name);
+    assert.equal(/googleapis|gapi\.|accounts\.google|gstatic/.test(said), false, name);
+  }
+});
+
+test('the page runs the app\'s files as they are: nothing is built, every file is asked for by its own name', async () => {
+  for (const [name, code] of [...await files('lib/'), ...await files('app/')]) {
+    const said = code.replace(/\/\*[\s\S]*?\*\//g, '');
+    /* (a browser loads a module by its address: a package's bare name, such as the app's @capacitor/…, would not load) */
+    for (const m of said.matchAll(/(?:^|\n)\s*(?:import|export)\s[^'"\n]*?from\s+['"]([^'"]+)['"]|(?:^|\n)\s*import\s+['"]([^'"]+)['"]/g)) assert.match(m[1] || m[2], /^\.{1,2}\//, name + ' imports ' + (m[1] || m[2]));
+  }
+  /* The engine's Japanese data is packed on the site; the page's native.mjs says so to the app's core. */
+  assert.match(await readFile(at('app/core.mjs'), 'utf8'), /gzip: false, workerBlobURL: false, cacheMethod: 'none', \.\.\.native\.engine \}\);/);
+  assert.match(await readFile(at('app/native.mjs'), 'utf8'), /export const engine = \{ gzip: true, cacheMethod: 'write' \};/);
+  assert.ok((await readdir(at('vendor/tesseract/lang/'))).includes('jpn.traineddata.gz'));
+  /* A web page cannot ask the phone for a notice later: reminders answer "not here", and the settings say so. */
+  assert.match(await readFile(at('app/native.mjs'), 'utf8'), /async permission\(\) \{ return 'unavailable'; \}/);
+});

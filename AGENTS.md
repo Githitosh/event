@@ -1,5 +1,51 @@
 # For anyone changing this repository (people and coding agents)
 
+## The page is its app's code: the owner's decision (2026-12-01)
+
+The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
+So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
+
+| here | in the app | |
+|---|---|---|
+| `lib/*.mjs` | `src/lib/*.mjs` | the same files, letter for letter |
+| `app/compat.mjs`, `dom.mjs`, `legal.mjs`, `main.mjs`, `settings.mjs`, `views.mjs` | `src/app/…` | the same files, letter for letter |
+| `app/core.mjs` | `src/app/core.mjs` | the same but for one line (`...native.engine`: the engine that reads pictures finds its Japanese data packed on the site) |
+| `test/*.test.mjs`, `test/e2e/run.cjs` | `test/…` | the app's tests, but for where the files are; `run.cjs` serves the page's files as they are |
+| `index.html` | `src/index.html` | the app's page; its head is the page's (the policy, the page's one script `app/main.mjs`, the icons and the manifest) |
+| `app/native.mjs` | `src/app/native.mjs` | **the page's own**: the same names, answered by the browser instead of the phone |
+| `app/web.mjs`, `sw.js`, `test/web.test.mjs`, `test/policy.test.mjs`, `test/e2e/web.cjs` | (none) | **the page's own** |
+
+- A change to what the page or the app does is made in the app's files, in both repositories, the same
+  letters in both (there first or here first). Do not let a shared file differ: when one must, ask the
+  owner, as the app's notes say ("Where the two differ, ask the owner: do not pick one").
+- What only a browser needs goes into the page's own files, not into a shared one.
+- Nothing is built: the page loads `app/main.mjs` and what it imports by their own addresses. So every
+  import is a file's own address (`./…`, `../…`), never a package's name (`test/policy.test.mjs`).
+- The owner's decisions below are the app's, written here as they hold for the page.
+
+### What a browser is not, and what the page does about it
+
+- **Where things are kept.** The app writes to the phone's own storage. The page has only the browser's
+  storage for this site (localStorage, through `lib/store.mjs` and `app/native.mjs`, under names that
+  begin with `eventbook.`). It is on the device and nowhere else, but a browser may clear it (an
+  iPhone's Safari after seven days without a visit, unless the page is on the home screen). The terms
+  and the page "アプリ" say so; a backup file is the way to keep things. Do not add a server to mend
+  this: there is none, and that is a rule.
+- **Reminders.** A web page cannot ask the phone for a notice at a later time by itself, and no push
+  service is used. `app/native.mjs` answers "not here", and the settings say so. Do not add a push
+  service, or anybody's notification service, without asking.
+- **No connection.** The app starts in flight mode because its files are inside it. So that the page
+  does too, the browser is asked to keep a copy of the page's own files (`sw.js`): with a connection
+  the site is always asked first and the copy only renewed; with none, the copy answers. Only this
+  site's files are kept; what is asked of the readers and the picture host is not touched there.
+- **A newer page.** The page stays open on a phone for days, and pulling it down reads the accounts
+  instead of asking the browser for the page. It asks its own site, and only its own site, when it was
+  published (Last-Modified of its own address), and loads itself again at a quiet moment (`app/web.mjs`).
+- **What the page kept before** it shared its code with the app (`event.*.v1` in localStorage) is taken
+  over once, under the app's names (`app/web.mjs` carryOver). A list shared as a link by the page as it
+  was (`?add=name,name`) still opens the adding screen.
+- **The version** the settings show is "Web": the page has no numbered versions.
+
 ## How X is read: the owner's decision
 
 The owner decided (2026-11-29) that an account somebody named is read through FxTwitter, and through
@@ -8,81 +54,171 @@ vxTwitter when FxTwitter does not answer: for a named account they answer what X
 
 - Only these two hosts read posts: `api.fxtwitter.com` and `api.vxtwitter.com`. Adding another reader,
   or another outside service of any kind, is the owner's decision, not a coding agent's: ask first.
-- The owner also decided (2026-11-29) that the pictures attached to the posts are loaded, from X's own
-  picture host `pbs.twimg.com`, by the visitor's browser: many announcements have their day and place
-  only in the picture. Only pictures of posts (`https://pbs.twimg.com/media/…`), never profile pictures.
+- The pictures attached to the posts are fetched from X's own picture host `pbs.twimg.com`, only to have
+  their letters read on the device: many announcements have their day and place only in the picture.
+  They are never shown. Only pictures of posts (`https://pbs.twimg.com/media/…`), never profile pictures.
 - Only accounts somebody named are read. Nothing is searched; there are no search suggestions.
 - Gently: two reads at a time, half a second apart; a reader that says "too many" rests ten minutes; an
   account read within half an hour is not read again by itself. Do not make it faster.
 - What cannot be read is said to be unread and what was read before stays. Nothing is made up.
+- These two readers are not X's own API. The owner knows; it is said in the terms. `lib/readers.mjs`
+  is where another way of reading would go, if the owner decides on one.
 
 ## The page asks nobody else
 
-`index.html` loads no script, font or data from another site, and shows no picture from another site:
-the posts' pictures are fetched only to have their letters read. Its Content-Security-Policy allows the
-two readers and the picture host only (the picture host for fetching, not for showing): when a host is
-added, it is added there too, on purpose. Accounts' pictures are drawn from their names, not fetched from X.
+- Everything the page runs is on its own site: `index.html`, `app/`, `lib/`, `vendor/tesseract`, `sw.js`.
+  No script, font, style or data comes from another site. The Content-Security-Policy in `index.html`
+  allows the page's own site, the two readers and the picture host only (the picture host for fetching,
+  not for showing: no picture from another site is shown), and no script written in the page itself:
+  when a host is added, it is added there too, on purpose. `test/policy.test.mjs` holds this.
+- With no connection the page opens from the browser's copy, shows what it keeps, and lets the reader
+  correct it: do not make a screen that needs the network to open. While the browser says it has no
+  connection, nothing is asked.
+- Nothing is read from outside before the reader has agreed to the terms on the first screen.
+- The letters in a picture are read on the device (`vendor/tesseract`). A picture is never sent to an
+  outside service to be read. Pictures are read sparingly (`lib/merge.mjs` picturePosts: only posts
+  that name no day in words and either talk about an event or say next to nothing; ten posts for an
+  account, the owner's number; each once; always, with no switch: the owner's choice, 2026-11-30), and
+  what is read off a picture is kept only with a time or a place beside the day, marked as read from a
+  picture.
+- The public holidays (Japan, the United States) are worked out on the device (`lib/holidays.mjs`),
+  not fetched: no holiday service, no calendar service.
+- Accounts' pictures are drawn from their names, not fetched from X.
 
-The page asks its own site, and only its own site, whether it has been published anew (the time in
-Last-Modified of its own address), and then loads itself again at a quiet moment: it stays open on a
-phone for days, and pulling it down reads the accounts instead of asking the browser for the page.
+## Everything is kept on the device
 
-The letters in a picture are read on the visitor's device by the engine kept in this repository
-(`vendor/tesseract`: tesseract.js, its WebAssembly core and the Japanese data). A picture is never sent
-to an outside service to be read. Pictures are read sparingly (`lib/merge.mjs` picturePosts: only posts
-that name no day in words and either talk about an event or say next to nothing; ten posts for an
-account, the owner's number; each once; always, with no switch: the owner's choice) and what is read off a picture is kept
-only with a time or a place beside the day, marked as read from a picture. The favourites (a hundred at most)
-live in the visitor's browser (localStorage) and nowhere else; there is no server.
+The favourites (a hundred at most), what was read, the reader's corrections and notes, the reader's own
+events and the settings live in the visitor's browser and nowhere else; there is no server, no account,
+no analytics, no advertising, no tracking. Do not add any.
+
+- A backup is a file the reader writes and puts where they like (`lib/backup.mjs`); the app reads the
+  page's backups and the page the app's. A file read back in is looked at piece by piece: only what has
+  the right shape comes in.
 
 ## Google Calendar
 
 An opened event has a link that opens Google Calendar with the event filled in (`lib/calendar.mjs`,
-the link Google's own guide gives). The owner chose this link over the Calendar API (2026-11-29): the
-page loads no script of Google's and asks Google nothing. Do not add the API or a sign-in without asking.
+the link Google's own guide gives). The owner chose this link over the Calendar API (2026-11-29): the page
+loads no script of Google's, signs in nowhere and asks Google nothing. Do not add the API or a sign-in
+without asking. What the app adds works on the device alone: it remembers that an event was handed over
+(and says when the event has changed since), keeps a list of events to hand over later when the link was
+pressed with no connection, and writes calendar files (`lib/ics.mjs`).
 
-## An event on the page: the owner's choices (2026-11-30)
+## An event on the screen: the owner's choices (2026-11-30)
 
-Each event has a box of its own: its day as the heading, with the link to the post on X beside the day
-(the owner asked for it there, a line above the row), and under it the row, which says what, when, where
-and who. Opened, an event shows its memo, the link to Google Calendar and the editing, and nothing else:
-what the row says is not said again, and the post's picture is not shown. The memo starts as the whole words of the post
-(`wholeText` in `lib/extract.mjs`, `memoOf` in `lib/merge.mjs`) and, for an event read from a picture,
-the words read off the picture under them. It can be rewritten by hand like the name or the day, and
-travels to Google Calendar at the top of the event's description (`lib/calendar.mjs` cuts a memo too
-long for a link's address, and says so). When the name, day, times or place are corrected by hand, the
-same words in the memo are corrected with them (`lib/memo.mjs`): the row and the memo must not say
-different things. It goes one way only (the owner's choice): the memo rewritten changes the memo alone,
+As in the app, and to be kept in step with it. Each event has a box of its own: its day as the
+heading, with the link to the post on X beside the day (the owner asked for it there, a line above the
+row), and under it the row, which says what, when, where and who. Opened, an event shows its memo, the
+link to Google Calendar and the editing, and nothing else: what the row says is not said again, and the
+post's picture is not shown. The memo starts as the whole words of the post (`wholeText` in
+`lib/extract.mjs`, `memoOf` in `lib/merge.mjs`) and, for an event read from a picture, the words
+read off the picture under them. It can be rewritten by hand like the name or the day, and travels to
+Google Calendar and into a calendar file at the top of the event's description (`lib/calendar.mjs`
+cuts a memo too long for a link's address, and says so). When the name, day, times or place are
+corrected by hand, the same words in the memo are corrected with them (`lib/memo.mjs`): the row and
+the memo must not say different things. It goes one way only: the memo rewritten changes the memo alone,
 leaves the row as it was read and does not mark the row as corrected. Only what was really changed is
-kept as a correction. What was corrected and what was put away are taken back apart (the owner's
-choice): a correction made before an event was put away stays under it.
+kept as a correction. What was corrected and what was put away are taken back apart (in the opened
+event, and in the settings' list of changed events): a correction made before an event was put away
+stays under it.
 
-## The calendar: the owner's choice (2026-12-01)
+The day is said once (the owner, 2026-12-01). Where the events of one chosen day are listed (today's
+strip of days, the calendar), there is no line with the day above the boxes: each event's own bar says
+it, in letters as large as a section's heading. Only a day with no event has a line of its own (the day
+and "0件") above what is said about it. Above a day's events stands the day at a glance instead (the
+owner asked for it): how many events, where (the places by their names, without the prefecture) and
+whose (the favourites that announced them). It is made from the events as they are shown, so that a
+place corrected by hand, an event put away or a favourite put out of sight is followed there at once:
+keep it so, and keep nothing of it apart.
 
-The month as a calendar stands where the weekend's screen stood. It is the calendar of the page's app
-([Githitosh/app_event](https://github.com/Githitosh/app_event), `src/app/views.mjs` calendar), to be
-kept in step with it: weeks from Monday, on each day the number of its events, a day touched shows its
-events under the month. The public holidays (Japan's) are worked out on the device from the rules of
-the law (`lib/holidays.mjs`, the app's own file, with its test): no holiday service and no calendar
-service is asked. A link to `#/weekend` kept from before opens the calendar.
+On today's screen the events come first (the owner, 2026-12-01): under the field where an account is
+named come the strip of days and the day's events. The numbers (favourites, shows, venues) and the
+favourites' chips are the last thing on the screen: above the events they pushed them out of sight as
+the favourites grew. Do not put anything that grows with the favourites above the events.
+
+Every favourite is in that last list, each with a button that puts its events out of sight or brings
+them back (the owner asked for it, 2026-12-01; `hidden` on the account, `rebuild` in
+`app/core.mjs`). A favourite out of sight stays a favourite and is still read; its events are left
+out of every list, of the calendar and of the reminders. This is another thing than an event put away
+by hand (`edits`), and is taken back by its own button.
+
+A favourite's name can be rewritten by the reader, emoji and all (the owner asked for it, 2026-12-01):
+on the favourites' screen (the pen beside each) and on the account's own screen. The name written
+(`label` on the account, `lib/names.mjs`: one line, forty letters as the eye sees them, an emoji never
+cut in two) is the one shown everywhere: whatever shows a favourite's name asks `nameOf` / `shownName`
+(`app/core.mjs`), never `name` itself. The name X gives stays beside it (`name`, read again with
+the posts, never written over the reader's), an event is still found by it, and it is had back with a
+button or by leaving the name empty.
+
+An event can be written in by hand (the owner asked for it, 2026-12-01): under the calendar is a button
+that adds one for the day chosen, and in its fields whose it is, is chosen among the favourites (or
+left open). Such an event is the reader's own (`lib/own.mjs`, `S.own`): no post is behind it, it is
+not merged with the events read, it is marked 「自分で追加」, changed by rewriting and taken away by
+deleting (not "put away": there is nothing as read to go back to). It is with the others everywhere
+(the lists, the day at a glance, the search, Google Calendar, the calendar file, the reminders, the
+backup), and goes out of sight with its favourite. `lib/merge.mjs` is not touched for it: it stays
+the web's file.
+
+What the app has beside these stays (the owner, 2026-11-30: "the calendar and the two languages as they
+are"): the month calendar with its holidays, a holiday named beside an event's day, the two languages,
+the marks that an event was handed to a calendar (and has changed since, or waits to be handed over),
+reminders, the backup and the calendar file of every event (in the settings).
 
 ## Events are read here
 
 `lib/extract.mjs` reads the events from the posts' words, with no outside service. Any kind of account
 and event is read (idols, singers, actors, comedians, writers; concerts, plays, talks, signings,
-exhibitions): do not narrow it to one genre. Whatever comes from a
-post or an account's name is shown as text (`textContent`), and only `https:` links are followed.
+exhibitions): do not narrow it to one genre. Whatever comes from a post or an account's name is shown as
+text (`textContent`), and only `https:` links are followed.
 
-The prefecture of a place is told from lists kept here (`lib/places.mjs`, `lib/towns.mjs`: the cities of
-Japan, the wards of Tokyo, places known by a name of their own), written by hand; no outside service is
-asked where a place is. An empty answer is better than a wrong one: a name that is also a family name, a
-common word or a place elsewhere is known only with 市 after it, or not at all. The wide list only says
-where a place already found is (`prefOfPlace`); what is taken for a place in a sentence stays with the
-short list of districts (`prefOf`). The reader can choose the prefecture by hand in the editing.
-On the page a prefecture is shown without 都, 府 or 県 (東京, 神奈川; 北海道 as it is): the owner's choice
-(2026-11-30). It is kept whole in what is stored and in the place sent to Google Calendar.
+The prefecture of a place is told from lists kept here (`lib/places.mjs`, `lib/towns.mjs`: the
+cities of Japan, the wards of Tokyo, places known by a name of their own), written by hand; no outside
+service is asked where a place is. An empty answer is better than a wrong one. The reader can choose the
+prefecture by hand in the editing. On the screen a prefecture is shown without 都, 府 or 県 (東京, 神奈川;
+北海道 as it is; in English by its English name): the owner's choice (2026-11-30). It is kept whole in
+what is stored and in the place sent to a calendar.
+
+Every file in `lib/` is the same file as in the app (`src/lib/`), letter for letter, and so are their
+tests (but for where the files are): see "The page is its app's code" above.
+
+## Two languages, two calendars
+
+Every word the app shows is in `lib/i18n.mjs`, in Japanese and in English; `test/i18n.test.mjs` holds
+the two to the same words.
+
+The owner's wording (2026-12-01), in both languages, in the app and the page and their terms:
+
+- Where things are kept is said plainly and no more: 「この端末に保存されます」 ("kept on this device").
+  The app does not say 「どこにも送信されません」 or 「サーバーには送りません」 ("sent nowhere", "not
+  sent to a server"), nor words to that effect. (That there is no server is still the rule above: it is
+  only not said to the reader as a promise.)
+- The disclaimer of the terms (`app/legal.mjs`, 10) says that the developer bears no responsibility
+  whatsoever for anything (「開発者は、本アプリに関して、いかなることに対しても、一切の責任を負いま
+  せん。」: said once, the owner's last word on it, 2026-12-01). Do not soften it, or add exceptions,
+  without asking.
+- The terms follow the order of X's own Terms of Service (the owner's model; the version effective
+  2026-10-09 was read): who may use the app, privacy, the content, using it, the risks and the
+  disclaimer, general. Their words are the app's own, not X's. The risks are named one by one (9), and
+  of every one of them, as of anything else, the terms say that no responsibility is borne: a risk that
+  comes with a new feature is added to that list. Among them, at the owner's word (2026-12-01): changes,
+  fixes and updates of the app, bugs and behaviour the developer did not intend, cyberattacks, and leaks
+  of personal information; and the user holds the developer responsible for nothing whatsoever to do
+  with the app (10). The privacy policy says the same of a leak (its 10) and points to the terms.
+- The page that tells how the app works is called 「アプリ」 ("App"), and the button that writes the
+  calendar file 「カレンダー書き出し（.ics）」 ("Calendar export (.ics)").
+ Japanese is the first language. With Japanese the calendar is Japan's, with
+English the United States' (`lib/dates.mjs`), unless the reader chose otherwise. The terms and the
+privacy policy (`app/legal.mjs`) are in both languages too. They are the app's text, word for word; the
+few passages that are true of the app and not of a web page (where the data is kept, what erases it,
+reminders, the licences) are said for the page in `app/web.mjs` (WEB_WORDS), each in both languages.
+`test/web.test.mjs` holds that every such passage is still found in the app's text: when the app's terms
+change, bring `legal.mjs` over and run the tests. The owner's words on responsibility are not among them
+and are not to be touched there.
 
 ## Before a change is pushed
 
-`node --test test/*.test.mjs`. A change to what is read from a post's words comes with a post written
-for the test in `test/extract.test.mjs`.
+`node --test test/*.test.mjs`, and `node test/e2e/run.cjs` and `node test/e2e/web.cjs` when a screen or
+one of the page's own files changed (they need Playwright; the readers are stood in for, so they ask
+nobody). A change to what is read from a post's words comes with a post written for the test in
+`test/extract.test.mjs`. What could only be seen on a phone is said so in the README
+("確かめたこと・まだのこと"), not passed off as seen.

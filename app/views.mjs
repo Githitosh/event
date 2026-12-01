@@ -1,0 +1,598 @@
+/* views.mjs: the screens that show events: today, the weekend, the calendar, search, the favourites,
+   one account, and naming an account. Each gives the nodes of its screen; app/main.mjs puts them up.
+
+   An event on the screen is as on the web page of the same name (the owner's choices, 2026-11-30): a box
+   of its own, its day as the heading with the link to its post on X beside the day, and under it the row
+   that says what, when, where and who. Opened, it shows its memo (the post's words, or the reader's own),
+   the link to Google Calendar and the editing, and nothing else: what the row says is not said again, and
+   the post's picture is not shown. */
+import { h, icon, PIN, CHEV, CROSS, PEN, STAR, CAL, LEFT, RIGHT, confirmBox, nameBox, toast } from './dom.mjs';
+import {
+  S, MAX, DEMO, hooks, nav, t, W, lang, weekStart, region, holidayName, wdClass, kindOf, prefShown, titleOf, memoFor,
+  key, has, nameOf, shownName, givenName, rename, listOf, rebuild, save, within, keysOf, read, keep, pictures, refresh, register, unregister, showAccount, namesIn, why, stateWord, run,
+  ownOf, addOwn, changeOwn, removeOwn,
+  addDays, dow, fold, httpsOnly, xPost,
+} from './core.mjs';
+import { mergeAll, memoOf, onDay, showDay } from '../lib/merge.mjs';
+import { googleLink, LABELS, signature } from '../lib/calendar.mjs';
+import { syncMemo } from '../lib/memo.mjs';
+import { PREFS, prefOfPlace } from '../lib/places.mjs';
+import { icsOf } from '../lib/ics.mjs';
+import { monthGrid, weekOrder, addMonths } from '../lib/dates.mjs';
+import { kindWord, prefWord } from '../lib/i18n.mjs';
+import { firstLetter, NAME_MOST } from '../lib/names.mjs';
+import { ownKey, OWN_MOST } from '../lib/own.mjs';
+import * as native from './native.mjs';
+
+/* A colour of its own for each account, from its name: no picture is fetched from X. */
+export function avatar(handle, name, size) {
+  let n = 2166136261;
+  for (const c of key(handle)) n = Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0;
+  /* The first letter as the eye sees it: a name the reader wrote may begin with an emoji of several parts. */
+  const first = firstLetter(name || handle);
+  return h('span', { class: 'av' + (size ? ' ' + size : ''), style: `background:hsl(${n % 360} 62% 46%)`, 'aria-hidden': 'true', text: first.toUpperCase() });
+}
+const en = () => lang() === 'en';
+/* A day as a heading: 12月5日(土) / Sat, Dec 5 — the weekday in its own colour. */
+const dayWords = d => (en() ? [h('span', { class: 'w', text: W.wd(d) }), ', ' + W.md(d)] : [W.md(d), h('span', { class: 'w', text: `(${W.wd(d)})` })]);
+const dayTags = d => [
+  d === S.today ? h('span', { class: 'tag', text: t('tag.today') }) : d === addDays(S.today, 1) ? h('span', { class: 'tag', text: t('tag.tomorrow') }) : null,
+  holidayName(d) ? h('span', { class: 'holiday', text: holidayName(d) }) : null,
+];
+
+/* ---------- handing events over ---------- */
+/* Events as a calendar file, made here and handed to wherever the reader chooses. No connection needed. */
+export async function calendarFile(events, name) {
+  if (!events.length) return toast(t('ics.none'));
+  const text = icsOf(events, { nameOf, labels: LABELS[lang()], name: t('ics.name') });
+  const r = await native.shareFile({ name, mime: 'text/calendar', text, title: t('ics.name') });
+  if (r === 'saved' || r === 'shared') toast(t('ics.done')); else if (r === 'failed') toast(t('share.failed'));
+}
+/* The link to Google's own page for making an event was pressed. The page opens by itself (it is a
+   plain link); here the app remembers that the event was handed over, and as what, so that it can say
+   so, and say when the event has changed since. With no connection Google's page cannot open: the
+   event is put on a list to hand over later instead. */
+export function handToGoogle(ev, e) {
+  const keys = keysOf(e);
+  if (DEMO || !keys.length) return;
+  if (!S.online) {
+    ev.preventDefault();
+    for (const k of keys) S.gcal.later[k] = Date.now();
+    save(); toast(t('gcal.offline'));
+    S.reopen = keys[0]; hooks.route(true);
+    return;
+  }
+  const sig = signature(e);
+  for (const k of keys) { S.gcal.sent[k] = { at: Date.now(), sig }; delete S.gcal.later[k]; }
+  save();
+  /* After the other app has come up: the mark shows when the reader is back. */
+  setTimeout(() => { toast(t('gcal.opened')); S.reopen = keys[0]; hooks.route(true); }, 800);
+}
+export const sentOf = e => keysOf(e).map(k => S.gcal.sent[k]).find(Boolean) || null;
+export const waiting = e => keysOf(e).some(k => S.gcal.later[k]);
+/* The link that opens Google Calendar with the event, its memo with it, in the language in use. */
+export const googleFor = (e, cls = 'btn small ghost gcal') => h('a', { class: cls, href: googleLink(e, nameOf, memoFor(e), LABELS[lang()]), target: '_blank', rel: 'noopener', text: t(sentOf(e) ? 'ev.gcalAgain' : 'ev.gcal'), onclick: ev => handToGoogle(ev, e) });
+
+/* ---------- pieces ---------- */
+/* The memo as it is shown: its https links can be followed, the rest is words. */
+const linked = text => String(text).split(/(https:\/\/[\w\-.~:/?#@!$&()*+,;=%]+)/).flatMap((part, i) => {
+  if (!(i % 2)) return part ? [part] : [];
+  const tail = (/[.,;:!?)]+$/.exec(part) || [''])[0], url = httpsOnly(part.slice(0, part.length - tail.length));
+  return url ? [h('a', { href: url, target: '_blank', rel: 'noopener', text: url }), ...(tail ? [tail] : [])] : [part];
+});
+/* An event: a row that says what, when, where and who; opened, its memo (the post's words, or the
+   reader's own), the link to Google Calendar and the editing. What the row already says is not said
+   again below it (the owner's choice). The link to its post on X is beside its day (eventBox). */
+export function eventCard(e, opened) {
+  /* With no doors or start written, a single act's own time is the time to show. */
+  const turn = !e.start && !e.open && e.acts.length === 1 ? e.acts[0].turn : '';
+  const time = e.start || e.open || turn;
+  const names = e.acts.map(a => nameOf(a.h));
+  /* The app's own: was it handed to a calendar, has it changed since, is it waiting to be handed over. */
+  const sent = sentOf(e), later = !sent && waiting(e);
+  const tags = [
+    e.own ? h('span', { class: 'own', text: t('own.tag') }) : null,
+    e.kind && e.kind !== 'ライブ' && e.kind !== 'イベント' && !e.title.includes(e.kind) ? h('span', { text: kindOf(e) }) : null,
+    e.until ? h('span', { class: 'num', text: W.span(e.date, e.until) }) : null,
+    e.price === '入場無料' ? h('span', { class: 'free', text: t('ev.free') }) : null,
+    e.image ? h('span', { class: 'pic', text: t('ev.fromPicture') }) : null,
+    e.edited ? h('span', { class: 'hand', text: t('ev.edited') }) : null,
+    sent ? (sent.sig && sent.sig !== signature(e) ? h('span', { class: 'cal wait', text: t('ev.sentChanged') }) : h('span', { class: 'cal', text: t('ev.sent') })) : later ? h('span', { class: 'cal wait', text: t('ev.later') }) : null,
+  ].filter(Boolean);
+  const note = memoFor(e);
+  const google = googleFor(e);
+  return h('details', { class: 'ev', 'data-id': e.id, 'data-keys': keysOf(e).join(' '), open: opened || null },
+    h('summary', null,
+      h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time ? W.clock(time) : t('ev.noTime') }), time ? h('span', { text: t(e.start ? 'ev.start' : e.open ? 'ev.doors' : 'ev.turn') }) : null),
+      h('div', null,
+        tags.length ? h('div', { class: 'tags' }, tags) : null,
+        h('h3', { text: titleOf(e) }),
+        e.venue ? h('p', { class: 'place' }, icon(PIN), h('span', { text: e.venue + (e.pref ? '・' + prefShown(e.pref) : '') })) : null,
+        e.acts.length ? h('p', { class: 'who' }, e.acts.slice(0, 4).map(a => avatar(a.h, nameOf(a.h))), h('span', { text: names.slice(0, 2).join(t('ev.names')) + (names.length > 2 ? t('ev.others', names.length - 2) : '') })) : null),
+      icon(CHEV, 'chev')),
+    h('div', { class: 'body' },
+      note ? h('div', { class: 'memo' }, h('div', { class: 'label' }, t('edit.memo'), e.noted ? h('span', { class: 'hand', text: t('ev.edited') }) : null), h('div', { class: 'text' }, linked(note))) : null,
+      editor(e, google, note) || h('div', { class: 'links' }, google)));
+}
+/* Correcting an event by hand: its name, day, times, place and memo; putting it away; taking the correction
+   back. The correction is kept for every announcement the event was read from, on this device.
+   The memo follows the rest: a name, day, time or place corrected is corrected in the memo's words too
+   (lib/memo.mjs). Nothing follows the memo: the memo rewritten changes the memo only. */
+const CORRECTED = ['title', 'date', 'until', 'open', 'start', 'venue', 'pref', 'memo'];
+function editor(e, google, note) {
+  if (e.own) return ownEditor(e, google);
+  const keys = keysOf(e);
+  if (DEMO || !keys.length) return null;
+  const box = h('div', { class: 'edit' });
+  const done = say => { rebuild(); save(); S.reopen = keys[0]; hooks.route(true); if (say) toast(say); };
+  const put = (edit, say) => { for (const k of keys) S.edits[k] = { ...edit, at: Date.now() }; done(say); };
+  const shown = on => { const m = box.parentNode && box.parentNode.querySelector('.memo'); if (m) m.hidden = !on; };
+  const closed = () => { shown(true); box.replaceChildren(h('div', { class: 'links' }, google,
+    h('button', { class: 'btn small ghost open', type: 'button', onclick: open, text: t('edit.open') }),
+    e.edited || e.noted ? h('button', { class: 'btn small ghost undo', type: 'button', text: t('edit.revert'), onclick: () => { for (const k of keys) delete S.edits[k]; done(t('edit.reverted')); } }) : null)); };
+  const clock = v => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : '');
+  const field = (label, input, wide) => h('label', { class: 'f' + (wide ? ' wide' : '') }, h('span', { text: label }), input);
+  /* The memo as the post gives it: a memo left as that is not kept as a correction, and follows the post. */
+  const asRead = memoOf({ ...e, memo: undefined }, nameOf);
+  const open = () => {
+    const title = h('input', { type: 'text', name: 'title', value: e.title, maxlength: '80', enterkeyhint: 'done' });
+    const date = h('input', { type: 'date', name: 'date', value: e.date }), until = h('input', { type: 'date', name: 'until', value: e.until || '' });
+    const doors = h('input', { type: 'time', name: 'open', value: clock(e.open) }), start = h('input', { type: 'time', name: 'start', value: clock(e.start) });
+    const venue = h('input', { type: 'text', name: 'venue', value: e.venue, maxlength: '60', enterkeyhint: 'done' });
+    /* The prefecture: it follows the place as the place is typed (箱根 → 神奈川県), until it is chosen by
+       hand, for a place whose name does not say it, or says it wrong. */
+    let chose = false;
+    const pref = h('select', { name: 'pref', onchange: () => { chose = true; } }, h('option', { value: '', text: t('edit.prefNone') }), PREFS.map(p => h('option', { value: p, text: prefShown(p), selected: p === e.pref || null })));
+    venue.addEventListener('input', () => { if (!chose) pref.value = prefOfPlace(venue.value); });
+    const memoField = h('textarea', { name: 'memo', rows: '6', maxlength: '2000' });
+    memoField.value = note;
+    box.replaceChildren(h('div', { class: 'form' },
+      field(t('edit.title'), title, true), field(t('edit.date'), date), field(t('edit.until'), until), field(t('edit.doors'), doors), field(t('edit.start'), start),
+      field(t('edit.venue'), venue, true), field(t('edit.pref'), pref, true), field(t('edit.memo'), memoField, true),
+      h('div', { class: 'links' },
+        h('button', { class: 'btn small save', type: 'button', text: t('edit.save'), onclick: () => {
+          /* Only what was changed here is kept as a correction, beside the corrections made before. So
+             the memo rewritten alone is a matter of the memo alone: the row stays as it was read (the
+             owner's choice), and is not marked as corrected. */
+          const before = { title: e.title, date: e.date, until: e.until || '', open: clock(e.open), start: clock(e.start), venue: e.venue || '', pref: e.pref || '' };
+          const typed = { title: title.value.trim() || e.title, date: date.value || e.date, until: until.value, open: doors.value, start: start.value, venue: venue.value.trim(), pref: pref.value };
+          const had = S.edits[keys[0]] || {}, next = {};
+          for (const k of CORRECTED) if (k in had) next[k] = had[k];
+          const changed = {};
+          for (const k of Object.keys(typed)) if (typed[k] !== before[k]) changed[k] = next[k] = typed[k];
+          /* What was corrected in the row is corrected in the memo too, where the memo says it
+             (lib/memo.mjs). The other way round nothing follows: the memo changes the memo only. */
+          const memoNow = syncMemo(memoField.value, e, { title: e.title, venue: e.venue, date: e.date, until: e.until, open: e.open, start: e.start, ...changed });
+          if (memoNow.trim() === asRead.trim()) delete next.memo; else next.memo = memoNow;
+          if (Object.keys(next).length) put(next, t('edit.saved')); else { for (const k of keys) delete S.edits[k]; done(); }
+        } }),
+        h('button', { class: 'btn small ghost', type: 'button', text: t('edit.cancel'), onclick: closed }),
+        /* Put away: what was corrected before stays under it, and is there when the event is shown again. */
+        h('button', { class: 'btn small ghost danger hide', type: 'button', text: t('edit.hide'), onclick: async () => { if (await confirmBox(t('edit.hide.ask'), t('dlg.hide'), t('dlg.cancel'), true)) put({ ...(S.edits[keys[0]] || {}), hidden: true }); } }))));
+    shown(false);
+    title.focus();
+  };
+  closed();
+  return box;
+}
+/* ---------- the reader's own events ----------
+   An event written in by hand (the owner asked for it, 2026-12-01): on the calendar's screen a new one,
+   in the event itself the rewriting of it. Whose it is, is chosen among the favourites, or left open.
+   There is no post behind it and nothing "as read": it is changed by rewriting and taken away by
+   deleting (lib/own.mjs). */
+function ownFields(o) {
+  const clock = v => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : '');
+  const field = (label, input, wide) => h('label', { class: 'f' + (wide ? ' wide' : '') }, h('span', { text: label }), input);
+  const title = h('input', { type: 'text', name: 'title', value: o.title || '', maxlength: '80', enterkeyhint: 'done' });
+  const date = h('input', { type: 'date', name: 'date', value: o.date || S.today }), until = h('input', { type: 'date', name: 'until', value: o.until || '' });
+  const doors = h('input', { type: 'time', name: 'open', value: clock(o.open) }), start = h('input', { type: 'time', name: 'start', value: clock(o.start) });
+  const venue = h('input', { type: 'text', name: 'venue', value: o.venue || '', maxlength: '60', enterkeyhint: 'done' });
+  /* The prefecture follows the place as it is typed, until it is chosen by hand. */
+  let chose = (o.pref || '') !== prefOfPlace(o.venue || '');
+  const pref = h('select', { name: 'pref', onchange: () => { chose = true; } }, h('option', { value: '', text: t('edit.prefNone') }), PREFS.map(p => h('option', { value: p, text: prefShown(p), selected: p === o.pref || null })));
+  venue.addEventListener('input', () => { if (!chose) pref.value = prefOfPlace(venue.value); });
+  /* Whose event it is: one of the favourites, or nobody's. (An account that is a favourite no longer
+     stays chosen under its @name.) */
+  const who = h('select', { name: 'account' }, h('option', { value: '', text: t('own.account.none') }),
+    S.accounts.map(a => h('option', { value: a.h, text: shownName(a) + '（@' + a.h + '）', selected: key(a.h) === key(o.h || '') || null })),
+    o.h && !has(o.h) ? h('option', { value: o.h, text: '@' + o.h, selected: true }) : null);
+  const memo = h('textarea', { name: 'memo', rows: '4', maxlength: '2000' });
+  memo.value = o.memo || '';
+  const form = h('div', { class: 'form' },
+    field(t('edit.title'), title, true), field(t('edit.date'), date), field(t('edit.until'), until), field(t('edit.doors'), doors), field(t('edit.start'), start),
+    field(t('edit.venue'), venue, true), field(t('edit.pref'), pref, true), field(t('own.account'), who, true), field(t('edit.memo'), memo, true));
+  /* What was written, or null (and a word why) when it is no event yet: no name, no day, or a day gone by
+     (an event that is over is not shown anywhere). */
+  const value = () => {
+    if (!title.value.trim()) { toast(t('own.needTitle')); title.focus(); return null; }
+    if (!date.value) { toast(t('own.needDate')); date.focus(); return null; }
+    if ((until.value > date.value ? until.value : date.value) < S.today) { toast(t('own.past')); date.focus(); return null; }
+    return { title: title.value, date: date.value, until: until.value, open: doors.value, start: start.value, venue: venue.value, pref: pref.value, memo: memo.value, h: who.value };
+  };
+  return { form, value, title };
+}
+/* The screens go to the event's day, so that what was written is seen at once. */
+function followOwn(o) {
+  const day = o.date < S.today ? S.today : o.date;
+  S.calDay = day; S.calMonth = day.slice(0, 7);
+  if (day < addDays(S.today, 30)) S.day = day;
+  S.reopen = ownKey(o);
+}
+function ownEditor(e, google) {
+  const o = ownOf(e.own);
+  if (DEMO || !o) return null;
+  const box = h('div', { class: 'edit' });
+  const shown = on => { const m = box.parentNode && box.parentNode.querySelector('.memo'); if (m) m.hidden = !on; };
+  const closed = () => { shown(true); box.replaceChildren(h('div', { class: 'links' }, google, h('button', { class: 'btn small ghost open', type: 'button', onclick: open, text: t('edit.open') }))); };
+  const open = () => {
+    const f = ownFields(o);
+    f.form.append(h('div', { class: 'links' },
+      h('button', { class: 'btn small save', type: 'button', text: t('edit.save'), onclick: () => {
+        const v = f.value();
+        if (!v) return;
+        const now = changeOwn(o.id, v);
+        if (!now) return toast(t('own.needDate'));
+        followOwn(now); hooks.route(true); toast(t('edit.saved'));
+      } }),
+      h('button', { class: 'btn small ghost', type: 'button', text: t('edit.cancel'), onclick: closed }),
+      h('button', { class: 'btn small ghost danger hide', type: 'button', text: t('own.delete'), onclick: async () => { if (await confirmBox(t('own.delete.ask'), t('dlg.delete'), t('dlg.cancel'), true)) { removeOwn(o.id); hooks.route(true); toast(t('own.deleted')); } } })));
+    box.replaceChildren(f.form);
+    shown(false);
+    f.title.focus();
+  };
+  closed();
+  return box;
+}
+/* The button under the calendar, and the fields it opens: a new event for the day chosen. */
+function ownAdder() {
+  const box = h('div', { class: 'adder' });
+  const closed = () => box.replaceChildren(h('div', { class: 'rowbtns' }, h('button', { class: 'btn ghost add-own', type: 'button', text: t('own.add'), onclick: open })));
+  const open = () => {
+    const f = ownFields({ date: S.calDay >= S.today ? S.calDay : S.today });
+    f.form.append(h('div', { class: 'links' },
+      h('button', { class: 'btn small save', type: 'button', text: t('own.save'), onclick: () => {
+        const v = f.value();
+        if (!v) return;
+        const o = addOwn(v);
+        if (o === 'full') return toast(t('own.full', OWN_MOST));
+        if (!o) return toast(t('own.needDate'));
+        followOwn(o); hooks.route(true); toast(t('own.added'));
+      } }),
+      h('button', { class: 'btn small ghost', type: 'button', text: t('edit.cancel'), onclick: closed })));
+    box.replaceChildren(h('div', { class: 'box ownbox' }, h('div', { class: 'dayhead' }, h('h3', { text: t('own.new') })),
+      h('div', { class: 'edit' }, h('p', { class: 'note', text: t('own.lead') }), f.form)));
+    f.title.focus();
+  };
+  closed();
+  return box;
+}
+
+/* An event in its box: its day as the heading, and beside the day the link to its post on X (the owner's
+   choice: beside the day, a line above the event's row); under them the event's row. Each event has a box
+   of its own, so that every link is beside its own day, also when several events are on one day.
+   The post is the first account's when several announced the event: the memo names the others.
+   (The app's own: a public holiday is named beside the day, by the calendar in use.) */
+export function eventBox(e, d) {
+  const post = e.acts.map(a => xPost(a.post)).find(Boolean);
+  return h('div', { class: 'box' },
+    h('div', { class: 'dayhead ' + wdClass(d) },
+      h('h3', null, dayWords(d)), dayTags(d),
+      post ? h('a', { class: 'xlink', href: post, target: '_blank', rel: 'noopener', text: t('ev.seePost') }) : null),
+    eventCard(e));
+}
+/* The events of one chosen day (today's strip of days, the calendar). The day is said once (the owner's
+   choice, 2026-12-01): by each event's own box, beside the link to its post. Only a day with no event
+   has a line of its own, above what is said about it. */
+function dayEvents(head, list, day, on, none) {
+  head.className = on.length ? 'daysum' : 'sec';
+  head.replaceChildren(...(on.length ? daySummary(on) : [h('h2', { class: 'dayline ' + wdClass(day) }, h('span', null, dayWords(day)), dayTags(day)), h('span', { class: 'n num', text: t('n.events', 0) })]));
+  list.replaceChildren(...(on.length ? on.map(e => eventBox(e, day)) : [none()]));
+}
+/* The chosen day at a glance, above its events (the owner asked for it, 2026-12-01): how many events,
+   where (the places by their names, without the prefecture) and whose (the favourites that announced
+   them). It is made from the events as they are shown, so a place corrected by hand, an event put away
+   or a favourite put out of sight is followed here at once. */
+const unique = list => [...new Map(list.filter(Boolean).map(x => [fold(x), x])).values()];
+function daySummary(on) {
+  const places = unique(on.map(e => e.venue)), names = unique(on.flatMap(e => e.acts.map(a => nameOf(a.h))));
+  return [
+    h('p', { class: 'count num', text: t('n.events', on.length) }),
+    places.length ? h('p', { class: 'places', 'aria-label': t('day.places') }, icon(PIN), h('span', { text: places.join(t('day.sep')) })) : null,
+    names.length ? h('p', { class: 'names', 'aria-label': t('day.names') }, icon(STAR), h('span', { text: names.join(t('day.sep')) })) : null,
+  ];
+}
+/* A list of events, each under its day. A run that has begun is listed under today. */
+export const byDay = list => list.map(e => eventBox(e, showDay(e, S.today)));
+export const empty = (title, text, ...more) => h('div', { class: 'empty' }, h('b', { text: title }), text, more);
+/* What to say when there is nothing to show at all. */
+export function nothingYet() {
+  if (!S.accounts.length) return empty(t('empty.noAccounts'), t('empty.noAccounts.text'),
+    h('a', { class: 'btn', href: '#/add', text: t('empty.noAccounts.go') }), DEMO ? null : h('a', { class: 'alt', href: '?demo=1', text: t('empty.sample') }));
+  if (!S.events.length) return empty(run ? t('empty.reading') : t('empty.none'), run ? t('empty.reading.text') : t('empty.none.text'),
+    run ? null : h('a', { class: 'btn', href: '#/add', text: t('empty.none.go') }));
+  return null;
+}
+/* The field where an account is named. One name: its events show at once. Several: they are added. */
+function askBox(value) {
+  const field = h('textarea', { rows: 1, placeholder: t('ask.placeholder'), 'aria-label': t('ask.label'), autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'search',
+    oninput: () => field.classList.toggle('tall', /\n/.test(field.value) || field.value.length > 60),
+    onkeydown: ev => { if (ev.key === 'Enter' && !ev.shiftKey && !/\n/.test(field.value) && !ev.isComposing) { ev.preventDefault(); go(); } } });
+  field.value = value || '';
+  const go = () => { const v = field.value.trim(); if (v) { field.blur(); S.look = null; location.hash = '#/add?q=' + encodeURIComponent(v); if (nav.lastHash === location.hash) hooks.route(); } };
+  return h('div', { class: 'ask' }, field, h('button', { class: 'btn', type: 'button', onclick: go, text: t('ask.go') }));
+}
+const counter = n => h('span', { class: 'count num' }, String(n), h('small', { text: t('count.events', n) }));
+const daysOfWeekend = () => { const d = dow(S.today); return d === 0 ? [S.today] : d === 6 ? [S.today, addDays(S.today, 1)] : [addDays(S.today, 6 - d), addDays(S.today, 7 - d)]; };
+
+/* ---------- the views ---------- */
+export function home() {
+  const all = S.events;
+  const month = within(all, 30);
+  const today = all.filter(e => onDay(e, S.today));
+  const venues = new Set(month.filter(e => e.venue).map(e => fold(e.venue)));
+  const shows = new Map();
+  for (const e of month) for (const a of e.acts) shows.set(key(a.h), (shows.get(key(a.h)) || 0) + 1);
+  /* Every favourite, in the order they were added, each with a button that puts its events out of sight
+     or brings them back (the owner asked for it, 2026-12-01). */
+  const favChip = a => {
+    const name = shownName(a);
+    return h('span', { class: 'chip fav' + (a.hidden ? ' off' : '') },
+      h('a', { href: '#/account/' + encodeURIComponent(a.h) }, name, a.hidden ? null : h('span', { class: 'n num', text: String(shows.get(key(a.h)) || 0) })),
+      DEMO ? null : h('button', { type: 'button', 'aria-pressed': String(!!a.hidden), 'aria-label': t(a.hidden ? 'home.show.label' : 'home.hide.label', name), text: t(a.hidden ? 'home.show' : 'home.hide'),
+        onclick: () => { showAccount(a.h, !!a.hidden); hooks.route(true); hooks.status(); } }));
+  };
+  const areas = new Map();
+  for (const e of month) if (e.pref) areas.set(e.pref, (areas.get(e.pref) || 0) + 1);
+  const days = h('div', { class: 'days', role: 'tablist', 'aria-label': t('home.days') });
+  const list = h('div');
+  const head = h('div', { class: 'sec' });
+  const show = () => {
+    const on = all.filter(e => onDay(e, S.day));
+    dayEvents(head, list, S.day, on, () => nothingYet() || empty(t('home.dayNone'), t('home.dayNone.text')));
+    for (const b of days.children) { const sel = b.dataset.day === S.day; b.classList.toggle('on', sel); b.setAttribute('aria-selected', String(sel)); }
+  };
+  for (let i = 0; i < 30; i++) {
+    const d = addDays(S.today, i), n = all.filter(e => onDay(e, d)).length;
+    days.append(h('button', { class: 'day num ' + wdClass(d), type: 'button', role: 'tab', 'data-day': d, title: holidayName(d) || null, onclick: () => { S.day = d; show(); } },
+      h('span', { class: 'mo', text: i === 0 || d.endsWith('-01') ? W.monthName(Number(d.slice(5, 7))) : '' }),
+      h('span', { class: 'wd', text: W.wd(d) }), h('span', { class: 'd', text: String(Number(d.slice(8))) }), h('span', { class: 'c' + (n ? ' has' : ''), text: n ? t('n.short', n) : '–' })));
+  }
+  show();
+  const weekend = all.filter(e => daysOfWeekend().some(x => onDay(e, x))).length;
+  const later = S.online && !DEMO ? all.filter(waiting).length : 0;
+  return [
+    h('section', { class: 'hero' },
+      h('p', { class: 'date num', text: W.long(S.today) + (holidayName(S.today) ? ' ・ ' + holidayName(S.today) : '') }),
+      h('h1', null, t('home.title'), counter(today.length)),
+      askBox('')),
+    later ? h('a', { class: 'banner', href: '#/later', text: t('home.later', later) }) : null,
+    days, head, list,
+    all.length ? h('a', { class: 'more', href: '#/weekend', text: t('home.weekend', weekend) }) : null,
+    all.length ? h('a', { class: 'more', href: '#/search', text: t('home.all', all.length) }) : null,
+    areas.size ? [h('div', { class: 'sec' }, h('h2', { text: t('home.areas') }), h('span', { class: 'n', text: t('home.areas.note') })),
+      h('div', { class: 'chips' }, [...areas].sort((a, b) => b[1] - a[1]).map(([p, n]) => h('a', { class: 'chip', href: '#/search?area=' + encodeURIComponent(p) }, prefShown(p), h('span', { class: 'n num', text: String(n) }))))] : null,
+    /* The numbers and the favourites come last (the owner, 2026-12-01): above the events they pushed the
+       events off the screen as the favourites grew. */
+    S.accounts.length ? h('div', { class: 'homefoot' },
+      h('p', { class: 'stats num' },
+        h('span', null, icon(STAR), h('b', { text: String(S.accounts.length) }), t('home.favs', MAX)),
+        h('span', null, icon(CAL), h('b', { text: month.length.toLocaleString('en-US') }), t('home.month')),
+        h('span', null, icon(PIN), h('b', { text: venues.size.toLocaleString('en-US') }), t('home.venues'))),
+      h('div', { class: 'chips' }, h('span', { class: 'label', text: t('home.chips') }), S.accounts.map(favChip)),
+      S.accounts.some(a => a.hidden) ? h('p', { class: 'note', text: t('home.hidden.note') }) : null) : null,
+  ];
+}
+
+export function weekend() {
+  const days = daysOfWeekend();
+  const list = S.events.filter(e => days.some(x => onDay(e, x)));
+  return [
+    h('a', { class: 'back', href: '#/', text: t('weekend.back') }),
+    h('section', { class: 'hero' },
+      h('p', { class: 'date num', text: days.map(x => W.mdw(x)).join(' ・ ') }),
+      h('h1', null, t('weekend.title'), counter(list.length))),
+    list.length ? byDay(list) : h('div', { style: 'margin-top:18px' }, nothingYet() || empty(t('weekend.none'), t('weekend.none.text'))),
+  ];
+}
+
+export function search(params) {
+  const state = { q: params.get('q') || '', area: params.get('area') || '' };
+  const all = S.events;
+  const areas = new Map();
+  for (const e of all) if (e.pref) areas.set(e.pref, (areas.get(e.pref) || 0) + 1);
+  /* Found by the words as written and by the app's own words in either language. */
+  const index = all.map(e => [e, fold([e.title, e.venue, e.pref, prefWord(e.pref, 'en'), e.kind, kindWord(e.kind, 'en'), e.price, memoFor(e), ...e.acts.flatMap(a => [a.h, nameOf(a.h), givenName(a.h)])].join(' '))]);
+  const out = h('div'), count = h('span', { class: 'n num' }), chips = h('div', { class: 'chips' });
+  const show = () => {
+    const wanted = state.q.split(/[\s　]+/).map(fold).filter(Boolean);
+    const list = index.filter(([e, text]) => (!state.area || e.pref === state.area) && wanted.every(w => text.includes(w))).map(([e]) => e);
+    count.textContent = t('n.events', list.length);
+    out.replaceChildren(...(list.length ? byDay(list) : [nothingYet() || empty(t('search.none'), t('search.none.text'))]));
+    chips.replaceChildren(h('button', { class: 'chip' + (state.area ? '' : ' on'), type: 'button', onclick: () => { state.area = ''; show(); } }, t('search.all')),
+      ...[...areas].sort((a, b) => b[1] - a[1]).map(([p, n]) => h('button', { class: 'chip' + (state.area === p ? ' on' : ''), type: 'button', onclick: () => { state.area = state.area === p ? '' : p; show(); } }, prefShown(p), h('span', { class: 'n num', text: String(n) }))));
+    history.replaceState(null, '', '#/search' + (state.q || state.area ? '?' + new URLSearchParams(Object.entries(state).filter(([, v]) => v)) : ''));
+    nav.lastHash = location.hash;
+  };
+  const q = h('input', { type: 'search', name: 'q', value: state.q, placeholder: t('search.placeholder'), 'aria-label': t('search.label'), autocomplete: 'off', enterkeyhint: 'search', oninput: () => { state.q = q.value; show(); } });
+  show();
+  return [
+    h('section', { class: 'hero' }, h('h1', { text: t('search.title') }), h('p', { class: 'lead', text: t('search.lead') }),
+      h('div', { class: 'search', role: 'search' }, q, h('button', { class: 'btn', type: 'button', onclick: () => q.blur(), text: t('search.go') })), chips),
+    h('div', { class: 'sec' }, h('h2', { text: t('search.upcoming') }), count), out,
+  ];
+}
+
+/* The month as a calendar of the language in use: Japan's (weeks from Monday, Japan's holidays) with
+   Japanese, the United States' (weeks from Sunday, federal holidays) with English, unless the reader
+   chose otherwise in the settings. The holidays are worked out on the device (lib/holidays.mjs). */
+export function calendar(params) {
+  const asked = /^\d{4}-\d{2}-\d{2}$/.test(params.get('d') || '') ? params.get('d') : '';
+  /* A day asked for in the address is gone to once; after that the day chosen on the screen is the day
+     (the address would otherwise take the calendar back to its day whenever the screen is drawn again). */
+  if (asked) { S.calDay = asked; S.calMonth = asked.slice(0, 7); history.replaceState(null, '', '#/calendar'); }
+  if (!S.calDay) S.calDay = S.today;
+  if (!S.calMonth) S.calMonth = S.calDay.slice(0, 7);
+  const start = weekStart(), order = weekOrder(start);
+  const title = h('h1', { class: 'cal-title num', 'aria-live': 'polite' });
+  const grid = h('div', { class: 'cal', role: 'grid' });
+  const head = h('div', { class: 'sec' }), list = h('div');
+  const count = day => (day >= S.today ? S.events.filter(e => onDay(e, day)).length : 0);
+  const draw = () => {
+    const y = Number(S.calMonth.slice(0, 4)), m = Number(S.calMonth.slice(5, 7)), sel = S.calDay;
+    title.textContent = W.monthTitle(y, m);
+    grid.setAttribute('aria-label', W.monthTitle(y, m));
+    grid.replaceChildren(
+      h('div', { class: 'cal-row cal-head', role: 'row' }, order.map(i => h('span', { class: 'cal-wd' + (i === 6 ? ' sat' : i === 0 ? ' sun' : ''), role: 'columnheader', 'aria-label': W.wdLong(i), text: W.wdName(i) }))),
+      ...monthGrid(y, m, start).map(week => h('div', { class: 'cal-row', role: 'row' }, week.map(({ day, inMonth }) => {
+        const n = count(day), hol = holidayName(day);
+        return h('button', {
+          class: 'cal-day num ' + wdClass(day) + (inMonth ? '' : ' out') + (day === S.today ? ' today' : '') + (day === sel ? ' on' : '') + (day < S.today ? ' past' : ''),
+          type: 'button', role: 'gridcell', 'data-day': day, 'aria-selected': String(day === sel), 'aria-label': [W.long(day), hol, t('cal.day', n)].filter(Boolean).join(' ・ '),
+          onclick: () => { S.calDay = day; S.calMonth = day.slice(0, 7); draw(); },
+        }, h('span', { class: 'd', text: String(Number(day.slice(8))) }), h('span', { class: 'hn', text: holidayName(day, true) }), n ? h('span', { class: 'c', text: String(n) }) : null);
+      }))));
+    const on = sel >= S.today ? S.events.filter(e => onDay(e, sel)) : [];
+    dayEvents(head, list, sel, on, () => (sel < S.today ? empty(t('cal.none'), t('cal.past')) : nothingYet() || empty(t('cal.none'), t('cal.none.text'))));
+  };
+  const move = n => { S.calMonth = addMonths(S.calMonth, n); draw(); };
+  draw();
+  return [
+    h('section', { class: 'hero cal-top' },
+      h('button', { class: 'icon-btn prev', type: 'button', 'aria-label': t('cal.prev'), onclick: () => move(-1) }, icon(LEFT)),
+      title,
+      h('button', { class: 'icon-btn next', type: 'button', 'aria-label': t('cal.next'), onclick: () => move(1) }, icon(RIGHT)),
+      h('button', { class: 'pill today', type: 'button', text: t('cal.today'), onclick: () => { S.calDay = S.today; S.calMonth = S.today.slice(0, 7); draw(); } })),
+    grid,
+    t('cal.holidays.' + region()) ? h('p', { class: 'note cal-note', text: t('cal.holidays.' + region()) }) : null,
+    DEMO ? null : ownAdder(),
+    head, list,
+  ];
+}
+
+/* A favourite's name is rewritten by the reader, emoji and all (the owner asked for it, 2026-12-01): on
+   the favourites' screen (the pen beside each) and on the account's own. The name written is the one
+   shown everywhere; X's own name is kept beside it and can be had back. */
+async function editName(a) {
+  const v = await nameBox({ title: t('favs.rename.title'), lead: t('favs.rename.lead', NAME_MOST) + (a.name ? '\n' + t('favs.rename.given', a.name) : ''), value: shownName(a),
+    save: t('edit.save'), cancel: t('edit.cancel'), reset: a.label ? t('favs.rename.reset') : '' });
+  if (v == null) return;
+  const had = a.label || '', now = rename(a.h, v);
+  if (now === had) return;
+  hooks.route(true); hooks.status();
+  toast(t(now ? 'favs.renamed' : 'favs.rename.back'));
+}
+
+export function favs() {
+  const count = new Map();
+  for (const e of S.events) for (const a of e.acts) count.set(key(a.h), (count.get(key(a.h)) || 0) + 1);
+  const row = a => {
+    const c = S.cache[key(a.h)] || {};
+    const bad = stateWord(c.state);
+    const name = shownName(a);
+    return h('div', { class: 'idol fav' },
+      h('a', { class: 'main', href: '#/account/' + encodeURIComponent(a.h) }, avatar(a.h, name, 'big'),
+        h('div', { class: 't' }, h('div', { class: 'name', text: name }),
+          h('div', { class: 'handle num' + (bad ? ' bad' : ''), text: '@' + a.h + '・' + (bad || (c.at ? t('favs.updated', W.stamp(c.at, S.today)) : t('favs.never'))) + (a.hidden ? '・' + t('favs.hidden') : '') })),
+        h('div', { class: 'cnt num' }, h('b', { text: String(count.get(key(a.h)) || 0) }), t('count.events', count.get(key(a.h)) || 0))),
+      DEMO ? null : h('button', { class: 'rm rename', type: 'button', title: t('favs.rename'), 'aria-label': t('favs.rename.label', name), onclick: () => editName(a) }, icon(PEN)),
+      h('button', { class: 'rm', type: 'button', 'aria-label': t('favs.remove', name), onclick: async () => { if (await confirmBox(t('favs.remove.ask', name), t('dlg.remove'), t('dlg.cancel'), true)) { unregister(a.h); hooks.route(true); hooks.status(); } } }, icon(CROSS)));
+  };
+  const share = async () => {
+    const r = await native.shareText({ title: t('app.name'), text: t('favs.shareText', S.accounts.length, S.accounts.map(a => '@' + a.h).join(' ')) });
+    if (r === 'copied') toast(t('share.copied')); else if (r === 'failed') toast(t('share.failed'));
+  };
+  return [
+    h('section', { class: 'hero' }, h('h1', null, t('favs.title'), h('span', { class: 'count num' }, String(S.accounts.length), h('small', { text: ' / ' + MAX }))),
+      h('p', { class: 'lead', text: t('favs.lead') })),
+    h('div', { class: S.accounts.length ? 'box' : null, style: 'margin-top:16px' }, S.accounts.length ? S.accounts.map(row) : nothingYet()),
+    h('div', { class: 'rowbtns' },
+      h('a', { class: 'btn', href: '#/add', text: t('favs.add') }),
+      S.accounts.length && !DEMO ? h('button', { class: 'btn ghost', type: 'button', onclick: () => refresh(true), text: t('favs.refresh') }) : null,
+      S.accounts.length && !DEMO ? h('button', { class: 'btn ghost', type: 'button', onclick: share, text: t('favs.share') }) : null),
+  ];
+}
+
+export function account(hdl) {
+  const a = S.accounts.find(x => key(x.h) === key(hdl));
+  if (!a) { location.replace('#/add?q=' + encodeURIComponent(hdl)); return []; }
+  const c = S.cache[key(a.h)] || {};
+  const list = mergeAll([listOf(a.h)], S.today, S.edits);
+  const msg = h('p', { class: 'msg' + (stateWord(c.state) ? ' bad' : ''), text: stateWord(c.state) || (c.at ? t('favs.updated', W.stamp(c.at, S.today)) : '') });
+  const again = h('button', { class: 'btn ghost small', type: 'button', text: t('account.refresh'), onclick: async () => {
+    if (!S.online) { msg.className = 'msg bad'; msg.textContent = t('why.offline'); return; }
+    again.setAttribute('aria-disabled', 'true'); msg.className = 'msg'; msg.textContent = t('account.reading');
+    try { keep(await read(a.h)); rebuild(); save(); hooks.route(true); hooks.status(); }
+    catch (e) { again.setAttribute('aria-disabled', 'false'); msg.className = 'msg bad'; msg.textContent = why(e); }
+  } });
+  return [
+    h('a', { class: 'back', href: '#/favs', text: t('account.back') }),
+    h('section', { class: 'profile' }, avatar(a.h, shownName(a), 'huge'),
+      h('div', { style: 'min-width:0;flex:1' }, h('h1', { text: shownName(a) }), h('a', { class: 'handle', href: 'https://x.com/' + encodeURIComponent(a.h), target: '_blank', rel: 'noopener', text: '@' + a.h + ' ↗' }))),
+    DEMO ? null : h('div', { class: 'rowbtns' }, again, h('button', { class: 'btn ghost small rename', type: 'button', text: t('favs.rename'), onclick: () => editName(a) })), msg,
+    h('div', { class: 'sec' }, h('h2', { text: t('account.upcoming') }), h('span', { class: 'n num', text: t('n.events', list.length) })),
+    list.length ? byDay(list) : empty(t('account.none'), t('account.none.text')),
+  ];
+}
+
+/* Naming an account: its events at once, and a button that keeps it. */
+export function add(params) {
+  const q = params.get('q') || '';
+  const names = namesIn(q);
+  const out = h('div', { class: 'result' });
+  const room = () => MAX - S.accounts.length;
+  const addMany = (list, box) => {
+    const left = list.filter(x => !has(x));
+    const take = left.slice(0, Math.max(0, room()));
+    for (const x of take) register({ h: x, name: '' });
+    refresh(false);
+    box.replaceChildren(h('p', { class: 'msg good', text: t('add.many.done', take.length) + (take.length < left.length ? t('add.many.over', MAX, left.length - take.length) : '') }),
+      S.online ? null : h('p', { class: 'msg', text: t('status.offline') }),
+      h('a', { class: 'btn', href: '#/favs', text: t('add.seeFavs') }));
+    hooks.status();
+  };
+  const showOne = r => {
+    const list = mergeAll([r.list], S.today, S.edits);
+    const act = h('div', { class: 'rowbtns' });
+    const button = () => act.replaceChildren(has(r.h)
+      ? h('a', { class: 'btn ghost', href: '#/favs', text: t('add.registered') })
+      : room() <= 0 ? h('p', { class: 'msg bad', text: t('add.full', MAX) })
+        : h('button', { class: 'btn', type: 'button', text: t('add.register'), onclick: () => { register(r); hooks.status(); button(); } }));
+    button();
+    out.replaceChildren(
+      h('div', { class: 'card' },
+        h('div', { class: 'who' }, avatar(r.h, has(r.h) ? nameOf(r.h) : r.name, 'big'), h('div', { style: 'min-width:0;flex:1' }, h('div', { class: 'name', text: has(r.h) ? nameOf(r.h) : r.name || '@' + r.h }), h('a', { class: 'handle', href: 'https://x.com/' + encodeURIComponent(r.h), target: '_blank', rel: 'noopener', text: '@' + r.h + ' ↗' }))),
+        stateWord(r.state) ? h('p', { class: 'msg bad', text: stateWord(r.state) }) : null, act),
+      h('div', { class: 'sec' }, h('h2', { text: t('account.upcoming') }), h('span', { class: 'n num', text: t('n.events', list.length) })),
+      ...(list.length ? byDay(list) : [empty(r.state ? t('add.cannot') : t('account.none'), r.state ? stateWord(r.state) : t('account.none.text'))]));
+  };
+  if (names.length === 1) {
+    const hdl = names[0];
+    if (S.look && key(S.look.h) === key(hdl)) showOne(S.look);
+    else if (!S.online) out.replaceChildren(h('p', { class: 'msg bad', text: t('add.offline') }), has(hdl) ? h('a', { class: 'btn ghost', href: '#/account/' + encodeURIComponent(hdl), text: t('add.registered') }) : null);
+    else {
+      out.replaceChildren(h('p', { class: 'msg', text: t('add.reading', hdl) }));
+      const token = (add.token = {});
+      read(hdl).then(r => {
+        S.look = r;
+        if (has(r.h)) { keep(r); rebuild(); save(); hooks.status(); }
+        else pictures(r.h, r.pending, items => { r.list = [...r.list, ...items]; const c = S.cache[key(r.h)]; if (c && has(r.h)) c.list = [...c.list, ...items]; });
+        if (add.token === token) showOne(r);
+      },
+        e => { if (add.token === token) out.replaceChildren(h('p', { class: 'msg bad', text: why(e) })); });
+    }
+  } else if (names.length > 1) {
+    const fresh = names.filter(x => !has(x));
+    out.replaceChildren(h('div', { class: 'card' }, h('h2', { text: t('add.many', names.length) }), h('p', { text: names.map(x => '@' + x).join('　') }),
+      fresh.length ? h('button', { class: 'btn', type: 'button', text: t('add.many.go', Math.min(fresh.length, Math.max(0, room()))), 'aria-disabled': String(room() <= 0), onclick: ev => addMany(fresh, ev.currentTarget.parentNode) }) : h('p', { class: 'msg', text: t('add.many.all') }),
+      room() < fresh.length ? h('p', { class: 'msg bad', text: t('add.many.room', MAX, Math.max(0, room())) }) : null));
+  } else if (q) {
+    out.replaceChildren(h('p', { class: 'msg bad', text: t('add.bad') }));
+  }
+  return [
+    h('section', { class: 'hero' }, h('h1', { text: t('add.title') }),
+      h('p', { class: 'lead', text: t('add.lead', MAX) }),
+      askBox(q),
+      h('p', { class: 'hint', text: t('add.hint') })),
+    out,
+  ];
+}

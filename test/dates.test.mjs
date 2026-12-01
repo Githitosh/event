@@ -1,12 +1,36 @@
-/* The month as the calendar shows it (taken, with its test, from the app: Githitosh/app_event). */
+/* Days and times as Japanese and English write them, and the month as each calendar shows it. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { monthGrid, addMonths, weekOrder, WEEK_START, dow, addDays } from '../lib/dates.mjs';
+import { writer, clock, monthGrid, addMonths, weekStartOf, weekOrder, regionOf } from '../lib/dates.mjs';
 
-test('a week of the calendar begins on Monday', () => {
-  assert.equal(WEEK_START, 1);
+test('a day, in Japanese and in English', () => {
+  const ja = writer('ja'), en = writer('en');
+  assert.deepEqual([ja.md('2026-12-05'), ja.mdw('2026-12-05'), ja.long('2026-12-05')], ['12月5日', '12月5日(土)', '2026年12月5日(土)']);
+  assert.deepEqual([en.md('2026-12-05'), en.mdw('2026-12-05'), en.long('2026-12-05')], ['Dec 5', 'Sat, Dec 5', 'Saturday, December 5, 2026']);
+  assert.equal(ja.span('2026-12-05', '2026-12-14'), '12月5日(土)〜12月14日(月)');
+  assert.equal(en.span('2026-12-05', '2026-12-14'), 'Sat, Dec 5 – Mon, Dec 14');
+  assert.deepEqual([ja.monthTitle(2026, 12), en.monthTitle(2026, 12)], ['2026年12月', 'December 2026']);
+  assert.deepEqual([ja.wdName(0), en.wdName(0), ja.wdLong(6), en.wdLong(6)], ['日', 'Sun', '土曜日', 'Saturday']);
+});
+
+test('the time: 24 hours in Japanese, am and pm in English', () => {
+  assert.deepEqual(['18:30', '00:00', '12:00', '09:05'].map(x => clock(x, 'ja')), ['18:30', '00:00', '12:00', '09:05']);
+  assert.deepEqual(['18:30', '00:00', '12:00', '09:05', '23:59'].map(x => clock(x, 'en')), ['6:30 PM', '12:00 AM', '12:00 PM', '9:05 AM', '11:59 PM']);
+  /* 25:00, as Japanese notices write one in the night */
+  assert.deepEqual([clock('25:00', 'ja'), clock('25:00', 'en')], ['25:00', '1:00 AM (+1)']);
+  assert.deepEqual([clock('', 'en'), clock('夕方', 'en')], ['', '夕方']);
+});
+
+test('when something was read: the time today, the day too otherwise (Japan time)', () => {
+  const at = Date.parse('2026-12-05T09:30:00Z');   // 18:30 in Japan
+  assert.deepEqual([writer('ja').stamp(at, '2026-12-05'), writer('ja').stamp(at, '2026-12-06')], ['18:30', '12/5 18:30']);
+  assert.deepEqual([writer('en').stamp(at, '2026-12-05'), writer('en').stamp(at, '2026-12-06')], ['6:30 PM', 'Dec 5, 6:30 PM']);
+});
+
+test('the calendar that goes with the language, unless the reader chose', () => {
+  assert.deepEqual([weekStartOf('ja'), weekStartOf('en'), weekStartOf('ja', 'sun'), weekStartOf('en', 'mon'), weekStartOf('xx')], [1, 0, 0, 1, 1]);
+  assert.deepEqual([regionOf('ja'), regionOf('en'), regionOf('ja', 'us'), regionOf('en', 'jp'), regionOf('en', 'none')], ['jp', 'us', 'us', 'jp', 'none']);
   assert.deepEqual([weekOrder(1), weekOrder(0)], [[1, 2, 3, 4, 5, 6, 0], [0, 1, 2, 3, 4, 5, 6]]);
-  assert.deepEqual([dow('2026-12-01'), addDays('2026-12-31', 1), addDays('2026-03-01', -1)], [2, '2027-01-01', '2026-02-28']);
 });
 
 test('a month as whole weeks, from Monday or from Sunday', () => {
