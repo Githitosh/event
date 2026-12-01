@@ -219,6 +219,16 @@ The owner's wording (2026-12-01), in both languages, in the app and the page and
   says 「@追加」 ("@ Add"), not 「＋ 追加」: a plus did not say what is added (the owner, 2026-12-01).
 - The setting that chooses between Japanese and English is called 「言語」 ("Language"), not
   「ことば」, in the settings and wherever the terms and the notes name it (the owner, 2026-12-01).
+
+How it looks is the web page's look (the owner, 2026-12-01: the app is to look as event/ does). The
+styles in `index.html` are the same lines as the app's `src/index.html`, and a change to one is made in
+the other. The letters are the device's own (the list of families in `body`): no font is loaded or
+carried, so the same lines show in the typeface of the phone or the computer they are read on. A
+button's letters are bold (700), and the button that shows an account's events has the grey frame of
+the field beside it: a frame let through in part was too faint to see on a phone. No colour is left for
+the browser to mix (`color-mix()`): the app runs in Android web views from version 100, which do not
+know it and then draw no frame or ground at all; the colours let through in part are written out as
+variables, light and dark (`test/policy.test.mjs` holds this).
  Japanese is the first language. The calendar is the reader's choice, not the language's (the owner,
 2026-12-01): weeks begin on Monday and Japan's holidays are marked until the reader chooses otherwise in
 the settings (Monday or Sunday; Japan, the United States, none: `lib/dates.mjs`). There is no "auto"

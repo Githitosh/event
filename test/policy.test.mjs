@@ -93,3 +93,17 @@ test('the page runs the app\'s files as they are: nothing is built, every file i
   /* A web page cannot ask the phone for a notice later: reminders answer "not here", and the settings say so. */
   assert.match(await readFile(at('app/native.mjs'), 'utf8'), /async permission\(\) \{ return 'unavailable'; \}/);
 });
+
+test('the page looks the same in an older web view: no colour is left for the browser to mix', async () => {
+  /* The styles are the app's, line for line, and the app runs in Android web views from version 100 (its
+     capacitor.config.json); color-mix() came with 111. A frame or a ground whose colour such a web view,
+     or a browser as old, cannot work out is not drawn at all. */
+  const html = await readFile(at('index.html'), 'utf8');
+  const css = /<style>([\s\S]*?)<\/style>/.exec(html)[1].replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.equal(/color-mix\s*\(/.test(css), false);
+  /* The colours let through in part are written out, for the light page and for the dark one. */
+  for (const name of ['--edge', '--ring', '--link-edge', '--ok-bg', '--ok-edge', '--warn-bg', '--warn-edge', '--bar', '--bar-foot']) {
+    assert.equal(css.split(name + ':').length - 1, 2, name);
+    assert.ok(css.includes('var(' + name + ')'), name);
+  }
+});
