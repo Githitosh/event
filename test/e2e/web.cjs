@@ -59,7 +59,8 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
   page.on('dialog', d => d.accept());
   await page.clock.install({ time: new Date(NOW) });
   const text = sel => page.locator(sel).first().innerText();
-  const go = async hash => { await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(200); };
+  /* The settings' parts are closed until they are pressed: the journey opens them all when it goes there. */
+  const go = async hash => { await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(200); if (/^#\/settings/.test(hash)) await page.evaluate(() => { for (const d of document.querySelectorAll('details.fold:not([open])')) d.open = true; }); };
   const step = async (name, run) => { process.stdout.write('· ' + name + ' … '); await run(); console.log('ok'); };
   const kept = () => page.evaluate(() => Object.keys(localStorage).sort());
   const connection = async on => {
