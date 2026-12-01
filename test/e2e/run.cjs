@@ -90,7 +90,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
   await step('first start: the first screen, in either language; nothing is read before the reader agrees', async () => {
     await page.goto(base);
     await page.waitForSelector('.welcome h1');
-    assert.equal(await text('.welcome h1'), 'イベント予定帳');
+    assert.equal(await text('.welcome h1'), 'イベント予定帳');                               // the app's name, and no more (the owner, 2026-12-01)
     /* Where things are kept is said plainly, and no more than that (the owner's wording, 2026-12-01). */
     assert.match(await text('.welcome'), /この端末に保存されます。/);
     assert.doesNotMatch(await text('.welcome'), /サーバー|送信/);
@@ -406,6 +406,8 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.deepEqual(await chips(), ['ほしぞらパレット 2 非表示', '森野さんぷる 2 非表示']);
     await page.click('.homefoot .chip.fav:has-text("森野さんぷる") button');
     await page.waitForSelector('.homefoot .chip.fav.off');
+    /* out of sight: the name in white on grey, not struck through (the owner, 2026-12-01) */
+    assert.deepEqual(await page.locator('.homefoot .chip.fav.off a').evaluate(a => { const s = getComputedStyle(a); return [s.textDecorationLine, s.color, s.backgroundColor]; }), ['none', 'rgb(255, 255, 255)', 'rgb(110, 119, 129)']);
     assert.deepEqual(await chips(), ['ほしぞらパレット 2 非表示', '森野さんぷる 表示']);
     assert.match(await text('.homefoot .note'), /「非表示」にしたお気に入りの予定は/);
     await page.evaluate(() => document.querySelector('.homefoot').scrollIntoView({ block: 'end' }));

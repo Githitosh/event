@@ -7,7 +7,7 @@ So the page is the app's own screens and code, opened in a browser, and no longe
 
 | here | in the app | |
 |---|---|---|
-| `lib/*.mjs` | `src/lib/*.mjs` | the same files, letter for letter (but `i18n.mjs`: see below) |
+| `lib/*.mjs` | `src/lib/*.mjs` | the same files, letter for letter |
 | `app/compat.mjs`, `dom.mjs`, `legal.mjs`, `main.mjs`, `settings.mjs`, `views.mjs` | `src/app/…` | the same files, letter for letter |
 | `app/core.mjs` | `src/app/core.mjs` | the same but for one line (`...native.engine`: the engine that reads pictures finds its Japanese data packed on the site) |
 | `test/*.test.mjs`, `test/e2e/run.cjs` | `test/…` | the app's tests, but for where the files are; `run.cjs` serves the page's files as they are |
@@ -19,13 +19,6 @@ So the page is the app's own screens and code, opened in a browser, and no longe
   letters in both (there first or here first). Do not let a shared file differ: when one must, ask the
   owner, as the app's notes say ("Where the two differ, ask the owner: do not pick one").
 - What only a browser needs goes into the page's own files, not into a shared one.
-- Waiting to be brought to the app (the owner asked for it here, 2026-12-01; the app's repository was
-  not written to): the first screen's heading is 「イベント予定帳」 / "Event Book", without 「へようこそ」 /
-  "Welcome to" (`lib/i18n.mjs` `welcome.title`, both languages, and the two lines of `test/e2e/run.cjs`
-  that read it). When the app has it too, take this note away.
-- Nothing is built: the page loads `app/main.mjs` and what it imports by their own addresses. So every
-  import is a file's own address (`./…`, `../…`), never a package's name (`test/policy.test.mjs`).
-- The owner's decisions below are the app's, written here as they hold for the page.
 
 ### What a browser is not, and what the page does about it
 
@@ -144,7 +137,8 @@ Every favourite is in that last list, each with a button that puts its events ou
 them back (the owner asked for it, 2026-12-01; `hidden` on the account, `rebuild` in
 `app/core.mjs`). A favourite out of sight stays a favourite and is still read; its events are left
 out of every list, of the calendar and of the reminders. This is another thing than an event put away
-by hand (`edits`), and is taken back by its own button.
+by hand (`edits`), and is taken back by its own button. In that list a favourite out of sight has its
+name in white on grey; it is not struck through (the owner, 2026-12-01).
 
 A favourite's name can be rewritten by the reader, emoji and all (the owner asked for it, 2026-12-01):
 on the favourites' screen (the pen beside each) and on the account's own screen. The name written
