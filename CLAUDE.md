@@ -57,6 +57,15 @@ leaves the row as it was read and does not mark the row as corrected. Only what 
 kept as a correction. What was corrected and what was put away are taken back apart (the owner's
 choice): a correction made before an event was put away stays under it.
 
+## The calendar: the owner's choice (2026-12-01)
+
+The month as a calendar stands where the weekend's screen stood. It is the calendar of the page's app
+([Githitosh/app_event](https://github.com/Githitosh/app_event), `src/app/views.mjs` calendar), to be
+kept in step with it: weeks from Monday, on each day the number of its events, a day touched shows its
+events under the month. The public holidays (Japan's) are worked out on the device from the rules of
+the law (`lib/holidays.mjs`, the app's own file, with its test): no holiday service and no calendar
+service is asked. A link to `#/weekend` kept from before opens the calendar.
+
 ## Events are read here
 
 `lib/extract.mjs` reads the events from the posts' words, with no outside service. Any kind of account

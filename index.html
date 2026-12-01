@@ -93,7 +93,7 @@ h1, h2, h3, p { margin: 0; }
 .days::-webkit-scrollbar { display: none; }
 .day { flex: 0 0 60px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 7px 0 8px; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); color: var(--ink); }
 .day .wd { font-size: 12px; font-weight: 600; color: var(--sub); }
-.day.sat .wd { color: var(--sat); } .day.sun .wd { color: var(--sun); }
+.day.sat .wd { color: var(--sat); } .day.sun .wd, .day.hol .wd { color: var(--sun); }
 .day .d { font-size: 22px; font-weight: 700; line-height: 1.2; }
 .day .mo { font-size: 10px; color: var(--sub); height: 14px; line-height: 14px; }
 .day .c { font-size: 11px; color: var(--sub); margin-top: 2px; }
@@ -114,7 +114,34 @@ h1, h2, h3, p { margin: 0; }
 /* The post an event was read from, beside its day: one touch, without opening the event */
 .dayhead .xlink { margin: -6px 0 -6px auto; padding: 6px 0; font-size: 13px; font-weight: 600; white-space: nowrap; text-decoration: none; }
 .dayhead .tag { font-size: 12px; background: var(--accent); color: var(--accent-ink); border-radius: 2em; padding: 0 8px; }
-.dayhead.sat .w { color: var(--sat); } .dayhead.sun .w { color: var(--sun); }
+.dayhead.sat .w, .dayline.sat .w { color: var(--sat); } .dayhead.sun .w, .dayline.sun .w { color: var(--sun); }
+.dayhead.hol .w, .dayline.hol .w { color: var(--sun); }
+.holiday { font-size: 12px; font-weight: 600; color: var(--sun); }
+.dayline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dayline .tag { font-size: 12px; background: var(--accent); color: var(--accent-ink); border-radius: 2em; padding: 0 8px; }
+
+/* The month */
+.cal-top { display: flex; align-items: center; gap: 8px; padding: 16px 0 12px; }
+.hero.cal-top .cal-title { flex: 1; display: block; font-size: 20px; line-height: 1.3; font-weight: 700; text-align: center; }
+.cal-top .pill { min-height: 38px; cursor: pointer; }
+.cal { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--card); }
+.cal-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cal-row + .cal-row { border-top: 1px solid var(--line); }
+.cal-head { background: var(--subtle); }
+.cal-wd { text-align: center; font-size: 12px; font-weight: 600; color: var(--sub); padding: 6px 0; }
+.cal-wd.sat { color: var(--sat); } .cal-wd.sun { color: var(--sun); }
+.cal-day { min-width: 0; min-height: 62px; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); padding: 5px 1px 4px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.cal-day:first-child { border-left: 0; }
+.cal-day .d { font-size: 15px; font-weight: 600; line-height: 26px; width: 26px; height: 26px; border-radius: 50%; }
+.cal-day.sat .d { color: var(--sat); } .cal-day.sun .d { color: var(--sun); } .cal-day.hol .d { color: var(--sun); }
+.cal-day .hn { font-size: 9px; line-height: 11px; height: 11px; max-width: 100%; padding: 0 1px; overflow: hidden; white-space: nowrap; color: var(--sun); }
+.cal-day .c { font-size: 11px; font-weight: 600; line-height: 16px; min-width: 18px; padding: 0 5px; border-radius: 2em; background: var(--soft); color: var(--accent-text); }
+.cal-day.out { opacity: .4; }
+.cal-day.past .d { opacity: .55; }
+.cal-day.today .d { box-shadow: 0 0 0 2px var(--accent-text); }
+.cal-day.on { background: var(--soft); }
+.cal-day.on .d { background: var(--accent); color: var(--accent-ink); }
+.cal-note { color: var(--sub); font-size: 12px; margin: 8px 2px 0; }
 
 /* An event */
 .ev { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); margin: 0 0 10px; overflow: hidden; }
@@ -260,7 +287,7 @@ textarea { display: block; width: 100%; min-height: 84px; margin-top: 12px; bord
 <noscript><p class="wrap">このページの表示には JavaScript が必要です。</p></noscript>
 <nav class="tabs" aria-label="メニュー"><div class="wrap">
   <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>今日</a>
-  <a href="#/weekend" data-tab="weekend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14.5h3M13 14.5h3"/></svg>今週末</a>
+  <a href="#/calendar" data-tab="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg>カレンダー</a>
   <a href="#/search" data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>さがす</a>
   <a href="#/favs" data-tab="favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>お気に入り</a>
   <a href="#/add" data-tab="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>追加</a>
@@ -288,6 +315,8 @@ import { PREPARATIONS, prepare, mergeReadings } from './lib/ocr.mjs';
 import { googleLink } from './lib/calendar.mjs';
 import { syncMemo } from './lib/memo.mjs';
 import { PREFS, prefOfPlace } from './lib/places.mjs';
+import { monthGrid, weekOrder, addMonths, WEEK_START } from './lib/dates.mjs';
+import { holidayOn } from './lib/holidays.mjs';
 
 const MAX = 100;                 // favourites
 const FIRST_PAGES = 2;           // a first read goes about forty posts back; later reads take the latest twenty
@@ -319,6 +348,7 @@ const icon = (d, cls) => { const s = h('svg', { viewBox: '0 0 24 24', fill: 'non
 const PIN = 'M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21zM12 12.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z';
 const CHEV = 'M6 9l6 6 6-6';
 const CROSS = 'M6 6l12 12M18 6L6 18';
+const LEFT = 'M15 6l-6 6 6 6', RIGHT = 'M9 6l6 6-6 6';
 const STAR = 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z';
 const CAL = 'M6 5h12a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-10A2.5 2.5 0 0 1 6 5zM3.5 10h17M8 3v4M16 3v4';
 
@@ -328,7 +358,10 @@ const addDays = (iso, n) => new Date(ms(iso) + n * DAY).toISOString().slice(0, 1
 const dow = iso => new Date(ms(iso)).getUTCDay();
 const md = iso => `${Number(iso.slice(5, 7))}月${Number(iso.slice(8))}日`;
 const long = iso => `${iso.slice(0, 4)}年${md(iso)}(${WD[dow(iso)]})`;
-const wdClass = iso => (dow(iso) === 6 ? 'sat' : dow(iso) === 0 ? 'sun' : '');
+/* The public holiday a day is, by Japan's calendar, worked out on this device (lib/holidays.mjs: no
+   holiday service is asked); '' when it is none. The short name is for the small squares of the month. */
+const holidayName = (iso, short) => { const hol = holidayOn(iso, 'jp'); return hol ? (short ? hol.jaShort : hol.ja) : ''; };
+const wdClass = iso => (dow(iso) === 6 ? 'sat' : dow(iso) === 0 ? 'sun' : '') + (holidayName(iso) ? ' hol' : '');
 const clockOf = t => { const d = new Date(t + JST), hm = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; return d.toISOString().slice(0, 10) === todayIso() ? hm : `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${hm}`; };
 const fold = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s・\-_.,'’!?()「」『』【】[\]~〜:/|&+#@]+/g, '');
 /* A prefecture as it is shown: 東京, 神奈川, 大阪, without 都, 府 or 県 (the owner's choice); 北海道 as it is.
@@ -863,15 +896,52 @@ function home() {
   ];
 }
 
-function weekend() {
-  const d = dow(S.today);
-  const days = d === 0 ? [S.today] : d === 6 ? [S.today, addDays(S.today, 1)] : [addDays(S.today, 6 - d), addDays(S.today, 7 - d)];
-  const list = S.events.filter(e => days.some(x => onDay(e, x)));
+/* The month as a calendar (the app's calendar, Githitosh/app_event, brought here; the owner asked for it
+   in the weekend's place, 2026-12-01): weeks from Monday, Japan's public holidays worked out on this
+   device, on each day the number of events. A day touched shows its events under the month. */
+function calendar(params) {
+  const asked = /^\d{4}-\d{2}-\d{2}$/.test(params.get('d') || '') ? params.get('d') : '';
+  if (asked) { S.calDay = asked; S.calMonth = asked.slice(0, 7); }
+  if (!S.calDay) S.calDay = S.today;
+  if (!S.calMonth) S.calMonth = S.calDay.slice(0, 7);
+  const order = weekOrder(WEEK_START);
+  const title = h('h1', { class: 'cal-title num', 'aria-live': 'polite' });
+  const grid = h('div', { class: 'cal', role: 'grid' });
+  const head = h('div', { class: 'sec' }), list = h('div');
+  const count = day => (day >= S.today ? S.events.filter(e => onDay(e, day)).length : 0);
+  const draw = () => {
+    const y = Number(S.calMonth.slice(0, 4)), m = Number(S.calMonth.slice(5, 7)), sel = S.calDay;
+    title.textContent = `${y}年${m}月`;
+    grid.setAttribute('aria-label', `${y}年${m}月`);
+    grid.replaceChildren(
+      h('div', { class: 'cal-row cal-head', role: 'row' }, order.map(i => h('span', { class: 'cal-wd' + (i === 6 ? ' sat' : i === 0 ? ' sun' : ''), role: 'columnheader', 'aria-label': WD[i] + '曜日', text: WD[i] }))),
+      ...monthGrid(y, m, WEEK_START).map(week => h('div', { class: 'cal-row', role: 'row' }, week.map(({ day, inMonth }) => {
+        const n = count(day), hol = holidayName(day);
+        return h('button', {
+          class: 'cal-day num ' + wdClass(day) + (inMonth ? '' : ' out') + (day === S.today ? ' today' : '') + (day === sel ? ' on' : '') + (day < S.today ? ' past' : ''),
+          type: 'button', role: 'gridcell', 'data-day': day, 'aria-selected': String(day === sel), 'aria-label': [long(day), hol, n ? `${n}件の予定` : '予定なし'].filter(Boolean).join(' ・ '),
+          onclick: () => { S.calDay = day; S.calMonth = day.slice(0, 7); draw(); },
+        }, h('span', { class: 'd', text: String(Number(day.slice(8))) }), h('span', { class: 'hn', text: holidayName(day, true) }), n ? h('span', { class: 'c', text: String(n) }) : null);
+      }))));
+    const on = sel >= S.today ? S.events.filter(e => onDay(e, sel)) : [];
+    head.replaceChildren(
+      h('h2', { class: 'dayline ' + wdClass(sel) }, h('span', null, md(sel), h('span', { class: 'w', text: `(${WD[dow(sel)]})` })),
+        sel === S.today ? h('span', { class: 'tag', text: '今日' }) : sel === addDays(S.today, 1) ? h('span', { class: 'tag', text: '明日' }) : null,
+        holidayName(sel) ? h('span', { class: 'holiday', text: holidayName(sel) }) : null),
+      h('span', { class: 'n num', text: on.length + '件' }));
+    list.replaceChildren(...(on.length ? on.map(e => eventBox(e, sel)) : [sel < S.today ? empty('この日のイベントは見つかっていません', '過ぎた日の予定は残していません。') : nothingYet() || empty('この日のイベントは見つかっていません', '日付を選ぶと、その日の予定が出ます。')]));
+  };
+  const move = n => { S.calMonth = addMonths(S.calMonth, n); draw(); };
+  draw();
   return [
-    h('section', { class: 'hero' },
-      h('p', { class: 'date num', text: days.map(x => `${md(x)}(${WD[dow(x)]})`).join('・') }),
-      h('h1', null, '今週末のイベント', h('span', { class: 'count num' }, String(list.length), h('small', { text: '件' })))),
-    list.length ? byDay(list) : h('div', { style: 'margin-top:18px' }, nothingYet() || empty('今週末のイベントは見つかっていません', '「さがす」から今後の予定を見られます。')),
+    h('section', { class: 'hero cal-top' },
+      h('button', { class: 'icon-btn prev', type: 'button', 'aria-label': '前の月', onclick: () => move(-1) }, icon(LEFT)),
+      title,
+      h('button', { class: 'icon-btn next', type: 'button', 'aria-label': '次の月', onclick: () => move(1) }, icon(RIGHT)),
+      h('button', { class: 'pill today', type: 'button', text: '今日', onclick: () => { S.calDay = S.today; S.calMonth = S.today.slice(0, 7); draw(); } })),
+    grid,
+    h('p', { class: 'cal-note', text: '日本の祝日を表示しています' }),
+    head, list,
   ];
 }
 
@@ -1051,11 +1121,11 @@ function route(keepPlace) {
   const y = window.scrollY;
   if (S.today !== todayIso()) { S.today = todayIso(); S.day = S.today; }
   rebuild();
-  const kids = view === 'weekend' ? weekend() : view === 'search' ? search(params) : view === 'favs' ? favs() : view === 'account' && parts[1] ? account(parts[1]) : view === 'add' ? add(params) : home();
+  const kids = view === 'calendar' || view === 'weekend' ? calendar(params) : view === 'search' ? search(params) : view === 'favs' ? favs() : view === 'account' && parts[1] ? account(parts[1]) : view === 'add' ? add(params) : home();
   main.replaceChildren(...kids.flat(3).filter(Boolean));
   for (const d of main.querySelectorAll('details.ev')) if (open.includes(d.dataset.id) || (S.reopen && (d.dataset.keys || '').split(' ').includes(S.reopen))) d.open = true;
   S.reopen = '';
-  const tab = view === 'account' ? 'favs' : ['weekend', 'search', 'favs', 'add'].includes(view) ? view : 'home';
+  const tab = view === 'account' ? 'favs' : view === 'weekend' ? 'calendar' : ['calendar', 'search', 'favs', 'add'].includes(view) ? view : 'home';
   for (const a of document.querySelectorAll('.tabs a')) { const on = a.dataset.tab === tab; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   if (keepPlace) window.scrollTo(0, y); else if (lastPath !== pathname) window.scrollTo(0, 0);
   lastPath = pathname; lastHash = location.hash;
@@ -1071,7 +1141,7 @@ function route(keepPlace) {
    small request to its own address, for the time it was last published (Last-Modified). Nobody else is
    asked. When it has been, the page's own files are fetched afresh and the page loads itself again: at
    once when nothing is being written and no event is open, else at the next quiet moment. */
-const OWN = ['./', 'lib/readers.mjs', 'lib/merge.mjs', 'lib/ocr.mjs', 'lib/calendar.mjs', 'lib/memo.mjs', 'lib/extract.mjs', 'lib/places.mjs', 'lib/towns.mjs', 'manifest.webmanifest'];
+const OWN = ['./', 'lib/readers.mjs', 'lib/merge.mjs', 'lib/ocr.mjs', 'lib/calendar.mjs', 'lib/memo.mjs', 'lib/extract.mjs', 'lib/places.mjs', 'lib/towns.mjs', 'lib/dates.mjs', 'lib/holidays.mjs', 'manifest.webmanifest'];
 const site = { loaded: 0, asked: 0, newer: 0, going: false };
 const HERE = location.pathname + location.search;
 const stampOf = res => (res && res.ok ? Date.parse(res.headers.get('last-modified') || '') || 0 : 0);
