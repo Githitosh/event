@@ -70,17 +70,19 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
 
   await step('what the page kept before (event.*.v1) is there after the first screen, under the app\'s names', async () => {
     await page.goto(base + '?demo=1');             // any page of the site, to reach its storage
-    await page.evaluate(() => {
+    /* (kept under the rules as they are now: what was kept under older rules is read anew, further back) */
+    const RULES = Number(/export const RULES = (\d+);/.exec(fs.readFileSync(path.join(__dirname, '..', '..', 'lib', 'merge.mjs'), 'utf8'))[1]);
+    await page.evaluate(RULES => {
       const now = Date.now();
       const src = { h: 'sample_idol', post: 'https://x.com/sample_idol/status/1001', at: '2026-11-29T03:00:00.000Z', text: '【出演情報】\n12/5(土)『サンプルフェス 冬の陣』\n📍新宿BLAZE\nOPEN 17:30 / START 18:00', ticket: '', link: '', pics: [] };
       const found = { date: '2026-12-05', until: '', open: '17:30', start: '18:00', turn: '', title: 'サンプルフェス 冬の陣', auto: false, venue: '新宿BLAZE', pref: '東京都', price: '', kind: '' };
       localStorage.clear();
       localStorage.setItem('event.accounts.v1', JSON.stringify([{ h: 'sample_idol', name: 'ほしぞらパレット' }]));
-      localStorage.setItem('event.cache.v1', JSON.stringify({ sample_idol: { v: 7, at: now, tried: now, name: 'ほしぞらパレット', list: { srcs: [src], items: [{ found, s: 0 }] }, state: '', pending: [] } }));
+      localStorage.setItem('event.cache.v1', JSON.stringify({ sample_idol: { v: RULES, at: now, tried: now, name: 'ほしぞらパレット', list: { srcs: [src], items: [{ found, s: 0 }] }, state: '', pending: [] } }));
       localStorage.setItem('event.pictures.v1', '{}');
       localStorage.setItem('event.edits.v1', JSON.stringify({ '1001:2026-12-05': { title: '手で直した題名', at: now } }));
       localStorage.setItem('event.pictures.on', '1');
-    });
+    }, RULES);
     await page.goto(base); await page.waitForSelector('.welcome h1');
     /* a reader who used the page before agrees to the terms once, like anybody: nothing is read until then */
     assert.equal(await page.locator('.tabs').isVisible(), false);
