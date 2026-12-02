@@ -609,7 +609,8 @@ would be another way of reading: the owner's decision). The button to X is the w
 An event has a time at which it ends (the owner asked for it, 2026-12-02, with the words above: a start
 time and an end time). It is written in by hand: in an event of the reader's own, and as a correction of
 an event read (`end` in `lib/own.mjs`, among the corrections in `lib/merge.mjs` and
-`lib/backup.mjs`); no post is read for it. Under the event's time the row then says when it ends
+`lib/backup.mjs`); no post is read for it, but for how long a stream is (2026-12-03: see "A plan told
+in passing"). Under the event's time the row then says when it ends
 (「〜21:00」) in the place of 「開始」; Google Calendar and a calendar file get the event from its start to
 its end (`when` in `lib/calendar.mjs`: an end at or before the start is in the night after; with no
 end time it is two hours long, as before; a run of days is whole days), and the description says it
@@ -733,6 +734,15 @@ or the word alone after a word of now: 今から配信！) is a plan:
 - No stream: what is over, not done or wished (配信した, 配信しない, 配信したい), asked (配信する？,
   何時から配信しよう), on a condition (暇なら配信する), or only named (今日の配信).
 - A time written (21時から配信します) or another day (明日配信します) is read as before.
+- A stream going on (「○○ 配信中!!」, as the streaming sites share it) is a plan at the minute of the post
+  (the owner, 2026-12-03: 「配信中の投稿は投稿時間つけて予定に入れて。15分など記載あれば、終了時刻もつけて」;
+  `STREAM_LIVE`). A name in brackets or a long one is the streamer's own, and the plan is named by the
+  streaming word alone (配信).
+- How long a stream is, written anywhere in the post (15分だけ, 30分, 1時間半), gives its end time
+  (`STREAM_FOR`; `end` on the plan, kept by `addEvent` like the start); 15分後に moves its start.
+- A post that thanks for a stream or says it is over is about a stream gone by, and tells none (the owner,
+  the same day: 「配信ありがとうなど、感謝の言葉付けた投稿は終わった投稿なので、無視でいい」; `STREAM_OVER`:
+  ありがとう, お疲れ, 楽しかった, 終わり, またね, 来てくれて …).
 
 Do not widen this without asking: a noun alone with no time (ラーメン) is no plan, and the lists of
 words are not every verb (する, ある, なる, 思う): every post would become an event. Seen on the real

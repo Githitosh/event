@@ -532,6 +532,17 @@ test('a stream about to begin: named by what comes up to the streaming word, thr
   assert.deepEqual(plans('今夜配信します', '15:00'), [['12-02', '19:00', '配信', 'guess']]);
   assert.deepEqual(plans('9時から配信するよ〜', '18:30'), [['12-02', '21:00', '配信する', 'plan']]);
   assert.deepEqual(plans('明日配信します', '22:00'), [['12-03', '', '配信します', 'plan']]);
+  /* A stream going on (「○○ 配信中!!」, as the streaming sites share it): at the minute of the post. How long it
+     is, written anywhere in the post, gives its end (the owner's example, 2026-12-03: 「15分だけれ ⏎ … 配信中!!」). */
+  const ends = (text, hm) => extractEvents(text, at(hm)).map(e => [e.start, e.end || '', e.title]);
+  assert.deepEqual(ends('15分だけれ\nさんぷる (sample unit) 配信中!!\nhttps://www.showroom-live.com/r/sample', '23:14'), [['23:14', '23:29', '配信']]);
+  assert.deepEqual(ends('インスタライブ配信中♪', '20:00'), [['20:00', '', 'インスタライブ配信']]);
+  assert.deepEqual(ends('30分だけ配信します', '21:00'), [['21:03', '21:33', '30分だけ配信']]);
+  assert.deepEqual(ends('1時間半くらい歌枠やります', '23:50'), [['23:53', '01:23', '1時間半くらい歌枠']]);
+  assert.deepEqual(ends('15分後に配信します', '21:00'), [['21:15', '', '配信']]);
+  /* A post that thanks for a stream, or says it is over, is about a stream gone by (the owner, the same day). */
+  for (const t of ['配信☆☆☆☆☆ー！ポイントもありがとう(；ω；)', '配信ありがとう！', '配信おつかれさまでした', '配信終わり！またね', '今日も配信来てくれてありがとう'])
+    assert.deepEqual(extractEvents(t, at('23:30')), [], t);
   /* No stream to come: over, not done, wished, asked, on a condition, or a stream only named. */
   for (const t of ['配信した', '配信しない', '配信したい', '配信楽しかった', '昨日の配信ありがとう', '今日の配信', '配信する？', '何時から配信しよう', '暇なら配信する', '配信'])
     assert.deepEqual(extractEvents(t, at('22:00')), [], t);
