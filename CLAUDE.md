@@ -2,6 +2,11 @@
 
 ## The page is its app's code: the owner's decision (2026-12-01)
 
+> **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
+> repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
+> from the app's; do not try to keep them in step, and do not change the app's repository without asking.
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう.)
+
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
 
@@ -629,10 +634,12 @@ would be another way of reading: the owner's decision). The button to X is the w
 An event has a time at which it ends (the owner asked for it, 2026-12-02, with the words above: a start
 time and an end time). It is written in by hand: in an event of the reader's own, and as a correction of
 an event read (`end` in `lib/own.mjs`, among the corrections in `lib/merge.mjs` and
-`lib/backup.mjs`); no post is read for it. Under the event's time the row then says when it ends
+`lib/backup.mjs`); no post is read for it, but for how long a stream is (2026-12-03: see "A plan told
+in passing"). Under the event's time the row then says when it ends
 (「〜21:00」) in the place of 「開始」; Google Calendar and a calendar file get the event from its start to
 its end (`when` in `lib/calendar.mjs`: an end at or before the start is in the night after; with no
-end time it is an hour long: the owner, 2026-12-03, below; two hours before; a run of days is whole days), and the description says it
+end time it is an hour long, whatever the event is: the owner, 2026-12-03, see "An event is over when its end
+has passed" above; two hours before; a run of days is whole days), and the description says it
 (「開始 18:30 ／ 終了 21:00」). An event with no end time is told to a calendar as before (`signature`):
 what was handed over before has not "changed since". The time the doors open is not asked for in an
 event of the reader's own any more (what was written for one before is kept); in the editing of an
@@ -733,13 +740,43 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 9: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 12: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
+A stream about to begin is a plan with a time of its own (the owner asked for it, 2026-12-03, with a
+real post: 「こんな時間なんだけどちょっとだけ配信しようかな🥺」; 「配信するという内容の投稿も予定に入れて。
+ちょっとだけ配信とか題目つけて、推定時刻は、投稿した時間の3分後くらいにつけて」, 「推定つけた上で、今から
+配信、とかあれば、その投稿時刻でいい。少し配信しますなどあれば、３分後くらいに設定して」; `streamIn` in
+`lib/extract.mjs`). With no time written and no other day named, a sentence whose part ends in streaming
+(配信, 生配信, 歌枠, ツイキャス, インスタライブ … with する, します, しよう, しようかな, やります, 始めます;
+or the word alone after a word of now: 今から配信！) is a plan:
+
+- Its name is what comes up to the streaming word (ちょっとだけ配信, 少し配信, 歌枠): what leads into it
+  (こんな時間なんだけど, 暇だから) and what follows it (から来てね) are no part of it.
+- Its time is the minute of the post when a word of now says it begins at once (今から, これから, このあと,
+  まもなく, もうすぐ), else three minutes after the post; not before the part of the day named (今夜 19時).
+  It is a guess: the row says 「推測」.
+- No stream: what is over, not done or wished (配信した, 配信しない, 配信したい), asked (配信する？,
+  何時から配信しよう), on a condition (暇なら配信する), or only named (今日の配信).
+- A time written (21時から配信します) or another day (明日配信します) is read as before.
+- A stream going on (「○○ 配信中!!」, as the streaming sites share it) is a plan at the minute of the post
+  (the owner, 2026-12-03: 「配信中の投稿は投稿時間つけて予定に入れて。15分など記載あれば、終了時刻もつけて」;
+  `STREAM_LIVE`). A name in brackets or a long one is the streamer's own, and the plan is named by the
+  streaming word alone (配信).
+- How long a stream is, written anywhere in the post (15分だけ, 30分, 1時間半), gives its end time
+  (`STREAM_FOR`; `end` on the plan, kept by `addEvent` like the start); 15分後に moves its start.
+- A post that thanks for a stream or says it is over is about a stream gone by, and tells none (the owner,
+  the same day: 「配信ありがとうなど、感謝の言葉付けた投稿は終わった投稿なので、無視でいい」; `STREAM_OVER`:
+  ありがとう, お疲れ, 楽しかった, 終わり, またね, 来てくれて …).
+- But a word of now with it (今から配信ありがとう, 今から配信！ありがとう) says the stream is to come: it is a
+  plan, at the minute of the post, and the thanks is let go (the owner, the same day: 「今から配信ありがとうの
+  場合、今から配信するということが分かるので、予定に入れて」). Only 終わり, 終了, おしまい still say it is over.
+
 Do not widen this without asking: a noun alone with no time (ラーメン) is no plan, and the lists of
 words are not every verb (する, ある, なる, 思う): every post would become an event. Seen on the real
-posts of two accounts kept for the checks (96 posts): one plan (「今からちょっとだけ配信する」).
+posts of two accounts kept for the checks (96 posts): one plan (「今からちょっとだけ配信する」: since
+2026-12-03 「ちょっとだけ配信」 at the minute of the post).
 
 ## Events are read here
 
