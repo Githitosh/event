@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { extractEvents, announcedIn, tagsOf, tidy, jstDay, noticeIn } from '../lib/extract.mjs';
 import { announcements, amended, noticesOf, mergeAll, memoOf, groupsOf, picturePosts, eventsInPicture } from '../lib/merge.mjs';
 import { prefOf, prefOfPlace, venueIn, PREFS, TOWNS_TWICE } from '../lib/places.mjs';
+import { over } from '../lib/calendar.mjs';
 import { CITIES, SPOTS } from '../lib/towns.mjs';
 
 const POSTED = '2026-11-29T03:00:00Z'; // Sunday, noon in Japan
@@ -623,6 +624,26 @@ test('a plan told in passing gives way to what the picture of its post says', ()
   assert.deepEqual(amended(words, []), words);
   /* The words of a picture tell no plan. */
   assert.deepEqual(eventsInPicture('カップ麺食べる\n23:59 夜食', { ...p, text: 'test' }, 'sample_idol', NOW), []);
+});
+
+test('something to eat, named and nothing more said, is a plan; an hour long as any event with no end time', () => {
+  /* The owner's own posts (2026-12-03, 7:38 and 7:39): the time is told from the time of the post, as for
+     any plan with no time written, and not before the part of the day named. */
+  assert.deepEqual(plans('朝ラー', '07:38'), [['12-02', '08:00', '朝ラー', 'guess']]);
+  assert.deepEqual(plans('うどん', '07:39'), [['12-02', '08:00', 'うどん', 'guess']]);
+  assert.deepEqual([plans('ラーメン！', '12:10'), plans('カレー🍛', '18:05'), plans('🍣寿司', '19:20'), plans('うどん（テスト10）', '07:40')],
+    [[['12-02', '12:30', 'ラーメン', 'guess']], [['12-02', '18:30', 'カレー', 'guess']], [['12-02', '20:00', '寿司', 'guess']], [['12-02', '08:00', 'うどん', 'guess']]]);
+  /* Several foods; a meal; when it is eaten, before what is eaten; a choice made. */
+  assert.deepEqual([plans('ラーメンと餃子', '20:00'), plans('夜食', '15:00'), plans('ランチ', '11:00'), plans('夜ラー', '22:50'), plans('〆のラーメン', '23:40'), plans('うどんにする', '11:40')],
+    [[['12-02', '20:30', 'ラーメンと餃子', 'guess']], [['12-02', '19:00', '夜食', 'guess']], [['12-02', '12:00', 'ランチ', 'guess']], [['12-02', '23:30', '夜ラー', 'guess']], [['12-03', '00:00', '〆のラーメン', 'guess']], [['12-02', '12:00', 'うどん', 'guess']]]);
+  assert.deepEqual([plans('お昼はうどん', '10:00'), plans('今夜はカレー', '10:00'), plans('明日はカレー', '22:00'), plans('お腹すいた。うどん', '13:00')],
+    [[['12-02', '12:00', 'お昼はうどん', 'guess']], [['12-02', '19:00', 'カレー', 'guess']], [['12-03', '', 'カレー', 'plan']], [['12-02', '13:30', 'うどん', 'guess']]]);
+  /* It has no end time: it is an hour long, and over an hour after the time told for it. */
+  const [e] = extractEvents('うどん', at('07:39'));
+  assert.deepEqual([e.end, over({ ...e, acts: [] }, Date.parse('2026-12-02T08:59:00+09:00')), over({ ...e, acts: [] }, Date.parse('2026-12-02T09:00:00+09:00'))], [undefined, false, true]);
+  /* What is said of a food is no plan; nor a food in a post that says it was eaten; nor a tag. */
+  for (const t of ['うどん食べた', 'うどん美味しかった', 'うどん。美味しかった', 'カレーでした', 'ピザ食べてる', 'ラーメン食べたい', 'ラーメン？', 'うどん県', 'うどん派', 'ラーメン屋', 'カレー味', 'カレーの日',
+    'うどんの写真', '好きな食べ物はラーメン', 'ラーメン最高', 'そばにいて', 'パンダ', 'アイスランド', 'チョコちゃん', '昨日のカレー', '#ラーメン']) assert.deepEqual(extractEvents(t, at('15:00')), [], t);
 });
 
 test('small things', () => {

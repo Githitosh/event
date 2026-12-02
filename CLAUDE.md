@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -740,7 +740,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 12: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 13: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -773,8 +773,25 @@ or the word alone after a word of now: 今から配信！) is a plan:
   plan, at the minute of the post, and the thanks is let go (the owner, the same day: 「今から配信ありがとうの
   場合、今から配信するということが分かるので、予定に入れて」). Only 終わり, 終了, おしまい still say it is over.
 
-Do not widen this without asking: a noun alone with no time (ラーメン) is no plan, and the lists of
-words are not every verb (する, ある, なる, 思う): every post would become an event. Seen on the real
+Something to eat, named and nothing more said, is a plan (the owner asked for it, 2026-12-03, with two
+posts of the owner's own, 「朝ラー」 at 7:38 and 「うどん」 at 7:39: 「食べ物を、何も説明せず、言う場合も、
+予定に入れて。この場合も1時間掲載のみ」; `eating` in `lib/extract.mjs`). A sentence that is the name of a
+food or of a meal and no more is a plan under that name:
+
+- うどん, ラーメン！, 寿司, ランチ, 夜食; several of them (ラーメンと餃子); when it is eaten before what is
+  eaten (朝ラー, 夜カレー, 〆のラーメン: ラー is ラーメン there); お昼はうどん; a choice made (うどんにする).
+- Its time is told as for any plan with no time written: the next half hour, a quarter of an hour on at
+  least, not before the part of the day named (朝ラー at 7:38 → 8:00); 「推測」. For another day
+  (明日はカレー) it has no time.
+- It is an hour long, as any event with no end time (above: "An event is over when its end has passed"),
+  and leaves today's screen then.
+- The foods and the meals are listed by hand (`FOODS`, `MEALS`), as the verbs are. What is said of a
+  food is no plan (うどん美味しい, ラーメン屋, カレーの日, 好きな食べ物はラーメン), nor a food in a post
+  that says it was eaten (美味しかった, 食べた, ごちそうさま, でした), nor a tag alone (#ラーメン). Drinks
+  and the names of shops are not in the list: adding them is the owner's word.
+
+Do not widen this without asking: any other noun alone with no time (歯医者, 映画) is no plan, and the
+lists of words are not every verb (する, ある, なる, 思う): every post would become an event. Seen on the real
 posts of two accounts kept for the checks (96 posts): one plan (「今からちょっとだけ配信する」: since
 2026-12-03 「ちょっとだけ配信」 at the minute of the post).
 
