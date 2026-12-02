@@ -551,7 +551,9 @@ export const empty = (title, text, ...more) => h('div', { class: 'empty' }, h('b
 export function nothingYet() {
   if (!S.accounts.length) return empty(t('empty.noAccounts'), t('empty.noAccounts.text'),
     h('a', { class: 'btn', href: '#/add', text: t('empty.noAccounts.go') }), DEMO ? null : h('a', { class: 'alt', href: '?demo=1', text: t('empty.sample') }));
-  if (!S.events.length) return empty(run ? t('empty.reading') : t('empty.none'), run ? t('empty.reading.text') : null,
+  /* (Nothing to come, but today had events that are over by now: something was found, and the day says
+     of itself that it has nothing more.) */
+  if (!S.events.length && !pastEvents().some(e => (e.until || e.date) >= S.today)) return empty(run ? t('empty.reading') : t('empty.none'), run ? t('empty.reading.text') : null,
     run ? null : h('a', { class: 'btn', href: '#/add', text: t('empty.none.go') }));
   return null;
 }
