@@ -543,6 +543,11 @@ test('a stream about to begin: named by what comes up to the streaming word, thr
   /* A post that thanks for a stream, or says it is over, is about a stream gone by (the owner, the same day). */
   for (const t of ['配信☆☆☆☆☆ー！ポイントもありがとう(；ω；)', '配信ありがとう！', '配信おつかれさまでした', '配信終わり！またね', '今日も配信来てくれてありがとう'])
     assert.deepEqual(extractEvents(t, at('23:30')), [], t);
+  /* With a word of now, thanks and all, the stream is to come (the owner, the same day). */
+  assert.deepEqual(ends('今から配信ありがとう', '23:00'), [['23:00', '', '配信']]);
+  assert.deepEqual(ends('今から配信！ありがとう', '23:00'), [['23:00', '', '配信']]);
+  assert.deepEqual(ends('今から配信、ポイントもありがとうございます', '23:00'), [['23:00', '', '配信']]);
+  assert.deepEqual(extractEvents('今から配信終わり！ありがとう', at('23:00')), []);
   /* No stream to come: over, not done, wished, asked, on a condition, or a stream only named. */
   for (const t of ['配信した', '配信しない', '配信したい', '配信楽しかった', '昨日の配信ありがとう', '今日の配信', '配信する？', '何時から配信しよう', '暇なら配信する', '配信'])
     assert.deepEqual(extractEvents(t, at('22:00')), [], t);
