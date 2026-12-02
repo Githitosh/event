@@ -76,7 +76,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
       const found = { date: '2026-12-05', until: '', open: '17:30', start: '18:00', turn: '', title: 'サンプルフェス 冬の陣', auto: false, venue: '新宿BLAZE', pref: '東京都', price: '', kind: '' };
       localStorage.clear();
       localStorage.setItem('event.accounts.v1', JSON.stringify([{ h: 'sample_idol', name: 'ほしぞらパレット' }]));
-      localStorage.setItem('event.cache.v1', JSON.stringify({ sample_idol: { v: 6, at: now, tried: now, name: 'ほしぞらパレット', list: { srcs: [src], items: [{ found, s: 0 }] }, state: '', pending: [] } }));
+      localStorage.setItem('event.cache.v1', JSON.stringify({ sample_idol: { v: 7, at: now, tried: now, name: 'ほしぞらパレット', list: { srcs: [src], items: [{ found, s: 0 }] }, state: '', pending: [] } }));
       localStorage.setItem('event.pictures.v1', '{}');
       localStorage.setItem('event.edits.v1', JSON.stringify({ '1001:2026-12-05': { title: '手で直した題名', at: now } }));
       localStorage.setItem('event.pictures.on', '1');
