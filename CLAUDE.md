@@ -708,13 +708,31 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 9: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 10: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
+A stream about to begin is a plan with a time of its own (the owner asked for it, 2026-12-03, with a
+real post: 「こんな時間なんだけどちょっとだけ配信しようかな🥺」; 「配信するという内容の投稿も予定に入れて。
+ちょっとだけ配信とか題目つけて、推定時刻は、投稿した時間の3分後くらいにつけて」, 「推定つけた上で、今から
+配信、とかあれば、その投稿時刻でいい。少し配信しますなどあれば、３分後くらいに設定して」; `streamIn` in
+`lib/extract.mjs`). With no time written and no other day named, a sentence whose part ends in streaming
+(配信, 生配信, 歌枠, ツイキャス, インスタライブ … with する, します, しよう, しようかな, やります, 始めます;
+or the word alone after a word of now: 今から配信！) is a plan:
+
+- Its name is what comes up to the streaming word (ちょっとだけ配信, 少し配信, 歌枠): what leads into it
+  (こんな時間なんだけど, 暇だから) and what follows it (から来てね) are no part of it.
+- Its time is the minute of the post when a word of now says it begins at once (今から, これから, このあと,
+  まもなく, もうすぐ), else three minutes after the post; not before the part of the day named (今夜 19時).
+  It is a guess: the row says 「推測」.
+- No stream: what is over, not done or wished (配信した, 配信しない, 配信したい), asked (配信する？,
+  何時から配信しよう), on a condition (暇なら配信する), or only named (今日の配信).
+- A time written (21時から配信します) or another day (明日配信します) is read as before.
+
 Do not widen this without asking: a noun alone with no time (ラーメン) is no plan, and the lists of
 words are not every verb (する, ある, なる, 思う): every post would become an event. Seen on the real
-posts of two accounts kept for the checks (96 posts): one plan (「今からちょっとだけ配信する」).
+posts of two accounts kept for the checks (96 posts): one plan (「今からちょっとだけ配信する」: since
+2026-12-03 「ちょっとだけ配信」 at the minute of the post).
 
 ## Events are read here
 
