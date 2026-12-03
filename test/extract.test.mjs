@@ -739,7 +739,7 @@ test('a greeting of the morning or of the night is a plan named as it is written
      「おはよう！レッスンでまとめて一つの予定でいい。挨拶の中に予定あれば、挨拶つけて、予定つけて。おはよーおにぎり
      だと、題目、おはよーおにぎり」). A lesson in hiragana is named レッスン; a face drawn in marks at the end goes. */
   const one = (t, hm) => extractEvents(t, at(hm)).map(x => [x.start, x.title, x.n]);
-  assert.deepEqual(one('おはよう！れっすんいってきます٩(`•ω•´)۶', '10:00'), [['10:00', 'おはよう！レッスン', undefined]]);
+  assert.deepEqual(one('おはよう！れっすんいってきます٩(`•ω•´)۶', '10:00'), [['10:00', 'おはよう！レッスン٩(`•ω•´)۶', undefined]]);  // its face too, since the faces (below)
   assert.deepEqual(one('おはよーおにぎり', '07:00'), [['07:00', 'おはよーおにぎり', undefined]]);
   assert.deepEqual(one('おはよう〜！🎶レッスン！がんばる〜！', '10:34'), [['10:34', 'おはよう〜！レッスン🎶', undefined]]);
   assert.deepEqual(one('おはよう！！☀️眠たいけど起きれた🔥レッスン頑張ってくるね🙂‍↕️✨', '09:19'), [['09:19', 'おはよう！！レッスン☀️🔥🙂‍↕️', undefined]]);
@@ -747,7 +747,7 @@ test('a greeting of the morning or of the night is a plan named as it is written
     [[['09:00', 'おはよう レッスン', undefined]], [['09:00', 'おはよう レッスン☀️', undefined]], [['07:00', 'おはよう。うどん食べる', undefined]]]);
   /* A plan at another time stands by itself, and so does the greeting, after it (the other keeps its key). */
   assert.deepEqual(one('おはよう！19時から配信します', '08:10'), [['19:00', '配信します', undefined], ['08:10', 'おはよう', 1]]);
-  assert.deepEqual([one('れっすんいってきます', '10:00'), one('レッスン行ってきます(^^)', '10:00')], [[['10:00', 'レッスン', undefined]], [['10:00', 'レッスン', undefined]]]);
+  assert.deepEqual([one('れっすんいってきます', '10:00'), one('レッスン行ってきます(^^)', '10:00')], [[['10:00', 'レッスン', undefined]], [['10:00', 'レッスン(^^)', undefined]]]);
   /* Not a greeting: asked, joined to more, of another day, a day off, a word that only begins as one. */
   for (const t of ['起きた？', '起きたら雨だった', '寝る前に', '今日はおやすみ', 'おやすみの日は家にいる', 'おやすみ中です', 'おはなし会', 'ねるねるねるね', '寝れない', '昨日は寝るの遅かった', '寝坊した', '明日おはようツイートするね'])
     assert.deepEqual(extractEvents(t, at('09:00')), [], t);
@@ -767,6 +767,12 @@ test('a plan carries the emoji of its post after its name: each once, three at m
   assert.deepEqual(one('おはよう☀️レッスン行ってくる💪'), 'おはよう レッスン☀️💪');
   /* A shop's food first, then the others. */
   assert.deepEqual(one('スタバなう😊😊🥰✨☕', '15:00'), 'スタバ☕😊🥰');
+  /* The faces drawn in marks go with them (the owner, 2026-12-03: 「顔文字も入るようにして」), among the three, and end a sentence as an emoji does. */
+  assert.deepEqual(['レッスン行ってくる(*´ω`*)', 'うどん(^^)🍜', 'おやすみなさい(´-ω-`)', 'うどん(^^)(^^)(T_T)😋🍜', '寝る m(_ _)m', 'ありがとう^^ リプ返します', 'マックなう(๑•̀ㅂ•́)و✧🍔', '＼(^o^)／うどん', 'ヽ(*´∀｀)ノランチ'].map(t => one(t, '12:00')),
+    ['レッスン(*´ω`*)', 'うどん(^^)🍜', 'おやすみなさい(´-ω-`)', 'うどん(^^)(T_T)😋', '寝るm(_ _)m', 'リプ返^^', 'マック🍔(๑•̀ㅂ•́)و✧', 'うどん＼(^o^)／', 'ランチヽ(*´∀｀)ノ']);
+  assert.deepEqual(one('おはよう(^^)レッスン行ってくる'), 'おはよう レッスン(^^)');
+  /* Brackets with kanji, kana or a word in them are no face: (笑), (テスト9), (VIP), (※). */
+  assert.deepEqual(['うどん(笑)', 'ラーメン（テスト8）', 'うどん(VIP)', 'うどん(※)'].map(t => one(t, '12:00')), ['うどん', 'ラーメン', 'うどん', 'うどん']);
   /* An announcement's name carries none. */
   assert.deepEqual(extractEvents('ワンマンライブ開催🎉\n12/20(土) 渋谷 OPEN 18:00 START 18:30 🎫', at('12:00')).map(e => e.title), ['ワンマンライブ開催']);
 });

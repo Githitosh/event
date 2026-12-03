@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -771,7 +771,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 22: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 23: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -890,7 +890,8 @@ the day of the post, an hour long:
   (おはよう！19時から配信します) stands by itself, and so does the greeting, after it (`n`), so that the other
   keeps its key.
 - A lesson written in hiragana is named as it is usually written (れっすん is レッスン: `KANA_PRACTICE`), and a
-  face drawn in marks at the end of a sentence (٩(`•ω•´)۶, (^^): `KAOMOJI`) goes as the marks do.
+  face drawn in marks (٩(`•ω•´)۶, (^^): `FACE`) ends a sentence as an emoji does, and goes after the name with
+  the emoji (below: おはよう！レッスン٩(`•ω•´)۶, since the faces, the same day).
 - An emoji ends a sentence as a stop does (`SENTENCE_END`), for the greetings and for every plan told in
   passing: 「眠たいけど起きれた🔥レッスン頑張ってくるね」 tells レッスン (seen on a real post).
 
@@ -921,6 +922,15 @@ as before: a name with emoji after it that the memo does not have as it is, is l
 risk (9) says that an emoji may have nothing to do with the plan (seen on a real post: 🍑 of a juice only wished
 for, beside おはよう〜！レッスン).
 
+The faces drawn in marks go with the emoji (the owner asked for it, 2026-12-03: 「顔文字も入るようにして」; `FACE`
+in `lib/extract.mjs`): ٩(`•ω•´)۶, (^^), (*´ω`*), (´・ω・`), (T_T), m(_ _)m, ＼(^o^)／, ヽ(*´∀｀)ノ, (๑•̀ㅂ•́)و✧, ^^. They
+stand among the three, in the order they are written, each once (うどん(^^)(T_T)😋), and are taken as written
+(tidy makes ´ a space and a mark). A face is two to fifteen marks between brackets with an eye or a mouth
+among them (´ ・ ω ∀ ^ _ ; • ˘ …), its arms outside them (٩ ۶, ヽ ノ, ＼ ／, و✧), and no kanji, kana or word in
+it: (笑), (テスト9), (土), (OPEN 18:00), (VIP), (※) are none. A face ends a sentence as an emoji does
+(おはよう(^^)レッスン行ってくる is おはよう レッスン(^^)). The memo finds a name without its faces as without its emoji
+(`unmarked`). The terms' risk (9) names the faces with the emoji.
+
 Do not widen this without asking: any other noun alone with no time (歯医者, 映画) is no plan, and the
 lists of words are not every verb (する, ある, なる, 思う): every post would become an event. Seen on the real
 posts of two accounts kept for the checks (96 posts): two plans (「今からちょっとだけ配信する」: since
@@ -929,7 +939,8 @@ at the minute of the post, since the lessons, the same day); with the greetings 
 sentence, twenty-one (sixteen of them greetings: おはよう, おはよう〜, おはようー, おやすみなさい, おやすみー; and
 レッスン, お弁当2個食べる); nineteen since a greeting and a plan of the same minute are one. The replies added
 none: no post among them names one; nor did the snacks, dishes and drinks. With the emoji, the same nineteen,
-each with the emoji of its post (おはよう☀️🔥, ちょっとだけ配信😸; おやすみなさい✩.ᐟ˖⁺‧₊˚☪︎ has none).
+each with the emoji of its post (おはよう☀️🔥, ちょっとだけ配信😸; おやすみなさい✩.ᐟ˖⁺‧₊˚☪︎ has none). The faces
+changed nothing there: none of them has a face in brackets.
 
 ## Events are read here
 
