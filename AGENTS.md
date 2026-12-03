@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -771,7 +771,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 18: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 19: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -873,6 +873,19 @@ the day of the post, an hour long:
   face drawn in marks at the end of a sentence (٩(`•ω•´)۶, (^^): `KAOMOJI`) goes as the marks do.
 - An emoji ends a sentence as a stop does (`SENTENCE_END`), for the greetings and for every plan told in
   passing: 「眠たいけど起きれた🔥レッスン頑張ってくるね」 tells レッスン (seen on a real post).
+
+A shop of food or drink, named, is a plan too (the owner asked for it, 2026-12-03, with a post
+「マックうまあああ…‼️🤩🍔⭐️」: 「マック、マクド、ミスド、スタバ、ドトール、サンマルク、鎌倉パスタ、星乃珈琲店、
+なども予定に入れて。…絵文字もあるのでマック🍔など絵文字も入れて題目つけて」; `atShop`, `SHOPS`, `foodMarks`
+in `lib/extract.mjs`). A sentence that names one, alone, with being there or going there (なう, 来た,
+行ってくる, 寄ってく, で作業中), or with how good it is (うまあああ, 美味しい, 最高), is a plan under the shop's
+name as written, with the food and drink drawn in the post after it (マック🍔; 🍔🍟; three at most, each once,
+in their order; other emoji are not put in), at the minute of the post, an hour long; with a greeting, one
+plan (おはよう！スタバ☕). The shops are listed by hand, as the foods are (chains of burgers, doughnuts,
+coffee, pasta, beef bowls, sushi, family restaurants, udon, ramen, curry, tea, ice cream). Not what is over
+(マック美味しかった, 行ってきた), wished (スタバ行きたい), asked, of another day (昨日マック, 今度), said of it
+(マックのポテト値上がり, マック好き), or a word that only begins as one (マックス, モスクワ, ビッグマック). A letter
+written over and over (うまああああ…) counts once where a post of many words is told.
 
 Do not widen this without asking: any other noun alone with no time (歯医者, 映画) is no plan, and the
 lists of words are not every verb (する, ある, なる, 思う): every post would become an event. Seen on the real

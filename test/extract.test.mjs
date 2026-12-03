@@ -718,6 +718,22 @@ test('a greeting of the morning or of the night is a plan named as it is written
     assert.deepEqual(extractEvents(t, at('09:00')), [], t);
 });
 
+test('a shop of food or drink, named, is a plan under its name with the food drawn in the post', () => {
+  /* The owner asked for it (2026-12-03), with 「マックうまあああ…‼️🤩🍔⭐️」: 「マック、マクド、ミスド、スタバ、ドトール、サンマルク、
+     鎌倉パスタ、星乃珈琲店、なども予定に入れて。…マック🍔など絵文字も入れて題目つけて」. (A letter written over and over counts once
+     where a post of many words is told: the 'あ' of that post.) */
+  const big = 'マックうま' + 'あ'.repeat(140) + '‼️‼️‼️‼️‼️‼️‼️‼️' + '🤩'.repeat(17) + '🍔'.repeat(12) + '⭐️'.repeat(9);
+  assert.deepEqual(plans(big, '13:38'), [['12-02', '13:38', 'マック🍔', 'guess']]);
+  const named = (t, hm = '15:00') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
+  assert.deepEqual([['マック', '12:00'], ['マクドなう', '12:00'], ['ミスド行ってくる🍩'], ['スタバ☕'], ['ドトールで作業中', '10:00'], ['サンマルクきた'], ['鎌倉パスタ美味しい🍝', '12:30'], ['星乃珈琲店', '14:00'], ['お昼はマック🍔🍟', '10:00'], ['今からコメダ']].map(([t, hm]) => named(t, hm)),
+    ['12:00 マック', '12:00 マクド', '15:00 ミスド🍩', '15:00 スタバ☕', '10:00 ドトール', '15:00 サンマルク', '12:30 鎌倉パスタ🍝', '14:00 星乃珈琲店', '12:00 マック🍔🍟', '15:00 コメダ']);
+  /* With a greeting, one plan. */
+  assert.deepEqual(plans('おはよう！スタバ寄ってく☕', '08:00'), [['12-02', '08:00', 'おはよう！スタバ☕', 'guess']]);
+  /* Over, wished, asked, of another day, said of it, or only beginning as a shop's name: none. */
+  for (const t of ['マック美味しかった', 'スタバ行きたい', 'マック行ってきた', 'マック？', '今度スタバ行こう', '昨日マック', 'マック好き', 'マックのポテト値上がり', 'スタバの新作出るらしい', 'マックス', 'モスクワ', 'ビッグマック', '31'])
+    assert.deepEqual(extractEvents(t, at('15:00')), [], t);
+});
+
 test('small things', () => {
   assert.deepEqual(tagsOf('#サンプルフェス ＃アイドル #a'), ['サンプルフェス', 'アイドル']);
   assert.equal(tidy('１２／５（土）ＯＰＥＮ １８：００'), '12/5(土)OPEN 18:00');
