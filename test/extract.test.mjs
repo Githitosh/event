@@ -121,7 +121,8 @@ test('thanks for a day that is over give nothing; the next day named still count
 
 test('posts that are not announcements give nothing', () => {
   for (const t of [
-    'おはよう☀️ 今日もがんばろうね',
+    /* (「おはよう☀️ 今日もがんばろうね」 gave nothing until 2026-12-03: a greeting is a plan now, below) */
+    '今日もがんばろうね☀️',
     '今日のお昼は18:00から食べました笑',
     '明日は雨みたい。傘わすれずにね☔',
     '新曲のMV、12/1(火) 20:00 公開です！お楽しみに',
@@ -557,7 +558,7 @@ test('a stream about to begin: named by what comes up to the streaming word, thr
 
 test('what is no plan: over, wanted, asked, said to the reader, a habit, some day, the time of the moment', () => {
   for (const t of [
-    'おはよう☀️ 今日もがんばる！', 'ありがとうございます', 'よろしくお願いします', '楽しみにしてます', '眠い', '今日寒い', '思う', '食べる',
+    '今日もがんばる！', 'ありがとうございます', 'よろしくお願いします', '楽しみにしてます', '眠い', '今日寒い', '思う', '食べる',
     'ラーメン食べた', 'ラーメン食べてる', 'ラーメン食べない', 'ラーメン食べたい', 'ラーメン食べる？', '何食べる？', 'みんなで食べる', '一緒に行こう', '会いに行くね',
     '毎日コーヒー飲む', '今度ラーメン食べる', '来週映画観る', '土曜 19時 飲み', '次は絶対行く', '暇なら行く', '明日早いから寝る',
     'もう3時か…', '現在22時です', 'まだ5時', '3時間寝た', 'あと1時間', '24時間テレビ', '2:1で勝った', '23時に帰宅した', '昨日は23時に寝た', '3時のおやつ美味しかった',
@@ -686,6 +687,26 @@ test('a lesson, a practice, a rehearsal: alone, or with going to it or meaning t
   /* Over, wished, off, said of it, some other day, asked, or offered: no plan. */
   for (const t of ['レッスン終わり', 'レッスンでした', '今日はレッスンでした！たのしかった〜', '練習した', 'リハ終わった', 'レッスン行ってきた', 'レッスン受けたい', 'レッスン休み', 'レッスン楽しかった', 'レッスンの動画',
     '次のレッスン', '昨日のリハ', '毎日練習', 'リハ？', '練習しないと', 'レッスン生募集', '体験レッスン受付中']) assert.deepEqual(extractEvents(t, at('15:20')), [], t);
+});
+
+test('a greeting of the morning or of the night is a plan named as it is written, at the minute of the post', () => {
+  /* The owner asked for it (2026-12-03): 「おはよう、おはよー、起きた、おやすみ、寝るでー なども予定に入れて。同じく1時間。
+     題目は、その挨拶そのままつけて」, 「おはようござらし」, 「おはちゅ」, 「おやすみちゅー」 as they are. */
+  const greets = [['おはよう', '07:30'], ['おはよー', '07:31'], ['起きた', '07:32'], ['おやすみ', '23:40'], ['寝るでー', '23:41'], ['おはようござらし', '07:33'], ['おはちゅ', '07:34'], ['おやすみちゅー', '23:42'],
+    ['おはようございます！', '08:00'], ['おはよう☀️ 今日もがんばる！', '08:01'], ['みなさんおはようございます', '08:02'], ['今起きた', '11:00'], ['起きたよ', '07:00'], ['おやすみなさい🌙', '23:55'], ['寝るね〜おやすみ', '23:50'], ['グッナイ', '23:59'], ['good morning', '07:00']];
+  assert.deepEqual(greets.map(([t, hm]) => plans(t, hm)), greets.map(([t, hm]) => [['12-02', hm,
+    { 'おはようございます！': 'おはようございます', 'おはよう☀️ 今日もがんばる！': 'おはよう', 'みなさんおはようございます': 'おはようございます', '今起きた': '起きた', 'おやすみなさい🌙': 'おやすみなさい', '寝るね〜おやすみ': '寝るね〜' }[t] || t, 'guess']]));
+  /* An hour long. */
+  const [e] = extractEvents('おはようござらし', at('07:33'));
+  assert.deepEqual([over({ ...e, acts: [] }, Date.parse('2026-12-02T08:32:00+09:00')), over({ ...e, acts: [] }, Date.parse('2026-12-02T08:33:00+09:00'))], [false, true]);
+  /* Beside another plan of the post, a plan of its own, after it: the other keeps its key. */
+  assert.deepEqual(extractEvents('おはよう〜！🎶レッスン！がんばる〜！', at('10:34')).map(x => [x.start, x.title, x.n]), [['10:34', 'レッスン', undefined], ['10:34', 'おはよう〜', 1]]);
+  assert.deepEqual(extractEvents('おはよう！19時から配信します', at('08:10')).map(x => [x.start, x.title, x.n]), [['19:00', '配信します', undefined], ['08:10', 'おはよう', 1]]);
+  /* (an emoji ends a sentence: what follows it is read by itself) */
+  assert.deepEqual(extractEvents('おはよう！！☀️眠たいけど起きれた🔥レッスン頑張ってくるね🙂‍↕️✨', at('09:19')).map(x => x.title), ['レッスン', 'おはよう']);
+  /* Not a greeting: asked, joined to more, of another day, a day off, a word that only begins as one. */
+  for (const t of ['起きた？', '起きたら雨だった', '寝る前に', '今日はおやすみ', 'おやすみの日は家にいる', 'おやすみ中です', 'おはなし会', 'ねるねるねるね', '寝れない', '昨日は寝るの遅かった', '寝坊した', '明日おはようツイートするね'])
+    assert.deepEqual(extractEvents(t, at('09:00')), [], t);
 });
 
 test('small things', () => {

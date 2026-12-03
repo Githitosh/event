@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -771,7 +771,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 16: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 17: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -845,11 +845,33 @@ event (ライブのリハがんばる). A part of the day before it says when (�
 レッスン, 昨日のリハ), a habit (毎日練習), asked (リハ？), or offered (レッスン生募集): the sentence must be the
 practice and one of the words listed.
 
+A greeting of the morning or of the night is a plan too (the owner asked for it, 2026-12-03: 「おはよう、
+おはよー、起きた、おやすみ、寝るでー なども予定に入れて。同じく1時間。題目は、その挨拶そのままつけて。
+おはようござらしなどの変化形も、題目、そのまま」, and 「おはちゅ」, 「おやすみちゅー」 as they are; `greeting`,
+`greetingIn` in `lib/extract.mjs`). A sentence that begins with one is a plan named by the greeting as it
+is written (おはようござらし, おはちゅ, おやすみちゅー, 寝るでー, おはよう〜), at the minute of the post, on
+the day of the post, an hour long:
+
+- おは and おやす followed by the sounds a greeting goes on with (おはよう, おはよー, おはちゅ; おやすみ,
+  おやすー), and what follows in kana (ございます, ござらし, なさい, ちゅー); おはなし, おはぎ are none. お早う,
+  ぐっもー, グッナイ, good morning / good night too; みんな, みなさん before it are no part of the name.
+- 起きた, 寝る, 寝ます, 就寝, 起床 only when the sentence is the greeting, with its sentence-final sounds
+  (寝るでー, 起きたよ) or another greeting after it (寝るね〜おやすみ is 寝るね〜): 寝る前に, 起きたら, 寝れない,
+  ねるねるねるね are none. 今, もう, そろそろ before it are no part of the name (そろそろ寝る is 寝る).
+- Not asked (起きた？), not of another day (昨日は…), not a day off or a break (今日はおやすみ, おやすみの日,
+  おやすみ中), not in a post that announces an event or tells a change.
+- A post's greeting is a plan of its own beside the post's other plan, after it (`n`), so that the other
+  keeps its key; its sentence tells no other plan.
+- An emoji ends a sentence as a stop does (`SENTENCE_END`), for the greetings and for every plan told in
+  passing: 「眠たいけど起きれた🔥レッスン頑張ってくるね」 tells レッスン (seen on a real post).
+
 Do not widen this without asking: any other noun alone with no time (歯医者, 映画) is no plan, and the
 lists of words are not every verb (する, ある, なる, 思う): every post would become an event. Seen on the real
 posts of two accounts kept for the checks (96 posts): two plans (「今からちょっとだけ配信する」: since
 2026-12-03 「ちょっとだけ配信」 at the minute of the post; and a post with 「レッスン！がんばる〜！」 in it: レッスン
-at the minute of the post, since the lessons, the same day).
+at the minute of the post, since the lessons, the same day); with the greetings and an emoji as the end of a
+sentence, twenty-one (sixteen of them greetings: おはよう, おはよう〜, おはようー, おやすみなさい, おやすみー; and
+レッスン, お弁当2個食べる).
 
 ## Events are read here
 
