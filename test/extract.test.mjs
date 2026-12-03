@@ -650,6 +650,9 @@ test('eating now (もぐもぐタイム) is a plan named as it is written, at th
   /* The owner asked for it (2026-12-03): 「もぐもぐタイムの投稿も、食べているので、予定に、もぐもぐタイムなど
      記載の通り書き、正確な投稿時間から1時間予定をいれるようにして」. */
   assert.deepEqual(plans('もぐもぐタイム', '12:34'), [['12-02', '12:34', 'もぐもぐタイム', 'guess']]);
+  /* タイム in hiragana too (the owner, 2026-12-03: 「もぐもぐたいむとひらがなでも認識するようにして」), named as written. */
+  assert.deepEqual([plans('もぐもぐたいむ', '12:34'), plans('もぐもぐたいむ🍙', '20:01'), plans('おやつたいむ', '15:00'), plans('ごはんたいむー', '19:40')],
+    [[['12-02', '12:34', 'もぐもぐたいむ', 'guess']], [['12-02', '20:01', 'もぐもぐたいむ', 'guess']], [['12-02', '15:00', 'おやつたいむ', 'guess']], [['12-02', '19:40', 'ごはんたいむ', 'guess']]]);
   assert.deepEqual([plans('もぐもぐタイム🍙', '23:58'), plans('もぐもぐ', '15:07'), plans('おやつタイム', '15:01'), plans('ランチタイム！', '11:47'), plans('いただきます', '19:12')],
     [[['12-02', '23:58', 'もぐもぐタイム', 'guess']], [['12-02', '15:07', 'もぐもぐ', 'guess']], [['12-02', '15:01', 'おやつタイム', 'guess']], [['12-02', '11:47', 'ランチタイム', 'guess']], [['12-02', '19:12', 'いただきます', 'guess']]]);
   /* Eating now is now: a word for the part of the day does not move it (朝ごはんタイム at 9:05 is 9:05, and
@@ -661,7 +664,7 @@ test('eating now (もぐもぐタイム) is a plan named as it is written, at th
   const [e] = extractEvents('もぐもぐタイム', at('12:34'));
   assert.deepEqual([e.end, over({ ...e, acts: [] }, Date.parse('2026-12-02T13:33:00+09:00')), over({ ...e, acts: [] }, Date.parse('2026-12-02T13:34:00+09:00'))], [undefined, false, true]);
   /* Eaten already, asked, said of another day, or another word with いただきます: no plan. */
-  for (const t of ['もぐもぐタイム。美味しかった', 'もぐもぐタイムでした', 'もぐもぐタイムは何食べる？', 'もぐもぐ食べてる', '昨日のもぐもぐタイム', '参加させていただきます', 'いただきました', 'ありがとうございます、いただきます'])
+  for (const t of ['もぐもぐタイム。美味しかった', 'もぐもぐタイムでした', 'もぐもぐたいむでした', 'もぐもぐたいむ終わり', 'もぐもぐタイムは何食べる？', 'もぐもぐ食べてる', '昨日のもぐもぐタイム', '参加させていただきます', 'いただきました', 'ありがとうございます、いただきます'])
     assert.deepEqual(extractEvents(t, at('12:00')), [], t);
 });
 

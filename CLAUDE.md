@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -771,7 +771,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 14: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 15: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -824,7 +824,9 @@ food or of a meal and no more is a plan under that name:
 Eating now, said and no more, is a plan too (the owner asked for it, 2026-12-03: 「もぐもぐタイムの投稿も、
 食べているので、予定に、もぐもぐタイムなど記載の通り書き、正確な投稿時間から1時間予定をいれるようにして」;
 `eatingNow`, `NOW_EATING` in `lib/extract.mjs`): もぐもぐタイム, もぐもぐ, a meal's word with タイム
-(ごはんタイム, おやつタイム, ランチタイム, 朝ごはんタイム), いただきます. It is named as it is written, and is
+(ごはんタイム, おやつタイム, ランチタイム, 朝ごはんタイム), いただきます; タイム in hiragana too (もぐもぐたいむ,
+おやつたいむ: the owner, 2026-12-03, 「もぐもぐタイムは、もぐもぐたいむとひらがなでも認識するようにして」).
+It is named as it is written, and is
 at the minute of the post, whatever the part of the day (it is happening now: ランチタイム at 11:47 is
 11:47); 「推測」, an hour long. Not in a post that says it was eaten (美味しかった, でした), not asked, not of
 another day (昨日のもぐもぐタイム), and いただきます only alone (参加させていただきます is none).
