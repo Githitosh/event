@@ -562,7 +562,7 @@ test('what is no plan: over, wanted, asked, said to the reader, a habit, some da
     'ラーメン食べた', 'ラーメン食べてる', 'ラーメン食べない', 'ラーメン食べたい', 'ラーメン食べる？', '何食べる？', 'みんなで食べる', '一緒に行こう', '会いに行くね',
     '毎日コーヒー飲む', '今度ラーメン食べる', '来週映画観る', '土曜 19時 飲み', '次は絶対行く', '暇なら行く', '明日早いから寝る',
     'もう3時か…', '現在22時です', 'まだ5時', '3時間寝た', 'あと1時間', '24時間テレビ', '2:1で勝った', '23時に帰宅した', '昨日は23時に寝た', '3時のおやつ美味しかった',
-    '元気出る', '落ち着く', 'うまくいく', '頑張っていく', '新曲出します', '写真載せる', 'いってきます', 'リプ返します', 'ダイエットする',
+    '元気出る', '落ち着く', 'うまくいく', '頑張っていく', '新曲出します', '写真載せる', 'いってきます', 'ダイエットする',
     /* tickets, releases, and announcements whose day is in the picture */
     '23:59まで受付', '21時に情報解禁！', 'チケット発売は21時から！', 'こちら後30分後の21時からチケ発です🎫', '12/5 21:00 MV公開',
     'ワンマンライブ開催決定！OPEN 18:00 START 19:00', 'ライブ決定！19時から！詳細は画像を', 'ライブやります！', 'ワンマンやります', 'タイムテーブル\n12:00 グループA\n12:30 グループB', '【配信スケジュール】\n月 21:00 雑談\n火 22:00 歌枠\n水 お休み', '今週の配信\n月 21:00 雑談\n火 22:00 歌枠',
@@ -687,6 +687,24 @@ test('a lesson, a practice, a rehearsal: alone, or with going to it or meaning t
   /* Over, wished, off, said of it, some other day, asked, or offered: no plan. */
   for (const t of ['レッスン終わり', 'レッスンでした', '今日はレッスンでした！たのしかった〜', '練習した', 'リハ終わった', 'レッスン行ってきた', 'レッスン受けたい', 'レッスン休み', 'レッスン楽しかった', 'レッスンの動画',
     '次のレッスン', '昨日のリハ', '毎日練習', 'リハ？', '練習しないと', 'レッスン生募集', '体験レッスン受付中']) assert.deepEqual(extractEvents(t, at('15:20')), [], t);
+});
+
+test('replying to the replies is a plan named as it is written, at the minute of the post', () => {
+  /* The owner asked for it (2026-12-03): 「リプ返信 / リプへん、りぷへん、リプ返 なども予定に入るようにして」. */
+  assert.deepEqual([plans('リプ返信', '21:10'), plans('リプへん', '21:11'), plans('りぷへん', '21:12'), plans('リプ返', '21:13')],
+    [[['12-02', '21:10', 'リプ返信', 'guess']], [['12-02', '21:11', 'リプへん', 'guess']], [['12-02', '21:12', 'りぷへん', 'guess']], [['12-02', '21:13', 'リプ返', 'guess']]]);
+  const named = (t, hm = '21:10') => plans(t, hm).map(p => p[2]).join();
+  assert.deepEqual(['リプ返します', 'リプ返する！', 'リプ返中', 'りぷへんがんばる', 'リプ返しまーす', 'リプ返していきます〜', 'リプ返しよ', 'リプ返しする', 'ちょっとだけリプ返します', 'みんなにリプ返する', 'リプ返タイム', '今からリプ返💌', 'ﾘﾌﾟ返', 'ライブ楽しみ！リプ返します'].map(t => named(t)),
+    ['リプ返', 'リプ返', 'リプ返', 'りぷへん', 'リプ返', 'リプ返', 'リプ返', 'リプ返し', 'ちょっとだけリプ返', 'リプ返', 'リプ返タイム', 'リプ返', 'リプ返', 'リプ返']);
+  /* The part of the day before it says when; another day has no time; with a greeting, one plan. */
+  assert.deepEqual([plans('夜リプ返します', '10:00'), plans('明日リプ返します', '22:00'), plans('おはよう！リプ返します', '08:00')],
+    [[['12-02', '19:00', 'リプ返', 'guess']], [['12-03', '', 'リプ返', 'plan']], [['12-02', '08:00', 'おはよう！リプ返', 'guess']]]);
+  /* An hour long. */
+  const [e] = extractEvents('リプ返します', at('21:10'));
+  assert.deepEqual([e.end, over({ ...e, acts: [] }, Date.parse('2026-12-02T22:09:00+09:00')), over({ ...e, acts: [] }, Date.parse('2026-12-02T22:10:00+09:00'))], [undefined, false, true]);
+  /* Over, thanked for, not done or wished, late, asked, of another day, said of it; 返信 alone: no plan. */
+  for (const t of ['リプ返した', 'リプ返しました', 'リプ返終わり', 'リプ返ありがとう', 'リプ返できない', 'リプ返しないよ', 'リプ返したい', 'リプ返遅れてごめん', 'リプ返する？', '昨日のリプ返',
+    'リプ返は明日', 'リプ返全部見てる', '返信遅れます', '返信します']) assert.deepEqual(extractEvents(t, at('21:10')), [], t);
 });
 
 test('a greeting of the morning or of the night is a plan named as it is written, at the minute of the post', () => {

@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -771,7 +771,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 19: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 20: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -845,6 +845,18 @@ event (ライブのリハがんばる). A part of the day before it says when (�
 レッスン, 昨日のリハ), a habit (毎日練習), asked (リハ？), or offered (レッスン生募集): the sentence must be the
 practice and one of the words listed.
 
+Replying to the replies is a plan too (the owner asked for it, 2026-12-03: 「リプ返信 / リプへん、りぷへん、
+リプ返 なども予定に入るようにして」; `replying`, `REPLIES`, `REPLYING` in `lib/extract.mjs`). A sentence that names
+it (リプ返信, リプ返, リプ返し, リプ返事, リプへん, りぷへん, りぷ返), alone or with doing it (する, します, していく,
+しまーす, しよ, がんばる, 中, なう), is a plan named as it is written (リプ返します is リプ返; りぷへん stays in
+hiragana), with how it is done before it (ちょっとだけリプ返, まとめて) and タイム after it (リプ返タイム), at the
+minute of the post, an hour long, as a lesson is; also in a post that names an event. みんなに before it is no part
+of the name. A part of the day before it says when (夜リプ返します at 10:00 is 19:00); another day has no time
+(明日リプ返します). Not what is over (リプ返した, リプ返終わり), thanked for (リプ返ありがとう), not done or wished
+(リプ返できない, リプ返したい), late (リプ返遅れてごめん), asked (リプ返する？), of another day (昨日のリプ返), or
+said of it (リプ返全部見てる); 返信 alone is none (返信遅れます): the sentence must be the reply and one of the
+words listed.
+
 A greeting of the morning or of the night is a plan too (the owner asked for it, 2026-12-03: 「おはよう、
 おはよー、起きた、おやすみ、寝るでー なども予定に入れて。同じく1時間。題目は、その挨拶そのままつけて。
 おはようござらしなどの変化形も、題目、そのまま」, and 「おはちゅ」, 「おやすみちゅー」 as they are; `greeting`,
@@ -893,7 +905,8 @@ posts of two accounts kept for the checks (96 posts): two plans (「今からち
 2026-12-03 「ちょっとだけ配信」 at the minute of the post; and a post with 「レッスン！がんばる〜！」 in it: レッスン
 at the minute of the post, since the lessons, the same day); with the greetings and an emoji as the end of a
 sentence, twenty-one (sixteen of them greetings: おはよう, おはよう〜, おはようー, おやすみなさい, おやすみー; and
-レッスン, お弁当2個食べる).
+レッスン, お弁当2個食べる); nineteen since a greeting and a plan of the same minute are one. The replies added
+none: no post among them names one.
 
 ## Events are read here
 
