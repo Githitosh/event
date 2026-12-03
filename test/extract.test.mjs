@@ -567,6 +567,29 @@ test('come to eat, and eating to come, are plans named as written: 食べに来�
     assert.deepEqual(extractEvents(t, at('18:40')), [], t);
 });
 
+test('the names of entertainers and their duos are no plan, nor part of a greeting\'s name', () => {
+  /* The owner (2026-12-03): 「サンドウィッチマンや、バナナマン、ドーナツ•ピーナツ、など、芸能人や芸人の名前、コンビ名は、
+     予定に入れないこと。」 Before, 「3時のヒロイン」 was 「ヒロイン」 at 15:00 and 「おはようバナナマン」 a greeting by
+     that name. */
+  for (const t of ['サンドウィッチマン', 'サンドイッチマン', 'バナナマン', 'ドーナツ•ピーナツ', 'ドーナツ・ピーナツ', 'ドーナツ🍩ピーナツ', '19時〜 ドーナツ・ピーナツ',
+    '19時 千鳥', '21時 かまいたち', '3時のヒロイン', '東京03', 'チョコプラ！', 'バナナマン😂'])
+    assert.deepEqual(extractEvents(t, at('15:00')), [], t);
+  /* A greeting to them is the greeting alone. */
+  assert.deepEqual(plans('おはようバナナマン', '08:00'), [['12-02', '08:00', 'おはよう', 'guess']]);
+  assert.deepEqual(plans('おやすみサンドウィッチマン', '23:00'), [['12-02', '23:00', 'おやすみ', 'guess']]);
+  assert.deepEqual(plans('おはようタモリ', '08:00'), [['12-02', '08:00', 'おはよう', 'guess']]);
+  /* (a greeting goes on in its own sounds as before, in katakana too) */
+  for (const t of ['おはようッ', 'おやすみンゴ', 'おはようございマス']) assert.deepEqual(plans(t, '08:00').map(p => p[2]), [t], t);
+  /* What is done with them is a plan as before, under its name as written; and food is still food. */
+  assert.deepEqual(plans('サンドウィッチマンのライブ行ってきます', '15:00'), [['12-02', '15:00', 'サンドウィッチマンのライブ行ってきます', 'guess']]);
+  assert.deepEqual(plans('バナナマン見る', '15:00'), [['12-02', '15:00', 'バナナマン見る', 'guess']]);
+  for (const [t, name] of [['ドーナツ', 'ドーナツ'], ['バナナ食べる', 'バナナ食べる'], ['おはようラーメン', 'おはようラーメン'], ['おはよーおにぎり', 'おはよーおにぎり']])
+    assert.deepEqual(plans(t, '08:00').map(p => p[2]), [name], t);
+  /* A word that only begins as a name is no name. */
+  for (const t of ['バナナマンゴースムージー飲む', 'チョコプラネタリウム行く'])
+    assert.deepEqual(plans(t, '15:00').map(p => p[2]), [t], t);
+});
+
 test('what is no plan: over, wanted, asked, said to the reader, a habit, some day, the time of the moment', () => {
   for (const t of [
     '今日もがんばる！', 'ありがとうございます', 'よろしくお願いします', '楽しみにしてます', '眠い', '今日寒い', '思う', '見る',

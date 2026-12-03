@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -771,7 +771,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 26: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 27: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -960,6 +960,22 @@ as before: 食べた, 食べてきた, 食べに行ってきた, 食べきった
 more (食べに来たけど…, 食べに来た人), asked, said to the reader (食べに来てね), or of another day (昨日…).
 Drinking (飲みに来た) and the other verbs are not widened so: that is the owner's word.
 
+The names of entertainers are no plan (the owner, 2026-12-03: 「サンドウィッチマンや、バナナマン、ドーナツ•ピーナツ、など、
+芸能人や芸人の名前、コンビ名は、予定に入れないこと。」; `PEOPLE`, `masked` in `lib/extract.mjs`). Before, a name was read
+as what it looks like: 「3時のヒロイン」 was 「ヒロイン」 at 15:00, 「19時〜 ドーナツ・ピーナツ」 a plan by that name,
+「ドーナツ🍩ピーナツ」 「ドーナツ🍩」 (a food), 「おはようバナナマン」 a greeting by that name. The names are listed by
+hand, as the foods are: the owner's three, comedians, duos and trios whose names hold a food, a time or a number, the
+best known duos and trios, and a few by themselves (タモリ, マツコ). Names that are common words too (コットン, ピース,
+ニューヨーク, 見取り図, ミキ, ナイツ, 和牛) are not listed: a plan of those words would be lost. While plans are read,
+each listed name is one sign of Unicode's private area, which is no letter (`masked`): nothing is read inside it, and
+a name alone, or beside a time, is no plan; after a greeting it is no part of the greeting's name (おはようバナナマン is
+おはよう; a greeting's own sounds stay as written, in katakana too: おはようッ, おやすみンゴ). A plan that names one as what
+is done keeps it, written back (`back`): サンドウィッチマンのライブ行ってきます, バナナマン見る (a name counts as a word
+before a verb, as a katakana word does). A name in a longer word is no name (バナナマンゴー, チョコプラネタリウム). An
+announcement is read as before: the names are signs for the plans only. Adding a name is the owner's word too. The
+terms' risk (9) says that a name not listed may still be read as a plan, and a plan with a listed name's word may be
+lost.
+
 Do not widen this without asking: any other noun alone with no time (歯医者, 映画) is no plan, and the
 lists of words are not every verb (する, ある, なる, 思う): every post would become an event. Seen on the real
 posts of two accounts kept for the checks (96 posts): two plans (「今からちょっとだけ配信する」: since
@@ -970,7 +986,8 @@ sentence, twenty-one (sixteen of them greetings: おはよう, おはよう〜, 
 none: no post among them names one; nor did the snacks, dishes and drinks. With the emoji, the same nineteen,
 each with the emoji of its post (おはよう☀️🔥, ちょっとだけ配信😸; おやすみなさい✩.ᐟ˖⁺‧₊˚☪︎ has none). The faces
 changed nothing there: none of them has a face in brackets. Coming to eat added one, twenty since:
-「茶室終わりにとろろご飯食べにきた🍚美味しい😽😽」 is 茶室終わりにとろろご飯食べにきた🍚😽 at the minute of the post.
+「茶室終わりにとろろご飯食べにきた🍚美味しい😽😽」 is 茶室終わりにとろろご飯食べにきた🍚😽 at the minute of the post. The names of
+entertainers changed nothing there.
 
 ## Events are read here
 
