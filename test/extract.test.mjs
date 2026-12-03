@@ -699,11 +699,20 @@ test('a greeting of the morning or of the night is a plan named as it is written
   /* An hour long. */
   const [e] = extractEvents('おはようござらし', at('07:33'));
   assert.deepEqual([over({ ...e, acts: [] }, Date.parse('2026-12-02T08:32:00+09:00')), over({ ...e, acts: [] }, Date.parse('2026-12-02T08:33:00+09:00'))], [false, true]);
-  /* Beside another plan of the post, a plan of its own, after it: the other keeps its key. */
-  assert.deepEqual(extractEvents('おはよう〜！🎶レッスン！がんばる〜！', at('10:34')).map(x => [x.start, x.title, x.n]), [['10:34', 'レッスン', undefined], ['10:34', 'おはよう〜', 1]]);
-  assert.deepEqual(extractEvents('おはよう！19時から配信します', at('08:10')).map(x => [x.start, x.title, x.n]), [['19:00', '配信します', undefined], ['08:10', 'おはよう', 1]]);
-  /* (an emoji ends a sentence: what follows it is read by itself) */
-  assert.deepEqual(extractEvents('おはよう！！☀️眠たいけど起きれた🔥レッスン頑張ってくるね🙂‍↕️✨', at('09:19')).map(x => x.title), ['レッスン', 'おはよう']);
+  /* With a plan of the post at the same minute, one plan, named by both: the greeting first, then what was
+     written between them, then the plan (the owner, 2026-12-03, with 「おはよう！れっすんいってきます٩(`•ω•´)۶」:
+     「おはよう！レッスンでまとめて一つの予定でいい。挨拶の中に予定あれば、挨拶つけて、予定つけて。おはよーおにぎり
+     だと、題目、おはよーおにぎり」). A lesson in hiragana is named レッスン; a face drawn in marks at the end goes. */
+  const one = (t, hm) => extractEvents(t, at(hm)).map(x => [x.start, x.title, x.n]);
+  assert.deepEqual(one('おはよう！れっすんいってきます٩(`•ω•´)۶', '10:00'), [['10:00', 'おはよう！レッスン', undefined]]);
+  assert.deepEqual(one('おはよーおにぎり', '07:00'), [['07:00', 'おはよーおにぎり', undefined]]);
+  assert.deepEqual(one('おはよう〜！🎶レッスン！がんばる〜！', '10:34'), [['10:34', 'おはよう〜！レッスン', undefined]]);
+  assert.deepEqual(one('おはよう！！☀️眠たいけど起きれた🔥レッスン頑張ってくるね🙂‍↕️✨', '09:19'), [['09:19', 'おはよう！！レッスン', undefined]]);
+  assert.deepEqual([one('おはよう 今日もレッスン頑張る', '09:00'), one('おはよう☀️レッスン行ってくる', '09:00'), one('おはよう。うどん食べる', '07:00')],
+    [[['09:00', 'おはよう レッスン', undefined]], [['09:00', 'おはよう レッスン', undefined]], [['07:00', 'おはよう。うどん食べる', undefined]]]);
+  /* A plan at another time stands by itself, and so does the greeting, after it (the other keeps its key). */
+  assert.deepEqual(one('おはよう！19時から配信します', '08:10'), [['19:00', '配信します', undefined], ['08:10', 'おはよう', 1]]);
+  assert.deepEqual([one('れっすんいってきます', '10:00'), one('レッスン行ってきます(^^)', '10:00')], [[['10:00', 'レッスン', undefined]], [['10:00', 'レッスン', undefined]]]);
   /* Not a greeting: asked, joined to more, of another day, a day off, a word that only begins as one. */
   for (const t of ['起きた？', '起きたら雨だった', '寝る前に', '今日はおやすみ', 'おやすみの日は家にいる', 'おやすみ中です', 'おはなし会', 'ねるねるねるね', '寝れない', '昨日は寝るの遅かった', '寝坊した', '明日おはようツイートするね'])
     assert.deepEqual(extractEvents(t, at('09:00')), [], t);
