@@ -136,7 +136,7 @@ export function eventCard(e, opened) {
   const google = googleFor(e);
   /* (Under the time: 開始, 開場, 出番, or when it ends. A time that was only told from the time of the post,
      for a plan told in passing, says 「推測」: the owner asked for that word, 2026-12-03.) */
-  return h('details', { class: 'ev', 'data-id': e.id, 'data-keys': keysOf(e).join(' '), open: opened || null },
+  return h('details', { class: 'ev', 'data-id': e.id, 'data-keys': keysOf(e).join(' '), 'data-who': acts.map(a => key(a.h)).join(' '), open: opened || null },
     h('summary', null,
       h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time ? W.clock(time) : t('ev.noTime') }), time ? h('span', { text: e.end && (e.start || e.open) ? t('ev.to', W.clock(e.end)) : t(e.start ? (e.guess ? 'ev.guess' : 'ev.start') : e.open ? 'ev.doors' : 'ev.turn') }) : null),
       h('div', null,
@@ -796,11 +796,28 @@ export function calendar(params) {
     const on = eventsOn(sel);
     const who = [];
     for (const e of on) for (const a of e.acts) if (!who.some(x => key(x) === key(a.h))) who.push(a.h);
-    faces.replaceChildren(...inOrder(who, x => x).map(x => h('div', { class: 'face', role: 'listitem', 'data-h': key(x) }, avatar(x, nameOf(x), 'six'), h('span', { class: 'n', text: nameOf(x) }))));
+    /* (each is a button: pressed, the page moves down to that account's events: toEvents, below) */
+    faces.replaceChildren(...inOrder(who, x => x).map(x => h('div', { class: 'face', role: 'listitem', 'data-h': key(x) },
+      h('button', { class: 'go', type: 'button', 'aria-label': t('cal.faceGo', nameOf(x)), onclick: () => toEvents(x) }, avatar(x, nameOf(x), 'six'), h('span', { class: 'n', text: nameOf(x) })))));
     faces.hidden = !who.length;
     dayEvents(head, list, sel, on, () => (sel < S.today ? empty(t('cal.none')) : nothingYet() || empty(t('cal.none'), t('cal.none.text'))));
     for (const part of [head, list]) part.classList.toggle('gone', sel < S.today);
     faces.classList.toggle('gone', sel < S.today && who.length > 0);
+  };
+  /* A round picture under the calendar pressed (the owner asked for it, 2026-12-03: 「カレンダーの画面で、
+     カレンダーの下のアイコンをクリックすると、そのアカウントの予定まで、下にスライドして…画面の1番上に予定が
+     見える位置にスライドして来るようにして」): the page moves down to the first of that account's events of
+     the day chosen, until its box stands at the top of the screen, under the bar at the top (as far as the
+     page goes: the last box of a short page stands where the page ends). The event's row is then the
+     place of the keys (no ring is drawn for a finger). */
+  const toEvents = hdl => {
+    const card = [...list.querySelectorAll('details.ev')].find(d => (d.dataset.who || '').split(' ').includes(key(hdl)));
+    if (!card) return;
+    const box = card.closest('.swipe') || card.closest('.box') || card, bar = document.querySelector('.top');
+    const y = window.scrollY + box.getBoundingClientRect().top - (bar ? bar.getBoundingClientRect().bottom : 0) - 12;
+    window.scrollTo({ top: Math.max(0, Math.round(y)), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const row = card.querySelector('summary');
+    if (row) row.focus({ preventScroll: true });
   };
   /* A day pressed: when the pictures under the calendar stand below the foot of the screen (a small
      phone, a browser with its bars), the page moves up just enough for them to be seen. */

@@ -1,7 +1,7 @@
 /* Days and times as Japanese and English write them, and the month as each calendar shows it. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { writer, clock, monthGrid, addMonths, weekStartOf, weekOrder, regionOf, monthFlick } from '../lib/dates.mjs';
+import { writer, clock, monthGrid, addMonths, weekStartOf, weekOrder, regionOf, monthFlick, pageFlick } from '../lib/dates.mjs';
 
 test('a day, in Japanese and in English', () => {
   const ja = writer('ja'), en = writer('en');
@@ -52,4 +52,15 @@ test('a slide sideways on the calendar turns the month when it went far, or was 
   assert.deepEqual([monthFlick(-40, 130, 358), monthFlick(-40, 140, 358), monthFlick(-23, 10, 358)], [1, 0, 0]);   // fast enough; not fast enough; a twitch is no flick
   assert.deepEqual([monthFlick(-90, 2000, 1200), monthFlick(-89, 2000, 1200)], [1, 0]);     // on a wide screen 90 dots are enough
   assert.equal(monthFlick(-30, 0, 358), 1);                                                  // (no time told: as fast as can be)
+});
+
+test('a flick across the screen turns the tabs: far enough or quick, and much more sideways than up or down', () => {
+  /* (a phone's screen, 390 dots wide: a quarter of it is 97.5, so 90 dots are enough) */
+  assert.deepEqual([pageFlick(-90, 5, 600, 390), pageFlick(-89, 5, 600, 390), pageFlick(90, 5, 600, 390)], [1, 0, -1]);
+  /* quick: 60 dots at least, faster than half a dot in a thousandth of a second */
+  assert.deepEqual([pageFlick(-60, 0, 100, 390), pageFlick(-59, 0, 50, 390), pageFlick(-60, 0, 130, 390)], [1, 0, 0]);
+  /* twice as far sideways as up or down, else it is the page being scrolled */
+  assert.deepEqual([pageFlick(-120, 60, 300, 390), pageFlick(-120, 61, 300, 390), pageFlick(0, 0, 100, 390)], [1, 0, 0]);
+  /* on a narrow screen a quarter of its width is enough */
+  assert.equal(pageFlick(-80, 0, 800, 320), 1);
 });

@@ -9,6 +9,7 @@ import { S, DEMO, hooks, nav, t, W, key, todayIso, restore, save, saved, rebuild
 import { home, weekend, search, calendar, favs, account, add } from './views.mjs';
 import { settings, edits, later, page, welcome } from './settings.mjs';
 import * as native from './native.mjs';
+import { pageFlick } from '../lib/dates.mjs';
 
 const main = document.getElementById('main');
 const statusBox = document.getElementById('status'), reloadBtn = document.getElementById('reload'), pullBox = document.getElementById('pull');
@@ -143,7 +144,14 @@ function route(keepPlace) {
   /* What was read is on the screen now. */
   dirty.now = false; showStatus();
   watchTurn();
+  /* (a tab turned by a flick: the new screen comes in from the side the finger went to) */
+  if (turnIn) {
+    main.classList.remove('in-left', 'in-right'); void main.offsetWidth;
+    main.classList.add(turnIn > 0 ? 'in-right' : 'in-left');
+    turnIn = 0;
+  }
 }
+main.addEventListener('animationend', ev => { if (ev.target === main) main.classList.remove('in-left', 'in-right'); });
 /* Time passes while the app is open: an event that is over leaves today's screen, and at midnight in
    Japan today is another day (the owner, 2026-12-03: an event is not listed under today once its end
    has passed; a day gone by is faint in the calendar). The screen is drawn again at that moment, when
@@ -168,6 +176,46 @@ document.querySelector('.tabs a[data-tab="home"]').addEventListener('click', () 
   if (/^#?\/?$/.test(location.hash)) { route(); window.scrollTo(0, 0); }
 });
 reloadBtn.addEventListener('click', () => refresh(true));
+
+/* The five tabs are turned by a flick sideways across the screen too (the owner asked for it, 2026-12-03:
+   「5項目あるが、添付の白い空白の部分を左右にフリックすると、項目が切り替わるようにして」): to the left for the
+   tab on the right (今日 → カレンダー → さがす → お気に入り → 設定), to the right for the tab on the left, as a
+   page is turned; at either end, nothing. A flick is told by lib/dates.mjs pageFlick (far enough or quick,
+   and much more sideways than up or down: the page scrolls up and down as ever, nothing is held back).
+   It is not taken where a slide sideways is something else already: an event's box (put away), the
+   month's calendar (turned), the strip of days and the row of large round pictures (moved sideways), a
+   field, a box opened over the screen; nor from the very edge of the screen, where a phone's own gesture
+   goes back; nor while a field is being written in or an event is being corrected. It is the touch of a
+   finger only: with a mouse the tabs are pressed. The tab is pressed for it, so that 今日 chooses today
+   again, as when it is pressed; the new screen comes in from the side the finger went to. */
+const TAB_ORDER = ['home', 'calendar', 'search', 'favs', 'settings'];
+const SLID_ELSEWHERE = '.swipe, details.ev, .cal, input, textarea, select, [contenteditable], dialog';
+/* (a row that moves sideways only when it does not fit: a row of one round picture is blank beside it) */
+const ROWS = '.days, .dayfaces';
+const slides = el => { const row = el.closest(ROWS); return !!row && row.scrollWidth > row.clientWidth + 1; };
+let flick = null, turnIn = 0;
+document.addEventListener('touchstart', ev => {
+  flick = null;
+  if (ev.touches.length !== 1 || fresh() || document.querySelector('dialog[open]')) return;
+  const p = ev.touches[0];
+  if (p.clientX < 24 || p.clientX > window.innerWidth - 24) return;
+  if (ev.target instanceof Element && (ev.target.closest(SLID_ELSEWHERE) || slides(ev.target))) return;
+  flick = { x: p.clientX, y: p.clientY, at: ev.timeStamp, id: p.identifier };
+}, { passive: true });
+document.addEventListener('touchmove', ev => { if (flick && ev.touches.length !== 1) flick = null; }, { passive: true });
+document.addEventListener('touchcancel', () => { flick = null; }, { passive: true });
+document.addEventListener('touchend', ev => {
+  const f = flick;
+  flick = null;
+  if (!f || ev.touches.length) return;
+  const p = [...ev.changedTouches].find(x => x.identifier === f.id);
+  const on = p ? pageFlick(p.clientX - f.x, p.clientY - f.y, ev.timeStamp - f.at, window.innerWidth) : 0;
+  if (!on || /^(?:INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || main.querySelector('details[open] .edit input, .ownbox:not(.addbox) input')) return;
+  const at = TAB_ORDER.indexOf(((document.querySelector('.tabs a.on') || {}).dataset || {}).tab), to = at < 0 ? '' : TAB_ORDER[at + on];
+  if (!to) return;
+  turnIn = on;
+  document.querySelector(`.tabs a[data-tab="${to}"]`).click();
+}, { passive: true });
 
 /* ---------- start ---------- */
 try {

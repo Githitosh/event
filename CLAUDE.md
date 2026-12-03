@@ -213,6 +213,20 @@ the strip it does not say "today". It says 「今日のイベント」, 「明�
 「今日」 at the foot goes back to today (the owner, 2026-12-01): pressed, it chooses today's day again,
 also when today's screen is the one already open.
 
+The five tabs are turned by a flick sideways across the screen too (the owner asked for it, 2026-12-03:
+「5項目あるが、添付の白い空白の部分を左右にフリックすると、項目が切り替わるようにして」; `pageFlick` in
+`lib/dates.mjs`, the touch handlers in `app/main.mjs`): to the left for the tab on the right (今日 →
+カレンダー → さがす → お気に入り → 設定), to the right for the tab on the left, as a page is turned; at
+either end, nothing; the new screen comes in from the side the finger went to. A flick is much more
+sideways than up or down (twice as far: the page scrolls up and down as ever, nothing is held back), and
+far enough (a quarter of the screen's width, 90 dots at most) or quick. It is not taken where a slide
+sideways is something else already: an event's box (put away), the month's calendar (turned), the strip
+of days and the row of large round pictures when they do not fit (moved sideways; a row of one picture is
+blank beside it, and is flicked there), a field, a box opened over the screen; nor from the very edge of
+the screen, where a phone's own gesture goes back; nor while a field is being written in or an event is
+being corrected. Only a finger's touch turns them: with a mouse the tabs are pressed. The tab is pressed
+for it, so that 今日 chooses today again, as when it is pressed.
+
 Every favourite is in that last list, each with a button that puts its events out of sight or brings
 them back (the owner asked for it, 2026-12-01; the button says 「ミュート」 and 「表示」, "Mute" and "Show",
 the owner's words for a favourite the same day, and a favourite out of sight is said to be 「ミュート中」; `hidden` on the account, `rebuild` in
@@ -341,6 +355,12 @@ stand right under the calendar, above the line about the holidays and the button
 not put anything between the calendar and them. A day pressed, the page moves up just enough when they
 would stand below the bar at the foot (a small phone, a browser with its bars). A day with no event has
 none; a day gone by has them faint. They are made from the events as they are shown, like the small ones.
+Each is a button (the owner asked for it, 2026-12-03: 「カレンダーの画面で、カレンダーの下のアイコンを
+クリックすると、そのアカウントの予定まで、下にスライドして…画面の1番上に予定が見える位置にスライドして来る
+ようにして」; `toEvents` in `calendar`, `app/views.mjs`): pressed, the page moves down to the first of
+that account's events of the day chosen, until its box stands at the top of the screen, under the bar at
+the top (as far as the page goes), and the keys are on its row. An event's row tells whose it is
+(`data-who`) for it.
 
 The month is turned by a flick sideways on the calendar too (the owner asked for it, 2026-12-02:
 「カレンダーは横にフリックしたら次の月や前の月が、表示されるように」): to the left for the month after, to

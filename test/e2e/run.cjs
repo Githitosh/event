@@ -2157,6 +2157,73 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.deepEqual([await text('.hero .date'), (await names()).includes('夜食')], [`${Number(tomorrow.slice(0, 4))}年${Number(tomorrow.slice(5, 7))}月${Number(tomorrow.slice(8))}日(${'日月火水木金土'[new Date(tomorrow + 'T00:00:00Z').getUTCDay()]})`, false]);
   });
 
+  await step('the tabs are turned by a flick sideways across the screen; a large round picture under the calendar takes the page to its events', async () => {
+    /* The owner asked for both (2026-12-03). A finger's touches, as a phone sends them. */
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const flickAt = async (x, y, dx, dy = 0) => { await touch('touchStart', x, y); for (let i = 1; i <= 6; i++) await touch('touchMove', x + dx * i / 6, y + dy * i / 6); await touch('touchEnd'); await page.waitForTimeout(300); };
+    const tab = () => page.evaluate(() => document.querySelector('.tabs a.on').dataset.tab);
+    const blank = async sel => { const r = await page.locator(sel).first().boundingBox(); return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)]; };
+    await go('#/');
+    let [x, y] = await blank('.hero h1');
+    /* To the left: the tab on the right, in the order of the tabs; the new screen comes in from the right. */
+    await flickAt(x, y, -150);
+    assert.deepEqual([await tab(), await page.evaluate(() => location.hash)], ['calendar', '#/calendar']);
+    for (const want of ['search', 'favs', 'settings']) { [x, y] = await blank('#main h1, #main h2'); await flickAt(x, y, -150); assert.equal(await tab(), want); }
+    /* At the end nothing; to the right, back the other way; back to 今日, today is chosen again. */
+    [x, y] = await blank('#main h1, #main h2');
+    await flickAt(x, y, -150);
+    assert.equal(await tab(), 'settings');
+    for (const want of ['favs', 'search', 'calendar', 'home']) { [x, y] = await blank('#main h1, #main h2'); await flickAt(x, y, 150); assert.equal(await tab(), want); }
+    assert.equal(await page.locator('.days .day.on').getAttribute('data-day'), await page.evaluate(() => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)));
+    [x, y] = await blank('.hero h1');
+    await flickAt(x, y, 150);
+    assert.equal(await tab(), 'home');
+    /* Not a flick: mostly up or down (the page is scrolled), too short and slow, or from the screen's edge. */
+    await flickAt(x, y, -120, 70);
+    await flickAt(x, y, -40);
+    await flickAt(10, y, 150);
+    assert.equal(await tab(), 'home');
+    /* Not where a slide sideways is something else: the strip of days (it moves), the month's calendar (it
+       turns the month), a field. */
+    [x, y] = await blank('.days .day');
+    await flickAt(x, y, -150);
+    [x, y] = await blank('.hero textarea');
+    await flickAt(x, y, -150);
+    assert.equal(await tab(), 'home');
+    await go('#/calendar');
+    const month = await text('.cal-title');
+    [x, y] = await blank('.cal-day:not(.out)');
+    await flickAt(x, y, -150);
+    assert.equal(await tab(), 'calendar');
+    assert.notEqual(await text('.cal-title'), month);                     // the month was turned instead
+    await page.click('.icon-btn.prev');
+    assert.equal(await text('.cal-title'), month);
+    /* The large round pictures under the calendar: pressed, the page moves down until the first of that
+       account's events of the day stands at the top of the screen, under the bar at the top. */
+    await go('#/calendar');
+    const day = await page.evaluate(() => { const d = [...document.querySelectorAll('.cal-day')].find(b => b.querySelector('.c') && !b.classList.contains('past')); return d && d.dataset.day; });
+    assert.ok(day, 'a day with events in the month');
+    await page.click(`.cal-day[data-day="${day}"]`);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const face = page.locator('.dayfaces .face .go').first();
+    assert.equal(await face.getAttribute('aria-label'), (await face.locator('.n').innerText()) + 'の予定へ');
+    const who = await face.evaluate(b => b.closest('.face').dataset.h);
+    await face.click();
+    let last = -1;
+    for (let i = 0; i < 40; i++) { const now = await page.evaluate(() => window.scrollY); if (now === last && now > 0) break; last = now; await page.waitForTimeout(100); }
+    const placed = await page.evaluate(h => {
+      const card = [...document.querySelectorAll('#main details.ev')].find(d => d.dataset.who.split(' ').includes(h)), box = card.closest('.swipe') || card.closest('.box');
+      const bar = document.querySelector('.top').getBoundingClientRect().bottom, top = box.getBoundingClientRect().top;
+      const end = window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 1;
+      return { gap: Math.round(top - bar), end, focused: document.activeElement === card.querySelector('summary') };
+    }, who);
+    assert.ok(placed.gap === 12 || (placed.end && placed.gap > 12), JSON.stringify(placed));
+    assert.equal(placed.focused, true);
+    await shot('24-face-pressed');
+    await cdp.detach();
+  });
+
   await step("where an account is added: a word is looked for among what the device knows, and a favourite is chosen to see who goes with it, each with a button that adds it", async () => {
     const rows = () => page.locator('.result .idol.found').evaluateAll(l => l.map(r => [r.querySelector('.name').textContent, r.querySelector('.handle').textContent, (r.querySelector('.kept, .take') || {}).textContent || '']));
     const chips = () => page.locator('.favpick .chip.pick').evaluateAll(l => l.map(c => c.textContent + (c.getAttribute('aria-pressed') === 'true' ? '*' : '')));
