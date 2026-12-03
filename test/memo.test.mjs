@@ -53,3 +53,11 @@ test('a name with other spacing; a name that was not read from the words', () =>
   assert.equal(syncMemo('a.b(c)*', ev({ title: 'a.b(c)*' }), ev({ title: '$& $1' })), '$& $1');     // letters that mean something to a pattern
   assert.equal(syncMemo('', ev(), ev({ title: 'x' })), '');
 });
+
+test('a plan\'s name with the post\'s emoji after it is found without them', () => {
+  /* (the owner, 2026-12-03: a plan's name carries the post's emoji, レッスン💪; the memo has them where the post had them) */
+  assert.equal(syncMemo('レッスン行ってきます💪', ev({ title: 'レッスン💪' }), ev({ title: 'ボイトレ💪' })), 'ボイトレ行ってきます💪');
+  assert.equal(syncMemo('マックうまい🍔', ev({ title: 'マック🍔' }), ev({ title: 'モス' })), 'モスうまい🍔');
+  assert.equal(syncMemo('レッスン行ってきます💪', ev({ title: 'レッスン💪' }), ev({ title: 'レッスン🔥' })), 'レッスン行ってきます💪');  // only the emoji changed
+  assert.equal(syncMemo('うどん🍜', ev({ title: 'うどん🍜' }), ev({ title: 'そば🍜' })), 'そば🍜');                            // found as it is
+});
