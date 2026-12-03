@@ -749,8 +749,21 @@ test('a greeting of the morning or of the night is a plan named as it is written
   assert.deepEqual(one('おはよう！19時から配信します', '08:10'), [['19:00', '配信します', undefined], ['08:10', 'おはよう', 1]]);
   assert.deepEqual([one('れっすんいってきます', '10:00'), one('レッスン行ってきます(^^)', '10:00')], [[['10:00', 'レッスン', undefined]], [['10:00', 'レッスン(^^)', undefined]]]);
   /* Not a greeting: asked, joined to more, of another day, a day off, a word that only begins as one. */
-  for (const t of ['起きた？', '起きたら雨だった', '寝る前に', '今日はおやすみ', 'おやすみの日は家にいる', 'おやすみ中です', 'おはなし会', 'ねるねるねるね', '寝れない', '昨日は寝るの遅かった', '寝坊した', '明日おはようツイートするね'])
+  for (const t of ['起きた？', '起きたら雨だった', '寝る前に', '今日はおやすみ', 'おやすみの日は家にいる', 'おやすみ中です', 'おはなし会', 'ねるねるねるね', '昨日は寝るの遅かった', '寝坊した', '明日おはようツイートするね'])
     assert.deepEqual(extractEvents(t, at('09:00')), [], t);
+});
+
+test('not sleeping, said so, is a plan named as it is written, at the minute of the post', () => {
+  /* The owner asked for it (2026-12-03): 「寝れない なども予定に入るようにして」. */
+  const said = [['寝れない', '寝れない'], ['眠れない', '眠れない'], ['ねむれない', 'ねむれない'], ['寝られない', '寝られない'], ['寝付けない', '寝付けない'], ['寝れん', '寝れん'], ['寝れねぇ', '寝れねぇ'],
+    ['全然寝れない', '全然寝れない'], ['寝れないよー', '寝れないよー'], ['寝れないんだけど', '寝れないんだけど'], ['今日も寝れない', '寝れない'], ['また眠れない', '眠れない'], ['もう寝れない', '寝れない'],
+    ['寝れない…', '寝れない'], ['寝れない😭', '寝れない😭'], ['寝れない(T_T)', '寝れない(T_T)'], ['寝れない。おやすみ', '寝れない'], ['寝れない…おやすみ', '寝れない']];
+  assert.deepEqual(said.map(([t]) => plans(t, '02:10')), said.map(([, name]) => [['12-02', '02:10', name, 'guess']]));
+  /* With a plan at another minute, each stands by itself. */
+  assert.deepEqual(extractEvents('寝れない。配信しよ', at('02:10')).map(x => [x.start, x.title, x.n]), [['02:13', '配信', undefined], ['02:10', '寝れない', 1]]);
+  /* Not: over, unsure, of a time or of somebody, asked, of another day, a habit, joined to more. */
+  for (const t of ['寝れなかった', '寝れないかも', '寝れないかな', '寝れない夜', '寝れない時は', '寝れない人いる？', '寝れないの？', '昨日は寝れない', '明日寝れないかも', 'いつも寝れない', '毎日寝れない', '最近寝れない', '寝れないから起きてる', '寝れなくて', '寝れる'])
+    assert.deepEqual(extractEvents(t, at('02:10')), [], t);
 });
 
 test('a plan carries the emoji of its post after its name: each once, three at most', () => {

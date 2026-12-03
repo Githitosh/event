@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -771,7 +771,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 23: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 24: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -876,8 +876,17 @@ the day of the post, an hour long:
   おやすー), and what follows in kana (ございます, ござらし, なさい, ちゅー); おはなし, おはぎ are none. お早う,
   ぐっもー, グッナイ, good morning / good night too; みんな, みなさん before it are no part of the name.
 - 起きた, 寝る, 寝ます, 就寝, 起床 only when the sentence is the greeting, with its sentence-final sounds
-  (寝るでー, 起きたよ) or another greeting after it (寝るね〜おやすみ is 寝るね〜): 寝る前に, 起きたら, 寝れない,
-  ねるねるねるね are none. 今, もう, そろそろ before it are no part of the name (そろそろ寝る is 寝る).
+  (寝るでー, 起きたよ) or another greeting after it (寝るね〜おやすみ is 寝るね〜): 寝る前に, 起きたら,
+  ねるねるねるね are none. 今, もう, そろそろ before it are no part of the name (そろそろ寝る is 寝る). Dots after
+  it (寝るね…, as tidy writes …) are no more words.
+- Not sleeping, said so, is one of them (the owner asked for it, 2026-12-03: 「寝れない なども予定に入るようにして」;
+  `SLEEPLESS`, `SLEEP_LEAD`, `SLEEP_END`): 寝れない, 眠れない, 寝られない, 寝付けない, 寝れん, 寝れねぇ, in kanji or in
+  kana, named as written, with how much before it (全然寝れない) and its sentence-final sounds after it (寝れないよー,
+  寝れないんだけど, 寝れないし); 今日も, 今夜も, また, もう before it are no part of the name (今日も寝れない is
+  寝れない). At the minute of the post, an hour long, as a greeting. Not what is over (寝れなかった), unsure
+  (寝れないかも, 寝れないかな), said of a time or of somebody (寝れない夜, 寝れない時は, 寝れない人), hung on more
+  (寝れないから起きてる, 寝れなくて), asked, of another day (昨日は寝れない), or a habit (いつも, 毎日, 最近). 眠い is
+  none (it says nothing is to be done).
 - Not asked (起きた？), not of another day (昨日は…), not a day off or a break (今日はおやすみ, おやすみの日,
   おやすみ中), not in a post that announces an event or tells a change.
 - A greeting and a plan of the same post at the same minute are one plan, named by both: the greeting,
