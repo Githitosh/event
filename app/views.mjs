@@ -604,8 +604,14 @@ export function home() {
      tomorrow's, the day after tomorrow's events; any later day is "events" and no more) and how many
      there are. "Today" is never said over another day. */
   const date = h('p', { class: 'date num' }), title = h('h1');
+  /* Under the heading, whose events are on the day chosen: their round pictures, large, as under the
+     calendar (dayFaces). They stand where the field that named an account stood (the owner, 2026-12-03:
+     「今日の項目の、この部分削除。そこには、カレンダーのように、選択された日の予定に入っているアイコンを表示
+     させて」): an account is added with 「@追加」 at the top, or on the favourites' screen. */
+  const day = dayFaces(list);
   const show = () => {
     const on = all.filter(e => onDay(e, S.day));
+    day.fill(on);
     date.textContent = W.long(S.day) + (holidayName(S.day) ? ' ・ ' + holidayName(S.day) : '');
     title.replaceChildren(t(['home.title', 'home.title.tomorrow', 'home.title.after'][[0, 1, 2].findIndex(n => addDays(S.today, n) === S.day)] || 'home.title.later'), counter(on.length));
     dayEvents(head, list, S.day, on, () => nothingYet() || empty(t('home.dayNone'), t('home.dayNone.text')));
@@ -622,8 +628,8 @@ export function home() {
   const later = S.online && !DEMO ? all.filter(waiting).length : 0;
   return [
     h('section', { class: 'hero' },
-      date, title,
-      askBox('')),
+      date, title),
+    day.faces,
     later ? h('a', { class: 'banner', href: '#/later', text: t('home.later', later) }) : null,
     days, head, list,
     /* Under the last of the day's events: an event written in by hand, for the day chosen in the strip
@@ -754,6 +760,46 @@ function flickMonth(grid, turn) {
 /* The month as a calendar: weeks from Monday and Japan's holidays, until the reader chooses otherwise in
    the settings (weeks from Sunday; the United States' federal holidays, or none). The language does not
    choose it. The holidays are worked out on the device (lib/holidays.mjs). */
+/* Whose events are on the day chosen: their round pictures, large (six times the small ones in the days),
+   side by side, each with its name; more than fit are reached by moving the row sideways. Each account
+   once, in the order of the favourites; made from the events as they are shown. A day with no event has
+   none. Under the month's calendar (the owner asked for it, 2026-12-02), and on today's screen under its
+   heading, in the place of the field where an account was named (the owner, 2026-12-03: 「今日の項目の、
+   この部分削除。そこには、カレンダーのように、選択された日の予定に入っているアイコンを表示させて」).
+   Each is a button (the owner asked for it, 2026-12-03: 「カレンダーの下のアイコンをクリックすると、その
+   アカウントの予定まで、下にスライドして…画面の1番上に予定が見える位置にスライドして来るようにして」): pressed,
+   the page moves down to the first of that account's events of the day in `list`, until its box stands at
+   the top of the screen, under the bar at the top. When the page ends too soon for that (the last events
+   of a day), room is made under the last thing on the screen, as much as is wanting, until another day is
+   chosen (`fill`). The event's row is then the place of the keys (no ring is drawn for a finger).
+   → { faces (the row), fill(on, faint): the round pictures of these events (→ whose they are) } */
+function dayFaces(list) {
+  const faces = h('div', { class: 'dayfaces', role: 'list', 'aria-label': t('cal.faces'), hidden: true });
+  const room = () => { const m = list.closest('main'); return m && m.lastElementChild; };
+  const toEvents = hdl => {
+    const card = [...list.querySelectorAll('details.ev')].find(d => (d.dataset.who || '').split(' ').includes(key(hdl)));
+    if (!card) return;
+    const box = card.closest('.swipe') || card.closest('.box') || card, bar = document.querySelector('.top');
+    const y = Math.max(0, Math.round(window.scrollY + box.getBoundingClientRect().top - (bar ? bar.getBoundingClientRect().bottom : 0) - 12));
+    const most = document.documentElement.scrollHeight - window.innerHeight, last = room();
+    if (y > most && last) last.style.marginBottom = `calc(${getComputedStyle(last).marginBottom} + ${y - most}px)`;
+    window.scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const row = card.querySelector('summary');
+    if (row) row.focus({ preventScroll: true });
+  };
+  const fill = (on, faint = false) => {
+    const last = room();
+    if (last) last.style.marginBottom = '';
+    const who = [];
+    for (const e of on) for (const a of e.acts) if (!who.some(x => key(x) === key(a.h))) who.push(a.h);
+    faces.replaceChildren(...inOrder(who, x => x).map(x => h('div', { class: 'face', role: 'listitem', 'data-h': key(x) },
+      h('button', { class: 'go', type: 'button', 'aria-label': t('cal.faceGo', nameOf(x)), onclick: () => toEvents(x) }, avatar(x, nameOf(x), 'six'), h('span', { class: 'n', text: nameOf(x) })))));
+    faces.hidden = !who.length;
+    faces.classList.toggle('gone', faint && who.length > 0);
+    return who;
+  };
+  return { faces, fill };
+}
 export function calendar(params) {
   const asked = /^\d{4}-\d{2}-\d{2}$/.test(params.get('d') || '') ? params.get('d') : '';
   /* A day asked for in the address is gone to once; after that the day chosen on the screen is the day
@@ -765,15 +811,9 @@ export function calendar(params) {
   const title = h('h1', { class: 'cal-title num', 'aria-live': 'polite' });
   const grid = h('div', { class: 'cal', role: 'grid' });
   const head = h('div', { class: 'sec' }), list = h('div');
-  /* Whose events are on the day chosen: their round pictures, large (six times the small ones in the
-     calendar's days), side by side right under the calendar, each with its name (the owner asked for it,
-     2026-12-02: on a phone, a day chosen, it is seen without scrolling which accounts have an event).
-     Each account once, in the order of the favourites; made from the events as they are shown, like the
-     small ones. A day with no event has none. */
-  const faces = h('div', { class: 'dayfaces', role: 'list', 'aria-label': t('cal.faces'), hidden: true });
-  /* (the last thing on the screen; room is made under it when a round picture is pressed: toEvents, below;
-     none for another day) */
-  const foot = DEMO ? null : bulkBox(), room = () => foot || list;
+  /* Whose events are on the day chosen, right under the calendar (the owner asked for it, 2026-12-02: on a
+     phone, a day chosen, it is seen without scrolling which accounts have an event): dayFaces, above. */
+  const day = dayFaces(list), faces = day.faces;
   /* The days gone by keep their events (the owner asked for it, 2026-12-02: an event that is over is
      not taken away from the calendar). They are faint, the day in the calendar and what is listed of it.
      Today has all its events, also the ones that are over by the clock (they are in no other list any
@@ -783,7 +823,6 @@ export function calendar(params) {
   const byTime = (a, b) => (a.start || a.open || '99').localeCompare(b.start || b.open || '99') || a.title.localeCompare(b.title, 'ja');
   const eventsOn = day => (day > S.today ? S.events.filter(e => onDay(e, day)) : [...pastEvents(), ...S.events].filter(e => onDay(e, day)).sort(byTime));
   const draw = () => {
-    room().style.marginBottom = '';
     const y = Number(S.calMonth.slice(0, 4)), m = Number(S.calMonth.slice(5, 7)), sel = S.calDay;
     title.textContent = W.monthTitle(y, m);
     grid.setAttribute('aria-label', W.monthTitle(y, m));
@@ -798,33 +837,10 @@ export function calendar(params) {
         }, h('span', { class: 'd', text: String(Number(day.slice(8))) }), h('span', { class: 'hn', text: holidayName(day, true) }), n ? h('span', { class: 'c', text: String(n) }) : null, n ? dayMarks(on) : null);
       }))));
     const on = eventsOn(sel);
-    const who = [];
-    for (const e of on) for (const a of e.acts) if (!who.some(x => key(x) === key(a.h))) who.push(a.h);
-    /* (each is a button: pressed, the page moves down to that account's events: toEvents, below) */
-    faces.replaceChildren(...inOrder(who, x => x).map(x => h('div', { class: 'face', role: 'listitem', 'data-h': key(x) },
-      h('button', { class: 'go', type: 'button', 'aria-label': t('cal.faceGo', nameOf(x)), onclick: () => toEvents(x) }, avatar(x, nameOf(x), 'six'), h('span', { class: 'n', text: nameOf(x) })))));
-    faces.hidden = !who.length;
+    /* (a day gone by has them faint) */
+    day.fill(on, sel < S.today);
     dayEvents(head, list, sel, on, () => (sel < S.today ? empty(t('cal.none')) : nothingYet() || empty(t('cal.none'), t('cal.none.text'))));
     for (const part of [head, list]) part.classList.toggle('gone', sel < S.today);
-    faces.classList.toggle('gone', sel < S.today && who.length > 0);
-  };
-  /* A round picture under the calendar pressed (the owner asked for it, 2026-12-03: 「カレンダーの画面で、
-     カレンダーの下のアイコンをクリックすると、そのアカウントの予定まで、下にスライドして…画面の1番上に予定が
-     見える位置にスライドして来るようにして」): the page moves down to the first of that account's events of
-     the day chosen, until its box stands at the top of the screen, under the bar at the top. When the page
-     ends too soon for that (the last events of a day), room is made under the last thing on it (`room`), as
-     much as is wanting, until another day is chosen. The event's row is then the place of the keys (no ring is
-     drawn for a finger). */
-  const toEvents = hdl => {
-    const card = [...list.querySelectorAll('details.ev')].find(d => (d.dataset.who || '').split(' ').includes(key(hdl)));
-    if (!card) return;
-    const box = card.closest('.swipe') || card.closest('.box') || card, bar = document.querySelector('.top');
-    const y = Math.max(0, Math.round(window.scrollY + box.getBoundingClientRect().top - (bar ? bar.getBoundingClientRect().bottom : 0) - 12));
-    const most = document.documentElement.scrollHeight - window.innerHeight;
-    if (y > most) room().style.marginBottom = `calc(${getComputedStyle(room()).marginBottom} + ${y - most}px)`;
-    window.scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    const row = card.querySelector('summary');
-    if (row) row.focus({ preventScroll: true });
   };
   /* A day pressed: when the pictures under the calendar stand below the foot of the screen (a small
      phone, a browser with its bars), the page moves up just enough for them to be seen. */
@@ -849,7 +865,7 @@ export function calendar(params) {
     DEMO ? null : ownAdder(),
     head, list,
     /* The last thing on the screen: many events handed to Google Calendar at once. */
-    foot,
+    DEMO ? null : bulkBox(),
   ];
 }
 

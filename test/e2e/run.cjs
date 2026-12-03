@@ -143,6 +143,9 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
   });
 
   await step('an account is named: its events show, read from its posts; it is kept as a favourite', async () => {
+    /* (today's screen has no field for it any more since 2026-12-03: an account is named where accounts are added) */
+    assert.equal(await page.locator('#main .ask').count(), 0);
+    await page.click('#add-pill');
     await page.fill('.ask textarea', '@sample_idol');
     await page.click('.ask .btn');
     await page.waitForSelector('.result details.ev');
@@ -487,7 +490,8 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
        only the way to the events changed by hand (the owner, 2026-12-01). */
     assert.deepEqual(await page.evaluate(() => { const m = document.getElementById('main'); return [m.lastElementChild.className, m.lastElementChild.previousElementSibling.className]; }), ['tidy', 'homefoot']);
     assert.deepEqual(await page.evaluate(() => { const m = document.getElementById('main'), foot = m.querySelector('.homefoot'); return [foot.className, !!foot.querySelector('.stats'), foot.querySelectorAll('.chips .chip').length, m.querySelectorAll('.hero .stats, .hero .chips').length, !!(m.querySelector('.days').compareDocumentPosition(foot) & Node.DOCUMENT_POSITION_FOLLOWING)]; }), ['homefoot', true, 2, 0, true]);
-    assert.deepEqual(await page.locator('.hero > *').evaluateAll(l => l.map(x => x.className.split(' ')[0])), ['date', '', 'ask']);
+    /* (under the heading the day's round pictures, where the field that named an account stood until 2026-12-03) */
+    assert.deepEqual([await page.locator('.hero > *').evaluateAll(l => l.map(x => x.className.split(' ')[0])), await page.evaluate(() => document.querySelector('#main .hero').nextElementSibling.className)], [['date', ''], 'dayfaces']);
     assert.match(await text('#main .sec:has(.dayline)'), /12月1日\(火\).*今日.*0件/s);
     /* The heading is the chosen day's (the owner, 2026-12-01): its date, what it is called and how many.
        Today's, tomorrow's and the day after's events by their names, any later day's "イベント予定":
@@ -2188,9 +2192,11 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
        turns the month), a field. */
     [x, y] = await blank('.days .day');
     await flickAt(x, y, -150);
-    [x, y] = await blank('.hero textarea');
-    await flickAt(x, y, -150);
     assert.equal(await tab(), 'home');
+    await go('#/add');
+    [x, y] = await blank('.ask textarea');
+    await flickAt(x, y, -150);
+    assert.equal(await tab(), 'favs');
     await go('#/calendar');
     const month = await text('.cal-title');
     [x, y] = await blank('.cal-day:not(.out)');
@@ -2225,6 +2231,19 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.ok(lastBox === 'bulk' && made > 100, JSON.stringify([lastBox, made]));
     await page.click('.cal-day.today');
     assert.ok((await under())[1] < made);
+    /* Today's screen has the same row under its heading, where the field that named an account stood (the
+       owner, 2026-12-03), for the day chosen in its strip; pressed, the page moves down to the events. */
+    await go('#/');
+    await page.click(`.days .day[data-day="${day}"]`).catch(() => {});
+    assert.deepEqual(await page.evaluate(() => { const f = document.querySelector('#main .dayfaces'); return [f.previousElementSibling.className, document.querySelectorAll('#main .ask, #main textarea').length, f.hidden]; }), ['hero', 0, false]);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const first = page.locator('#main .dayfaces .go').first(), whose = await first.evaluate(b => b.closest('.face').dataset.h);
+    await first.click();
+    last = -1;
+    for (let i = 0; i < 40; i++) { const now = await page.evaluate(() => window.scrollY); if (now === last && now > 0) break; last = now; await page.waitForTimeout(100); }
+    assert.equal(await page.evaluate(h => { const card = [...document.querySelectorAll('#main details.ev')].find(d => d.dataset.who.split(' ').includes(h)); return Math.round((card.closest('.swipe') || card.closest('.box')).getBoundingClientRect().top - document.querySelector('.top').getBoundingClientRect().bottom); }, whose), 12);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await shot('25-today-faces');
     assert.equal(placed.focused, true);
     await shot('24-face-pressed');
     await cdp.detach();

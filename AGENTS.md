@@ -197,8 +197,12 @@ whose (the favourites that announced them). It is made from the events as they a
 place corrected by hand, an event put away or a favourite put out of sight is followed there at once:
 keep it so, and keep nothing of it apart.
 
-On today's screen the events come first (the owner, 2026-12-01): under the field where an account is
-named come the strip of days and the day's events. The numbers (favourites, shows, venues) and the
+On today's screen the events come first (the owner, 2026-12-01): under the heading come the day's round
+pictures (below), the strip of days and the day's events. (Under the heading stood the field where an
+account is named, with 「イベントを見る」, until the owner had it taken away, 2026-12-03: 「今日の項目の、
+この部分削除。そこには、カレンダーのように、選択された日の予定に入っているアイコンを表示させて」. An account
+is named where accounts are added: 「@追加」 at the top, the favourites' screen. Do not put the field back
+without asking.) The numbers (favourites, shows, venues) and the
 favourites' chips are the last thing on the screen: above the events they pushed them out of sight as
 the favourites grew. Do not put anything that grows with the favourites above the events. After them,
 as the very last thing, stands the way to the events changed by hand (「手で直した予定」: the owner had it
@@ -355,13 +359,16 @@ stand right under the calendar, above the line about the holidays and the button
 not put anything between the calendar and them. A day pressed, the page moves up just enough when they
 would stand below the bar at the foot (a small phone, a browser with its bars). A day with no event has
 none; a day gone by has them faint. They are made from the events as they are shown, like the small ones.
-Each is a button (the owner asked for it, 2026-12-03: 「カレンダーの画面で、カレンダーの下のアイコンを
+Today's screen has the same row, for the day chosen in its strip, right under its heading, where the
+field that named an account stood (the owner, 2026-12-03: 「今日の項目の、この部分削除。そこには、カレンダー
+のように、選択された日の予定に入っているアイコンを表示させて」; `dayFaces` in `app/views.mjs`, one row for
+both screens). Each is a button (the owner asked for it, 2026-12-03: 「カレンダーの画面で、カレンダーの下のアイコンを
 クリックすると、そのアカウントの予定まで、下にスライドして…画面の1番上に予定が見える位置にスライドして来る
 ようにして」; `toEvents` in `calendar`, `app/views.mjs`): pressed, the page moves down to the first of
 that account's events of the day chosen, until its box stands at the top of the screen, under the bar at
 the top, and the keys are on its row. When the page ends too soon for that (the day's last events), room
-is made under the calendar-file box at the foot, as much as is wanting, until another day is chosen: the
-box stays the last thing on the screen. An event's row tells whose it is
+is made under the last thing on the screen (the calendar-file box at the calendar's foot), as much as is
+wanting, until another day is chosen: that box stays the last thing on the screen. An event's row tells whose it is
 (`data-who`) for it.
 
 The month is turned by a flick sideways on the calendar too (the owner asked for it, 2026-12-02:
