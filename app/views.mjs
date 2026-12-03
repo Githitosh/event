@@ -771,6 +771,9 @@ export function calendar(params) {
      Each account once, in the order of the favourites; made from the events as they are shown, like the
      small ones. A day with no event has none. */
   const faces = h('div', { class: 'dayfaces', role: 'list', 'aria-label': t('cal.faces'), hidden: true });
+  /* (the last thing on the screen; room is made under it when a round picture is pressed: toEvents, below;
+     none for another day) */
+  const foot = DEMO ? null : bulkBox(), room = () => foot || list;
   /* The days gone by keep their events (the owner asked for it, 2026-12-02: an event that is over is
      not taken away from the calendar). They are faint, the day in the calendar and what is listed of it.
      Today has all its events, also the ones that are over by the clock (they are in no other list any
@@ -780,6 +783,7 @@ export function calendar(params) {
   const byTime = (a, b) => (a.start || a.open || '99').localeCompare(b.start || b.open || '99') || a.title.localeCompare(b.title, 'ja');
   const eventsOn = day => (day > S.today ? S.events.filter(e => onDay(e, day)) : [...pastEvents(), ...S.events].filter(e => onDay(e, day)).sort(byTime));
   const draw = () => {
+    room().style.marginBottom = '';
     const y = Number(S.calMonth.slice(0, 4)), m = Number(S.calMonth.slice(5, 7)), sel = S.calDay;
     title.textContent = W.monthTitle(y, m);
     grid.setAttribute('aria-label', W.monthTitle(y, m));
@@ -807,15 +811,18 @@ export function calendar(params) {
   /* A round picture under the calendar pressed (the owner asked for it, 2026-12-03: 「カレンダーの画面で、
      カレンダーの下のアイコンをクリックすると、そのアカウントの予定まで、下にスライドして…画面の1番上に予定が
      見える位置にスライドして来るようにして」): the page moves down to the first of that account's events of
-     the day chosen, until its box stands at the top of the screen, under the bar at the top (as far as the
-     page goes: the last box of a short page stands where the page ends). The event's row is then the
-     place of the keys (no ring is drawn for a finger). */
+     the day chosen, until its box stands at the top of the screen, under the bar at the top. When the page
+     ends too soon for that (the last events of a day), room is made under the last thing on it (`room`), as
+     much as is wanting, until another day is chosen. The event's row is then the place of the keys (no ring is
+     drawn for a finger). */
   const toEvents = hdl => {
     const card = [...list.querySelectorAll('details.ev')].find(d => (d.dataset.who || '').split(' ').includes(key(hdl)));
     if (!card) return;
     const box = card.closest('.swipe') || card.closest('.box') || card, bar = document.querySelector('.top');
-    const y = window.scrollY + box.getBoundingClientRect().top - (bar ? bar.getBoundingClientRect().bottom : 0) - 12;
-    window.scrollTo({ top: Math.max(0, Math.round(y)), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const y = Math.max(0, Math.round(window.scrollY + box.getBoundingClientRect().top - (bar ? bar.getBoundingClientRect().bottom : 0) - 12));
+    const most = document.documentElement.scrollHeight - window.innerHeight;
+    if (y > most) room().style.marginBottom = `calc(${getComputedStyle(room()).marginBottom} + ${y - most}px)`;
+    window.scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     const row = card.querySelector('summary');
     if (row) row.focus({ preventScroll: true });
   };
@@ -842,7 +849,7 @@ export function calendar(params) {
     DEMO ? null : ownAdder(),
     head, list,
     /* The last thing on the screen: many events handed to Google Calendar at once. */
-    DEMO ? null : bulkBox(),
+    foot,
   ];
 }
 

@@ -2218,7 +2218,13 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
       const end = window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 1;
       return { gap: Math.round(top - bar), end, focused: document.activeElement === card.querySelector('summary') };
     }, who);
-    assert.ok(placed.gap === 12 || (placed.end && placed.gap > 12), JSON.stringify(placed));
+    /* (the day's only event is the last thing on a short page: room is made under the foot for it) */
+    assert.equal(placed.gap, 12, JSON.stringify(placed));
+    const under = () => page.evaluate(() => [document.getElementById('main').lastElementChild.id, parseFloat(getComputedStyle(document.getElementById('bulk')).marginBottom)]);
+    const [lastBox, made] = await under();
+    assert.ok(lastBox === 'bulk' && made > 100, JSON.stringify([lastBox, made]));
+    await page.click('.cal-day.today');
+    assert.ok((await under())[1] < made);
     assert.equal(placed.focused, true);
     await shot('24-face-pressed');
     await cdp.detach();

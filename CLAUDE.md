@@ -359,7 +359,9 @@ Each is a button (the owner asked for it, 2026-12-03: 「カレンダーの画�
 クリックすると、そのアカウントの予定まで、下にスライドして…画面の1番上に予定が見える位置にスライドして来る
 ようにして」; `toEvents` in `calendar`, `app/views.mjs`): pressed, the page moves down to the first of
 that account's events of the day chosen, until its box stands at the top of the screen, under the bar at
-the top (as far as the page goes), and the keys are on its row. An event's row tells whose it is
+the top, and the keys are on its row. When the page ends too soon for that (the day's last events), room
+is made under the calendar-file box at the foot, as much as is wanting, until another day is chosen: the
+box stays the last thing on the screen. An event's row tells whose it is
 (`data-who`) for it.
 
 The month is turned by a flick sideways on the calendar too (the owner asked for it, 2026-12-02:
