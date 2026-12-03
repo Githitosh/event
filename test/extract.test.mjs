@@ -648,6 +648,23 @@ test('something to eat, named and nothing more said, is a plan; an hour long as 
     'うどんの写真', '好きな食べ物はラーメン', 'ラーメン最高', 'そばにいて', 'パンダ', 'アイスランド', 'チョコちゃん', '昨日のカレー', '#ラーメン']) assert.deepEqual(extractEvents(t, at('15:00')), [], t);
 });
 
+test('the snacks, dishes and drinks the owner named are something to eat too; カフェ is a shop', () => {
+  /* The owner asked for them (2026-12-03): 「ポテチ、じゃがりこ、ポテトチップ、硬いプリン、味噌ラーメン、豚骨ラーメン、豚骨醤油ラーメン、
+     塩ラーメン、天ぷら、天ぷらうどん、天ぷらそば、ざる蕎麦、麦茶、緑茶、カフェ、コーヒー、エスプレッソ、ケーキ、クリスマスケーキ
+     これらも予定に入るように」. Each is named as it is written, at the minute of the post. */
+  const asked = ['ポテチ', 'じゃがりこ', 'ポテトチップ', '硬いプリン', '味噌ラーメン', '豚骨ラーメン', '豚骨醤油ラーメン', '塩ラーメン', '天ぷら', '天ぷらうどん', '天ぷらそば', 'ざる蕎麦',
+    '麦茶', '緑茶', 'カフェ', 'コーヒー', 'エスプレッソ', 'ケーキ', 'クリスマスケーキ'];
+  assert.deepEqual(asked.map(t => plans(t, '15:07')), asked.map(t => [['12-02', '15:07', t, 'guess']]));
+  /* With what is said around them, as any food; カフェ as any shop, with the drink drawn. */
+  const named = (t, hm = '15:00') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
+  assert.deepEqual([['じゃがりこ！'], ['朝コーヒー', '06:40'], ['コーヒーとケーキ'], ['お昼は味噌ラーメン', '10:00'], ['天ぷらうどんにする'], ['カフェなう☕'], ['カフェで作業中'], ['おはよう！コーヒー', '08:00']].map(([t, hm]) => named(t, hm)),
+    ['15:00 じゃがりこ', '07:00 朝コーヒー', '15:00 コーヒーとケーキ', '12:00 お昼は味噌ラーメン', '15:00 天ぷらうどん', '15:00 カフェ☕', '15:00 カフェ', '08:00 おはよう！コーヒー']);
+  /* Said of it, drunk or eaten already, wished, or another word: none. (じゃ before a sentence is still no part of it.) */
+  for (const t of ['コーヒー美味しい', 'コーヒー飲んだ', 'コーヒー。飲んだ〜', 'ポテチ食べたい', 'じゃがりこ美味しかった', 'プリン硬い', '麦茶ください', 'コーヒー豆', 'コーヒーショップ', '塩', 'みそ',
+    'カフェラテ', '猫カフェ', 'カフェ巡り', 'カフェ好き', 'カフェ行きたい']) assert.deepEqual(extractEvents(t, at('15:00')), [], t);
+  assert.deepEqual(plans('じゃ、寝る', '23:00'), [['12-02', '23:00', '寝る', 'guess']]);
+});
+
 test('eating now (もぐもぐタイム) is a plan named as it is written, at the minute of the post, an hour long', () => {
   /* The owner asked for it (2026-12-03): 「もぐもぐタイムの投稿も、食べているので、予定に、もぐもぐタイムなど
      記載の通り書き、正確な投稿時間から1時間予定をいれるようにして」. */

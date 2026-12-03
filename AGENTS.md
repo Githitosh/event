@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -771,7 +771,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 20: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 21: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -819,7 +819,15 @@ food or of a meal and no more is a plan under that name:
 - The foods and the meals are listed by hand (`FOODS`, `MEALS`), as the verbs are. What is said of a
   food is no plan (うどん美味しい, ラーメン屋, カレーの日, 好きな食べ物はラーメン), nor a food in a post
   that says it was eaten (美味しかった, 食べた, ごちそうさま, でした), nor a tag alone (#ラーメン). Drinks
-  and the names of shops are not in the list: adding them is the owner's word.
+  are not in the list, but for the ones the owner named (`DRINKS`), and adding more is the owner's word.
+- The owner named more (2026-12-03: 「ポテチ、じゃがりこ、ポテトチップ、硬いプリン、味噌ラーメン、豚骨ラーメン、
+  豚骨醤油ラーメン、塩ラーメン、天ぷら、天ぷらうどん、天ぷらそば、ざる蕎麦、麦茶、緑茶、カフェ、コーヒー、
+  エスプレッソ、ケーキ、クリスマスケーキ　これらも予定に入るように」): they are in `FOODS` (a ラーメン of
+  味噌, 醤油, 塩, 豚骨 or 豚骨醤油, in kanji or in kana; 硬い, 固い, 硬め before プリン), in `DRINKS` (麦茶, 緑茶,
+  コーヒー, 珈琲, エスプレッソ: a post that says it was drunk, 飲んだ, tells none), and カフェ is among the shops
+  (カフェなう, カフェ☕; not カフェラテ, 猫カフェ, カフェ巡り). 天ぷら and ケーキ were there already. Only these:
+  not アイスコーヒー, お茶, ジュース, nor other kinds of ケーキ. (じゃ at the head of a sentence, as in じゃ、寝る,
+  is no part of it, but for じゃがりこ.)
 
 Eating now, said and no more, is a plan too (the owner asked for it, 2026-12-03: 「もぐもぐタイムの投稿も、
 食べているので、予定に、もぐもぐタイムなど記載の通り書き、正確な投稿時間から1時間予定をいれるようにして」;
@@ -906,7 +914,7 @@ posts of two accounts kept for the checks (96 posts): two plans (「今からち
 at the minute of the post, since the lessons, the same day); with the greetings and an emoji as the end of a
 sentence, twenty-one (sixteen of them greetings: おはよう, おはよう〜, おはようー, おやすみなさい, おやすみー; and
 レッスン, お弁当2個食べる); nineteen since a greeting and a plan of the same minute are one. The replies added
-none: no post among them names one.
+none: no post among them names one; nor did the snacks, dishes and drinks.
 
 ## Events are read here
 
