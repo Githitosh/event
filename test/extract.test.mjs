@@ -766,6 +766,21 @@ test('not sleeping, said so, is a plan named as it is written, at the minute of 
     assert.deepEqual(extractEvents(t, at('02:10')), [], t);
 });
 
+test('a post of faces alone is a plan named by them, at the minute of the post', () => {
+  /* The owner asked for it (2026-12-03), with a post 「(ˆ.  ̫ . ˆ)」: 「顔文字だけでも予定にいれて」. */
+  const alone = [['(ˆ.  ̫ . ˆ)', '(ˆ.  ̫ . ˆ)'], ['꒰՞ ܸ. .ܸ՞꒱', '꒰՞ ܸ. .ܸ՞꒱'], ['꒰ ᐢ. ̫ .ᐢ ꒱', '꒰ ᐢ. ̫ .ᐢ ꒱'], ['( ˶ˆ꒳ˆ˵ )', '( ˶ˆ꒳ˆ˵ )'], ['( ›⩊‹ )', '( ›⩊‹ )'], ['(ᵕᴗᵕ)', '(ᵕᴗᵕ)'],
+    ['(^^)', '(^^)'], ['^^', '^^'], ['m(_ _)m', 'm(_ _)m'], ['(^^)♡', '(^^)'], ['(*´ω`*)🍙', '(*´ω`*)🍙'], ['(^^)(^^)(T_T)😋✨', '(^^)(T_T)😋'], ['(^^) https://t.co/abc', '(^^)']];
+  assert.deepEqual(alone.map(([t]) => plans(t, '17:38')), alone.map(([, name]) => [['12-02', '17:38', name, 'guess']]));
+  /* An hour long. */
+  const [e] = extractEvents('(ˆ.  ̫ . ˆ)', at('17:38'));
+  assert.deepEqual([over({ ...e, acts: [] }, Date.parse('2026-12-02T18:37:00+09:00')), over({ ...e, acts: [] }, Date.parse('2026-12-02T18:38:00+09:00'))], [false, true]);
+  /* The faces seen on real posts go on a name too. */
+  assert.deepEqual(plans('おやすみ💤💤いつもありがとう꒰՞ ܸ. .ܸ՞꒱꒰՞ ܸ. .ܸ՞꒱', '00:25'), [['12-02', '00:25', 'おやすみ💤꒰՞ ܸ. .ܸ՞꒱', 'guess']]);
+  /* Not: a word, a letter or a number beside the face, a question, emoji with no face, brackets that are no face. */
+  for (const t of ['(^^)w', '(^^)おいしい', '(^^)?', '#tag (^^)', '(^^)2', '🍜', '😭😭', '(笑)', '(土)', '(テスト9)', '(OPEN 18:00)', '(VIP)', '(※)', '( )', '꒰ ꒱', '꒰あ꒱', '(ᴗ)', 'T ^ T'])
+    assert.deepEqual(extractEvents(t, at('17:38')), [], t);
+});
+
 test('a plan carries the emoji of its post after its name: each once, three at most', () => {
   /* The owner asked for it (2026-12-03): 「絵文字付きの投稿はその絵文字を題目にもつけて。長くならない程度に、最大3個まで」. */
   assert.deepEqual([plans('うどん🍜', '12:00'), plans('🍣寿司', '19:00'), plans('うどん🍜🍜🍜✨😋🔥', '12:01')],

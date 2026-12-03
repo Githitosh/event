@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -771,7 +771,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 24: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 25: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -939,6 +939,16 @@ among them (´ ・ ω ∀ ^ _ ; • ˘ …), its arms outside them (٩ ۶, ヽ �
 it: (笑), (テスト9), (土), (OPEN 18:00), (VIP), (※) are none. A face ends a sentence as an emoji does
 (おはよう(^^)レッスン行ってくる is おはよう レッスン(^^)). The memo finds a name without its faces as without its emoji
 (`unmarked`). The terms' risk (9) names the faces with the emoji.
+
+A post of faces alone is a plan too (the owner asked for it, 2026-12-03, with a real post 「(ˆ.  ̫ . ˆ)」:
+「顔文字だけでも予定にいれて」; `facesOnly`, `atPost` in `lib/extract.mjs`). It is named by its faces as written
+(`withEmoji`: three at most, each once, with the post's emoji among them: (^^)(T_T)😋), at the minute of the post,
+an hour long, 「推測」. Marks may stand beside them (♡, ！, …) and a link, but no word, letter or number ((^^)w,
+(^^)おいしい, #tag (^^) are read as before), and no question mark; emoji with no face are none (🍜, 😭😭). With it
+the faces were taken wider, as seen on real posts: ꒰ ꒱ are brackets as ( ) are (꒰՞ ܸ. .ܸ՞꒱, ꒰ ᐢ. ̫ .ᐢ ꒱); ˆ, ᐢ,
+ᐡ, ՞, ˶ ˵, ⩊ and the marks drawn under a letter (̫ ̮) are eyes and mouths ((ˆ.  ̫ . ˆ), ( ˶ˆ꒳ˆ˵ ), ( ›⩊‹ )); and the
+eyes are marks of a face whatever letters they are (ᴗ and ᵕ are Latin: (ᵕᴗᵕ), (ᐡ ̳ᴗ  ̫ ᴗ ̳ᐡ) were none before).
+Faces drawn without brackets (T ^ T, ; ⩊ ;, т · т) are still none.
 
 Do not widen this without asking: any other noun alone with no time (歯医者, 映画) is no plan, and the
 lists of words are not every verb (する, ある, なる, 思う): every post would become an event. Seen on the real
