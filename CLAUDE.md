@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -771,7 +771,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 25: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 26: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -950,6 +950,16 @@ the faces were taken wider, as seen on real posts: ꒰ ꒱ are brackets as ( ) a
 eyes are marks of a face whatever letters they are (ᴗ and ᵕ are Latin: (ᵕᴗᵕ), (ᐡ ̳ᴗ  ̫ ᴗ ̳ᐡ) were none before).
 Faces drawn without brackets (T ^ T, ; ⩊ ;, т · т) are still none.
 
+Come to eat, and eating to come, are plans too (the owner asked for it, 2026-12-03, with a real post
+「友達と麻辣湯食べきた💜」: 「これも予定入れるようにして。食べに来た。食べきた 食べる 食べるぞ 食べぞ！ などは予定に
+なる」; `EAT_NOW` among `WITH_WHAT` in `lib/extract.mjs`). 食べに来た, 食べにきた, 食べに来ました, 食べきた (as it is
+said) say the writer is where they eat, now: a plan named as written (友達と麻辣湯食べきた💜), at the minute of the
+post, an hour long. 食べぞ is 食べるぞ as it is said, and named as written (ラーメン食べぞ). 食べる alone is a plan
+now (食べる, 食べるぞ, 食べます, 食べよう: the owner's word), though 見る, 行く alone are still none. Over and none
+as before: 食べた, 食べてきた, 食べに行ってきた, 食べきった; nor wished (また食べに来たい, 食べに来たかった), hung on
+more (食べに来たけど…, 食べに来た人), asked, said to the reader (食べに来てね), or of another day (昨日…).
+Drinking (飲みに来た) and the other verbs are not widened so: that is the owner's word.
+
 Do not widen this without asking: any other noun alone with no time (歯医者, 映画) is no plan, and the
 lists of words are not every verb (する, ある, なる, 思う): every post would become an event. Seen on the real
 posts of two accounts kept for the checks (96 posts): two plans (「今からちょっとだけ配信する」: since
@@ -959,7 +969,8 @@ sentence, twenty-one (sixteen of them greetings: おはよう, おはよう〜, 
 レッスン, お弁当2個食べる); nineteen since a greeting and a plan of the same minute are one. The replies added
 none: no post among them names one; nor did the snacks, dishes and drinks. With the emoji, the same nineteen,
 each with the emoji of its post (おはよう☀️🔥, ちょっとだけ配信😸; おやすみなさい✩.ᐟ˖⁺‧₊˚☪︎ has none). The faces
-changed nothing there: none of them has a face in brackets.
+changed nothing there: none of them has a face in brackets. Coming to eat added one, twenty since:
+「茶室終わりにとろろご飯食べにきた🍚美味しい😽😽」 is 茶室終わりにとろろご飯食べにきた🍚😽 at the minute of the post.
 
 ## Events are read here
 
