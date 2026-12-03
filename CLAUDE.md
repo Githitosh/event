@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -711,10 +711,12 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - Its time: the time written. 7時 written after noon, with 19時 still to come, is 19時; 夜8時 is 20時;
   午後 and pm as everywhere. A time that says until when (23:59まで) is none.
 - No time written (the owner: 「時間はその投稿の日時から推定して。だいたいでよくて」): the time is told
-  from when the post was written: the next half hour, a quarter of an hour on at least (0:02 → 0:30;
-  0:16 → 1:00), not before the part of the day the words name (朝 7時, 昼 12時, 夕方 17時, 夜 19時). It is
+  from when the post was written: its minute (the owner, 2026-12-03: 「時間は分刻みで書いて。投稿時刻に
+  対してでいい」, with a picture of 「うどん」 at 08:00 posted at 7:39; the next half hour, a quarter of an
+  hour on at least, before: 0:02 → 0:30), not before the part of the day the words name (朝 7時, 昼 12時,
+  夕方 17時, 夜 19時: 「今夜ラーメン食べる」 at 10:00 is 19:00). It is
   marked `guess`: the row says 「推測」 under the time, in the place of 「開始」 (`ev.guess`; "Guess" in
-  English), and a calendar's description says 「推測 00:30」. A start time written by the reader is no
+  English), and a calendar's description says 「推測 00:02」. A start time written by the reader is no
   guess any more. A plan for another day (明日ラーメン食べる) has no time, but for such a word.
 - What a plan is: with a time, what stands beside the time, whatever word it is (夜食, ラーメン, 歯医者).
   With no time, a sentence that ends in doing something: the verbs of doing and the things done that
@@ -740,7 +742,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 13: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 14: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -780,8 +782,8 @@ food or of a meal and no more is a plan under that name:
 
 - うどん, ラーメン！, 寿司, ランチ, 夜食; several of them (ラーメンと餃子); when it is eaten before what is
   eaten (朝ラー, 夜カレー, 〆のラーメン: ラー is ラーメン there); お昼はうどん; a choice made (うどんにする).
-- Its time is told as for any plan with no time written: the next half hour, a quarter of an hour on at
-  least, not before the part of the day named (朝ラー at 7:38 → 8:00); 「推測」. For another day
+- Its time is told as for any plan with no time written: the minute of the post, not before the part
+  of the day named (朝ラー at 7:38 → 7:38; ランチ at 11:00 → 12:00); 「推測」. For another day
   (明日はカレー) it has no time.
 - It is an hour long, as any event with no end time (above: "An event is over when its end has passed"),
   and leaves today's screen then.
@@ -789,6 +791,14 @@ food or of a meal and no more is a plan under that name:
   food is no plan (うどん美味しい, ラーメン屋, カレーの日, 好きな食べ物はラーメン), nor a food in a post
   that says it was eaten (美味しかった, 食べた, ごちそうさま, でした), nor a tag alone (#ラーメン). Drinks
   and the names of shops are not in the list: adding them is the owner's word.
+
+Eating now, said and no more, is a plan too (the owner asked for it, 2026-12-03: 「もぐもぐタイムの投稿も、
+食べているので、予定に、もぐもぐタイムなど記載の通り書き、正確な投稿時間から1時間予定をいれるようにして」;
+`eatingNow`, `NOW_EATING` in `lib/extract.mjs`): もぐもぐタイム, もぐもぐ, a meal's word with タイム
+(ごはんタイム, おやつタイム, ランチタイム, 朝ごはんタイム), いただきます. It is named as it is written, and is
+at the minute of the post, whatever the part of the day (it is happening now: ランチタイム at 11:47 is
+11:47); 「推測」, an hour long. Not in a post that says it was eaten (美味しかった, でした), not asked, not of
+another day (昨日のもぐもぐタイム), and いただきます only alone (参加させていただきます is none).
 
 Do not widen this without asking: any other noun alone with no time (歯医者, 映画) is no plan, and the
 lists of words are not every verb (する, ある, なる, 思う): every post would become an event. Seen on the real

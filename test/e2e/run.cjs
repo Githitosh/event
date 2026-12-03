@@ -2082,9 +2082,10 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
 
   await step('a plan told in passing is an event of its own; a time told from the time of the post says 「推測」', async () => {
     /* The owner asked for it (2026-12-03), with posts like these: a time and a word; and no time at all,
-       when the time is told from the time of the post (the next half hour, a quarter of an hour on at least). */
+       when the time is told from the time of the post (its minute: the owner, 2026-12-03, 「時間は分刻みで書いて。
+       投稿時刻に対してでいい」; the next half hour before). */
     const now = await page.evaluate(() => Date.now()), jst = ms => new Date(ms + 9 * 3600e3).toISOString();
-    const posted = now - 60e3, mins = Number(jst(posted).slice(11, 13)) * 60 + Number(jst(posted).slice(14, 16)), m = Math.ceil((mins + 15) / 30) * 30;
+    const posted = now - 60e3, m = Number(jst(posted).slice(11, 13)) * 60 + Number(jst(posted).slice(14, 16));
     const guess = jst(Date.parse(jst(posted).slice(0, 10) + 'T00:00:00Z') - 9 * 3600e3 + m * 60e3), day = guess.slice(0, 10), clock = guess.slice(11, 16);
     const refresh = async () => { await go('#/favs'); await page.clock.fastForward(20e3); await page.click('.rowbtns button:has-text("すべて更新")'); await page.waitForFunction(() => !document.querySelector('#reload.spin')); await go('#/calendar?d=' + day); };
     const row = name => `#main details.ev:has(h3:text-is("${name}"))`, under = async name => (await text(row(name) + ' .time')).replace(/\s+/g, '');

@@ -492,22 +492,22 @@ test('a plan told in passing: a time and what is planned, with no day written', 
 });
 
 test('a plan told in passing: no time written, and the time told from the time of the post', () => {
-  /* The owner's own post (0:02 → 0:30, and 「推測」 on the row): the next half hour, a quarter of an hour on at least. */
-  assert.deepEqual(plans('お腹すいた。カップ麺食べる（テスト 9）', '00:02'), [['12-02', '00:30', 'カップ麺食べる', 'guess']]);
-  assert.deepEqual(plans('カップ麺食べる', '00:15'), [['12-02', '00:30', 'カップ麺食べる', 'guess']]);
-  assert.deepEqual(plans('カップ麺食べる', '00:16'), [['12-02', '01:00', 'カップ麺食べる', 'guess']]);
-  assert.deepEqual(plans('お風呂入って寝る〜', '23:40'), [['12-03', '00:00', 'お風呂入って寝る', 'guess']]);
+  /* The owner's own post (0:02, and 「推測」 on the row): the minute of the post (the owner, 2026-12-03:
+     「時間は分刻みで書いて。投稿時刻に対してでいい」; the next half hour before, 0:30). */
+  assert.deepEqual(plans('お腹すいた。カップ麺食べる（テスト 9）', '00:02'), [['12-02', '00:02', 'カップ麺食べる', 'guess']]);
+  assert.deepEqual([plans('カップ麺食べる', '00:15'), plans('カップ麺食べる', '00:16')], [[['12-02', '00:15', 'カップ麺食べる', 'guess']], [['12-02', '00:16', 'カップ麺食べる', 'guess']]]);
+  assert.deepEqual(plans('お風呂入って寝る〜', '23:40'), [['12-02', '23:40', 'お風呂入って寝る', 'guess']]);
   /* The ways a plan is said: plainly, politely, going and coming back, meaning to; and what is said after it. */
-  assert.deepEqual(plans('レッスン行ってきます💪', '09:40'), [['12-02', '10:00', 'レッスン行ってきます', 'guess']]);
-  assert.deepEqual(plans('散歩してくるー', '16:44'), [['12-02', '17:00', '散歩してくる', 'guess']]);
-  assert.deepEqual(plans('カレー作るぞ', '17:10'), [['12-02', '17:30', 'カレー作る', 'guess']]);
-  assert.deepEqual(plans('映画観に行く！', '11:00'), [['12-02', '11:30', '映画観に行く', 'guess']]);
-  assert.deepEqual(plans('カップ麺食べよっと', '00:02'), [['12-02', '00:30', 'カップ麺食べよっと', 'guess']]);
-  assert.deepEqual(plans('髪切ってくる', '14:00'), [['12-02', '14:30', '髪切ってくる', 'guess']]);
-  assert.deepEqual(plans('そろそろ寝る', '01:20'), [['12-02', '02:00', '寝る', 'guess']]);
+  assert.deepEqual(plans('レッスン行ってきます💪', '09:40'), [['12-02', '09:40', 'レッスン行ってきます', 'guess']]);
+  assert.deepEqual(plans('散歩してくるー', '16:44'), [['12-02', '16:44', '散歩してくる', 'guess']]);
+  assert.deepEqual(plans('カレー作るぞ', '17:10'), [['12-02', '17:10', 'カレー作る', 'guess']]);
+  assert.deepEqual(plans('映画観に行く！', '11:00'), [['12-02', '11:00', '映画観に行く', 'guess']]);
+  assert.deepEqual(plans('カップ麺食べよっと', '00:02'), [['12-02', '00:02', 'カップ麺食べよっと', 'guess']]);
+  assert.deepEqual(plans('髪切ってくる', '14:00'), [['12-02', '14:00', '髪切ってくる', 'guess']]);
+  assert.deepEqual(plans('そろそろ寝る', '01:20'), [['12-02', '01:20', '寝る', 'guess']]);
   /* The part of the day the words name: not before it. */
   assert.deepEqual(plans('今夜ラーメン食べる', '10:00'), [['12-02', '19:00', 'ラーメン食べる', 'guess']]);
-  assert.deepEqual(plans('朝ごはん食べる', '08:10'), [['12-02', '08:30', '朝ごはん食べる', 'guess']]);
+  assert.deepEqual(plans('朝ごはん食べる', '08:10'), [['12-02', '08:10', '朝ごはん食べる', 'guess']]);
   /* Another day: no time, but for such a word. */
   assert.deepEqual(plans('明日ラーメン食べる', '22:00'), [['12-03', '', 'ラーメン食べる', 'plan']]);
   assert.deepEqual(plans('明日の夜ラーメン食べる', '10:00'), [['12-03', '19:00', '夜ラーメン食べる', 'guess']]);
@@ -515,7 +515,7 @@ test('a plan told in passing: no time written, and the time told from the time o
   assert.deepEqual(plans('12/5 歯医者行く', '15:00'), [['12-05', '', '歯医者行く', 'plan']]);
   /* A post that names an event tells a plan only with a word of now. */
   assert.deepEqual(plans('今からインスタライブします', '20:05'), [['12-02', '20:05', 'インスタライブ', 'guess']]);
-  assert.deepEqual(plans('ライブ行ってきます！', '16:00'), [['12-02', '16:30', 'ライブ行ってきます', 'guess']]);
+  assert.deepEqual(plans('ライブ行ってきます！', '16:00'), [['12-02', '16:00', 'ライブ行ってきます', 'guess']]);
   assert.deepEqual(plans('ライブ行く！', '16:00'), []);
 });
 
@@ -585,7 +585,7 @@ test('plans told in passing are events of their own; a guessed time is marked un
   /* The day's concert, and each plan by itself: 「18時 美容院」 is no part of the concert that begins at 18時,
      and the two plans of 12:30 are two. The same plan told twice is one. */
   assert.deepEqual(events().map(row), [
-    ['12:30', 'カップ麺食べる', 'guess', '302:2026-12-02'], ['13:00', 'ラーメン', 'plan', '301:2026-12-02+304:2026-12-02'],
+    ['12:02', 'カップ麺食べる', 'guess', '302:2026-12-02'], ['13:00', 'ラーメン', 'plan', '301:2026-12-02+304:2026-12-02'],
     ['18:00', 'サンプルフェス', 'event', '300:2026-12-02'], ['18:00', '美容院', 'plan', '303:2026-12-02'], ['20:00', 'ごはん', 'plan', '303_1:2026-12-02'],
   ]);
   assert.equal(new Set(events().map(e => e.id)).size, 5);
@@ -597,7 +597,7 @@ test('plans told in passing are events of their own; a guessed time is marked un
   let e = events({ '302:2026-12-02': { start: '13:30', at: 1 } }).find(x => x.title === 'カップ麺食べる');
   assert.deepEqual([e.start, e.guess, e.edited], ['13:30', undefined, true]);
   e = events({ '302:2026-12-02': { title: 'カップ麺', at: 1 } }).find(x => x.title === 'カップ麺');
-  assert.deepEqual([e.start, e.guess, e.edited], ['12:30', true, true]);
+  assert.deepEqual([e.start, e.guess, e.edited], ['12:02', true, true]);
   /* Made one with the concert by hand, a plan is in it. */
   assert.deepEqual(events({ '303:2026-12-02': { join: '300:2026-12-02', at: 1 } }).map(x => x.title), ['カップ麺食べる', 'ラーメン', 'サンプルフェス', 'ごはん']);
   /* A group: its event at about the same time is not what a member's plan is; and a plan of the group's
@@ -615,7 +615,7 @@ test('a plan told in passing gives way to what the picture of its post says', ()
   const NOW = Date.parse(at('15:10'));
   const p = { id: '600', h: 'sample_idol', name: 'さんぷる', at: at('15:00'), text: '遊びに行く！', urls: [], sensitive: false, pics: [{ url: 'https://pbs.twimg.com/media/AAAAAAAA?format=jpg&name=small', alt: '' }] };
   const words = announcements([p], 'sample_idol', NOW);
-  assert.deepEqual(words.map(it => [it.found.title, it.found.start, !!it.found.guess]), [['遊びに行く', '15:30', true]]);
+  assert.deepEqual(words.map(it => [it.found.title, it.found.start, !!it.found.guess]), [['遊びに行く', '15:00', true]]);
   /* Its picture is still asked for, as the picture of any post that names no day. */
   assert.deepEqual(picturePosts([p], 'sample_idol', NOW).ask.map(x => x.id), ['600']);
   /* The picture read, and an event in it: the plan is let go. A picture that says nothing leaves it. */
@@ -627,23 +627,42 @@ test('a plan told in passing gives way to what the picture of its post says', ()
 });
 
 test('something to eat, named and nothing more said, is a plan; an hour long as any event with no end time', () => {
-  /* The owner's own posts (2026-12-03, 7:38 and 7:39): the time is told from the time of the post, as for
-     any plan with no time written, and not before the part of the day named. */
-  assert.deepEqual(plans('朝ラー', '07:38'), [['12-02', '08:00', '朝ラー', 'guess']]);
-  assert.deepEqual(plans('うどん', '07:39'), [['12-02', '08:00', 'うどん', 'guess']]);
-  assert.deepEqual([plans('ラーメン！', '12:10'), plans('カレー🍛', '18:05'), plans('🍣寿司', '19:20'), plans('うどん（テスト10）', '07:40')],
-    [[['12-02', '12:30', 'ラーメン', 'guess']], [['12-02', '18:30', 'カレー', 'guess']], [['12-02', '20:00', '寿司', 'guess']], [['12-02', '08:00', 'うどん', 'guess']]]);
+  /* The owner's own posts (2026-12-03, 7:38 and 7:39): the minute of the post, as for any plan with no
+     time written, and not before the part of the day named. */
+  assert.deepEqual(plans('朝ラー', '07:38'), [['12-02', '07:38', '朝ラー', 'guess']]);
+  assert.deepEqual(plans('うどん', '07:39'), [['12-02', '07:39', 'うどん', 'guess']]);
+  assert.deepEqual([plans('ヨーグルト', '08:13'), plans('ラーメン！', '12:10'), plans('カレー🍛', '18:05'), plans('🍣寿司', '19:20'), plans('うどん（テスト10）', '07:40')],
+    [[['12-02', '08:13', 'ヨーグルト', 'guess']], [['12-02', '12:10', 'ラーメン', 'guess']], [['12-02', '18:05', 'カレー', 'guess']], [['12-02', '19:20', '寿司', 'guess']], [['12-02', '07:40', 'うどん', 'guess']]]);
   /* Several foods; a meal; when it is eaten, before what is eaten; a choice made. */
   assert.deepEqual([plans('ラーメンと餃子', '20:00'), plans('夜食', '15:00'), plans('ランチ', '11:00'), plans('夜ラー', '22:50'), plans('〆のラーメン', '23:40'), plans('うどんにする', '11:40')],
-    [[['12-02', '20:30', 'ラーメンと餃子', 'guess']], [['12-02', '19:00', '夜食', 'guess']], [['12-02', '12:00', 'ランチ', 'guess']], [['12-02', '23:30', '夜ラー', 'guess']], [['12-03', '00:00', '〆のラーメン', 'guess']], [['12-02', '12:00', 'うどん', 'guess']]]);
+    [[['12-02', '20:00', 'ラーメンと餃子', 'guess']], [['12-02', '19:00', '夜食', 'guess']], [['12-02', '12:00', 'ランチ', 'guess']], [['12-02', '22:50', '夜ラー', 'guess']], [['12-02', '23:40', '〆のラーメン', 'guess']], [['12-02', '11:40', 'うどん', 'guess']]]);
   assert.deepEqual([plans('お昼はうどん', '10:00'), plans('今夜はカレー', '10:00'), plans('明日はカレー', '22:00'), plans('お腹すいた。うどん', '13:00')],
-    [[['12-02', '12:00', 'お昼はうどん', 'guess']], [['12-02', '19:00', 'カレー', 'guess']], [['12-03', '', 'カレー', 'plan']], [['12-02', '13:30', 'うどん', 'guess']]]);
-  /* It has no end time: it is an hour long, and over an hour after the time told for it. */
+    [[['12-02', '12:00', 'お昼はうどん', 'guess']], [['12-02', '19:00', 'カレー', 'guess']], [['12-03', '', 'カレー', 'plan']], [['12-02', '13:00', 'うどん', 'guess']]]);
+  /* It has no end time: it is an hour long, and over an hour after the minute of the post. */
   const [e] = extractEvents('うどん', at('07:39'));
-  assert.deepEqual([e.end, over({ ...e, acts: [] }, Date.parse('2026-12-02T08:59:00+09:00')), over({ ...e, acts: [] }, Date.parse('2026-12-02T09:00:00+09:00'))], [undefined, false, true]);
+  assert.deepEqual([e.end, over({ ...e, acts: [] }, Date.parse('2026-12-02T08:38:00+09:00')), over({ ...e, acts: [] }, Date.parse('2026-12-02T08:39:00+09:00'))], [undefined, false, true]);
   /* What is said of a food is no plan; nor a food in a post that says it was eaten; nor a tag. */
   for (const t of ['うどん食べた', 'うどん美味しかった', 'うどん。美味しかった', 'カレーでした', 'ピザ食べてる', 'ラーメン食べたい', 'ラーメン？', 'うどん県', 'うどん派', 'ラーメン屋', 'カレー味', 'カレーの日',
     'うどんの写真', '好きな食べ物はラーメン', 'ラーメン最高', 'そばにいて', 'パンダ', 'アイスランド', 'チョコちゃん', '昨日のカレー', '#ラーメン']) assert.deepEqual(extractEvents(t, at('15:00')), [], t);
+});
+
+test('eating now (もぐもぐタイム) is a plan named as it is written, at the minute of the post, an hour long', () => {
+  /* The owner asked for it (2026-12-03): 「もぐもぐタイムの投稿も、食べているので、予定に、もぐもぐタイムなど
+     記載の通り書き、正確な投稿時間から1時間予定をいれるようにして」. */
+  assert.deepEqual(plans('もぐもぐタイム', '12:34'), [['12-02', '12:34', 'もぐもぐタイム', 'guess']]);
+  assert.deepEqual([plans('もぐもぐタイム🍙', '23:58'), plans('もぐもぐ', '15:07'), plans('おやつタイム', '15:01'), plans('ランチタイム！', '11:47'), plans('いただきます', '19:12')],
+    [[['12-02', '23:58', 'もぐもぐタイム', 'guess']], [['12-02', '15:07', 'もぐもぐ', 'guess']], [['12-02', '15:01', 'おやつタイム', 'guess']], [['12-02', '11:47', 'ランチタイム', 'guess']], [['12-02', '19:12', 'いただきます', 'guess']]]);
+  /* Eating now is now: a word for the part of the day does not move it (朝ごはんタイム at 9:05 is 9:05, and
+     ランチタイム at 11:47 is not put at noon). */
+  assert.deepEqual(plans('朝ごはんタイム', '09:05'), [['12-02', '09:05', '朝ごはんタイム', 'guess']]);
+  /* The first sentence says it; what follows is no part of the name. */
+  assert.deepEqual(plans('もぐもぐタイム！今日はうどん', '12:05'), [['12-02', '12:05', 'もぐもぐタイム', 'guess']]);
+  /* An hour long: over an hour after the minute of the post. */
+  const [e] = extractEvents('もぐもぐタイム', at('12:34'));
+  assert.deepEqual([e.end, over({ ...e, acts: [] }, Date.parse('2026-12-02T13:33:00+09:00')), over({ ...e, acts: [] }, Date.parse('2026-12-02T13:34:00+09:00'))], [undefined, false, true]);
+  /* Eaten already, asked, said of another day, or another word with いただきます: no plan. */
+  for (const t of ['もぐもぐタイム。美味しかった', 'もぐもぐタイムでした', 'もぐもぐタイムは何食べる？', 'もぐもぐ食べてる', '昨日のもぐもぐタイム', '参加させていただきます', 'いただきました', 'ありがとうございます、いただきます'])
+    assert.deepEqual(extractEvents(t, at('12:00')), [], t);
 });
 
 test('small things', () => {
