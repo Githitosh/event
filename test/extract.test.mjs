@@ -498,7 +498,8 @@ test('a plan told in passing: no time written, and the time told from the time o
   assert.deepEqual([plans('カップ麺食べる', '00:15'), plans('カップ麺食べる', '00:16')], [[['12-02', '00:15', 'カップ麺食べる', 'guess']], [['12-02', '00:16', 'カップ麺食べる', 'guess']]]);
   assert.deepEqual(plans('お風呂入って寝る〜', '23:40'), [['12-02', '23:40', 'お風呂入って寝る', 'guess']]);
   /* The ways a plan is said: plainly, politely, going and coming back, meaning to; and what is said after it. */
-  assert.deepEqual(plans('レッスン行ってきます💪', '09:40'), [['12-02', '09:40', 'レッスン行ってきます', 'guess']]);
+  /* (a lesson is named by itself since 2026-12-03: below) */
+  assert.deepEqual(plans('レッスン行ってきます💪', '09:40'), [['12-02', '09:40', 'レッスン', 'guess']]);
   assert.deepEqual(plans('散歩してくるー', '16:44'), [['12-02', '16:44', '散歩してくる', 'guess']]);
   assert.deepEqual(plans('カレー作るぞ', '17:10'), [['12-02', '17:10', 'カレー作る', 'guess']]);
   assert.deepEqual(plans('映画観に行く！', '11:00'), [['12-02', '11:00', '映画観に行く', 'guess']]);
@@ -666,6 +667,25 @@ test('eating now (もぐもぐタイム) is a plan named as it is written, at th
   /* Eaten already, asked, said of another day, or another word with いただきます: no plan. */
   for (const t of ['もぐもぐタイム。美味しかった', 'もぐもぐタイムでした', 'もぐもぐたいむでした', 'もぐもぐたいむ終わり', 'もぐもぐタイムは何食べる？', 'もぐもぐ食べてる', '昨日のもぐもぐタイム', '参加させていただきます', 'いただきました', 'ありがとうございます、いただきます'])
     assert.deepEqual(extractEvents(t, at('12:00')), [], t);
+});
+
+test('a lesson, a practice, a rehearsal: alone, or with going to it or meaning to do it well, at the minute of the post', () => {
+  /* The owner asked for it (2026-12-03): 「レッスン、練習、リハーサル、リハ、ボイストレーニング、ボイトレ、ダンスレッスンなども
+     予定に入るようにして。レッスンがんばる！、レッスン行ってくるなどの投稿で、その投稿の時刻から1時間予定に入るようにして」. */
+  assert.deepEqual([plans('レッスンがんばる！', '15:20'), plans('レッスン行ってくる', '15:21'), plans('レッスン', '15:22')],
+    [[['12-02', '15:20', 'レッスン', 'guess']], [['12-02', '15:21', 'レッスン', 'guess']], [['12-02', '15:22', 'レッスン', 'guess']]]);
+  const named = (t, hm = '15:20') => plans(t, hm).map(p => p[2]).join();
+  assert.deepEqual(['練習', '今日も練習頑張ります', 'リハーサル', 'リハ行ってきます', 'ボイストレーニング', 'ボイトレ', 'ダンスレッスン', 'ダンスレッスン頑張る', 'これからボイトレ！', 'ライブのリハがんばる', '歌の練習するぞー', 'レッスン中', 'リハなう', 'ゲネプロ', '朝練'].map(t => named(t)),
+    ['練習', '練習', 'リハーサル', 'リハ', 'ボイストレーニング', 'ボイトレ', 'ダンスレッスン', 'ダンスレッスン', 'ボイトレ', 'ライブのリハ', '歌の練習', 'レッスン', 'リハ', 'ゲネプロ', '朝練']);
+  /* The part of the day before it says when; 朝練 at 5:30 is 5:30; another day has no time but for such a word. */
+  assert.deepEqual([plans('今日は夜からレッスン', '10:00'), plans('朝練', '05:30'), plans('明日は朝からリハ', '22:00'), plans('明日レッスン', '22:00')],
+    [[['12-02', '19:00', 'レッスン', 'guess']], [['12-02', '05:30', '朝練', 'guess']], [['12-03', '07:00', 'リハ', 'guess']], [['12-03', '', 'レッスン', 'plan']]]);
+  /* An hour long: over an hour after the minute of the post. */
+  const [e] = extractEvents('レッスンがんばる！', at('15:20'));
+  assert.deepEqual([e.end, over({ ...e, acts: [] }, Date.parse('2026-12-02T16:19:00+09:00')), over({ ...e, acts: [] }, Date.parse('2026-12-02T16:20:00+09:00'))], [undefined, false, true]);
+  /* Over, wished, off, said of it, some other day, asked, or offered: no plan. */
+  for (const t of ['レッスン終わり', 'レッスンでした', '今日はレッスンでした！たのしかった〜', '練習した', 'リハ終わった', 'レッスン行ってきた', 'レッスン受けたい', 'レッスン休み', 'レッスン楽しかった', 'レッスンの動画',
+    '次のレッスン', '昨日のリハ', '毎日練習', 'リハ？', '練習しないと', 'レッスン生募集', '体験レッスン受付中']) assert.deepEqual(extractEvents(t, at('15:20')), [], t);
 });
 
 test('small things', () => {

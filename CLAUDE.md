@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -771,7 +771,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 15: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 16: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -831,10 +831,25 @@ at the minute of the post, whatever the part of the day (it is happening now: �
 11:47); 「推測」, an hour long. Not in a post that says it was eaten (美味しかった, でした), not asked, not of
 another day (昨日のもぐもぐタイム), and いただきます only alone (参加させていただきます is none).
 
+A lesson, a practice, a rehearsal is a plan too (the owner asked for it, 2026-12-03: 「レッスン、練習、
+リハーサル、リハ、ボイストレーニング、ボイトレ、ダンスレッスンなども予定に入るようにして。レッスンがんばる！、
+レッスン行ってくるなどの投稿で、その投稿の時刻から1時間予定に入るようにして」; `practicing`, `PRACTICES`,
+`PRACTICING` in `lib/extract.mjs`). A sentence that names one (レッスン, 練習, 自主練, 朝練, 稽古, リハーサル,
+リハ, ゲネプロ, ボイトレ, ボイストレーニング, トレーニング; with what kind before it: ダンスレッスン, 歌の練習,
+ライブのリハ), alone or with going to it, being at it or meaning to do it well (がんばる, 頑張ります,
+行ってくる, 行ってきます, 受けてくる, する, やる, 中, なう, スタート), is a plan under the practice's own name
+(レッスン行ってきます is レッスン), at the minute of the post, an hour long; also in a post that names an
+event (ライブのリハがんばる). A part of the day before it says when (夜からレッスン at 10:00 is 19:00; 明日は朝から
+リハ is 7:00 tomorrow); 朝練 names none. Not what is over (レッスン終わり, 練習した, リハでした), wished
+(レッスン受けたい), off (レッスン休み), said of it (レッスン楽しかった, レッスンの動画), of another day (次の
+レッスン, 昨日のリハ), a habit (毎日練習), asked (リハ？), or offered (レッスン生募集): the sentence must be the
+practice and one of the words listed.
+
 Do not widen this without asking: any other noun alone with no time (歯医者, 映画) is no plan, and the
 lists of words are not every verb (する, ある, なる, 思う): every post would become an event. Seen on the real
-posts of two accounts kept for the checks (96 posts): one plan (「今からちょっとだけ配信する」: since
-2026-12-03 「ちょっとだけ配信」 at the minute of the post).
+posts of two accounts kept for the checks (96 posts): two plans (「今からちょっとだけ配信する」: since
+2026-12-03 「ちょっとだけ配信」 at the minute of the post; and a post with 「レッスン！がんばる〜！」 in it: レッスン
+at the minute of the post, since the lessons, the same day).
 
 ## Events are read here
 
