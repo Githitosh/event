@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { extractEvents, announcedIn, tagsOf, tidy, jstDay, noticeIn } from '../lib/extract.mjs';
 import { announcements, amended, noticesOf, mergeAll, memoOf, groupsOf, picturePosts, eventsInPicture } from '../lib/merge.mjs';
 import { prefOf, prefOfPlace, venueIn, PREFS, TOWNS_TWICE } from '../lib/places.mjs';
-import { over, describe } from '../lib/calendar.mjs';
+import { over, describe, endShown } from '../lib/calendar.mjs';
 import { CITIES, SPOTS } from '../lib/towns.mjs';
 
 const POSTED = '2026-11-29T03:00:00Z'; // Sunday, noon in Japan
@@ -902,16 +902,20 @@ test('the morning post of @reply_news123 lasts until midnight; nothing else does
   const morning = '2026-12-03T21:00:00.000Z', NOW = Date.parse(morning) + 60e3;
   const post = (id, text) => ({ id, at: morning, text, urls: [], sensitive: false, pics: [] });
   const found = (h, text) => announcements([post('700', text)], h, NOW).map(it => [it.found.title, it.found.start, it.found.end || '']);
-  assert.deepEqual(found('reply_news123', 'おはよう！かわいい！☀️'), [['おはよう！かわいい！☀️', '06:00', '24:00']]);
-  assert.deepEqual(found('Reply_News123', 'おはよう!かわいい!☀️').map(x => x[2]), ['24:00']);
+  assert.deepEqual(found('reply_news123', 'おはよう！かわいい！☀️'), [['おはよう！かわいい！☀️', '06:00', '00:00']]);
+  assert.deepEqual(found('Reply_News123', 'おはよう!かわいい!☀️').map(x => x[2]), ['00:00']);
   /* Another post of the account, and the same words of another account, are an hour long. */
   assert.deepEqual(found('reply_news123', 'おはよう☀️'), [['おはよう☀️', '06:00', '']]);
   assert.deepEqual(found('reply_news123', '2026年12月4日（金）\n早朝ニュース速報'), []);
   assert.deepEqual(found('sample_idol', 'おはよう！かわいい！☀️'), [['おはよう！かわいい！☀️', '06:00', '']]);
-  /* On the screens it is still to come at 23:59, and over at midnight; a calendar gets it from six to midnight. */
+  /* Its end is 00:00, the midnight after (a time field holds it, and it can be changed: the owner, the same day),
+     said as 24:00. On the screens it is still to come at 23:59, and over at midnight; a calendar gets it from six
+     to midnight. */
   const merged = (edits = {}) => mergeAll([announcements([post('700', 'おはよう！かわいい！☀️')], 'reply_news123', NOW)], '2026-12-04', edits, null);
   const [e] = merged();
-  assert.deepEqual([e.date, e.start, e.end, e.guess], ['2026-12-04', '06:00', '24:00', true]);
+  assert.deepEqual([e.date, e.start, e.end, e.guess], ['2026-12-04', '06:00', '00:00', true]);
+  assert.equal(describe(e, h => '@' + h, '').split('\n').find(l => /終了/.test(l)), '06:00 ／ 終了 24:00');
+  assert.deepEqual([endShown('00:00'), endShown('21:00'), endShown('')], ['24:00', '21:00', '']);
   assert.equal(over(e, Date.parse('2026-12-04T14:59:00Z')), false);
   assert.equal(over(e, Date.parse('2026-12-04T15:00:00Z')), true);
   /* An end time written by the reader wins. */

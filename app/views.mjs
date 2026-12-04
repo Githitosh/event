@@ -14,7 +14,7 @@ import {
   addDays, dow, fold, httpsOnly, xPost,
 } from './core.mjs';
 import { mergeAll, memoOf, onDay, showDay, editKey } from '../lib/merge.mjs';
-import { googleLink, LABELS, signature } from '../lib/calendar.mjs';
+import { googleLink, LABELS, signature, endShown } from '../lib/calendar.mjs';
 import { syncMemo } from '../lib/memo.mjs';
 import { PREFS, prefOfPlace } from '../lib/places.mjs';
 import { icsOf } from '../lib/ics.mjs';
@@ -139,7 +139,7 @@ export function eventCard(e, opened) {
      of the post, says nothing: the owner, 2026-12-04, 「おはようなどの挨拶の投稿は、時刻のところ、推測と書かないで」.) */
   return h('details', { class: 'ev', 'data-id': e.id, 'data-keys': keysOf(e).join(' '), 'data-who': acts.map(a => key(a.h)).join(' '), open: opened || null },
     h('summary', null,
-      h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time ? W.clock(time) : t('ev.noTime') }), time && !(e.start && e.guess && e.greet && !e.end) ? h('span', { text: e.end && (e.start || e.open) ? t('ev.to', W.clock(e.end)) : t(e.start ? (e.guess ? 'ev.guess' : 'ev.start') : e.open ? 'ev.doors' : 'ev.turn') }) : null),
+      h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time ? W.clock(time) : t('ev.noTime') }), time && !(e.start && e.guess && e.greet && !e.end) ? h('span', { text: e.end && (e.start || e.open) ? t('ev.to', W.clock(endShown(e.end))) : t(e.start ? (e.guess ? 'ev.guess' : 'ev.start') : e.open ? 'ev.doors' : 'ev.turn') }) : null),
       h('div', null,
         tags.length ? h('div', { class: 'tags' }, tags) : null,
         h('h3', { text: titleOf(e) }),
