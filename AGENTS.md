@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -64,6 +64,16 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   names (`WEB_WORDS`). Another account from the start is the owner's word.
 - `test/e2e/run.cjs` is the app's journey: it tells the page that the favourite was put in already, so
   that the journey goes as in the app. `test/e2e/web.cjs` looks at the favourite itself (its last step).
+- Its morning post lasts until midnight (the owner asked for it, 2026-12-04: 「はじめからお気に入りに入っている
+  @reply_news123 は毎朝６時に自動投稿している。この投稿のみ限定で、特別に、完了時刻を夜の24時にして。そうすることで、
+  はじめてアプリを見る人が、おはよう！かわいい！を見れる。」). The plan read from @reply_news123's post that begins
+  「おはよう！かわいい！」 ends at 24:00 of its day (`TILL_MIDNIGHT`, `allDay` in `lib/merge.mjs`: `end` is
+  '24:00', the midnight after, as `when` in `lib/calendar.mjs` reads it), so that it stays on today's screen
+  all day; the row says 「〜24:00」, and Google Calendar and a calendar file get it until midnight. Only that
+  account and those words, and only a plan with a time: its news posts, its other posts and the same words of
+  another account are an hour long, as every event is. An end time written by the reader still wins; the
+  field of the end time stays empty for it (a time field has no 24:00), and leaving it so changes nothing.
+  The terms' risk about the length of events says so (`WEB_WORDS`). Another such post is the owner's word.
 
 ## How X is read: the owner's decision
 
@@ -435,6 +445,8 @@ An event is over when its end has passed, and an event with no end time is an ho
 - The screens follow by themselves (`watchTurn` in `app/main.mjs`, `nextTurn` in `app/core.mjs`): at
   the moment the next event to come is over, and at midnight in Japan, the screen is drawn again, when
   nobody is reading an event or typing, else a little later; and when the app comes back to the front.
+- One post is the owner's own exception: the morning post of @reply_news123 lasts until midnight (see "A
+  favourite from the start" above).
 - A concert that lasts three hours leaves today's screen an hour after it began, unless the reader
   writes its end time: the owner's word is "whatever the event". The terms' risk (9) says so. Do not
   make the length depend on the kind of event, or bring the two hours back, without asking.
@@ -789,7 +801,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 28: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 29: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 

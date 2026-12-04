@@ -874,6 +874,28 @@ test('a shop of food or drink, named, is a plan under its name with the food dra
     assert.deepEqual(extractEvents(t, at('15:00')), [], t);
 });
 
+test('the morning post of @reply_news123 lasts until midnight; nothing else does', () => {
+  /* (the owner asked for it, 2026-12-04: the account posts it every morning at six, and a reader who opens
+     the page for the first time is to see it all day) */
+  const morning = '2026-12-03T21:00:00.000Z', NOW = Date.parse(morning) + 60e3;
+  const post = (id, text) => ({ id, at: morning, text, urls: [], sensitive: false, pics: [] });
+  const found = (h, text) => announcements([post('700', text)], h, NOW).map(it => [it.found.title, it.found.start, it.found.end || '']);
+  assert.deepEqual(found('reply_news123', 'おはよう！かわいい！☀️'), [['おはよう！かわいい！☀️', '06:00', '24:00']]);
+  assert.deepEqual(found('Reply_News123', 'おはよう!かわいい!☀️').map(x => x[2]), ['24:00']);
+  /* Another post of the account, and the same words of another account, are an hour long. */
+  assert.deepEqual(found('reply_news123', 'おはよう☀️'), [['おはよう☀️', '06:00', '']]);
+  assert.deepEqual(found('reply_news123', '2026年12月4日（金）\n早朝ニュース速報'), []);
+  assert.deepEqual(found('sample_idol', 'おはよう！かわいい！☀️'), [['おはよう！かわいい！☀️', '06:00', '']]);
+  /* On the screens it is still to come at 23:59, and over at midnight; a calendar gets it from six to midnight. */
+  const merged = (edits = {}) => mergeAll([announcements([post('700', 'おはよう！かわいい！☀️')], 'reply_news123', NOW)], '2026-12-04', edits, null);
+  const [e] = merged();
+  assert.deepEqual([e.date, e.start, e.end, e.guess], ['2026-12-04', '06:00', '24:00', true]);
+  assert.equal(over(e, Date.parse('2026-12-04T14:59:00Z')), false);
+  assert.equal(over(e, Date.parse('2026-12-04T15:00:00Z')), true);
+  /* An end time written by the reader wins. */
+  assert.equal(merged({ '700:2026-12-04': { end: '09:00', at: 1 } })[0].end, '09:00');
+});
+
 test('small things', () => {
   assert.deepEqual(tagsOf('#サンプルフェス ＃アイドル #a'), ['サンプルフェス', 'アイドル']);
   assert.equal(tidy('１２／５（土）ＯＰＥＮ １８：００'), '12/5(土)OPEN 18:00');
