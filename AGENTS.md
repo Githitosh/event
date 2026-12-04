@@ -48,6 +48,23 @@ So the page is the app's own screens and code, opened in a browser, and no longe
   was (`?add=name,name`) still opens the adding screen.
 - **The version** the settings show is "Web": the page has no numbered versions.
 
+### A favourite from the start: the owner's decision (2026-12-04)
+
+The owner asked for it: 「@reply_news123のアカウントはお気に入り、デフォルトに入れておいて」. The page opens
+with @reply_news123 among the favourites (`startWith`, `FIRST` in `app/web.mjs`, called by `app/native.mjs`
+after `carryOver`). The app has no such favourite: it is the page's own.
+
+- It is put in once: `eventbook.firsts` says which were. Taken out of the favourites, it is not put back; a
+  reader who kept favourites already finds it after them; a reader who has it already is not changed.
+  Erasing everything on the device (as on the first day) puts it in again.
+- It is a favourite like any other: read only after the reader has agreed to the terms, read gently as
+  every favourite is, muted, renamed and taken out as they are. The owner named it: it is an account
+  somebody named. The sample (`?demo`) keeps nothing, and has none.
+- The terms, the privacy policy and the page "アプリ" say that it is read beside the accounts the reader
+  names (`WEB_WORDS`). Another account from the start is the owner's word.
+- `test/e2e/run.cjs` is the app's journey: it tells the page that the favourite was put in already, so
+  that the journey goes as in the app. `test/e2e/web.cjs` looks at the favourite itself (its last step).
+
 ## How X is read: the owner's decision
 
 The owner decided (2026-11-29) that an account somebody named is read through FxTwitter, and through
@@ -63,7 +80,8 @@ vxTwitter when FxTwitter does not answer: for a named account they answer what X
   round picture (see "An event on the screen"). Nothing else is fetched there: pictures of posts
   (`https://pbs.twimg.com/media/…`) and accounts' own pictures (`https://pbs.twimg.com/profile_images/…`),
   as `lib/readers.mjs` tells them (`picture`, `portrait`).
-- Only accounts somebody named are read. Nothing is searched outside the device; there are no search
+- Only accounts somebody named are read (@reply_news123, a favourite from the start, was named by the
+  owner: see "A favourite from the start" above). Nothing is searched outside the device; there are no search
   suggestions from anybody. (A word typed where an account is added is looked for among what the device
   knows, and for all of X the reader is handed to X's own search page by a link: see "Where an account
   is added" below. The app asks no service to search: X's own search needs X's API, which the owner has

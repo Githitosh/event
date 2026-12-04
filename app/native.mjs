@@ -17,7 +17,7 @@
 
    No address of any outside service appears in this file. */
 import { routed } from '../lib/store.mjs';
-import { carryOver, checkNewer } from './web.mjs';
+import { carryOver, startWith, checkNewer } from './web.mjs';
 
 export const isNative = false;
 export const platform = 'web';
@@ -31,8 +31,10 @@ export const engine = { gzip: true, cacheMethod: 'write' };
 
 /* ---------- storage ---------- */
 const PREFIX = 'eventbook.';
-/* What the page kept before it shared its code with the app (event.*.v1) is taken over, once. */
+/* What the page kept before it shared its code with the app (event.*.v1) is taken over, once; then the
+   favourite the page has from the start is put in, once (not in the sample, which keeps nothing). */
 carryOver(PREFIX);
+if (!new URLSearchParams(location.search).has('demo')) startWith(PREFIX);
 const local = {
   get: async key => localStorage.getItem(PREFIX + key),
   set: async (key, text) => { localStorage.setItem(PREFIX + key, text); },

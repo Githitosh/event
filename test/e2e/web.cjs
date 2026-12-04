@@ -40,6 +40,11 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     const url = new URL(route.request().url());
     net.asked.push(url.host + url.pathname);
     const m = /^\/2\/profile\/([^/]+)\/statuses$/.exec(url.pathname);
+    /* (the favourite the page has from the start: a post made up for the test) */
+    if (url.host === 'api.fxtwitter.com' && m && m[1] === 'reply_news123') {
+      const results = url.searchParams.get('cursor') ? [] : [{ id: '2001', author: { screen_name: 'reply_news123', name: 'さんぷるニュース' }, created_timestamp: Date.parse(NOW) / 1000 - 600, text: '12/6(日)『サンプル朗読会』\n@ 新宿BLAZE\nOPEN 13:30 / START 14:00' }];
+      return route.fulfill({ json: { code: 200, results, cursor: { bottom: 'older' } }, headers: { 'access-control-allow-origin': '*' } });
+    }
     if (url.host === 'api.fxtwitter.com' && m && m[1] === 'sample_idol') {
       const results = url.searchParams.get('cursor') ? [] : [{ id: POST.id, author: { screen_name: 'sample_idol', name: 'ほしぞらパレット' }, created_timestamp: Date.parse(POST.at) / 1000, text: POST.text }];
       return route.fulfill({ json: { code: 200, results, cursor: { bottom: 'older' } }, headers: { 'access-control-allow-origin': '*' } });
@@ -53,6 +58,9 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     window.__off = sessionStorage.getItem('__off') === '1';
     Object.defineProperty(Navigator.prototype, 'onLine', { configurable: true, get: () => !window.__off });
   });
+  /* The favourite the page has from the start (app/web.mjs startWith) is put out of the way of the steps
+     that look at other things, as though it was put in already; the last step looks at it. */
+  await context.addInitScript(() => { try { if (sessionStorage.getItem('__firsts') !== 'on' && localStorage.getItem('eventbook.firsts') == null) localStorage.setItem('eventbook.firsts', '["reply_news123"]'); } catch (e) { /* no storage */ } });
   const page = await context.newPage();
   page.on('pageerror', e => trouble.push('error: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED|ERR_FAILED|404|Failed to load resource/i.test(m.text())) trouble.push('console: ' + m.text()); });
@@ -87,7 +95,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* a reader who used the page before agrees to the terms once, like anybody: nothing is read until then */
     assert.equal(await page.locator('.tabs').isVisible(), false);
     assert.deepEqual(net.asked, []);
-    assert.deepEqual((await kept()).filter(k => k !== 'eventbook.settings'), ['eventbook.accounts', 'eventbook.cache/sample_idol', 'eventbook.edits', 'eventbook.seen']);   // the old pieces are gone
+    assert.deepEqual((await kept()).filter(k => k !== 'eventbook.settings' && k !== 'eventbook.firsts'), ['eventbook.accounts', 'eventbook.cache/sample_idol', 'eventbook.edits', 'eventbook.seen']);   // the old pieces are gone
     await page.click('#agree'); await page.waitForSelector('.tabs');
     await go('#/favs');
     assert.deepEqual(await page.locator('.idol .name').allInnerTexts(), ['ほしぞらパレット']);
@@ -190,6 +198,32 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     const loads = () => site.asked.filter(a => a === 'GET /').length;
     const n = loads(); await page.waitForTimeout(600); await page.locator('#reload').click(); await page.waitForTimeout(800);
     assert.equal(loads(), n);
+  });
+
+  await step('a new reader finds @reply_news123 among the favourites; it is read after the terms, and taken out it stays out', async () => {
+    await page.evaluate(() => { localStorage.clear(); sessionStorage.setItem('__firsts', 'on'); });
+    net.asked.length = 0;
+    await page.goto(base); await page.waitForSelector('.welcome h1');
+    assert.deepEqual(net.asked, [], 'nothing is read before the terms are agreed to');
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('eventbook.accounts')).map(a => a.h)), ['reply_news123']);
+    await page.click('#agree'); await page.waitForSelector('.tabs');
+    await page.waitForFunction(() => document.querySelectorAll('details.ev').length > 0 || /12\/6|12月6日/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
+    assert.ok(net.asked.includes('api.fxtwitter.com/2/profile/reply_news123/statuses'), JSON.stringify(net.asked));
+    await go('#/favs'); await page.waitForSelector('.idol');
+    assert.deepEqual(await page.locator('.idol .name').allInnerTexts(), ['さんぷるニュース']);
+    await go('#/search');
+    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['サンプル朗読会']);
+    /* taken out of the favourites, it is not put back when the page is opened again */
+    await go('#/favs'); await page.locator('.idol button.rm:not(.rename)').click(); await page.locator('dialog.ask-box button[value="yes"]').click();
+    await page.waitForFunction(() => !document.querySelector('.idol'));
+    await page.reload(); await page.waitForSelector('.tabs'); await go('#/favs');
+    assert.equal(await page.locator('.idol').count(), 0);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('eventbook.accounts'))), []);
+    /* the sample keeps nothing, and has no such favourite */
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(base + '?demo=1'); await page.waitForSelector('.tabs');
+    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k !== 'eventbook.settings')), []);
+    await page.evaluate(() => sessionStorage.removeItem('__firsts'));
   });
 
   assert.deepEqual(trouble, []);

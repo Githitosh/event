@@ -81,6 +81,9 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     window.__off = sessionStorage.getItem('__off') === '1';
     Object.defineProperty(Navigator.prototype, 'onLine', { configurable: true, get: () => !window.__off });
   });
+  /* The page has a favourite from the start (app/web.mjs startWith), which the app has not. This journey
+     is the app's: the page is told that it was put in already (test/e2e/web.cjs looks at it). */
+  await context.addInitScript(() => { try { if (localStorage.getItem('eventbook.firsts') == null) localStorage.setItem('eventbook.firsts', '["reply_news123"]'); } catch (e) { /* no storage */ } });
   const watch = page => {
     page.on('pageerror', e => trouble.push('error: ' + e.message));
     /* Not trouble: a read that is refused while the test has the connection off, and the picture engine's
@@ -1505,7 +1508,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.click('#wipe');
     await Promise.all([page.waitForNavigation(), page.click('dialog.ask-box button[value="yes"]')]);
     await page.waitForSelector('.welcome h1');
-    assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(k => /eventbook/.test(k)).length), 0);
+    assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(k => /eventbook/.test(k) && k !== 'eventbook.firsts').length), 0);   // (that one is this journey's own: above)
     net.off = true;                                                 // what comes back comes from the file, not from the readers
     await page.click('#agree');
     await page.waitForSelector('.hero h1');

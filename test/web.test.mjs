@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PAGES } from '../app/legal.mjs';
-import { WEB_WORDS, webWords, carryOver } from '../app/web.mjs';
+import { WEB_WORDS, webWords, carryOver, startWith, FIRST } from '../app/web.mjs';
 
 const words = pg => [pg.title, pg.intro, ...pg.sections.flatMap(s => [s.h, ...s.p.flat()])].join('\n');
 
@@ -79,4 +79,41 @@ test('nothing kept before, or something unreadable: nothing happens; no room for
   const tight = shelf(OLD(), k => k.startsWith('eventbook.cache/') || k === 'eventbook.seen');
   assert.equal(carryOver('eventbook.', tight, '2026-12-01'), true);
   assert.deepEqual([...tight.m.keys()].sort(), ['another.sites.key', 'eventbook.accounts', 'eventbook.edits']);
+});
+
+test('a favourite from the start: put in once, after what was kept, and not put back once taken out', () => {
+  /* The owner (2026-12-04): 「@reply_news123のアカウントはお気に入り、デフォルトに入れておいて」. */
+  assert.deepEqual(FIRST, ['reply_news123']);
+  /* a new reader: it is the favourites */
+  const fresh = shelf();
+  assert.equal(startWith('eventbook.', fresh, '2026-12-04'), true);
+  assert.deepEqual(JSON.parse(fresh.m.get('eventbook.accounts')), [{ h: 'reply_news123', name: '', added: '2026-12-04' }]);
+  assert.deepEqual(JSON.parse(fresh.m.get('eventbook.firsts')), ['reply_news123']);
+  /* taken out of the favourites, it is not put back */
+  fresh.setItem('eventbook.accounts', '[]');
+  assert.equal(startWith('eventbook.', fresh, '2026-12-05'), false);
+  assert.equal(fresh.m.get('eventbook.accounts'), '[]');
+  /* a reader with favourites: after them; one who has it already: nothing is changed but the mark */
+  const kept = shelf({ 'eventbook.accounts': JSON.stringify([{ h: 'Sample_Idol', name: 'さんぷる', added: '2026-12-01', label: 'ほし' }]) });
+  assert.equal(startWith('eventbook.', kept, '2026-12-04'), true);
+  assert.deepEqual(JSON.parse(kept.m.get('eventbook.accounts')).map(a => a.h), ['Sample_Idol', 'reply_news123']);
+  assert.equal(JSON.parse(kept.m.get('eventbook.accounts'))[0].label, 'ほし');
+  const has = shelf({ 'eventbook.accounts': JSON.stringify([{ h: 'Reply_News123', name: 'Reply News', added: '2026-12-01' }]) });
+  assert.equal(startWith('eventbook.', has, '2026-12-04'), false);
+  assert.deepEqual(JSON.parse(has.m.get('eventbook.accounts')), [{ h: 'Reply_News123', name: 'Reply News', added: '2026-12-01' }]);
+  assert.deepEqual(JSON.parse(has.m.get('eventbook.firsts')), ['reply_news123']);
+  /* what the page kept before comes over first, and it comes after */
+  const old = shelf(OLD());
+  carryOver('eventbook.', old, '2026-12-04'); startWith('eventbook.', old, '2026-12-04');
+  assert.deepEqual(JSON.parse(old.m.get('eventbook.accounts')).map(a => a.h), ['Sample_Idol', 'hn_git', 'reply_news123']);
+  /* no room: nothing is marked, and it is put in another time */
+  const full = shelf({}, () => true);
+  assert.equal(startWith('eventbook.', full), false);
+  assert.equal(full.m.size, 0);
+  /* something unreadable kept: taken as nothing */
+  const odd = shelf({ 'eventbook.firsts': '{oops' });
+  assert.equal(startWith('eventbook.', odd, '2026-12-04'), true);
+  /* the terms, the privacy policy and the page "App" say that it is read */
+  const pages = structuredClone(PAGES); webWords(pages);
+  for (const n of ['terms', 'privacy', 'how']) for (const l of ['ja', 'en']) assert.match(words(pages[n][l]), /@reply_news123/, n + '/' + l);
 });

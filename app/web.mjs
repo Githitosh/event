@@ -6,7 +6,8 @@
       starts with no connection, that it gives reminders. Those passages, and only those, are said here
       as they are true of the page. Every one is listed below, so that the owner can see what differs.
    3. The page notices that it was published anew, and loads itself again at a quiet moment.
-   4. The page opens with no connection, as the app does: the browser keeps a copy of its files (sw.js). */
+   4. The page opens with no connection, as the app does: the browser keeps a copy of its files (sw.js).
+   5. A favourite is there from the start (the owner's: FIRST). */
 import { PAGES } from './legal.mjs';
 
 /* ---------- 1. what the page kept before ----------
@@ -32,6 +33,29 @@ export function carryOver(PREFIX, store = localStorage, today = new Date(Date.no
     for (const k of ['event.accounts.v1', 'event.edits.v1', 'event.pictures.on']) store.removeItem(k);
     return true;
   } catch (e) { return false; }
+}
+
+/* ---------- 5. a favourite from the start ----------
+   The owner asked for it (2026-12-04: 「@reply_news123のアカウントはお気に入り、デフォルトに入れておいて」):
+   the page opens with @reply_news123 among the favourites. It is put in once (eventbook.firsts says
+   which were): a reader who takes it out of the favourites does not have it put back, and a reader who
+   kept favourites already finds it after them. It is a favourite like any other, and is read only after
+   the reader has agreed to the terms, as every favourite is. The sample keeps nothing and has none
+   (app/native.mjs). Run after carryOver: what the page kept before comes first. */
+export const FIRST = ['reply_news123'];
+export function startWith(PREFIX, store = localStorage, today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), first = FIRST) {
+  try {
+    const read = (k, otherwise) => { try { const v = JSON.parse(store.getItem(PREFIX + k) || 'null'); return Array.isArray(v) ? v : otherwise; } catch (e) { return otherwise; } };
+    const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+    const given = read('firsts', []).filter(x => typeof x === 'string');
+    const due = first.filter(f => !given.some(g => same(g, f)));
+    if (!due.length) return false;
+    const accounts = read('accounts', []);
+    const add = due.filter(f => !accounts.some(a => a && same(a.h, f)));
+    if (add.length) store.setItem(PREFIX + 'accounts', JSON.stringify([...accounts, ...add.map(h => ({ h, name: '', added: today }))]));
+    store.setItem(PREFIX + 'firsts', JSON.stringify([...given, ...due]));
+    return add.length > 0;
+  } catch (e) { return false; /* no room: put in another time */ }
 }
 
 /* ---------- 2. the words that are true of the page ----------
@@ -72,6 +96,13 @@ export const WEB_WORDS = [
   ['licenses', 'en', 'Full text of the Apache License 2.0 and the MIT License', 'Full text of the Apache License 2.0'],
   ['licenses', 'ja', '各ライセンスの全文は、このアプリのソースコード', '全文は、このページのソースコード（https://github.com/Githitosh/event）の vendor/tesseract に入っています。', 'whole'],
   ['licenses', 'en', "The full texts are in this app's source code", "The full text is in this page's source code (https://github.com/Githitosh/event), under vendor/tesseract.", 'whole'],
+  /* What is read: the accounts the reader names, and the favourite the page has from the start (5. below) */
+  ['terms', 'ja', '本アプリが読むのは、利用者が名前を指定したアカウントだけです。', '本アプリが読むのは、利用者が名前を指定したアカウントと、はじめからお気に入りに入っている @reply_news123（お気に入りから外せます）だけです。'],
+  ['terms', 'en', 'The App reads only the accounts you name.', 'The App reads only the accounts you name, and @reply_news123, which is among your favorites from the start (you can take it out).'],
+  ['privacy', 'ja', '利用者が指定したアカウントの公開投稿を読むとき', '利用者が指定したアカウントと、はじめからお気に入りに入っている @reply_news123 の公開投稿を読むとき'],
+  ['privacy', 'en', 'when the public posts of an account you named are read', 'when the public posts of an account you named, or of @reply_news123, which is among your favorites from the start, are read'],
+  ['how', 'ja', '読むのは、名前を入力したアカウントだけです。', '読むのは、名前を入力したアカウントと、はじめからお気に入りに入っている @reply_news123 だけです。'],
+  ['how', 'en', 'Only the accounts you name are read.', 'Only the accounts you name are read, and @reply_news123, which is among the favorites from the start.'],
 ];
 /* The pages with the page's words in them. → the entries that were not found exactly once (none, if the
    app's text has not moved from under them: test/web.test.mjs holds that). */
