@@ -184,12 +184,12 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await page.emulateMedia({ colorScheme: 'dark' });
     assert.deepEqual(await mark(), ['rgb(66, 220, 91)', 'rgb(66, 220, 91)', 2, 21]);
     await page.emulateMedia({ colorScheme: 'light' });
-    /* 「@追加」 beside it: red, a little larger and bolder, in a Gothic face (the owner, the same day: 「@追加 をこの色でかいて。
-       少し文字サイズ大きくして、少し太字で、ゴシック体」), light and dark */
+    /* 「@追加」 beside it: red, a little bolder, in a Gothic face (the owner, the same day: 「@追加 をこの色でかいて。少し文字
+       サイズ大きくして、少し太字で、ゴシック体」; its size as before: 「文字サイズ元に戻して、少し小さく」), light and dark */
     const add = () => page.evaluate(() => { const s = getComputedStyle(document.getElementById('add-pill')); return [s.color, s.fontSize, s.fontWeight, s.fontFamily.split(',')[0]]; });
-    assert.deepEqual(await add(), ['rgb(232, 57, 73)', '16px', '700', '"Hiragino Sans"']);
+    assert.deepEqual(await add(), ['rgb(232, 57, 73)', '14px', '700', '"Hiragino Sans"']);
     await page.emulateMedia({ colorScheme: 'dark' });
-    assert.deepEqual(await add(), ['rgb(232, 57, 73)', '16px', '700', '"Hiragino Sans"']);
+    assert.deepEqual(await add(), ['rgb(232, 57, 73)', '14px', '700', '"Hiragino Sans"']);
     await page.emulateMedia({ colorScheme: 'light' });
     net.asked.length = 0;
     const asked = site.asked.length;

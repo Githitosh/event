@@ -61,10 +61,10 @@ colour taken from such a picture is turned into sRGB, the page's colours, before
 #77E270, were paler than the picture). Before: #16A34A, and the light blue of the app's own icon, #8FCDF7. The button's
 ground and frame are as the others': the button painted in the green with the mark white was tried, and the owner had it
 taken back the same day (「元に戻して。前のままでいい」). Beside it, 「@追加」 is written in the red of another picture of the
-owner's (#E83949, its colour turned from Display P3 into sRGB, the same in the dark), a little larger (16px; 14px
-before) and bolder (700; 600 before), in a Gothic face of the device's own (`#add-pill`: Hiragino Sans first, as on an
-iPhone; no font is loaded): the owner, the same day, 「@追加 をこの色でかいて。少し文字サイズ大きくして、少し太字で、
-ゴシック体」. Pressed (`app/main.mjs`), the page's own address
+owner's (#E83949, its colour turned from Display P3 into sRGB, the same in the dark), a little bolder (700; 600
+before), in a Gothic face of the device's own (`#add-pill`: Hiragino Sans first, as on an iPhone; no font is loaded),
+on one line: the owner, the same day, 「@追加 をこの色でかいて。少し文字サイズ大きくして、少し太字で、ゴシック体」. Its size
+is the other buttons' (14px): made larger (16px), it was taken back the same day (「文字サイズ元に戻して、少し小さく」). Pressed (`app/main.mjs`), the page's own address
 (`pageAddress` in `app/native.mjs`: nothing after it, no `#/…`, no `?demo`) and the app's name are handed to the
 device's share sheet (`shareLink`, the browser's own `navigator.share`), where the reader chooses where they go: LINE,
 mail, … No service of anybody's is asked, and no link of LINE's or anybody's is put in: the device's own sheet lists
