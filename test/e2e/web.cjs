@@ -176,13 +176,13 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await go('#/settings');
     assert.deepEqual(await page.evaluate(() => { const b = document.getElementById('share'); return [!!document.getElementById('reload'), b.getAttribute('aria-label'), b.title, !b.hidden && b.getBoundingClientRect().width > 0, b.nextElementSibling.id, b.textContent]; }),
       [false, 'アプリを共有', 'アプリを共有', true, 'add-pill', '']);
-    /* drawn as an arrow up out of an open box, in the light blue of the app's own icon (the owner, the same day:
-       「上マークは、添付のような感じで、アイコンの水色と同じ色にして」), light and dark */
+    /* drawn as an arrow up out of an open box (the owner, the same day: 「上マークは、添付のような感じで、アイコンの水色と同じ色
+       にして」), in green (then: 「みどり色にして」), light and dark */
     const mark = () => page.evaluate(() => { const b = document.getElementById('share'), g = b.querySelector('svg');
       return [getComputedStyle(b).color, getComputedStyle(g).stroke, g.querySelectorAll('path').length, g.getBoundingClientRect().width]; });
-    assert.deepEqual(await mark(), ['rgb(143, 205, 247)', 'rgb(143, 205, 247)', 2, 21]);
+    assert.deepEqual(await mark(), ['rgb(22, 163, 74)', 'rgb(22, 163, 74)', 2, 21]);
     await page.emulateMedia({ colorScheme: 'dark' });
-    assert.deepEqual(await mark(), ['rgb(143, 205, 247)', 'rgb(143, 205, 247)', 2, 21]);
+    assert.deepEqual(await mark(), ['rgb(22, 163, 74)', 'rgb(22, 163, 74)', 2, 21]);
     await page.emulateMedia({ colorScheme: 'light' });
     net.asked.length = 0;
     const asked = site.asked.length;
