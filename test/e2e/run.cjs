@@ -451,7 +451,9 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.equal(await text('.hero h1'), '設定');
     assert.deepEqual([await said(1), await said(2)], [['月曜*', '日曜'], ['日本*', 'アメリカ', '表示しない']]);
     assert.deepEqual([await lines(1), await lines(2)], [1, 1]);
-    assert.equal(await text('#set-cal p'), '週の始まりと、カレンダーに表示する祝日を選べます。');
+    assert.equal(await text('#set-cal p'), '週の始まり、カレンダーに表示する祝日、終了時刻のない予定の長さを選べます。');
+    /* (the length of an event with no end time: an hour until chosen, the owner, 2026-12-04) */
+    assert.deepEqual([await text('#set-cal .setrow:nth-of-type(3) .setlabel'), await page.inputValue('#set-cal select[name="length"]'), await text('#set-cal select[name="length"] option:checked')], ['終了時刻のない予定の長さ', '60', '1時間']);
     await shot('09b-settings-calendar');
   });
 

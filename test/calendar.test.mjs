@@ -72,3 +72,28 @@ test('the memo goes to Google Calendar with the event', () => {
   assert.match(sent, /投稿：https:\/\/x\.com\/sample_idol\/status\/101\n（イベント予定帳が/);
   assert.equal(fitMemo(ev(), undefined, 'みじかいメモ'), 'みじかいメモ');
 });
+
+test('the length of an event with no end time is the reader\'s to choose: an hour until chosen', async () => {
+  /* The owner (2026-12-04): 「設定で、終了時刻なしの投稿の場合の、イベントの時間を設定できるようにしておいて。デフォルト1時間」. */
+  const { setLength, lengthNow, LENGTHS, endTime } = await import('../lib/calendar.mjs');
+  const { settingsFrom } = await import('../lib/backup.mjs');
+  const { writer } = await import('../lib/dates.mjs');
+  const plan = { plan: true, date: '2026-12-05', start: '18:00', end: '' }, show = { date: '2026-12-05', start: '18:00', end: '' };
+  const ends = () => [new Date(when(plan).end).toISOString(), endTime(plan), endTime(show), over(plan, Date.parse('2026-12-05T09:45:00Z'))];
+  assert.equal(lengthNow(), LENGTH);
+  assert.deepEqual(ends(), ['2026-12-05T10:00:00.000Z', '19:00', '', false]);
+  try {
+    setLength(30);
+    assert.deepEqual(ends(), ['2026-12-05T09:30:00.000Z', '18:30', '', true]);
+    setLength(120);
+    assert.deepEqual(ends(), ['2026-12-05T11:00:00.000Z', '20:00', '', false]);
+    /* An end time written still wins; a length not among the choices is an hour. */
+    assert.equal(new Date(when({ ...plan, end: '21:00' }).end).toISOString(), '2026-12-05T12:00:00.000Z');
+    setLength(7);
+    assert.equal(lengthNow(), LENGTH);
+  } finally { setLength(60); }
+  /* Kept with the settings, only as one of the choices. */
+  assert.deepEqual([settingsFrom({ length: 90 }), settingsFrom({ length: 7 }), settingsFrom({ length: '60' })], [{ length: 90 }, {}, {}]);
+  assert.deepEqual(LENGTHS.map(writer('ja').minutes).slice(0, 5), ['15分', '30分', '45分', '1時間', '1時間30分']);
+  assert.deepEqual([60, 90, 120].map(writer('en').minutes), ['1 hour', '1 hr 30 min', '2 hours']);
+});

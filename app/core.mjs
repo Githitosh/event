@@ -22,7 +22,7 @@ import { createStore } from '../lib/store.mjs';
 import { settingsFrom } from '../lib/backup.mjs';
 import { packList, unpackList } from '../lib/packed.mjs';
 import { plan } from '../lib/reminders.mjs';
-import { over, endOf } from '../lib/calendar.mjs';
+import { over, endOf, setLength } from '../lib/calendar.mjs';
 import { cleanName } from '../lib/names.mjs';
 import { PREFS } from '../lib/places.mjs';
 import { ownItem, newOwn, fieldsOf, ownKey, withOwn, newAccount, hueOf, photoOf, photosOf, fitPhoto, PHOTO_SIDE, PHOTO_MOST, OWN_MOST } from '../lib/own.mjs';
@@ -65,7 +65,7 @@ const sleep = t => new Promise(r => setTimeout(r, t));
               list = [{ found, src }] (lib/merge.mjs), state = '' | 'unread' | 'locked' | 'notfound'
    edits      what the reader corrected or put away by hand, by announcement (lib/merge.mjs applyEdit)
    seen       what was read in the pictures of a post, by the post's id: { v, at, items } (a picture is read once)
-   settings   lang 'ja' | 'en', weekStart, holidays, and the two reminders: eve, morning (on or off), each
+   settings   lang 'ja' | 'en', weekStart, holidays, length (minutes: an event with no end time), and the two reminders: eve, morning (on or off), each
               with its days before the event (…Days) and its time of day (…At) (lib/backup.mjs SETTINGS);
               areasOut: the areas (prefectures) whose events are put out of sight
    agreed     the day the reader agreed to the terms ('' before): nothing is read from outside until then
@@ -77,7 +77,7 @@ export const S = {
   own: [],          // the events the reader wrote in by hand (lib/own.mjs)
   pics: {},         // the photos the reader chose as favourites' round pictures, by name in small letters (lib/own.mjs photoOf)
   faces: {},        // the favourites' own pictures on X, small: { [name]: { from (its address), pic, done, tried } }
-  settings: { lang: 'ja', weekStart: 'mon', holidays: 'jp', eve: false, eveDays: 1, eveAt: '20:00', morning: false, morningDays: 0, morningAt: '08:00', areasOut: [] },
+  settings: { lang: 'ja', weekStart: 'mon', holidays: 'jp', length: 60, eve: false, eveDays: 1, eveAt: '20:00', morning: false, morningDays: 0, morningAt: '08:00', areasOut: [] },
   online: true, unsaved: false, reminders: { state: '', count: 0 },
   calDay: '', calMonth: '',
 };
@@ -121,6 +121,7 @@ const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 export async function restore() {
   const [settings, agreed] = await Promise.all([store.get('settings', {}), store.get('agreed', '')]);
   Object.assign(S.settings, settingsFrom(settings));
+  setLength(S.settings.length);
   S.agreed = typeof agreed === 'string' ? agreed : '';
   setLang(S.settings.lang);
   if (DEMO) { Object.assign(S, sample()); return; }

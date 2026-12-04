@@ -11,6 +11,7 @@ import { calendarFile, googleFor, waiting } from './views.mjs';
 import { editKey } from '../lib/merge.mjs';
 import { ownKey } from '../lib/own.mjs';
 import { weekStartOf, regionOf } from '../lib/dates.mjs';
+import { LENGTHS, setLength } from '../lib/calendar.mjs';
 import { pack, unpack, join } from '../lib/backup.mjs';
 import { DAYS_BEFORE, isClock } from '../lib/reminders.mjs';
 import { PAGES, DATED, UPDATED, CONTACT } from './legal.mjs';
@@ -40,7 +41,12 @@ function calendarCard() {
     /* The reader's own choice, with no "auto" (the owner, 2026-12-01): Monday and Japan until chosen.
        Three choices of holidays stand in one line. */
     row(t('set.week'), choice(t('set.week'), [['mon', t('set.week.mon')], ['sun', t('set.week.sun')]], weekStartOf(S.settings.weekStart) ? 'mon' : 'sun', set('weekStart'))),
-    row(t('set.hol'), choice(t('set.hol'), [['jp', t('set.hol.jp')], ['us', t('set.hol.us')], ['none', t('set.hol.none')]], regionOf(S.settings.holidays), set('holidays'))));
+    row(t('set.hol'), choice(t('set.hol'), [['jp', t('set.hol.jp')], ['us', t('set.hol.us')], ['none', t('set.hol.none')]], regionOf(S.settings.holidays), set('holidays'))),
+    /* How long an event with no end time is (the owner, 2026-12-04: 「設定で、終了時刻なしの投稿の場合の、イベントの
+       時間を設定できるようにしておいて。デフォルト1時間」): what is over leaves today's screen by it, and the end under
+       a plan's time, its editing and what a calendar is given follow it. */
+    row(t('set.length'), h('select', { class: 'length', name: 'length', 'aria-label': t('set.length'), onchange: ev => { const v = Number(ev.currentTarget.value); S.settings.length = v; setLength(v); rebuild(); again(); } },
+      LENGTHS.map(m => h('option', { value: String(m), text: W.minutes(m), selected: m === S.settings.length || null })))));
 }
 /* Reminders: the phone's own notices. Permission is asked for only when one is turned on.
    There are two, and the reader chooses when each comes (the owner asked for it, 2026-12-01): how many

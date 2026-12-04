@@ -106,8 +106,8 @@ export const WEB_WORDS = [
   ['how', 'ja', '読むのは、名前を入力したアカウントだけです。', '読むのは、名前を入力したアカウントと、はじめからお気に入りに入っている @reply_news123 だけです。'],
   ['how', 'en', 'Only the accounts you name are read.', 'Only the accounts you name are read, and @reply_news123, which is among the favorites from the start.'],
   /* Its morning post lasts until midnight (5. below): the terms' risk about the length of events says so */
-  ['terms', 'ja', 'Googleカレンダーやカレンダーファイルに渡す予定の長さも、終了時刻がなければ1時間です。', 'Googleカレンダーやカレンダーファイルに渡す予定の長さも、終了時刻がなければ1時間です。ただし、はじめからお気に入りに入っている @reply_news123 の「おはよう！かわいい！」で始まる投稿の予定だけは、その日の24時まで続くものとして扱います（実際とは限りません）。'],
-  ['terms', 'en', 'The length handed to Google Calendar or written into a calendar file is one hour too when there is no end time.', 'The length handed to Google Calendar or written into a calendar file is one hour too when there is no end time. Only the plan of the post of @reply_news123, which is among your favorites from the start, that begins 「おはよう！かわいい！」 is treated as lasting until midnight of its day (which may not be so).'],
+  ['terms', 'ja', 'Googleカレンダーやカレンダーファイルに渡す予定の長さも、終了時刻がなければその長さです。', 'Googleカレンダーやカレンダーファイルに渡す予定の長さも、終了時刻がなければその長さです。ただし、はじめからお気に入りに入っている @reply_news123 の「おはよう！かわいい！」で始まる投稿の予定だけは、その日の24時まで続くものとして扱います（実際とは限りません）。'],
+  ['terms', 'en', 'The length handed to Google Calendar or written into a calendar file is that length too when there is no end time.', 'The length handed to Google Calendar or written into a calendar file is that length too when there is no end time. Only the plan of the post of @reply_news123, which is among your favorites from the start, that begins 「おはよう！かわいい！」 is treated as lasting until midnight of its day (which may not be so).'],
 ];
 /* The pages with the page's words in them. → the entries that were not found exactly once (none, if the
    app's text has not moved from under them: test/web.test.mjs holds that). */

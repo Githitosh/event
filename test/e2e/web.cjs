@@ -225,6 +225,16 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     const told = decodeURIComponent(await page.locator('details.ev[open] .gcal').getAttribute('href'));
     assert.ok(/11:52[ +]／[ +]終了[ +]12:52/.test(told) && !/推測/.test(told), told);
     await page.click('#main details.ev:has(h3:text-is("おやすみ")) summary');
+    /* The length of an event with no end time is chosen in the settings, an hour until then (the owner, the same day):
+       the end under the time follows it, and what has passed leaves today's screen. */
+    await go('#/settings');
+    assert.equal(await page.inputValue('#set-cal select[name="length"]'), '60');
+    await page.selectOption('#set-cal select[name="length"]', '30');
+    await go('#/');
+    assert.equal(await under('おやすみ'), '11:52〜12:22');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('eventbook.settings')).length), 30);
+    await go('#/settings'); await page.selectOption('#set-cal select[name="length"]', '60'); await go('#/');
+    assert.equal(await under('おやすみ'), '11:52〜12:52');
     /* The greeting's end is in the field of the end time, as midnight (00:00: a time field has no 24:00), and it
        can be changed there (the owner, the same day: 「この中に24時終了を入れて、時刻は編集可能にして」). */
     const morning = '#main details.ev:has(h3:text-is("おはよう！かわいい！☀️"))';

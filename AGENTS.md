@@ -440,6 +440,14 @@ An event is over when its end has passed, and an event with no end time is an ho
   end time written by the reader it ends then. With no time at all, or over several days, it is over
   when its last day is. Google Calendar and a calendar file get an hour too (two hours before; what was
   handed over before has not "changed since": `signature` has no length in it).
+- The length is the reader's to choose (the owner, 2026-12-04: 「設定で、終了時刻なしの投稿の場合の、イベントの時間を
+  設定できるようにしておいて。デフォルト1時間」): in the settings' part 「カレンダー」, 「終了時刻のない予定の長さ」, one of
+  15分 to 12時間 (`LENGTHS`, `setLength` in `lib/calendar.mjs`; `length` in the settings, minutes, kept as the
+  other settings are and checked by `settingsFrom` in `lib/backup.mjs`), an hour until chosen. It is the same for
+  every event, whatever it is: everything that says "an hour" here and below is that length (what leaves today's
+  screen, the end under a plan's time and in its editing, what Google Calendar and a calendar file are given).
+  Chosen, the screens follow at once (`rebuild`). The terms say "the length chosen in the settings (one hour
+  until chosen)".
 - What is over is not among what is to come (`S.events`: `rebuild` in `app/core.mjs`): today's screen
   with its heading's number, its strip of days and the day at a glance, the weekend, the lists, the
   search, the account's own screen, the favourites' numbers, the reminders and the calendar files.
@@ -717,7 +725,7 @@ The end stands under the start, small and a little faint, whenever there is one 
   greeting's), and, with no end to say, 「開始」, 「開場」, 「出番」 as before. Before, the end stood in the
   place of the word.
 - What end: the end time written (by the reader, a stream's length, a plan's range, the morning post's
-  midnight); for a plan told in passing with none, an hour after its start (`endTime` in `lib/calendar.mjs`:
+  midnight); for a plan told in passing with none, an hour (the length chosen) after its start (`endTime` in `lib/calendar.mjs`:
   the hour every event with no end is given, said on the screen). An announcement with no end time has none
   to say: when a show ends is not made up, and it stays 「開始」 (its hour still counts, as before).
 - The editing has the same end in its field: a plan's hour is written there, and follows the start while the
