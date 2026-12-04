@@ -361,6 +361,11 @@ textarea { display: block; width: 100%; min-height: 84px; margin-top: 12px; bord
 .status button { border: 0; background: transparent; color: var(--accent-text); font-weight: 600; font-size: 12px; padding: 6px 0 6px 8px; }
 .icon-btn { width: 38px; height: 38px; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--subtle); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
 .icon-btn svg { width: 18px; height: 18px; }
+/* The button that shares the page: an arrow drawn up out of an open box (the owner, 2026-12-04, with a picture of the
+   mark: 「上マークは、添付のような感じで、アイコンの水色と同じ色にして」), thick, in the light blue of the app's own icon
+   (the tile of the brand's mark and of the home-screen icons), the same in the dark. */
+#share { color: #8FCDF7; }
+#share svg { width: 21px; height: 21px; }
 /* The top of the favourites' screen: at the right end of the heading's line the small button with
    three lines that puts the favourites in order; under the heading the way to add an account. */
 .hero.favhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -584,7 +589,7 @@ main.in-left { animation: in-left .2s ease-out; }
     <span data-t="app.name">イベント予定帳</span>
   </a>
   <span class="spacer"></span>
-  <button class="icon-btn" id="share" type="button" aria-label="アプリを共有" data-t-label="top.share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5V3.5"/><path d="M8 7.5l4-4 4 4"/><path d="M8.5 10H7a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12a2 2 0 0 0-2-2h-1.5"/></svg></button>
+  <button class="icon-btn" id="share" type="button" aria-label="アプリを共有" data-t-label="top.share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.4V3.2M7.9 7.3L12 3.2l4.1 4.1" stroke-linecap="round"/><path d="M8.9 9.6H7.4A2.4 2.4 0 0 0 5 12v7.4a2.4 2.4 0 0 0 2.4 2.4h9.2a2.4 2.4 0 0 0 2.4-2.4V12a2.4 2.4 0 0 0-2.4-2.4h-1.5"/></svg></button>
   <a class="pill" id="add-pill" href="#/add" data-t="top.add">@追加</a>
 </div></header>
 <div class="pull" id="pull" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></div>

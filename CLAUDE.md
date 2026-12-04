@@ -53,7 +53,10 @@ So the page is the app's own screens and code, opened in a browser, and no longe
 The owner asked for it: 「1番上の更新ボタンのところに、アプリ共有のボタン（⬆️）つくり、urlリンクをラインなどで送れるように
 して。更新ボタンは、下にフリックできるので削除し、そこに⬆️をつけて」. The top bar has no button that reads everything again any
 more; in its place, before 「@追加」, stands the button that shares the page (`#share` in `index.html`, 「アプリを共有」 /
-"Share this app" to a screen reader, a box with an arrow drawn out of it). Pressed (`app/main.mjs`), the page's own address
+"Share this app" to a screen reader). It is drawn as the owner's picture of the mark shows it (the same day: 「上マークは、
+添付のような感じで、アイコンの水色と同じ色にして」): a thick arrow with round ends drawn up out of an open box with round
+corners, in the light blue of the app's own icon (#8FCDF7, the tile of the mark at the top and of the home-screen icons),
+the same in the dark; the button's frame is as the others'. Pressed (`app/main.mjs`), the page's own address
 (`pageAddress` in `app/native.mjs`: nothing after it, no `#/…`, no `?demo`) and the app's name are handed to the
 device's share sheet (`shareLink`, the browser's own `navigator.share`), where the reader chooses where they go: LINE,
 mail, … No service of anybody's is asked, and no link of LINE's or anybody's is put in: the device's own sheet lists
