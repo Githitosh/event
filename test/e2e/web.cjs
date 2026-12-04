@@ -219,10 +219,11 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
        it, not 「推測」 (the same day); Google Calendar is told the time alone. */
     await go('#/');
     const under = async name => (await page.locator(`#main details.ev:has(h3:text-is("${name}")) .time`).innerText()).replace(/\s+/g, '');
-    assert.deepEqual([await under('おはよう！かわいい！☀️'), await under('おやすみ')], ['11:51〜24:00', '11:52']);
+    /* (and the end time under the start, a greeting's hour too: the owner, the same day) */
+    assert.deepEqual([await under('おはよう！かわいい！☀️'), await under('おやすみ')], ['11:51〜24:00', '11:52〜12:52']);
     await page.click('#main details.ev:has(h3:text-is("おやすみ")) summary');
     const told = decodeURIComponent(await page.locator('details.ev[open] .gcal').getAttribute('href'));
-    assert.ok(/11:52/.test(told) && !/推測/.test(told), told);
+    assert.ok(/11:52[ +]／[ +]終了[ +]12:52/.test(told) && !/推測/.test(told), told);
     await page.click('#main details.ev:has(h3:text-is("おやすみ")) summary');
     /* The greeting's end is in the field of the end time, as midnight (00:00: a time field has no 24:00), and it
        can be changed there (the owner, the same day: 「この中に24時終了を入れて、時刻は編集可能にして」). */

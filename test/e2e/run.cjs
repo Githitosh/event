@@ -2096,6 +2096,8 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     const guess = jst(Date.parse(jst(posted).slice(0, 10) + 'T00:00:00Z') - 9 * 3600e3 + m * 60e3), day = guess.slice(0, 10), clock = guess.slice(11, 16);
     const refresh = async () => { await go('#/favs'); await page.clock.fastForward(20e3); await page.click('.rowbtns button:has-text("すべて更新")'); await page.waitForFunction(() => !document.querySelector('#reload.spin')); await go('#/calendar?d=' + day); };
     const row = name => `#main details.ev:has(h3:text-is("${name}"))`, under = async name => (await text(row(name) + ' .time')).replace(/\s+/g, '');
+    /* (a plan with no end time ends an hour after its start, and the row says so under the start: the owner, 2026-12-04) */
+    const hour = c => { const t = (Number(c.slice(0, 2)) * 60 + Number(c.slice(3)) + 60) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
     await go('#/calendar?d=' + day);
     const before = await page.locator('#main details.ev').count();
     POSTS.sample_idol.push({ id: '1095', at: new Date(posted).toISOString(), text: 'お腹すいた。カップ麺食べる（テスト9）' }, { id: '1096', at: new Date(posted + 20e3).toISOString(), text: '23:59 夜食（テスト）' });
@@ -2103,8 +2105,8 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     /* Two events more on the day, each by itself: the one with no time says 「推測」 under the time that
        was told for it, the one with its time says 「開始」. */
     assert.equal(await page.locator('#main details.ev').count(), before + (day === jst(posted).slice(0, 10) ? 2 : 1));
-    assert.equal(await under('カップ麺食べる'), clock + '推測');
-    if (day === jst(posted).slice(0, 10)) assert.equal(await under('夜食'), '23:59開始');
+    assert.equal(await under('カップ麺食べる'), clock + '〜' + hour(clock) + '推測');
+    if (day === jst(posted).slice(0, 10)) assert.equal(await under('夜食'), '23:59〜00:59');
     /* Opened: the post's words are its memo, and Google Calendar is told that the time is a guess. */
     await page.click(row('カップ麺食べる') + ' summary');
     assert.equal(await text('details.ev[open] .memo .text'), 'お腹すいた。カップ麺食べる（テスト9）');
@@ -2112,15 +2114,18 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await shot('22-plan');
     /* The time written by the reader: it is no guess any more. */
     await page.click('details.ev[open] .edit .open');
+    /* (the hour stands in the field of the end time, and follows the start while it is not changed) */
+    assert.equal(await page.inputValue('details.ev[open] input[name="end"]'), hour(clock));
     await page.fill('details.ev[open] input[name="start"]', '22:15');
+    assert.equal(await page.inputValue('details.ev[open] input[name="end"]'), '23:15');
     await page.click('details.ev[open] .save');
-    await page.waitForFunction(() => [...document.querySelectorAll('#main details.ev .time')].some(x => x.textContent.replace(/\s+/g, '') === '22:15開始'));
-    assert.equal(await under('カップ麺食べる'), '22:15開始');
+    await page.waitForFunction(() => [...document.querySelectorAll('#main details.ev .time')].some(x => x.textContent.replace(/\s+/g, '') === '22:15〜23:15'));
+    assert.equal(await under('カップ麺食べる'), '22:15〜23:15');
     /* The correction taken back: it is a guess again. (The two posts are taken away again; what was read
        of them stays until its day is over, as an announcement that has moved down the account's page does.) */
     if (!await page.locator('details.ev[open]').count()) await page.click(row('カップ麺食べる') + ' summary');
     await page.click('details.ev[open] .edit .undo');
-    await page.waitForFunction(c => [...document.querySelectorAll('#main details.ev .time')].some(x => x.textContent.replace(/\s+/g, '') === c + '推測'), clock);
+    await page.waitForFunction(c => [...document.querySelectorAll('#main details.ev .time')].some(x => x.textContent.replace(/\s+/g, '') === c), clock + '〜' + hour(clock) + '推測');
     POSTS.sample_idol.splice(-2);
   });
 

@@ -14,7 +14,7 @@ import {
   addDays, dow, fold, httpsOnly, xPost,
 } from './core.mjs';
 import { mergeAll, memoOf, onDay, showDay, editKey } from '../lib/merge.mjs';
-import { googleLink, LABELS, signature, endShown } from '../lib/calendar.mjs';
+import { googleLink, LABELS, signature, endShown, endTime } from '../lib/calendar.mjs';
 import { syncMemo } from '../lib/memo.mjs';
 import { PREFS, prefOfPlace } from '../lib/places.mjs';
 import { icsOf } from '../lib/ics.mjs';
@@ -134,12 +134,17 @@ export function eventCard(e, opened) {
   ].filter(Boolean);
   const note = memoFor(e);
   const google = googleFor(e);
-  /* (Under the time: 開始, 開場, 出番, or when it ends. A time that was only told from the time of the post,
-     for a plan told in passing, says 「推測」: the owner asked for that word, 2026-12-03. A greeting's, the minute
-     of the post, says nothing: the owner, 2026-12-04, 「おはようなどの挨拶の投稿は、時刻のところ、推測と書かないで」.) */
+  /* (Under the time, when it ends, small and faint (the owner, 2026-12-04: 「開始時刻 - 終了時刻のように、基本的に終了時刻の
+     記載あれば、つけておいて」, 「終了時刻の文字は小さくして、色も少し薄くていい」): its end time, and a plan's hour
+     (endTime). Then 推測 for a time told from the time of the post (the owner asked for that word, 2026-12-03), but
+     a greeting's (2026-12-04: 「おはようなどの挨拶の投稿は、時刻のところ、推測と書かないで」); with no end, 開始, 開場, 出番.
+     Before, the end stood in the place of the word.) */
+  const to = time && (e.start || e.open) ? endTime(e) : '';
+  const said = !time ? '' : e.start && e.guess ? (e.greet ? '' : 'ev.guess') : to ? '' : e.start ? 'ev.start' : e.open ? 'ev.doors' : 'ev.turn';
   return h('details', { class: 'ev', 'data-id': e.id, 'data-keys': keysOf(e).join(' '), 'data-who': acts.map(a => key(a.h)).join(' '), open: opened || null },
     h('summary', null,
-      h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time ? W.clock(time) : t('ev.noTime') }), time && !(e.start && e.guess && e.greet && !e.end) ? h('span', { text: e.end && (e.start || e.open) ? t('ev.to', W.clock(endShown(e.end))) : t(e.start ? (e.guess ? 'ev.guess' : 'ev.start') : e.open ? 'ev.doors' : 'ev.turn') }) : null),
+      h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time ? W.clock(time) : t('ev.noTime') }),
+        to ? h('span', { class: 'to', text: t('ev.to', W.clock(endShown(to))) }) : null, said ? h('span', { text: t(said) }) : null),
       h('div', null,
         tags.length ? h('div', { class: 'tags' }, tags) : null,
         h('h3', { text: titleOf(e) }),
@@ -244,7 +249,12 @@ function editor(e, google, note) {
        「会場」): when it starts and when it ends. The time the doors open is a show's own matter: its
        field is there for an event whose post says one. */
     const doors = h('input', { type: 'time', name: 'open', value: clock(e.open) }), start = h('input', { type: 'time', name: 'start', value: clock(e.start) });
-    const end = h('input', { type: 'time', name: 'end', value: clock(e.end) });
+    /* (a plan's hour stands in the field of the end time, and follows its start while it is not changed: the owner,
+       2026-12-04, 「編集画面に1時間後の時間を書き」) */
+    const end = h('input', { type: 'time', name: 'end', value: clock(endTime(e)) });
+    const hourOf = v => (e.plan && !e.until ? clock(endTime({ plan: true, start: v })) : '');
+    let was = start.value;
+    start.addEventListener('input', () => { if (!clock(e.end) && end.value === hourOf(was)) end.value = hourOf(start.value); was = start.value; });
     const venue = h('input', { type: 'text', name: 'venue', value: e.venue, maxlength: '60', enterkeyhint: 'done' });
     /* The prefecture: it follows the place as the place is typed (箱根 → 神奈川県), until it is chosen by
        hand, for a place whose name does not say it, or says it wrong. */
@@ -262,7 +272,7 @@ function editor(e, google, note) {
           /* Only what was changed here is kept as a correction, beside the corrections made before. So
              the memo rewritten alone is a matter of the memo alone: the row stays as it was read (the
              owner's choice), and is not marked as corrected. */
-          const before = { title: e.title, date: e.date, until: e.until || '', open: clock(e.open), start: clock(e.start), end: clock(e.end), venue: e.venue || '', pref: e.pref || '' };
+          const before = { title: e.title, date: e.date, until: e.until || '', open: clock(e.open), start: clock(e.start), end: clock(endTime(e)), venue: e.venue || '', pref: e.pref || '' };
           const typed = { title: title.value.trim() || e.title, date: date.value || e.date, until: until.value, open: doors.value, start: start.value, end: end.value, venue: venue.value.trim(), pref: pref.value };
           const had = S.edits[own()[0] || keys[0]] || {}, next = {};
           for (const k of CORRECTED) if (k in had) next[k] = had[k];

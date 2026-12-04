@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { extractEvents, announcedIn, tagsOf, tidy, jstDay, noticeIn } from '../lib/extract.mjs';
 import { announcements, amended, noticesOf, mergeAll, memoOf, groupsOf, picturePosts, eventsInPicture } from '../lib/merge.mjs';
 import { prefOf, prefOfPlace, venueIn, PREFS, TOWNS_TWICE } from '../lib/places.mjs';
-import { over, describe, endShown } from '../lib/calendar.mjs';
+import { over, describe, endShown, endTime } from '../lib/calendar.mjs';
 import { CITIES, SPOTS } from '../lib/towns.mjs';
 
 const POSTED = '2026-11-29T03:00:00Z'; // Sunday, noon in Japan
@@ -823,9 +823,30 @@ test('a greeting\'s time has no word under it: it is marked greet, and a calenda
   const list = announcements([post('800', '07:38', 'おはよう！かわいい！'), post('801', '07:40', 'うどん')], 'sample_idol', NOW);
   const events = (edits = {}) => mergeAll([list], '2026-12-02', edits, null);
   const said = e => describe(e, h => '@' + h, '').split('\n').find(l => /\d\d:\d\d/.test(l));
-  assert.deepEqual(events().map(e => [e.title, !!e.guess, !!e.greet, said(e)]), [['おはよう！かわいい！', true, true, '07:38'], ['うどん', true, false, '推測 07:40']]);
+  assert.deepEqual(events().map(e => [e.title, !!e.guess, !!e.greet, said(e)]), [['おはよう！かわいい！', true, true, '07:38 ／ 終了 08:38'], ['うどん', true, false, '推測 07:40 ／ 終了 08:40']]);
   const e = events({ '800:2026-12-02': { start: '08:00', at: 1 } }).find(x => x.title === 'おはよう！かわいい！');
-  assert.deepEqual([e.start, !!e.guess, said(e)], ['08:00', false, '開始 08:00']);
+  assert.deepEqual([e.start, !!e.guess, said(e)], ['08:00', false, '開始 08:00 ／ 終了 09:00']);
+});
+
+test('an end time: a plan\'s written range gives it, and a plan with none ends an hour after its start, in the editing too', () => {
+  /* The owner (2026-12-04): 「開始時刻 - 終了時刻のように、基本的に終了時刻の記載あれば、つけておいて。たべもの投稿の1時間も、
+     編集画面に1時間後の時間を書き、添付の時刻の下に終了時刻を書いて」. */
+  const ends = (t, hm = '15:00') => extractEvents(t, at(hm)).map(e => [e.start, e.end || '', e.title]);
+  assert.deepEqual(ends('19時〜21時 配信します'), [['19:00', '21:00', '配信します']]);
+  assert.deepEqual(ends('18:00-20:00 レッスン'), [['18:00', '20:00', 'レッスン']]);
+  assert.deepEqual(ends('19時半〜20時半 歌枠'), [['19:30', '20:30', '歌枠']]);
+  /* (of the same half of the day as its start; an end before the start is in the night after) */
+  assert.deepEqual(ends('7時〜9時 ごはん'), [['19:00', '21:00', 'ごはん']]);
+  assert.deepEqual(ends('夜8時〜10時 ゲーム'), [['20:00', '22:00', 'ゲーム']]);
+  assert.deepEqual(ends('23時〜1時 作業'), [['23:00', '01:00', '作業']]);
+  assert.deepEqual(ends('11時〜1時 ランチ', '09:00'), [['11:00', '13:00', 'ランチ']]);
+  assert.deepEqual(ends('18時〜19時 美容院\n20時 ごはん'), [['18:00', '19:00', '美容院'], ['20:00', '', 'ごはん']]);
+  /* A start alone has no end written: the screens say an hour on. */
+  assert.deepEqual(ends('19:00〜 配信'), [['19:00', '', '配信']]);
+  const plan = { plan: true, date: '2026-12-02', start: '07:39', end: '' };
+  assert.deepEqual([endTime(plan), endTime({ ...plan, start: '23:30' }), endTime({ ...plan, end: '09:00' }), endTime({ ...plan, start: '' })], ['08:39', '00:30', '09:00', '']);
+  /* An announcement with no end time has none to say: when a show ends is not made up. */
+  assert.deepEqual([endTime({ date: '2026-12-02', start: '18:00', end: '' }), endTime({ date: '2026-12-02', start: '18:00', end: '21:00' })], ['', '21:00']);
 });
 
 test('not sleeping, said so, is a plan named as it is written, at the minute of the post', () => {
