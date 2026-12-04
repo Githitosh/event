@@ -217,10 +217,12 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* Its morning greeting lasts until midnight (the owner, 2026-12-04), and a greeting's time has no word under
        it, not 「推測」 (the same day); Google Calendar is told the time alone. */
     await go('#/');
-    const under = async name => (await page.locator(`#main details.ev:has(h3:text-is("${name}")) .time`).innerText()).replace(/\s+/g, '');
+    /* (what the time column shows, from the top: what is said to a screen reader only is not seen) */
+    const under = name => page.locator(`#main details.ev:has(h3:text-is("${name}")) .time`).evaluate(t => [...t.children].map(x => { const c = x.cloneNode(true); for (const s of c.querySelectorAll('.sr')) s.remove(); return c.textContent; }));
     /* (a greeting's hour is not said under its time (the owner, the same day: 「食べ物や挨拶のイベントについては、開始時刻の
-       下の終了時刻は記載なしでいい」); the morning post's midnight is an end written, and is said, a line below) */
-    assert.deepEqual([await under('おはよう！かわいい！☀️'), await under('おやすみ')], ['11:51〜24:00', '11:52']);
+       下の終了時刻は記載なしでいい」); nor is the morning post's midnight, a greeting's too (the same day: 「「おはよう！かわいい！」は
+       あいさつなので、終了時刻消して」): it is its end still, in its editing and in a calendar) */
+    assert.deepEqual([await under('おはよう！かわいい！☀️'), await under('おやすみ')], [['11:51'], ['11:52']]);
     const goodnight = '#main details.ev:has(h3:text-is("おやすみ"))';
     await page.click(goodnight + ' summary');
     const told = decodeURIComponent(await page.locator('details.ev[open] .gcal').getAttribute('href'));
@@ -230,14 +232,14 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* The length of an event with no end time is chosen in the settings, an hour until then (the owner, the same day):
        the end in the editing follows it, and what has passed leaves today's screen. */
     await go('#/settings');
-    assert.equal(await page.inputValue('#set-cal select[name="length"]'), '60');
-    await page.selectOption('#set-cal select[name="length"]', '30');
+    assert.equal(await page.inputValue('#set-length select[name="length"]'), '60');
+    await page.selectOption('#set-length select[name="length"]', '30');
     await go('#/');
     await page.click(goodnight + ' summary');
     assert.equal(await page.inputValue(goodnight + ' input[name="end"]'), '12:22');
     await page.click(goodnight + ' .leave');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('eventbook.settings')).length), 30);
-    await go('#/settings'); await page.selectOption('#set-cal select[name="length"]', '60'); await go('#/');
+    await go('#/settings'); await page.selectOption('#set-length select[name="length"]', '60'); await go('#/');
     await page.click(goodnight + ' summary');
     assert.equal(await page.inputValue(goodnight + ' input[name="end"]'), '12:52');
     await page.click(goodnight + ' .leave');
@@ -246,9 +248,13 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     const morning = '#main details.ev:has(h3:text-is("おはよう！かわいい！☀️"))';
     await page.click(morning + ' summary');
     assert.deepEqual([await page.inputValue(morning + ' input[name="start"]'), await page.inputValue(morning + ' input[name="end"]')], ['11:51', '00:00']);
+    /* (and Google Calendar is told it lasts until midnight: only its row does not say so) */
+    const tillMidnight = decodeURIComponent(await page.locator(morning + ' .gcal').getAttribute('href'));
+    assert.ok(/11:51[ +]／[ +]終了[ +]24:00/.test(tillMidnight) && /dates=20261201T025100Z\/20261201T150000Z/.test(tillMidnight), tillMidnight);
     await page.fill(morning + ' input[name="end"]', '21:00'); await page.click(morning + ' .save');
+    /* (an end the reader wrote is said on a greeting's row too, under its bar) */
     await page.waitForFunction(() => [...document.querySelectorAll('#main details.ev .time')].some(x => x.textContent.replace(/\s+/g, '') === '11:51〜21:00'));
-    assert.equal(await under('おはよう！かわいい！☀️'), '11:51〜21:00');
+    assert.deepEqual(await under('おはよう！かわいい！☀️'), ['11:51', '21:00']);
     /* taken out of the favourites, it is not put back when the page is opened again */
     await go('#/favs'); await page.locator('.idol button.rm:not(.rename)').click(); await page.locator('dialog.ask-box button[value="yes"]').click();
     await page.waitForFunction(() => !document.querySelector('.idol'));

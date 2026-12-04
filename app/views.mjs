@@ -134,15 +134,21 @@ export function eventCard(e, opened) {
   ].filter(Boolean);
   const note = memoFor(e);
   const google = googleFor(e);
-  /* (When it ends, a line below the time, as large as it and a little lighter (the owner, 2026-12-04: 「イベントなどは
-     終了時刻も表示しておいて。終了時刻は一行あけて下に書き、サイズは同じで、文字の色はもう少し濃くして」; small and faint
-     under the time before): its end time, else the hour every event with no end is given (endTime). A plan told in
-     passing, of something to eat or a greeting, has its end only when one was written (a range, a stream's length, the
-     reader's, the morning post's midnight): its hour is not said (the same day: 「食べ物や挨拶のイベントについては、
-     開始時刻の下の終了時刻は記載なしでいい」). Under the time stands 推測 for a time told from the time of the post (the
-     owner asked for that word, 2026-12-03), but a greeting's (2026-12-04: 「おはようなどの挨拶の投稿は、時刻のところ、
-     推測と書かないで」); 開場 and 出番; 開始 when no end is said.) */
-  const to = !time ? '' : e.plan ? (/^\d\d:\d\d$/.test(e.end || '') ? e.end : '') : endTime(e);
+  /* (When it ends, under the time, as large as it and a little lighter (the owner, 2026-12-04: 「イベントなどは終了時刻も
+     表示しておいて。…サイズは同じで、文字の色はもう少し濃くして」), half a line lower, with a short upright bar in that
+     half line above it and no 〜 before it (the same day: 「終了時刻の表示は、開始時刻から0.5行あけて」, 「左に〜ではなく、
+     時刻の上に縦の棒をつけて」; a line lower, after 〜, before): its end time, else the hour every event with no end is
+     given (endTime). A plan told in passing, of something to eat or a greeting, has its end only when one was written
+     (a range, a stream's length, the reader's): its hour is not said (the same day: 「食べ物や挨拶のイベントについては、
+     開始時刻の下の終了時刻は記載なしでいい」). A greeting's, only the reader's: the morning post's midnight is its end
+     still (it stays on today's screen, its editing and a calendar have it), and is not said on its row (the same day:
+     「「おはよう！かわいい！」はあいさつなので、終了時刻消して」). 〜 is said to a screen reader only (.sr). Under the time
+     stands 推測 for a time told from the time of the post (the owner asked for that word, 2026-12-03), but a
+     greeting's (2026-12-04: 「おはようなどの挨拶の投稿は、時刻のところ、推測と書かないで」); 開場 and 出番; 開始 when no
+     end is said.) */
+  const written = v => (/^\d\d:\d\d$/.test(v || '') ? v : '');
+  const to = !time ? '' : e.greet ? keysOf(e).map(k => written((S.edits[k] || {}).end)).find(Boolean) || ''
+    : e.plan ? written(e.end) : endTime(e);
   const said = !time ? '' : e.start && e.guess ? (e.greet ? '' : 'ev.guess') : e.start ? (to ? '' : 'ev.start') : e.open ? 'ev.doors' : 'ev.turn';
   /* Opened, an event is its editing at once (below): drawn when it is opened (pressed, or opened by the screen), so that
      a long list stays light. */
@@ -152,7 +158,7 @@ export function eventCard(e, opened) {
     ontoggle: ev => { if (edit && ev.currentTarget.open) edit.fill(); } },
     h('summary', { onclick: () => { if (edit) edit.fill(); } },
       h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time ? W.clock(time) : t('ev.noTime') }),
-        said ? h('span', { text: t(said) }) : null, to ? h('span', { class: 'to', text: t('ev.to', W.clock(endShown(to))) }) : null),
+        said ? h('span', { text: t(said) }) : null, to ? h('span', { class: 'to' }, h('span', { class: 'sr', text: t('ev.to') }), W.clock(endShown(to))) : null),
       h('div', null,
         tags.length ? h('div', { class: 'tags' }, tags) : null,
         h('h3', { text: titleOf(e) }),

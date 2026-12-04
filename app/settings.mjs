@@ -41,10 +41,15 @@ function calendarCard() {
     /* The reader's own choice, with no "auto" (the owner, 2026-12-01): Monday and Japan until chosen.
        Three choices of holidays stand in one line. */
     row(t('set.week'), choice(t('set.week'), [['mon', t('set.week.mon')], ['sun', t('set.week.sun')]], weekStartOf(S.settings.weekStart) ? 'mon' : 'sun', set('weekStart'))),
-    row(t('set.hol'), choice(t('set.hol'), [['jp', t('set.hol.jp')], ['us', t('set.hol.us')], ['none', t('set.hol.none')]], regionOf(S.settings.holidays), set('holidays'))),
-    /* How long an event with no end time is (the owner, 2026-12-04: 「設定で、終了時刻なしの投稿の場合の、イベントの
-       時間を設定できるようにしておいて。デフォルト1時間」): what is over leaves today's screen by it, and the end under
-       a plan's time, its editing and what a calendar is given follow it. */
+    row(t('set.hol'), choice(t('set.hol'), [['jp', t('set.hol.jp')], ['us', t('set.hol.us')], ['none', t('set.hol.none')]], regionOf(S.settings.holidays), set('holidays'))));
+}
+/* How long an event with no end time is (the owner, 2026-12-04: 「設定で、終了時刻なしの投稿の場合の、イベントの時間を
+   設定できるようにしておいて。デフォルト1時間」): what is over leaves today's screen by it, and the end under an event's
+   time, its editing and what a calendar is given follow it. A part of its own, 「イベント時間」 (the owner, the same day:
+   「設定のところで、タブを追加して、デフォルトの終了時刻（イベント時間）を変更設定できるようにしておいて」; in 「カレンダー」
+   before), with no line explaining it: its row says what it is. */
+function lengthCard() {
+  return fold('set-length', t('set.len'),
     row(t('set.length'), h('select', { class: 'length', name: 'length', 'aria-label': t('set.length'), onchange: ev => { const v = Number(ev.currentTarget.value); S.settings.length = v; setLength(v); rebuild(); again(); } },
       LENGTHS.map(m => h('option', { value: String(m), text: W.minutes(m), selected: m === S.settings.length || null })))));
 }
@@ -135,7 +140,7 @@ function aboutCard() {
 export function settings() {
   return [
     h('section', { class: 'hero' }, h('h1', { text: t('set.title') })),
-    languageCard(), calendarCard(), DEMO ? null : remindCard(), dataCard(), aboutCard(),
+    languageCard(), calendarCard(), lengthCard(), DEMO ? null : remindCard(), dataCard(), aboutCard(),
   ];
 }
 

@@ -69,14 +69,17 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   はじめてアプリを見る人が、おはよう！かわいい！を見れる。」). The plan read from @reply_news123's post that begins
   「おはよう！かわいい！」 ends at 24:00 of its day (`TILL_MIDNIGHT`, `allDay` in `lib/merge.mjs`: `end` is
   '00:00', the midnight after, as `when` in `lib/calendar.mjs` reads an end before the start), so that it
-  stays on today's screen all day; the row says 「〜24:00」 (`endShown`: an end at midnight is said as 24:00,
-  on the row and in a calendar's description), and Google Calendar and a calendar file get it until midnight. Only that
+  stays on today's screen all day; its editing and a calendar's description say 24:00 (`endShown`: an end at
+  midnight is said as 24:00), and Google Calendar and a calendar file get it until midnight. Its row does not say it:
+  it is a greeting, and a greeting's row says no end but the reader's (the owner, the same day: 「@reply_news123 の
+  「おはよう！かわいい！」はあいさつなので、終了時刻消して。この投稿のみ、終了時刻を24時と読み込むという特別の設定」; 「〜24:00」
+  on the row before). Only that
   account and those words, and only a plan with a time: its news posts, its other posts and the same words of
   another account are an hour long, as every event is. An end time written by the reader still wins. The end
   stands in the field of the end time and can be changed there, so that the morning post shows a new reader
   how an event is corrected (the owner, the same day: 「この中に24時終了を入れて、時刻は編集可能にして。編集できる形に
   しておかないと、例として機能を示せない」): the field holds it as 00:00 (a phone's time field has no 24:00, and
-  shows 0:00), the row says 24:00. `test/e2e/web.cjs` changes it to 21:00 (its last step).
+  shows 0:00). `test/e2e/web.cjs` changes it to 21:00 (its last step): an end the reader wrote is said on the row.
   The terms' risk about the length of events says so (`WEB_WORDS`). Another such post is the owner's word.
 
 ## How X is read: the owner's decision
@@ -448,7 +451,9 @@ An event is over when its end has passed, and an event with no end time is an ho
   when its last day is. Google Calendar and a calendar file get an hour too (two hours before; what was
   handed over before has not "changed since": `signature` has no length in it).
 - The length is the reader's to choose (the owner, 2026-12-04: 「設定で、終了時刻なしの投稿の場合の、イベントの時間を
-  設定できるようにしておいて。デフォルト1時間」): in the settings' part 「カレンダー」, 「終了時刻のない予定の長さ」, one of
+  設定できるようにしておいて。デフォルト1時間」): in the settings' own part 「イベント時間」, after 「カレンダー」 (the owner, the
+  same day: 「設定のところで、タブを追加して、デフォルトの終了時刻（イベント時間）を変更設定できるようにしておいて」; in
+  「カレンダー」 before; `lengthCard` in `app/settings.mjs`, with no line explaining it), 「終了時刻のない予定の長さ」, one of
   15分 to 12時間 (`LENGTHS`, `setLength` in `lib/calendar.mjs`; `length` in the settings, minutes, kept as the
   other settings are and checked by `settingsFrom` in `lib/backup.mjs`), an hour until chosen. It is the same for
   every event, whatever it is: everything that says "an hour" here and below is that length (what leaves today's
@@ -715,7 +720,7 @@ time and an end time). It is written in by hand: in an event of the reader's own
 an event read (`end` in `lib/own.mjs`, among the corrections in `lib/merge.mjs` and
 `lib/backup.mjs`); and it is read: an announcement's (below), how long a stream is (2026-12-03: see "A plan told
 in passing") and a plan's range (below). Under the event's time the row then says when it ends
-(「〜21:00」); Google Calendar and a calendar file get the event from its start to
+(below); Google Calendar and a calendar file get the event from its start to
 its end (`when` in `lib/calendar.mjs`: an end at or before the start is in the night after; with no
 end time it is an hour long, whatever the event is: the owner, 2026-12-03, see "An event is over when its end
 has passed" above; two hours before; a run of days is whole days), and the description says it
@@ -727,20 +732,24 @@ event read, its field is there when the event has such a time.
 The end stands under the start (the owner, 2026-12-04: 「開始時刻 - 終了時刻のように、基本的に終了時刻の記載あれば、
 つけておいて。たべもの投稿の1時間も、編集画面に1時間後の時間を書き」; and the same day: 「終了時刻も、読み取り、編集画面に
 記載して」, 「食べ物や挨拶のイベントについては、開始時刻の下の終了時刻は記載なしでいい」, 「イベントなどは終了時刻も表示
-しておいて。終了時刻は一行あけて下に書き、サイズは同じで、文字の色はもう少し濃くして」):
+しておいて。終了時刻は一行あけて下に書き、サイズは同じで、文字の色はもう少し濃くして」; and the same day: 「終了時刻の表示は、
+開始時刻から0.5行あけて」, 「終了時刻の表示は、左に〜ではなく、時刻の上に縦の棒をつけて」, 「-ではなく、縦の棒」):
 
 - The row's time column is the start, the word under it (「推測」 for a time told from the time of the post, not a
-  greeting's; 「開場」, 「出番」; 「開始」 only when no end is said), then, a blank line lower, 「〜」 and the end, as large
-  as the start (17px; 14px in English) in the grey of the words beside (`--sub`, light and dark), a little out of
-  its column when it must (`.to` in `index.html`). Small and faint under the start before, and in the place of the
-  word before that.
+  greeting's; 「開場」, 「出番」; 「開始」 only when no end is said), then half a line (12 dots) with a short upright bar
+  in its middle (2 by 8 dots, `.to::before`), then the end, as large as the start (17px; 14px in English) in the grey
+  of the words beside (`--sub`, light and dark; the bar too), a little out of its column when it must (`.to` in
+  `index.html`). No 「〜」 is seen before it: 〜 ("to" in English) is said to a screen reader only (`.sr`). A blank
+  line lower after 「〜」 before; small and faint under the start before that, and in the place of the word before
+  that.
 - What end: the end time written (an announcement's, below; the reader's; a stream's length; a plan's range; the
   morning post's midnight); else the hour after the start, else after the doors, else after the only act's own
   time (`endTime` in `lib/calendar.mjs`: the length chosen, as `when` counts it). Over several days, or with no
   time, none.
 - A plan told in passing (something to eat, a greeting, a lesson, a stream …) says on its row only an end that was
-  written: its hour is not said there (`to` in `eventCard`, `app/views.mjs`). The morning post's midnight is written,
-  and is said (「〜24:00」).
+  written: its hour is not said there (`to` in `eventCard`, `app/views.mjs`). A greeting's row says only an end the
+  reader wrote: the morning post's midnight is its end, and is not said there (the owner, 2026-12-04: 「あいさつなので、
+  終了時刻消して」).
 - The editing has the end in its field, the hour too: it follows the start (or the doors) while the reader has not
   changed it (a start moved from 12:01 to 22:15 moves the end to 23:15), and an end that is the hour after the start
   when saved is no end written: no correction (an event's), nothing kept (one of the reader's own). A calendar's
@@ -962,7 +971,8 @@ the day of the post, an hour long:
   for every plan of a greeting: alone, not sleeping, and a greeting and a plan as one (おはよう！レッスン); a
   plan at another time in the same post (19時から配信します) is no greeting's. Its hour is not said under it, as no
   plan's is (the owner, 2026-12-04: 「食べ物や挨拶のイベントについては、開始時刻の下の終了時刻は記載なしでいい」); the
-  morning post's midnight is said (「〜24:00」: below), and its editing has the hour in the end's field.
+  morning post's midnight is not said either (it is a greeting: "A favourite from the start" above), only an end the
+  reader wrote; its editing has the hour in the end's field.
 
 - おは and おやす followed by the sounds a greeting goes on with (おはよう, おはよー, おはちゅ; おやすみ,
   おやすー), and what follows in kana (ございます, ござらし, なさい, ちゅー); おはなし, おはぎ are none. お早う,
