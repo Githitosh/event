@@ -135,10 +135,11 @@ export function eventCard(e, opened) {
   const note = memoFor(e);
   const google = googleFor(e);
   /* (Under the time: 開始, 開場, 出番, or when it ends. A time that was only told from the time of the post,
-     for a plan told in passing, says 「推測」: the owner asked for that word, 2026-12-03.) */
+     for a plan told in passing, says 「推測」: the owner asked for that word, 2026-12-03. A greeting's, the minute
+     of the post, says nothing: the owner, 2026-12-04, 「おはようなどの挨拶の投稿は、時刻のところ、推測と書かないで」.) */
   return h('details', { class: 'ev', 'data-id': e.id, 'data-keys': keysOf(e).join(' '), 'data-who': acts.map(a => key(a.h)).join(' '), open: opened || null },
     h('summary', null,
-      h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time ? W.clock(time) : t('ev.noTime') }), time ? h('span', { text: e.end && (e.start || e.open) ? t('ev.to', W.clock(e.end)) : t(e.start ? (e.guess ? 'ev.guess' : 'ev.start') : e.open ? 'ev.doors' : 'ev.turn') }) : null),
+      h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time ? W.clock(time) : t('ev.noTime') }), time && !(e.start && e.guess && e.greet && !e.end) ? h('span', { text: e.end && (e.start || e.open) ? t('ev.to', W.clock(e.end)) : t(e.start ? (e.guess ? 'ev.guess' : 'ev.start') : e.open ? 'ev.doors' : 'ev.turn') }) : null),
       h('div', null,
         tags.length ? h('div', { class: 'tags' }, tags) : null,
         h('h3', { text: titleOf(e) }),

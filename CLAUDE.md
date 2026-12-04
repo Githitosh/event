@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -775,8 +775,8 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
   hour on at least, before: 0:02 → 0:30), not before the part of the day the words name (朝 7時, 昼 12時,
   夕方 17時, 夜 19時: 「今夜ラーメン食べる」 at 10:00 is 19:00). It is
   marked `guess`: the row says 「推測」 under the time, in the place of 「開始」 (`ev.guess`; "Guess" in
-  English), and a calendar's description says 「推測 00:02」. A start time written by the reader is no
-  guess any more. A plan for another day (明日ラーメン食べる) has no time, but for such a word.
+  English), and a calendar's description says 「推測 00:02」; a greeting's says no word (below). A start time
+  written by the reader is no guess any more. A plan for another day (明日ラーメン食べる) has no time, but for such a word.
 - What a plan is: with a time, what stands beside the time, whatever word it is (夜食, ラーメン, 歯医者).
   With no time, a sentence that ends in doing something: the verbs of doing and the things done that
   are listed in `lib/extract.mjs`, in the forms that say what is to come (食べる, 食べます,
@@ -801,7 +801,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 29: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 30: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -901,6 +901,13 @@ A greeting of the morning or of the night is a plan too (the owner asked for it,
 `greetingIn` in `lib/extract.mjs`). A sentence that begins with one is a plan named by the greeting as it
 is written (おはようござらし, おはちゅ, おやすみちゅー, 寝るでー, おはよう〜), at the minute of the post, on
 the day of the post, an hour long:
+
+- Its time has no word under it on the row: not 「推測」, and not 「開始」 (the owner, 2026-12-04: 「おはようなどの
+  挨拶の投稿は、時刻のところ、推測と書かないで。何も記載なしでいい」; `greet` on the plan, from `extractEvents`
+  to `addEvent`, and the row in `app/views.mjs`). A calendar's description says the time alone (07:38). So
+  for every plan of a greeting: alone, not sleeping, and a greeting and a plan as one (おはよう！レッスン); a
+  plan at another time in the same post (19時から配信します) is no greeting's. An end time says when it ends
+  as before (「〜24:00」), and a start time written by the reader says 「開始」.
 
 - おは and おやす followed by the sounds a greeting goes on with (おはよう, おはよー, おはちゅ; おやすみ,
   おやすー), and what follows in kana (ございます, ござらし, なさい, ちゅー); おはなし, おはぎ are none. お早う,

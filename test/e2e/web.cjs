@@ -42,7 +42,9 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     const m = /^\/2\/profile\/([^/]+)\/statuses$/.exec(url.pathname);
     /* (the favourite the page has from the start: a post made up for the test) */
     if (url.host === 'api.fxtwitter.com' && m && m[1] === 'reply_news123') {
-      const results = url.searchParams.get('cursor') ? [] : [{ id: '2001', author: { screen_name: 'reply_news123', name: 'さんぷるニュース' }, created_timestamp: Date.parse(NOW) / 1000 - 600, text: '12/6(日)『サンプル朗読会』\n@ 新宿BLAZE\nOPEN 13:30 / START 14:00' }];
+      const by = { screen_name: 'reply_news123', name: 'さんぷるニュース' }, at = s => Date.parse(NOW) / 1000 - s;
+      const results = url.searchParams.get('cursor') ? [] : [{ id: '2003', author: by, created_timestamp: at(480), text: 'おやすみ' }, { id: '2002', author: by, created_timestamp: at(540), text: 'おはよう！かわいい！☀️' },
+        { id: '2001', author: by, created_timestamp: at(600), text: '12/6(日)『サンプル朗読会』\n@ 新宿BLAZE\nOPEN 13:30 / START 14:00' }];
       return route.fulfill({ json: { code: 200, results, cursor: { bottom: 'older' } }, headers: { 'access-control-allow-origin': '*' } });
     }
     if (url.host === 'api.fxtwitter.com' && m && m[1] === 'sample_idol') {
@@ -200,7 +202,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     assert.equal(loads(), n);
   });
 
-  await step('a new reader finds @reply_news123 among the favourites; it is read after the terms, and taken out it stays out', async () => {
+  await step('a new reader finds @reply_news123 among the favourites; it is read after the terms, its greeting stays until midnight with no word under its time, and taken out it stays out', async () => {
     await page.evaluate(() => { localStorage.clear(); sessionStorage.setItem('__firsts', 'on'); });
     net.asked.length = 0;
     await page.goto(base); await page.waitForSelector('.welcome h1');
@@ -212,7 +214,15 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await go('#/favs'); await page.waitForSelector('.idol');
     assert.deepEqual(await page.locator('.idol .name').allInnerTexts(), ['さんぷるニュース']);
     await go('#/search');
-    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['サンプル朗読会']);
+    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['おはよう！かわいい！☀️', 'おやすみ', 'サンプル朗読会']);
+    /* Its morning greeting lasts until midnight (the owner, 2026-12-04), and a greeting's time has no word under
+       it, not 「推測」 (the same day); Google Calendar is told the time alone. */
+    await go('#/');
+    const under = async name => (await page.locator(`#main details.ev:has(h3:text-is("${name}")) .time`).innerText()).replace(/\s+/g, '');
+    assert.deepEqual([await under('おはよう！かわいい！☀️'), await under('おやすみ')], ['11:51〜24:00', '11:52']);
+    await page.click('#main details.ev:has(h3:text-is("おやすみ")) summary');
+    const told = decodeURIComponent(await page.locator('details.ev[open] .gcal').getAttribute('href'));
+    assert.ok(/11:52/.test(told) && !/推測/.test(told), told);
     /* taken out of the favourites, it is not put back when the page is opened again */
     await go('#/favs'); await page.locator('.idol button.rm:not(.rename)').click(); await page.locator('dialog.ask-box button[value="yes"]').click();
     await page.waitForFunction(() => !document.querySelector('.idol'));

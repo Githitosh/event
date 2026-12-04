@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { extractEvents, announcedIn, tagsOf, tidy, jstDay, noticeIn } from '../lib/extract.mjs';
 import { announcements, amended, noticesOf, mergeAll, memoOf, groupsOf, picturePosts, eventsInPicture } from '../lib/merge.mjs';
 import { prefOf, prefOfPlace, venueIn, PREFS, TOWNS_TWICE } from '../lib/places.mjs';
-import { over } from '../lib/calendar.mjs';
+import { over, describe } from '../lib/calendar.mjs';
 import { CITIES, SPOTS } from '../lib/towns.mjs';
 
 const POSTED = '2026-11-29T03:00:00Z'; // Sunday, noon in Japan
@@ -804,6 +804,28 @@ test('a greeting by itself is named by its line as written: what follows it, its
   /* With a plan at the same minute it is the greeting and the plan, as before; with one at another time, by itself. */
   assert.deepEqual([named('おはよう！かわいい！ラーメン食べる'), named('おはよう！れっすんいってきます٩(`•ω•´)۶')], [['おはよう！ラーメン食べる'], ['おはよう！レッスン٩(`•ω•´)۶']]);
   assert.deepEqual(named('おはよう！かわいい！\n19時から配信します', '08:10'), ['配信します', 'おはよう！かわいい！']);
+});
+
+test('a greeting\'s time has no word under it: it is marked greet, and a calendar\'s description says the time alone', () => {
+  /* The owner (2026-12-04): 「おはようなどの挨拶の投稿は、時刻のところ、推測と書かないで。何も記載なしでいい」. */
+  const marks = (t, hm = '07:38') => extractEvents(t, at(hm)).map(e => [e.title, e.start, !!e.guess, !!e.greet]);
+  assert.deepEqual(marks('おはよう！かわいい！☀️'), [['おはよう！かわいい！☀️', '07:38', true, true]]);
+  assert.deepEqual(marks('おやすみなさい'), [['おやすみなさい', '07:38', true, true]]);
+  assert.deepEqual(marks('寝るでー'), [['寝るでー', '07:38', true, true]]);
+  /* A greeting and a plan as one is a greeting's; a plan at another time stands by itself, and is not. */
+  assert.deepEqual(marks('おはよう！れっすんいってきます'), [['おはよう！レッスン', '07:38', true, true]]);
+  assert.deepEqual(marks('おはよう！19時から配信します'), [['配信します', '19:00', false, false], ['おはよう', '07:38', true, true]]);
+  /* Other plans told from the time of the post still say 「推測」. */
+  assert.deepEqual(marks('うどん'), [['うどん', '07:38', true, false]]);
+  assert.deepEqual(marks('お腹すいた。カップ麺食べる'), [['カップ麺食べる', '07:38', true, false]]);
+  /* In the events, and to a calendar: 07:38 with no word; a time written by the reader is its start (開始). */
+  const NOW = Date.parse(at('08:00')), post = (id, hm, text) => ({ id, at: at(hm), text, urls: [], sensitive: false, pics: [] });
+  const list = announcements([post('800', '07:38', 'おはよう！かわいい！'), post('801', '07:40', 'うどん')], 'sample_idol', NOW);
+  const events = (edits = {}) => mergeAll([list], '2026-12-02', edits, null);
+  const said = e => describe(e, h => '@' + h, '').split('\n').find(l => /\d\d:\d\d/.test(l));
+  assert.deepEqual(events().map(e => [e.title, !!e.guess, !!e.greet, said(e)]), [['おはよう！かわいい！', true, true, '07:38'], ['うどん', true, false, '推測 07:40']]);
+  const e = events({ '800:2026-12-02': { start: '08:00', at: 1 } }).find(x => x.title === 'おはよう！かわいい！');
+  assert.deepEqual([e.start, !!e.guess, said(e)], ['08:00', false, '開始 08:00']);
 });
 
 test('not sleeping, said so, is a plan named as it is written, at the minute of the post', () => {
