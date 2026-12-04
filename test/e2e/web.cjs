@@ -77,6 +77,25 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await page.evaluate(v => { sessionStorage.setItem('__off', v ? '0' : '1'); window.__off = !v; window.dispatchEvent(new Event(v ? 'online' : 'offline')); }, on);
     await context.setOffline(!on);
   };
+  /* A finger pulls the screen down from its top (from the bar at the top: nothing there is a field): every favourite is
+     read again, and the page asks its own site whether it was published anew. → whether the mark was far enough down */
+  const pullDown = async (x = 195, y = 28) => {
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([a, b]) => ({ x: a, y: b })) });
+    await touch('touchStart', [[x, y]]);
+    for (let i = 1; i <= 12; i++) { await touch('touchMove', [[x, y + i * 15]]); await page.waitForTimeout(16); }
+    const ready = await page.evaluate(() => document.getElementById('pull').classList.contains('ready'));
+    await touch('touchEnd', []);
+    await cdp.detach();
+    return ready;
+  };
+  /* What is handed to the share sheet, and what is copied, as the page hands them (the browser's own are stood in for). */
+  const sheet = (has = true) => page.evaluate(has => {
+    window.__shared = []; window.__copied = [];
+    Object.defineProperty(navigator, 'share', { configurable: true, value: has ? async d => { window.__shared.push(d); } : undefined });
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async x => { window.__copied.push(x); } } });
+  }, has);
+  const handed = () => page.evaluate(() => [window.__shared, window.__copied]);
 
   await step('what the page kept before (event.*.v1) is there after the first screen, under the app\'s names', async () => {
     await page.goto(base + '?demo=1');             // any page of the site, to reach its storage
@@ -119,6 +138,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await go('#/terms');
     assert.match(await text('.legal'), /ブラウザでこのサイトのデータを消すと、保存した内容は消えます。/);
     assert.match(await text('.legal'), /どのような場合も、開発者は一切の責任を負いません/);         // the owner's words stay
+    assert.match(await text('.legal'), /画面のいちばん上の共有のボタン（⬆）は、このページのアドレスとアプリの名前を、端末の共有の機能に渡すか、コピーするだけです。/);
     await go('#/licenses');
     assert.doesNotMatch(await text('.legal'), /Capacitor/);
     assert.match(await text('.legal'), /tesseract\.js 7\.0\.0/);
@@ -144,15 +164,39 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
   await step('pulled down from the top, the favourites are read again', async () => {
     await go('#/');
     await page.clock.fastForward(20e3);            // (an account tried in the last quarter of a minute is left alone)
-    const cdp = await context.newCDPSession(page);
-    const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y]) => ({ x, y })) });
     net.asked.length = 0;
-    await touch('touchStart', [[195, 300]]);
-    for (let i = 1; i <= 12; i++) { await touch('touchMove', [[195, 300 + i * 15]]); await page.waitForTimeout(16); }
-    assert.ok(await page.evaluate(() => document.getElementById('pull').classList.contains('ready')));
-    await touch('touchEnd', []);
-    await page.waitForFunction(() => !document.querySelector('#reload.spin'), null, { timeout: 15000 });
+    assert.ok(await pullDown(195, 300));
+    await page.waitForFunction(() => !document.querySelector('#status[aria-busy="true"]'), null, { timeout: 15000 });
     assert.deepEqual(net.asked.filter(a => a.includes('/statuses')), ['api.fxtwitter.com/2/profile/sample_idol/statuses']);
+  });
+
+  await step('the button at the top shares the page: its address and its name go to the share sheet (LINE, mail, …), else they are copied; the button that read everything again is gone', async () => {
+    /* where the button to read again stood, before 「@追加」 (the owner, 2026-12-04: 「1番上の更新ボタンのところに、アプリ共有の
+       ボタン（⬆️）つくり、urlリンクをラインなどで送れるようにして。更新ボタンは、下にフリックできるので削除し、そこに⬆️をつけて」) */
+    await go('#/settings');
+    assert.deepEqual(await page.evaluate(() => { const b = document.getElementById('share'); return [!!document.getElementById('reload'), b.getAttribute('aria-label'), b.title, !b.hidden && b.getBoundingClientRect().width > 0, b.nextElementSibling.id, b.textContent]; }),
+      [false, 'アプリを共有', 'アプリを共有', true, 'add-pill', '']);
+    net.asked.length = 0;
+    const asked = site.asked.length;
+    await sheet(true);
+    await page.click('#share');
+    await page.waitForFunction(() => window.__shared.length === 1);
+    /* the page's own address, with nothing after it (#/settings), and nothing is said when it went */
+    assert.deepEqual(await handed(), [[{ title: 'イベント予定帳', text: 'イベント予定帳', url: base }], []]);
+    assert.ok(!(await page.locator('#toast').count()) || !(await page.locator('#toast').isVisible()));
+    /* a browser with no share sheet: they are copied, and that is said */
+    await sheet(false);
+    await page.click('#share');
+    await page.waitForFunction(() => window.__copied.length === 1);
+    assert.deepEqual(await handed(), [[], ['イベント予定帳\n' + base]]);
+    await page.waitForFunction(() => (document.getElementById('toast') || {}).textContent === 'コピーしました。');
+    /* nobody is asked for it */
+    assert.deepEqual([net.asked, site.asked.slice(asked)], [[], []]);
+    /* its name in English */
+    await page.click('#set-lang button[data-value="en"]');
+    assert.deepEqual(await page.evaluate(() => [document.getElementById('share').getAttribute('aria-label'), document.getElementById('share').title]), ['Share this app', 'Share this app']);
+    await page.click('#set-lang button[data-value="ja"]');
+    await page.reload(); await page.waitForSelector('.tabs');
   });
 
   await step('with no connection the page opens all the same, from the copy the browser keeps, and shows what it has', async () => {
@@ -186,7 +230,9 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* published while an event is open: the page is not taken away */
     site.published += 3600e3; site.mark = 'two';
     await page.locator('details.ev h3').click();
-    await page.locator('#reload').click(); await page.waitForTimeout(800);
+    let heads = site.asked.filter(a => a === 'HEAD /').length;
+    assert.ok(await pullDown()); await page.waitForTimeout(800);
+    assert.ok(site.asked.filter(a => a === 'HEAD /').length > heads, 'the pull asked the site');
     assert.equal(await mark(), 'one');
     /* the event closed, the reader moves on: the page loads itself again, in the same place */
     await page.locator('details.ev h3').click();
@@ -197,7 +243,11 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     assert.deepEqual(await page.locator('.idol .name').allInnerTexts(), ['ほしぞらパレット']);
     /* once for one publishing */
     const loads = () => site.asked.filter(a => a === 'GET /').length;
-    const n = loads(); await page.waitForTimeout(600); await page.locator('#reload').click(); await page.waitForTimeout(800);
+    const n = loads(); await page.waitForTimeout(600);
+    heads = site.asked.filter(a => a === 'HEAD /').length;
+    await page.clock.fastForward(20e3);
+    assert.ok(await pullDown()); await page.waitForTimeout(800);
+    assert.ok(site.asked.filter(a => a === 'HEAD /').length > heads, 'the pull asked the site');
     assert.equal(loads(), n);
   });
 
@@ -265,6 +315,9 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await page.evaluate(() => localStorage.clear());
     await page.goto(base + '?demo=1'); await page.waitForSelector('.tabs');
     assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k !== 'eventbook.settings')), []);
+    /* (the sample shares the page itself, not the sample) */
+    await sheet(true); await page.click('#share'); await page.waitForFunction(() => window.__shared.length === 1);
+    assert.deepEqual((await handed())[0].map(d => d.url), [base]);
     await page.evaluate(() => sessionStorage.removeItem('__firsts'));
   });
 

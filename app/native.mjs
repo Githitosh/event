@@ -10,7 +10,8 @@
                  nowhere else. A browser may clear it (an iPhone's Safari does after seven days without
                  a visit, unless the page was added to the home screen): the terms and the page "アプリ"
                  say so (app/web.mjs), and a backup file is the way to keep things for good.
-     shareText / shareFile   the browser's own share sheet where it has one, else the clipboard / a download
+     shareText / shareLink / shareFile   the browser's own share sheet where it has one, else the clipboard /
+                 a download; pageAddress: the page's own address (what the button at the top shares)
      reminders   not here: a web page cannot ask the phone for a notice at a later time by itself, and
                  no push service is used. The settings say so ("この環境では通知を使えません").
      online / onNetwork / onResume / onPause
@@ -77,6 +78,16 @@ export async function shareText({ title, text }) {
   }
   try { await navigator.clipboard.writeText(text); return 'copied'; } catch (e) { return 'failed'; }
 }
+/* A link with its name, handed to the share sheet (LINE, mail, …: the reader chooses there), else copied.
+   → 'shared' | 'copied' | 'cancelled' | 'failed' */
+export async function shareLink({ title, text, url }) {
+  if (navigator.share) {
+    try { await navigator.share({ title, text, url }); return 'shared'; } catch (e) { if (cancelled(e)) return 'cancelled'; }
+  }
+  try { await navigator.clipboard.writeText(text + '\n' + url); return 'copied'; } catch (e) { return 'failed'; }
+}
+/* The page's own address, without what follows it (#/settings, ?demo=1): the page a link opens. */
+export const pageAddress = () => new URL('./', location.href).href;
 /* A file made in the browser, handed to wherever the reader chooses: the share sheet where the browser
    can pass a file to it (a phone), else a download. → 'shared' | 'saved' | 'cancelled' | 'failed' */
 export async function shareFile({ name, mime, text, title }) {

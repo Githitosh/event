@@ -1828,7 +1828,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
       await go('#/favs');
       await page.clock.fastForward(20e3);                                            // (an account read a moment ago is not read again at once)
       await page.click('.rowbtns button:has-text("すべて更新")');
-      await page.waitForFunction(() => !document.querySelector('#reload.spin'));
+      await page.waitForFunction(() => !document.querySelector('#status[aria-busy="true"]'));
       return net.asked.slice(before).filter(x => x.startsWith('api.fxtwitter.com'));
     };
     /* A member of the group, with an account of its own: its name on X carries the group's name, and its
@@ -1984,7 +1984,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await go('#/favs');
     await page.clock.fastForward(20e3);
     await page.click('.rowbtns button:has-text("すべて更新")');
-    await page.waitForFunction(() => !document.querySelector('#reload.spin'));
+    await page.waitForFunction(() => !document.querySelector('#status[aria-busy="true"]'));
     /* (The member the reader put into a group by hand in the step before is found again by itself, by
        what it says of itself on X, once that group is gone: it is taken out by hand, and stays out.) */
     if (await page.locator('.grouplist').count()) {
@@ -2073,7 +2073,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
   await step('a notice that quotes an announcement changes its event; the settings read everything anew', async () => {
     const ev = '#main details.ev:has(h3:text-is("ほしぞらの夜"))';
     const seen = async () => [(await text(ev + ' .time')).replace(/\s+/g, ''), await page.locator(ev + ' .tags .note-change').allInnerTexts()];
-    const again = async () => { await go('#/favs'); await page.clock.fastForward(20e3); await page.click('.rowbtns button:has-text("すべて更新")'); await page.waitForFunction(() => !document.querySelector('#reload.spin')); await go('#/calendar?d=2026-12-23'); await page.waitForSelector(ev); };
+    const again = async () => { await go('#/favs'); await page.clock.fastForward(20e3); await page.click('.rowbtns button:has-text("すべて更新")'); await page.waitForFunction(() => !document.querySelector('#status[aria-busy="true"]')); await go('#/calendar?d=2026-12-23'); await page.waitForSelector(ev); };
     await go('#/calendar?d=2026-12-23');
     assert.deepEqual(await seen(), ['19:00〜20:00', []]);
     /* The account says, quoting its announcement of the concert, that it begins later (the owner asked
@@ -2096,8 +2096,8 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.equal(await text('#set-data #anew'), '全更新');
     const asked = net.asked.length;
     await page.click('#set-data #anew');
-    await page.waitForFunction(() => document.querySelector('#reload.spin'));
-    await page.waitForFunction(() => !document.querySelector('#reload.spin'));
+    await page.waitForFunction(() => document.querySelector('#status[aria-busy="true"]'));
+    await page.waitForFunction(() => !document.querySelector('#status[aria-busy="true"]'));
     const count = h => net.asked.slice(asked).filter(a => a === `api.fxtwitter.com/2/profile/${h}/statuses`).length;
     assert.deepEqual([count('sample_idol'), count('sample_actor')], [2, 2]);
   });
@@ -2109,7 +2109,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     const now = await page.evaluate(() => Date.now()), jst = ms => new Date(ms + 9 * 3600e3).toISOString();
     const posted = now - 60e3, m = Number(jst(posted).slice(11, 13)) * 60 + Number(jst(posted).slice(14, 16));
     const guess = jst(Date.parse(jst(posted).slice(0, 10) + 'T00:00:00Z') - 9 * 3600e3 + m * 60e3), day = guess.slice(0, 10), clock = guess.slice(11, 16);
-    const refresh = async () => { await go('#/favs'); await page.clock.fastForward(20e3); await page.click('.rowbtns button:has-text("すべて更新")'); await page.waitForFunction(() => !document.querySelector('#reload.spin')); await go('#/calendar?d=' + day); };
+    const refresh = async () => { await go('#/favs'); await page.clock.fastForward(20e3); await page.click('.rowbtns button:has-text("すべて更新")'); await page.waitForFunction(() => !document.querySelector('#status[aria-busy="true"]')); await go('#/calendar?d=' + day); };
     const row = name => `#main details.ev:has(h3:text-is("${name}"))`, under = async name => (await text(row(name) + ' .time')).replace(/\s+/g, '');
     /* (a plan with no end time ends an hour after its start: its editing says so, its row does not (the owner, 2026-12-04:
        「食べ物や挨拶のイベントについては、開始時刻の下の終了時刻は記載なしでいい」)) */
@@ -2282,7 +2282,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await go('#/favs');
     await page.clock.fastForward(20e3);
     await page.click('.rowbtns button:has-text("すべて更新")');
-    await page.waitForFunction(() => !document.querySelector('#reload.spin'));
+    await page.waitForFunction(() => !document.querySelector('#status[aria-busy="true"]'));
     /* The way there: the button at the top of the favourites' screen opens a box in its own place, as a
        tab is opened (the owner asked for it, 2026-12-02): the heading is still the favourites', the box
        has the fields, and under it the favourites are listed as before, to be looked at while an account
@@ -2387,7 +2387,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await go('#/favs');
     await page.clock.fastForward(20e3);
     await page.click('.rowbtns button:has-text("すべて更新")');
-    await page.waitForFunction(() => !document.querySelector('#reload.spin'));
+    await page.waitForFunction(() => !document.querySelector('#status[aria-busy="true"]'));
     await go('#/add');
     await page.click('.favpick .chip.pick[data-h="sample_idol"]');
     await page.waitForSelector('.result .sec h2');

@@ -377,9 +377,8 @@ textarea { display: block; width: 100%; min-height: 84px; margin-top: 12px; bord
 .addbox .addbody > .lead { margin-top: 6px; }
 .favtop { display: flex; margin-top: 12px; }
 .favtop .btn { flex: 1 1 auto; min-width: 0; }
-.icon-btn.spin svg { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .icon-btn.spin svg { animation: none; } .status .bar i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .status .bar i { transition: none; } }
 /* The mark that comes down from under the top bar when the page is pulled down from its top */
 .pull { position: fixed; left: 50%; top: calc(56px + var(--top)); z-index: 4; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--sub); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(31, 35, 40, .14); opacity: 0; transform: translateY(-48px); pointer-events: none; }
 .pull svg { width: 20px; height: 20px; transform: rotate(var(--turn, 0deg)); }
@@ -585,7 +584,7 @@ main.in-left { animation: in-left .2s ease-out; }
     <span data-t="app.name">イベント予定帳</span>
   </a>
   <span class="spacer"></span>
-  <button class="icon-btn" id="reload" type="button" aria-label="最新の情報に更新" data-t-label="top.reload" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+  <button class="icon-btn" id="share" type="button" aria-label="アプリを共有" data-t-label="top.share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5V3.5"/><path d="M8 7.5l4-4 4 4"/><path d="M8.5 10H7a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12a2 2 0 0 0-2-2h-1.5"/></svg></button>
   <a class="pill" id="add-pill" href="#/add" data-t="top.add">@追加</a>
 </div></header>
 <div class="pull" id="pull" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></div>

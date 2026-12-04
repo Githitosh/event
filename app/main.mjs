@@ -4,7 +4,7 @@
    With no connection the app starts all the same and shows what it keeps: every file it needs is
    inside it. */
 import './compat.mjs';
-import { h } from './dom.mjs';
+import { h, toast } from './dom.mjs';
 import { S, DEMO, hooks, nav, t, W, key, todayIso, restore, save, saved, rebuild, refresh, picturesWaiting, remindSoon, nextTurn, run, pic, dig, dirty } from './core.mjs';
 import { home, weekend, search, calendar, favs, account, add } from './views.mjs';
 import { settings, edits, later, page, welcome } from './settings.mjs';
@@ -12,7 +12,7 @@ import * as native from './native.mjs';
 import { pageFlick } from '../lib/dates.mjs';
 
 const main = document.getElementById('main');
-const statusBox = document.getElementById('status'), reloadBtn = document.getElementById('reload'), pullBox = document.getElementById('pull');
+const statusBox = document.getElementById('status'), shareBtn = document.getElementById('share'), pullBox = document.getElementById('pull');
 /* A new reader sees the first screen, and nothing is read from outside, until they have agreed. */
 const fresh = () => !S.agreed && !DEMO;
 
@@ -20,7 +20,7 @@ const fresh = () => !S.agreed && !DEMO;
 function shell() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
   for (const el of document.querySelectorAll('[data-t-label]')) el.setAttribute('aria-label', t(el.dataset.tLabel));
-  reloadBtn.title = t('top.reload');
+  shareBtn.title = t('top.share');
   document.body.classList.toggle('fresh', fresh());
 }
 
@@ -39,8 +39,8 @@ setInterval(() => { if (run || pic.busy) redraw(false); }, 2000);
 function showStatus(pending) {
   const box = statusBox.firstElementChild;
   const bar = (key_, done, total) => [h('span', { class: 'num', text: t(key_, done, total) }), h('span', { class: 'bar' }, h('i', { style: `width:${Math.round(100 * done / total)}%` }))];
-  reloadBtn.classList.toggle('spin', !!run);
-  reloadBtn.hidden = DEMO || fresh() || !S.accounts.some(a => !a.own);   // (an account of the reader's own is not read)
+  /* (while the favourites are read; the line says how far: a button at the top turned meanwhile, until it was taken away) */
+  statusBox.setAttribute('aria-busy', String(!!run));
   statusBox.classList.toggle('warn', !run && (!!S.note || S.unsaved));
   if (run) box.replaceChildren(...bar('status.reading', run.done, run.total));
   /* (a group's posts looked at further back, for its members: core.mjs lookFurther) */
@@ -59,7 +59,8 @@ function showStatus(pending) {
 }
 
 /* ---------- pulled down from the top of the screen: all the favourites are read again ----------
-   The same as the button at the top (refresh(true)): an account tried in the last quarter of a minute is
+   The way to read them all again from any screen (refresh(true); the button at the top did the same, until it
+   was taken away for the button that shares the page: the owner, 2026-12-04): an account tried in the last quarter of a minute is
    left alone and reads stay two at a time, so pulling again and again asks nothing more. Only a finger
    does it, only from the very top, only straight down; any other touch is the screen's own to scroll. */
 const PULL = 54, PULL_MOST = 90;   // how far the mark comes down before it counts, and at most
@@ -175,7 +176,14 @@ document.querySelector('.tabs a[data-tab="home"]').addEventListener('click', () 
   S.day = S.today;
   if (/^#?\/?$/.test(location.hash)) { route(); window.scrollTo(0, 0); }
 });
-reloadBtn.addEventListener('click', () => refresh(true));
+/* The button at the top hands the page's own address, with its name, to the device's share sheet, where the reader
+   chooses where it goes (LINE, mail, …); where the browser has none, they are copied (the owner asked for it,
+   2026-12-04: 「1番上の更新ボタンのところに、アプリ共有のボタン（⬆️）つくり、urlリンクをラインなどで送れるようにして。
+   更新ボタンは、下にフリックできるので削除し、そこに⬆️をつけて」). Nothing else goes with it, and nobody is asked. */
+shareBtn.addEventListener('click', async () => {
+  const r = await native.shareLink({ title: t('app.name'), text: t('app.name'), url: native.pageAddress() });
+  if (r === 'copied') toast(t('share.copied')); else if (r === 'failed') toast(t('share.failed'));
+});
 
 /* The five tabs are turned by a flick sideways across the screen too (the owner asked for it, 2026-12-03:
    「5項目あるが、添付の白い空白の部分を左右にフリックすると、項目が切り替わるようにして」): to the left for the

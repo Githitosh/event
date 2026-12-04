@@ -108,6 +108,9 @@ export const WEB_WORDS = [
   /* Its morning post lasts until midnight (5. below): the terms' risk about the length of events says so */
   ['terms', 'ja', 'Googleカレンダーやカレンダーファイルに渡す予定の長さも、終了時刻がなければその長さです。', 'Googleカレンダーやカレンダーファイルに渡す予定の長さも、終了時刻がなければその長さです。ただし、はじめからお気に入りに入っている @reply_news123 の「おはよう！かわいい！」で始まる投稿の予定だけは、その日の24時まで続くものとして扱います（実際とは限りません）。'],
   ['terms', 'en', 'The length handed to Google Calendar or written into a calendar file is that length too when there is no end time.', 'The length handed to Google Calendar or written into a calendar file is that length too when there is no end time. Only the plan of the post of @reply_news123, which is among your favorites from the start, that begins 「おはよう！かわいい！」 is treated as lasting until midnight of its day (which may not be so).'],
+  /* The button at the top that shares the page (the owner, 2026-12-04): the terms' risk about being seen by others says what it hands over */
+  ['terms', 'ja', 'Googleカレンダーの共有の設定によっては、内容を他の人に見られることがあります。', 'Googleカレンダーの共有の設定によっては、内容を他の人に見られることがあります。画面のいちばん上の共有のボタン（⬆）は、このページのアドレスとアプリの名前を、端末の共有の機能に渡すか、コピーするだけです。どこへ送るか（LINE など）は利用者が選ぶもので、送り先を間違えることや、送り先のアプリでの扱いは、利用者と送り先のアプリとの間のことです。'],
+  ['terms', 'en', 'and on how your Google Calendar is shared.', "and on how your Google Calendar is shared. The share button at the very top (⬆) only hands this page's address and the app's name to your device's share function, or copies them. Where they go (LINE, for one) is your choice; sending them to the wrong person, and how the app you chose handles them, are between you and that app."],
 ];
 /* The pages with the page's words in them. → the entries that were not found exactly once (none, if the
    app's text has not moved from under them: test/web.test.mjs holds that). */
@@ -137,7 +140,8 @@ export function webWords(pages = PAGES, table = WEB_WORDS) {
    When it has been, the page's own files are fetched afresh and the page loads itself again: at once
    when nothing is being written and no event is open, else at the next quiet moment. Once for one
    publishing. Asked when the page is opened or comes back to the front (a minute apart at least), and
-   when the reader asks for the latest (the button at the top). */
+   when the reader asks for the latest (pulling the screen down; the button at the top too, until it was
+   taken away for the one that shares the page, 2026-12-04). */
 const site = { loaded: 0, asked: 0, newer: 0, going: false };
 const HERE = typeof location === 'object' ? location.pathname + location.search : '';
 const stampOf = res => (res && res.ok ? Date.parse(res.headers.get('last-modified') || '') || 0 : 0);
@@ -198,8 +202,7 @@ if (typeof document === 'object') {
   webWords();
   if (document.readyState === 'complete') keepForLater(); else window.addEventListener('load', keepForLater);
   window.addEventListener('hashchange', () => { if (site.newer) setTimeout(renew, 50); });
-  document.addEventListener('click', ev => { if (ev.target && ev.target.closest && ev.target.closest('#reload')) checkNewer(true); });
-  /* (pulled down from the top: the mark turns, as when the button is pressed) */
+  /* (pulled down from the top: the mark turns while the favourites are read) */
   document.addEventListener('touchend', () => setTimeout(() => { if (document.querySelector('#pull.spin')) checkNewer(true); }, 0));
   checkNewer();
 }
