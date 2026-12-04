@@ -55,11 +55,12 @@ The owner asked for it: 「1番上の更新ボタンのところに、アプリ�
 more; in its place, before 「@追加」, stands the button that shares the page (`#share` in `index.html`, 「アプリを共有」 /
 "Share this app" to a screen reader). It is drawn as the owner's picture of the mark shows it (the same day: 「上マークは、
 添付のような感じで、アイコンの水色と同じ色にして」): a thick arrow with round ends drawn up out of an open box with round
-corners, in the green of the owner's picture of the colour (#42DC5B, the same in the dark: the owner, the same day,
-「みどり色にして」, then 「この色にして」 and 「これにして」 with the picture). The picture is an iPhone's, in Display P3: a
-colour taken from such a picture is turned into sRGB, the page's colours, before it is used (its numbers as they stand,
-#77E270, were paler than the picture). Before: #16A34A, and the light blue of the app's own icon, #8FCDF7. The button's
-frame is as the others'. Pressed (`app/main.mjs`), the page's own address
+corners, in white, on the button painted in the green of the owner's picture of the colour (#42DC5B, its ground and its
+frame, the same in the dark: the owner, the same day, 「みどり色にして」, then 「この色にして」 and 「これにして」 with the
+picture, and, asked whether the mark or the button was meant, 「ボタンをこの色で塗る」). The picture is an iPhone's, in
+Display P3: a colour taken from such a picture is turned into sRGB, the page's colours, before it is used (its numbers
+as they stand, #77E270, were paler than the picture). Before: the mark alone in #42DC5B, in #16A34A, and in the light
+blue of the app's own icon, #8FCDF7, on the grey of the other buttons. Pressed (`app/main.mjs`), the page's own address
 (`pageAddress` in `app/native.mjs`: nothing after it, no `#/…`, no `?demo`) and the app's name are handed to the
 device's share sheet (`shareLink`, the browser's own `navigator.share`), where the reader chooses where they go: LINE,
 mail, … No service of anybody's is asked, and no link of LINE's or anybody's is put in: the device's own sheet lists
