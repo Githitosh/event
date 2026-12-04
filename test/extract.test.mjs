@@ -764,7 +764,7 @@ test('a greeting of the morning or of the night is a plan named as it is written
   const greets = [['おはよう', '07:30'], ['おはよー', '07:31'], ['起きた', '07:32'], ['おやすみ', '23:40'], ['寝るでー', '23:41'], ['おはようござらし', '07:33'], ['おはちゅ', '07:34'], ['おやすみちゅー', '23:42'],
     ['おはようございます！', '08:00'], ['おはよう☀️ 今日もがんばる！', '08:01'], ['みなさんおはようございます', '08:02'], ['今起きた', '11:00'], ['起きたよ', '07:00'], ['おやすみなさい🌙', '23:55'], ['寝るね〜おやすみ', '23:50'], ['グッナイ', '23:59'], ['good morning', '07:00']];
   assert.deepEqual(greets.map(([t, hm]) => plans(t, hm)), greets.map(([t, hm]) => [['12-02', hm,
-    { 'おはようございます！': 'おはようございます', 'おはよう☀️ 今日もがんばる！': 'おはよう☀️', 'みなさんおはようございます': 'おはようございます', '今起きた': '起きた', 'おやすみなさい🌙': 'おやすみなさい🌙', '寝るね〜おやすみ': '寝るね〜' }[t] || t, 'guess']]));
+    { 'おはよう☀️ 今日もがんばる！': 'おはよう 今日もがんばる！☀️', 'みなさんおはようございます': 'おはようございます', '今起きた': '起きた' }[t] || t, 'guess']]));   // (what follows on its line, as written: since 2026-12-04, below)
   /* An hour long. */
   const [e] = extractEvents('おはようござらし', at('07:33'));
   assert.deepEqual([over({ ...e, acts: [] }, Date.parse('2026-12-02T08:32:00+09:00')), over({ ...e, acts: [] }, Date.parse('2026-12-02T08:33:00+09:00'))], [false, true]);
@@ -787,11 +787,30 @@ test('a greeting of the morning or of the night is a plan named as it is written
     assert.deepEqual(extractEvents(t, at('09:00')), [], t);
 });
 
+test('a greeting by itself is named by its line as written: what follows it, its marks, then the emoji', () => {
+  /* The owner (2026-12-04), with a post 「おはよう！かわいい！☀️」: 「おはようの予定とりこみは、おはよう！かわいい！☀️になるようにして」
+     (it was 「おはよう☀️」). */
+  const named = (t, hm = '11:04') => plans(t, hm).map(p => p[2]);
+  assert.deepEqual(plans('おはよう！かわいい！☀️', '11:04'), [['12-02', '11:04', 'おはよう！かわいい！☀️', 'guess']]);
+  assert.deepEqual(['おはよう！', 'おはよう〜！', 'おはよう!', 'おはよう！起きてる？', 'みんなおはよう！今日も寒いね', 'おはよう☀️かわいい', 'おはよう☀️！', 'おはよう(^^)かわいい！'].map(t => named(t)),
+    [['おはよう！'], ['おはよう〜！'], ['おはよう!'], ['おはよう！起きてる？'], ['おはよう！今日も寒いね'], ['おはよう かわいい☀️'], ['おはよう！☀️'], ['おはよう かわいい！(^^)']]);
+  /* Its own line only; whole sentences while the name stays short (30 letters), else the greeting and its marks. */
+  assert.deepEqual(named('おはよう！かわいい！\n今日は雨'), ['おはよう！かわいい！']);
+  assert.deepEqual(named('おはよう！今日はとても長い文章が続いていて全然終わらない感じの文です'), ['おはよう！']);
+  assert.deepEqual(named('おはよう！かわいい！今日はとても長い文章が続いていて全然終わらない'), ['おはよう！かわいい！']);
+  /* A tag, an @name, an entertainer's name, a link, and a remark that only says it is a test, are no part of it. */
+  assert.deepEqual(['おはよう #朝活', 'おはよう！@sample_idol', 'おはよう！バナナマンのラジオ聞いた', 'おはよう！かわいい！ https://t.co/abc', 'おはよう（テスト10）', 'おはよう！かわいい！(テスト)'].map(t => named(t)),
+    [['おはよう'], ['おはよう！'], ['おはよう！'], ['おはよう！かわいい！'], ['おはよう'], ['おはよう！かわいい！']]);
+  /* With a plan at the same minute it is the greeting and the plan, as before; with one at another time, by itself. */
+  assert.deepEqual([named('おはよう！かわいい！ラーメン食べる'), named('おはよう！れっすんいってきます٩(`•ω•´)۶')], [['おはよう！ラーメン食べる'], ['おはよう！レッスン٩(`•ω•´)۶']]);
+  assert.deepEqual(named('おはよう！かわいい！\n19時から配信します', '08:10'), ['配信します', 'おはよう！かわいい！']);
+});
+
 test('not sleeping, said so, is a plan named as it is written, at the minute of the post', () => {
   /* The owner asked for it (2026-12-03): 「寝れない なども予定に入るようにして」. */
   const said = [['寝れない', '寝れない'], ['眠れない', '眠れない'], ['ねむれない', 'ねむれない'], ['寝られない', '寝られない'], ['寝付けない', '寝付けない'], ['寝れん', '寝れん'], ['寝れねぇ', '寝れねぇ'],
     ['全然寝れない', '全然寝れない'], ['寝れないよー', '寝れないよー'], ['寝れないんだけど', '寝れないんだけど'], ['今日も寝れない', '寝れない'], ['また眠れない', '眠れない'], ['もう寝れない', '寝れない'],
-    ['寝れない…', '寝れない'], ['寝れない😭', '寝れない😭'], ['寝れない(T_T)', '寝れない(T_T)'], ['寝れない。おやすみ', '寝れない'], ['寝れない…おやすみ', '寝れない']];
+    ['寝れない…', '寝れない…'], ['寝れない😭', '寝れない😭'], ['寝れない(T_T)', '寝れない(T_T)'], ['寝れない。おやすみ', '寝れない。おやすみ'], ['寝れない…おやすみ', '寝れない…おやすみ']];   // (as written: since 2026-12-04)
   assert.deepEqual(said.map(([t]) => plans(t, '02:10')), said.map(([, name]) => [['12-02', '02:10', name, 'guess']]));
   /* With a plan at another minute, each stands by itself. */
   assert.deepEqual(extractEvents('寝れない。配信しよ', at('02:10')).map(x => [x.start, x.title, x.n]), [['02:13', '配信', undefined], ['02:10', '寝れない', 1]]);
@@ -809,7 +828,7 @@ test('a post of faces alone is a plan named by them, at the minute of the post',
   const [e] = extractEvents('(ˆ.  ̫ . ˆ)', at('17:38'));
   assert.deepEqual([over({ ...e, acts: [] }, Date.parse('2026-12-02T18:37:00+09:00')), over({ ...e, acts: [] }, Date.parse('2026-12-02T18:38:00+09:00'))], [false, true]);
   /* The faces seen on real posts go on a name too. */
-  assert.deepEqual(plans('おやすみ💤💤いつもありがとう꒰՞ ܸ. .ܸ՞꒱꒰՞ ܸ. .ܸ՞꒱', '00:25'), [['12-02', '00:25', 'おやすみ💤꒰՞ ܸ. .ܸ՞꒱', 'guess']]);
+  assert.deepEqual(plans('おやすみ💤💤いつもありがとう꒰՞ ܸ. .ܸ՞꒱꒰՞ ܸ. .ܸ՞꒱', '00:25'), [['12-02', '00:25', 'おやすみ いつもありがとう💤꒰՞ ܸ. .ܸ՞꒱', 'guess']]);
   /* Not: a word, a letter or a number beside the face, a question, emoji with no face, brackets that are no face. */
   for (const t of ['(^^)w', '(^^)おいしい', '(^^)?', '#tag (^^)', '(^^)2', '🍜', '😭😭', '(笑)', '(土)', '(テスト9)', '(OPEN 18:00)', '(VIP)', '(※)', '( )', '꒰ ꒱', '꒰あ꒱', '(ᴗ)', 'T ^ T'])
     assert.deepEqual(extractEvents(t, at('17:38')), [], t);
@@ -822,7 +841,7 @@ test('a plan carries the emoji of its post after its name: each once, three at m
   /* As they were written (☀️, 🙂‍↕️, 👍🏻, 🇯🇵); a ！ or a ？ drawn large is none, nor ♡ and the like. */
   const one = (t, hm = '09:00') => plans(t, hm).map(p => p[2]).join();
   assert.deepEqual(['おはよう☀️', 'おはよう🙂‍↕️', 'うどん👍🏻🇯🇵', 'おはよう‼️', 'おはよう❕☀️', 'おはよう♡', 'おやすみなさい✩.ᐟ˖⁺‧₊˚☪︎', 'おはよう⭐️⭐'].map(t => one(t)),
-    ['おはよう☀️', 'おはよう🙂‍↕️', 'うどん👍🏻🇯🇵', 'おはよう', 'おはよう☀️', 'おはよう', 'おやすみなさい', 'おはよう⭐️']);
+    ['おはよう☀️', 'おはよう🙂‍↕️', 'うどん👍🏻🇯🇵', 'おはよう', 'おはよう☀️', 'おはよう♡', 'おやすみなさい✩.ᐟ˖⁺‧₊˚☪︎', 'おはよう⭐️']);   // (♡ and ✩.ᐟ˖⁺‧₊˚☪︎ are letters: a greeting's name has them as written, since 2026-12-04)
   /* A post that tells several: each plan the emoji of its own line. A greeting and a plan as one: the post's. */
   assert.deepEqual(plans('18時 美容院💇\n20時 ごはん🍚', '12:00').map(p => p[2]), ['美容院💇', 'ごはん🍚']);
   assert.deepEqual(plans('おはよう☀️\n19時から歌枠🎤', '09:00').map(p => p[2]), ['歌枠🎤', 'おはよう☀️']);

@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -789,7 +789,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 27: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 28: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -921,6 +921,20 @@ the day of the post, an hour long:
   the emoji (below: おはよう！レッスン٩(`•ω•´)۶, since the faces, the same day).
 - An emoji ends a sentence as a stop does (`SENTENCE_END`), for the greetings and for every plan told in
   passing: 「眠たいけど起きれた🔥レッスン頑張ってくるね」 tells レッスン (seen on a real post).
+- A greeting by itself is named by its line as written (the owner, 2026-12-04, with a post of the owner's own
+  「おはよう！かわいい！☀️」: 「おはようの予定とりこみは、おはよう！かわいい！☀️になるようにして」; it was 「おはよう☀️」;
+  `goesOn` in `lib/extract.mjs`): the greeting, then what follows it on its line, its marks and its sentences, as
+  they were written (not as tidy writes them: ✩.ᐟ˖⁺‧₊˚☪︎ stays), while the name stays short (`GOES_ON`, thirty
+  letters: whole sentences, else the greeting and its marks alone: おはよう！), then the emoji and faces of the post
+  (three at most, as on every plan's name). An emoji between words leaves a space (おはよう☀️かわいい is
+  おはよう かわいい☀️), none beside a mark (おはよう！☀️今日も is おはよう！今日も☀️). A tag, an @name, a link, an
+  entertainer's name and a remark that only says the post is a test end it or are no part of it. Only its own
+  line (おはよう！かわいい！⏎今日は雨 is おはよう！かわいい！). With a plan at the same minute it is the greeting and the
+  plan, as before (おはよう！かわいい！ラーメン食べる is おはよう！ラーメン食べる); with a plan of another time on its
+  line, the greeting alone (おはよう！19時から配信します: おはよう, beside 配信します). The words before the greeting
+  are no part of it. Seen on the real posts kept for the checks: the same twenty plans, eleven greetings named
+  longer (おはよう！厚着しすぎちゃった☀️🙂‍↕️, おやすみなさい✩.ᐟ˖⁺‧₊˚☪︎). The terms' risk (9) says that a greeting's name
+  may carry words that say nothing of a plan.
 
 A shop of food or drink, named, is a plan too (the owner asked for it, 2026-12-03, with a post
 「マックうまあああ…‼️🤩🍔⭐️」: 「マック、マクド、ミスド、スタバ、ドトール、サンマルク、鎌倉パスタ、星乃珈琲店、
