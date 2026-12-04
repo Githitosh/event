@@ -567,6 +567,27 @@ test('come to eat, and eating to come, are plans named as written: 食べに来�
     assert.deepEqual(extractEvents(t, at('18:40')), [], t);
 });
 
+test('being full is a plan named as written, at the minute of the post: お腹いっぱい, 満腹, お腹パンパン', () => {
+  /* The owner asked for it (2026-12-04), with a real post 「お腹いっぱいすぎて、今これ_(   _ᵕ_ᵕ)_」: 「お腹いっぱいなど満腹状態の
+     投稿も、予定に入れて」. A post written in the same way: */
+  assert.deepEqual(plans('お腹いっぱいすぎて、もう動けない_(   _ᵕ_ᵕ)_', '20:06'), [['12-02', '20:06', 'お腹いっぱいすぎ_(   _ᵕ_ᵕ)_', 'guess']]);
+  const full = [['お腹いっぱい', 'お腹いっぱい'], ['おなかいっぱい〜！', 'おなかいっぱい〜'], ['お腹いっぱい😋', 'お腹いっぱい😋'], ['満腹', '満腹'], ['満腹です', '満腹です'], ['まんぷく', 'まんぷく'],
+    ['お腹パンパン', 'お腹パンパン'], ['腹いっぱい', '腹いっぱい'], ['お腹がいっぱい', 'お腹がいっぱい'], ['もうお腹いっぱい', 'お腹いっぱい'], ['めっちゃお腹いっぱいになった🍜', 'めっちゃお腹いっぱいになった🍜'],
+    ['お腹いっぱいで動けない', 'お腹いっぱい'], ['お腹いっぱい、幸せ', 'お腹いっぱい'], ['ごちそうさま！お腹いっぱい', 'お腹いっぱい'], ['お腹いっぱいw', 'お腹いっぱい'], ['お腹いっぱい(^^)', 'お腹いっぱい(^^)']];
+  /* (it is so now: the minute of the post, whatever the part of the day) */
+  assert.deepEqual(full.map(([t]) => plans(t, '07:38')), full.map(([, name]) => [['12-02', '07:38', name, 'guess']]));
+  /* with a greeting, one plan */
+  assert.deepEqual(extractEvents('おはよう！お腹いっぱい', at('08:00')).map(e => [e.start, e.title, !!e.greet]), [['08:00', 'おはよう！お腹いっぱい', true]]);
+  /* How much is eaten, what was, what is not, unsure, on a condition, asked, said of something, of another day; hungry. */
+  for (const t of ['お腹いっぱい食べたい', 'お腹いっぱい食べた', 'お腹いっぱいでした', '昨日はお腹いっぱい', 'いつもお腹いっぱい', 'お腹いっぱいじゃない', 'お腹いっぱいではない', 'お腹いっぱいにならない',
+    'お腹いっぱいかも', 'お腹いっぱいになったら寝る', 'お腹いっぱい？', 'お腹いっぱいの幸せ', '明日はお腹いっぱい', 'お腹いっぱいにしてね', 'お腹すいた', 'お腹すいちゃった', '満腹感がすごい'])
+    assert.deepEqual(extractEvents(t, at('20:06')), [], t);
+  /* (お腹いっぱい食べる is eating, as before: a plan of eating, named as written) */
+  assert.deepEqual(plans('お腹いっぱい食べる', '12:00'), [['12-02', '12:00', 'お腹いっぱい食べる', 'guess']]);
+  /* A face lying down keeps its arms (_ ), as written. */
+  assert.deepEqual(plans('うどん_(^^)_', '12:00'), [['12-02', '12:00', 'うどん_(^^)_', 'guess']]);
+});
+
 test('the names of entertainers and their duos are no plan, nor part of a greeting\'s name', () => {
   /* The owner (2026-12-03): 「サンドウィッチマンや、バナナマン、ドーナツ•ピーナツ、など、芸能人や芸人の名前、コンビ名は、
      予定に入れないこと。」 Before, 「3時のヒロイン」 was 「ヒロイン」 at 15:00 and 「おはようバナナマン」 a greeting by
