@@ -134,26 +134,44 @@ export function eventCard(e, opened) {
   ].filter(Boolean);
   const note = memoFor(e);
   const google = googleFor(e);
-  /* (Under the time, when it ends, small and faint (the owner, 2026-12-04: 「開始時刻 - 終了時刻のように、基本的に終了時刻の
-     記載あれば、つけておいて」, 「終了時刻の文字は小さくして、色も少し薄くていい」): its end time, and a plan's hour
-     (endTime). Then 推測 for a time told from the time of the post (the owner asked for that word, 2026-12-03), but
-     a greeting's (2026-12-04: 「おはようなどの挨拶の投稿は、時刻のところ、推測と書かないで」); with no end, 開始, 開場, 出番.
-     Before, the end stood in the place of the word.) */
-  const to = time && (e.start || e.open) ? endTime(e) : '';
-  const said = !time ? '' : e.start && e.guess ? (e.greet ? '' : 'ev.guess') : to ? '' : e.start ? 'ev.start' : e.open ? 'ev.doors' : 'ev.turn';
-  return h('details', { class: 'ev', 'data-id': e.id, 'data-keys': keysOf(e).join(' '), 'data-who': acts.map(a => key(a.h)).join(' '), open: opened || null },
-    h('summary', null,
+  /* (When it ends, a line below the time, as large as it and a little lighter (the owner, 2026-12-04: 「イベントなどは
+     終了時刻も表示しておいて。終了時刻は一行あけて下に書き、サイズは同じで、文字の色はもう少し濃くして」; small and faint
+     under the time before): its end time, else the hour every event with no end is given (endTime). A plan told in
+     passing, of something to eat or a greeting, has its end only when one was written (a range, a stream's length, the
+     reader's, the morning post's midnight): its hour is not said (the same day: 「食べ物や挨拶のイベントについては、
+     開始時刻の下の終了時刻は記載なしでいい」). Under the time stands 推測 for a time told from the time of the post (the
+     owner asked for that word, 2026-12-03), but a greeting's (2026-12-04: 「おはようなどの挨拶の投稿は、時刻のところ、
+     推測と書かないで」); 開場 and 出番; 開始 when no end is said.) */
+  const to = !time ? '' : e.plan ? (/^\d\d:\d\d$/.test(e.end || '') ? e.end : '') : endTime(e);
+  const said = !time ? '' : e.start && e.guess ? (e.greet ? '' : 'ev.guess') : e.start ? (to ? '' : 'ev.start') : e.open ? 'ev.doors' : 'ev.turn';
+  /* Opened, an event is its editing at once (below): drawn when it is opened (pressed, or opened by the screen), so that
+     a long list stays light. */
+  const edit = editor(e, google, note);
+  if (edit && opened) edit.fill();
+  return h('details', { class: 'ev', 'data-id': e.id, 'data-keys': keysOf(e).join(' '), 'data-who': acts.map(a => key(a.h)).join(' '), open: opened || null,
+    ontoggle: ev => { if (edit && ev.currentTarget.open) edit.fill(); } },
+    h('summary', { onclick: () => { if (edit) edit.fill(); } },
       h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time ? W.clock(time) : t('ev.noTime') }),
-        to ? h('span', { class: 'to', text: t('ev.to', W.clock(endShown(to))) }) : null, said ? h('span', { text: t(said) }) : null),
+        said ? h('span', { text: t(said) }) : null, to ? h('span', { class: 'to', text: t('ev.to', W.clock(endShown(to))) }) : null),
       h('div', null,
         tags.length ? h('div', { class: 'tags' }, tags) : null,
         h('h3', { text: titleOf(e) }),
         e.venue ? h('p', { class: 'place' }, icon(PIN), h('span', { text: e.venue + (e.pref ? '・' + prefShown(e.pref) : '') })) : null,
         acts.length ? h('p', { class: 'who' }, acts.slice(0, 4).map(a => avatar(a.h, nameOf(a.h))), h('span', { text: names.slice(0, 2).join(t('ev.names')) + (names.length > 2 ? t('ev.others', names.length - 2) : '') })) : null),
       icon(CHEV, 'chev')),
-    h('div', { class: 'body' },
+    h('div', { class: 'body' }, edit || [
       note ? h('div', { class: 'memo' }, h('div', { class: 'label' }, t('edit.memo'), e.noted ? h('span', { class: 'hand', text: t('ev.edited') }) : null), h('div', { class: 'text' }, linked(note))) : null,
-      editor(e, google, note) || h('div', { class: 'links' }, google)));
+      h('div', { class: 'links' }, google)]));
+}
+/* The memo's field, at the top of the editing (the owner, 2026-12-04: 「トップにメモが来るようにして」), and under it
+   the https links of the memo, to be followed as they were when the memo was shown as words. */
+function memoBox(field, value, noted) {
+  const links = h('p', { class: 'memolinks' });
+  const follow = () => { const urls = [...new Set(linked(field.value).filter(x => typeof x !== 'string').map(a => a.href))].slice(0, 6); links.replaceChildren(...urls.map(u => h('a', { href: u, target: '_blank', rel: 'noopener', text: u }))); links.hidden = !urls.length; };
+  field.value = value;
+  field.addEventListener('input', follow);
+  follow();
+  return h('label', { class: 'f wide memo' }, h('span', { class: 'label' }, t('edit.memo'), noted ? h('b', { class: 'hand', text: t('ev.edited') }) : null), field, links);
 }
 /* Correcting an event by hand: its name, day, times, place and memo; putting it away; taking the correction
    back. The correction is kept for every announcement the event was read from, on this device.
@@ -179,7 +197,6 @@ function editor(e, google, note) {
     done();
   };
   const clear = () => { for (const k of own()) { if (apart(k).apart) S.edits[k] = { apart: true, at: Date.now() }; else delete S.edits[k]; } done(); };
-  const shown = on => { const m = box.parentNode && box.parentNode.querySelector('.memo'); if (m) m.hidden = !on; };
   /* Put away, with a question first: what was corrected before stays under it, and is there when the
      event is shown again. Its button stands beside the editing's, not among its fields (the owner asked
      for it, 2026-12-01). */
@@ -231,18 +248,16 @@ function editor(e, google, note) {
       [...parts.values()].map(p => tick(p.label, true, on => { if (!on) part(p.keys); })),
       others.map(x => tick(words(x.start || x.open, titleOf(x), x.venue, x.acts.map(a => nameOf(a.h))), false, on => { if (on) join(x); })));
   };
-  /* (the two are kept together: where the row breaks on a narrow screen, "hide" is still beside "edit") */
-  /* (a day with no other event has no such list: nothing stands in its place) */
-  const closed = () => { shown(true); box.replaceChildren(...[joinsBox(), h('div', { class: 'links' }, google,
-    h('span', { class: 'pair' },
-      h('button', { class: 'btn small ghost open', type: 'button', onclick: open, text: t('edit.open') }),
-      h('button', { class: 'btn small ghost hide', type: 'button', 'aria-label': t('edit.hide'), text: t('edit.hideShort'), onclick: away })),
-    e.edited || e.noted ? h('button', { class: 'btn small ghost undo', type: 'button', text: t('edit.revert'), onclick: clear }) : null)].filter(Boolean)); };
   const clock = v => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : '');
   const field = (label, input, wide) => h('label', { class: 'f' + (wide ? ' wide' : '') }, h('span', { text: label }), input);
   /* The memo as the post gives it: a memo left as that is not kept as a correction, and follows the post. */
   const asRead = memoOf({ ...e, memo: undefined }, nameOf);
-  const open = () => {
+  /* Opened, the event is its editing at once, the memo at its top (the owner, 2026-12-04: 「タブを開いたら編集画面が
+     出るようにして、トップにメモが来るようにして」; before, the memo was shown as words and the editing opened with a
+     button). Under the form stand the day's other events to be made one with it, the link to Google Calendar and the
+     button that puts it away ("hide" beside the link, not among the fields), and, when it was corrected, the one that
+     takes the correction back. 「戻る」 keeps nothing and closes the event. */
+  const draw = () => {
     const title = h('input', { type: 'text', name: 'title', value: e.title, maxlength: '80', enterkeyhint: 'done' });
     const date = h('input', { type: 'date', name: 'date', value: e.date }), until = h('input', { type: 'date', name: 'until', value: e.until || '' });
     /* The times, in words anybody uses (the owner, 2026-12-02: 「開始時刻、終了時刻」; and 「場所」, not
@@ -252,9 +267,13 @@ function editor(e, google, note) {
     /* (a plan's hour stands in the field of the end time, and follows its start while it is not changed: the owner,
        2026-12-04, 「編集画面に1時間後の時間を書き」) */
     const end = h('input', { type: 'time', name: 'end', value: clock(endTime(e)) });
-    const hourOf = v => (e.plan && !e.until ? clock(endTime({ plan: true, start: v })) : '');
-    let was = start.value;
-    start.addEventListener('input', () => { if (!clock(e.end) && end.value === hourOf(was)) end.value = hourOf(start.value); was = start.value; });
+    /* (with no end time written, the end is the hour after the start, else after the doors: it follows them while it
+       is not changed, and is no correction when it is saved so: the end the screens give) */
+    const hourOf = v => (!e.until && clock(v) ? clock(endTime({ date: e.date, start: v })) : '');
+    const from = () => start.value || doors.value;
+    let was = from();
+    const follow = () => { if (!clock(e.end) && end.value === hourOf(was)) end.value = hourOf(from()); was = from(); };
+    start.addEventListener('input', follow); doors.addEventListener('input', follow);
     const venue = h('input', { type: 'text', name: 'venue', value: e.venue, maxlength: '60', enterkeyhint: 'done' });
     /* The prefecture: it follows the place as the place is typed (箱根 → 神奈川県), until it is chosen by
        hand, for a place whose name does not say it, or says it wrong. */
@@ -262,18 +281,19 @@ function editor(e, google, note) {
     const pref = h('select', { name: 'pref', onchange: () => { chose = true; } }, h('option', { value: '', text: t('edit.prefNone') }), PREFS.map(p => h('option', { value: p, text: prefShown(p), selected: p === e.pref || null })));
     venue.addEventListener('input', () => { if (!chose) pref.value = prefOfPlace(venue.value); });
     const memoField = h('textarea', { name: 'memo', rows: '6', maxlength: '2000' });
-    memoField.value = note;
-    box.replaceChildren(h('div', { class: 'form' },
+    box.replaceChildren(...[h('div', { class: 'form' },
+      memoBox(memoField, note, e.noted),
       field(t('edit.title'), title, true), field(t('edit.date'), date), field(t('edit.until'), until), field(t('edit.start'), start), field(t('edit.end'), end),
       clock(e.open) ? field(t('edit.doors'), doors) : null,
-      field(t('edit.venue'), venue, true), field(t('edit.pref'), pref, true), field(t('edit.memo'), memoField, true),
+      field(t('edit.venue'), venue, true), field(t('edit.pref'), pref, true),
       h('div', { class: 'links' },
         h('button', { class: 'btn small save', type: 'button', text: t('edit.save'), onclick: () => {
           /* Only what was changed here is kept as a correction, beside the corrections made before. So
              the memo rewritten alone is a matter of the memo alone: the row stays as it was read (the
              owner's choice), and is not marked as corrected. */
           const before = { title: e.title, date: e.date, until: e.until || '', open: clock(e.open), start: clock(e.start), end: clock(endTime(e)), venue: e.venue || '', pref: e.pref || '' };
-          const typed = { title: title.value.trim() || e.title, date: date.value || e.date, until: until.value, open: doors.value, start: start.value, end: end.value, venue: venue.value.trim(), pref: pref.value };
+          const given = !clock(e.end) && end.value === hourOf(from()) ? clock(endTime(e)) : end.value;
+          const typed = { title: title.value.trim() || e.title, date: date.value || e.date, until: until.value, open: doors.value, start: start.value, end: given, venue: venue.value.trim(), pref: pref.value };
           const had = S.edits[own()[0] || keys[0]] || {}, next = {};
           for (const k of CORRECTED) if (k in had) next[k] = had[k];
           const changed = {};
@@ -284,26 +304,41 @@ function editor(e, google, note) {
           if (memoNow.trim() === asRead.trim()) delete next.memo; else next.memo = memoNow;
           if (Object.keys(next).length) put(next); else clear();
         } }),
-        h('button', { class: 'btn small ghost', type: 'button', text: t('edit.cancel'), onclick: closed }))));
-    shown(false);
-    title.focus();
+        h('button', { class: 'btn small ghost leave', type: 'button', text: t('edit.cancel'), onclick: () => box.back() }))),
+      /* (a day with no other event has no such list: nothing stands in its place) */
+      joinsBox(),
+      h('div', { class: 'links' }, google,
+        h('button', { class: 'btn small ghost hide', type: 'button', 'aria-label': t('edit.hide'), text: t('edit.hideShort'), onclick: away }),
+        e.edited || e.noted ? h('button', { class: 'btn small ghost undo', type: 'button', text: t('edit.revert'), onclick: clear }) : null)].filter(Boolean));
   };
-  closed();
-  return box;
+  return opening(box, draw);
+}
+/* The editing is drawn when its event is opened, and drawn anew when 「戻る」 is pressed, which closes the event: nothing
+   typed is kept. A field typed in marks the box (`typed`): the screens are not turned by a flick while it is so. */
+function opening(box, draw) {
+  const back = () => { draw(); delete box.dataset.typed; const d = box.closest('details'); if (d) d.open = false; };
+  box.addEventListener('input', () => { box.dataset.typed = '1'; });
+  box.fill = () => { if (!box.firstChild) draw(); };
+  return Object.assign(box, { back });
 }
 /* ---------- the reader's own events ----------
    An event written in by hand (the owner asked for it, 2026-12-01): on the calendar's screen a new one,
    in the event itself the rewriting of it. Whose it is, is chosen among the favourites, or left open.
    There is no post behind it and nothing "as read": it is changed by rewriting and taken away by
    deleting (lib/own.mjs). */
-function ownFields(o) {
+function ownFields(o, memoFirst = false) {
   const clock = v => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : '');
   const field = (label, input, wide) => h('label', { class: 'f' + (wide ? ' wide' : '') }, h('span', { text: label }), input);
   const title = h('input', { type: 'text', name: 'title', value: o.title || '', maxlength: '80', enterkeyhint: 'done' });
   const date = h('input', { type: 'date', name: 'date', value: o.date || S.today }), until = h('input', { type: 'date', name: 'until', value: o.until || '' });
   /* (When it starts and when it ends: the owner's words, 2026-12-02. The time the doors open is not
      asked for here; what was written for one before is kept as it is.) */
-  const start = h('input', { type: 'time', name: 'start', value: clock(o.start) }), end = h('input', { type: 'time', name: 'end', value: clock(o.end) });
+  /* (with no end time written, the field holds the hour after the start, follows the start while it is not changed, and
+     is kept as no end time when it is left so: the owner, 2026-12-04, 「編集画面に1時間後の時間を書き」) */
+  const hourOf = v => (clock(v) ? clock(endTime({ date: o.date || S.today, start: v })) : '');
+  const start = h('input', { type: 'time', name: 'start', value: clock(o.start) }), end = h('input', { type: 'time', name: 'end', value: clock(o.end) || (o.until ? '' : hourOf(o.start)) });
+  let was = start.value;
+  start.addEventListener('input', () => { if (!clock(o.end) && end.value === hourOf(was)) end.value = hourOf(start.value); was = start.value; });
   const venue = h('input', { type: 'text', name: 'venue', value: o.venue || '', maxlength: '60', enterkeyhint: 'done' });
   /* The prefecture follows the place as it is typed, until it is chosen by hand. */
   let chose = (o.pref || '') !== prefOfPlace(o.venue || '');
@@ -321,10 +356,12 @@ function ownFields(o) {
   typed.hidden = !!who.value;
   const memo = h('textarea', { name: 'memo', rows: '4', maxlength: '2000' });
   memo.value = o.memo || '';
+  /* (the memo at the top where an event of the reader's own is opened, as any event's; last where one is written in) */
   const form = h('div', { class: 'form' },
+    memoFirst ? memoBox(memo, o.memo || '', false) : null,
     field(t('edit.title'), title, true), field(t('edit.date'), date), field(t('edit.until'), until), field(t('edit.start'), start), field(t('edit.end'), end),
     field(t('edit.venue'), venue, true), field(t('edit.pref'), pref, true),
-    h('div', { class: 'f wide' }, h('span', { text: t('own.account') }), who, typed), field(t('edit.memo'), memo, true));
+    h('div', { class: 'f wide' }, h('span', { text: t('own.account') }), who, typed), memoFirst ? null : field(t('edit.memo'), memo, true));
   /* What was written, or null (and a word why) when it is no event yet: no name, no day, or a day gone by
      (an event that is over is not shown anywhere). */
   const value = () => {
@@ -333,7 +370,7 @@ function ownFields(o) {
     /* (An event that is over already, seen in the calendar, can still be rewritten: it stays where it is.) */
     const over = !!o.id && (o.until || o.date) < S.today;
     if (!over && (until.value > date.value ? until.value : date.value) < S.today) { toast(t('own.past')); date.focus(); return null; }
-    return { title: title.value, date: date.value, until: until.value, open: clock(o.open), start: start.value, end: end.value, venue: venue.value, pref: pref.value, memo: memo.value, h: who.value, who: who.value ? '' : typed.value };
+    return { title: title.value, date: date.value, until: until.value, open: clock(o.open), start: start.value, end: !clock(o.end) && end.value === hourOf(start.value) ? '' : end.value, venue: venue.value, pref: pref.value, memo: memo.value, h: who.value, who: who.value ? '' : typed.value };
   };
   return { form, value, title };
 }
@@ -350,17 +387,13 @@ function ownEditor(e, google) {
   const o = ownOf(e.own);
   if (DEMO || !o) return null;
   const box = h('div', { class: 'edit' });
-  const shown = on => { const m = box.parentNode && box.parentNode.querySelector('.memo'); if (m) m.hidden = !on; };
   /* Put away as any event is (the owner, 2026-12-01: put away, not deleted), by the button beside the
-     editing's, with a question first, or by sliding its box. It is brought back, or deleted for good, in
-     the settings' list of events put away. */
+     link to Google Calendar, with a question first, or by sliding its box. It is brought back, or deleted for good, in
+     the list of events changed by hand. */
   const away = async () => { if (await confirmBox(t('edit.hide.ask'), t('dlg.hide'), t('dlg.cancel'), true)) putAway(e); };
-  const closed = () => { shown(true); box.replaceChildren(h('div', { class: 'links' }, google,
-    h('span', { class: 'pair' },
-      h('button', { class: 'btn small ghost open', type: 'button', onclick: open, text: t('edit.open') }),
-      h('button', { class: 'btn small ghost hide', type: 'button', 'aria-label': t('edit.hide'), text: t('edit.hideShort'), onclick: away })))); };
-  const open = () => {
-    const f = ownFields(o);
+  /* Opened, it is its rewriting at once, the memo at the top, as any event (above). */
+  const draw = () => {
+    const f = ownFields(o, true);
     f.form.append(h('div', { class: 'links' },
       h('button', { class: 'btn small save', type: 'button', text: t('edit.save'), onclick: () => {
         const v = f.value();
@@ -369,13 +402,11 @@ function ownEditor(e, google) {
         if (!now) return toast(t('own.needDate'));
         followOwn(now); hooks.route(true); hooks.status();
       } }),
-      h('button', { class: 'btn small ghost', type: 'button', text: t('edit.cancel'), onclick: closed })));
-    box.replaceChildren(f.form);
-    shown(false);
-    f.title.focus();
+      h('button', { class: 'btn small ghost leave', type: 'button', text: t('edit.cancel'), onclick: () => box.back() })));
+    box.replaceChildren(f.form, h('div', { class: 'links' }, google,
+      h('button', { class: 'btn small ghost hide', type: 'button', 'aria-label': t('edit.hide'), text: t('edit.hideShort'), onclick: away })));
   };
-  closed();
-  return box;
+  return opening(box, draw);
 }
 /* ---------- many events to Google Calendar at once ---------- */
 /* At the foot of the calendar (the owner asked for it, 2026-12-01): a period is chosen, and its events

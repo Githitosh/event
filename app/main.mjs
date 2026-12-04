@@ -133,7 +133,7 @@ function route(keepPlace) {
     : view === 'favs' ? favs() : view === 'account' && parts[1] ? account(parts[1]) : view === 'add' ? add(params)
       : view === 'settings' ? settings() : view === 'edits' ? edits() : view === 'later' ? later() : PAGES.includes(view) ? page(view) : home();
   main.replaceChildren(...kids.flat(Infinity).filter(Boolean));
-  for (const d of main.querySelectorAll('details.ev')) if (open.includes(d.dataset.id) || (S.reopen && (d.dataset.keys || '').split(' ').includes(S.reopen))) d.open = true;
+  for (const d of main.querySelectorAll('details.ev')) if (open.includes(d.dataset.id) || (S.reopen && (d.dataset.keys || '').split(' ').includes(S.reopen))) { d.open = true; const box = d.querySelector('.edit'); if (box && box.fill) box.fill(); }
   S.reopen = '';
   const tab = TABS[view] || 'home';
   for (const a of document.querySelectorAll('.tabs a')) { const on = a.dataset.tab === tab; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
@@ -210,7 +210,7 @@ document.addEventListener('touchend', ev => {
   if (!f || ev.touches.length) return;
   const p = [...ev.changedTouches].find(x => x.identifier === f.id);
   const on = p ? pageFlick(p.clientX - f.x, p.clientY - f.y, ev.timeStamp - f.at, window.innerWidth) : 0;
-  if (!on || /^(?:INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || main.querySelector('details[open] .edit input, .ownbox:not(.addbox) input')) return;
+  if (!on || /^(?:INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || main.querySelector('details[open] .edit[data-typed], .ownbox:not(.addbox) input')) return;
   const at = TAB_ORDER.indexOf(((document.querySelector('.tabs a.on') || {}).dataset || {}).tab), to = at < 0 ? '' : TAB_ORDER[at + on];
   if (!to) return;
   turnIn = on;

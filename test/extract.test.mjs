@@ -845,8 +845,40 @@ test('an end time: a plan\'s written range gives it, and a plan with none ends a
   assert.deepEqual(ends('19:00〜 配信'), [['19:00', '', '配信']]);
   const plan = { plan: true, date: '2026-12-02', start: '07:39', end: '' };
   assert.deepEqual([endTime(plan), endTime({ ...plan, start: '23:30' }), endTime({ ...plan, end: '09:00' }), endTime({ ...plan, start: '' })], ['08:39', '00:30', '09:00', '']);
-  /* An announcement with no end time has none to say: when a show ends is not made up. */
-  assert.deepEqual([endTime({ date: '2026-12-02', start: '18:00', end: '' }), endTime({ date: '2026-12-02', start: '18:00', end: '21:00' })], ['', '21:00']);
+  /* An announcement with no end time is an hour long too, and says so (the owner, 2026-12-04: 「イベントなどは終了時刻も
+     表示しておいて」): from its start, else its doors; over several days, or with no time, it has none. */
+  assert.deepEqual([endTime({ date: '2026-12-02', start: '18:00', end: '' }), endTime({ date: '2026-12-02', start: '18:00', end: '21:00' }), endTime({ date: '2026-12-02', open: '17:30' }),
+    endTime({ date: '2026-12-02', until: '2026-12-04', start: '11:00' }), endTime({ date: '2026-12-02', start: '' })], ['19:00', '21:00', '18:30', '', '']);
+});
+
+test('an announcement\'s end time is read: a range after its start, or a time with its word', () => {
+  /* The owner asked for it (2026-12-04, with a post of the owner's own: 「日時：2026年12月4日15:00-17:00」): 「終了時刻も、
+     読み取り、編集画面に記載して」. Made-up posts. */
+  const ends = t => extractEvents(t, at('09:00')).map(e => [e.date.slice(5), e.open, e.start, e.end || '', e.title]);
+  assert.deepEqual(ends('テスト\n\n第二回 サンプル試乗\n日時：2026年12月4日15:00-17:00\n場所：東京'), [['12-04', '', '15:00', '17:00', '第二回 サンプル試乗']]);
+  assert.deepEqual(ends('12/20(日) サンプル展示会\n場所：渋谷サンプルホール\n時間：11:00〜19:00'), [['12-20', '', '11:00', '19:00', 'サンプル展示会']]);
+  assert.deepEqual(ends('12/20(日) サンプル展示会 11時〜19時 渋谷サンプルホール'), [['12-20', '', '11:00', '19:00', 'サンプル展示会']]);
+  assert.deepEqual(ends('12/20(日) ワンマンライブ\n会場：渋谷サンプルホール\nOPEN 18:00 / START 18:30\n終演 21:00予定'), [['12-20', '18:00', '18:30', '21:00', 'ワンマンライブ']]);
+  assert.deepEqual(ends('12/20(日) ワンマンライブ @渋谷サンプルホール\n18:30開演 / 21:00終演'), [['12-20', '', '18:30', '21:00', 'ワンマンライブ']]);
+  /* Each word goes with its own time, before or after it (before, 17:30開場／18:00開演 had its doors at 18:00, and
+     18:30開演 / 21:00終演 started at 21:00). */
+  assert.deepEqual(ends('12/20(日) ワンマンライブ @渋谷サンプルホール\n17:30開場／18:00開演'), [['12-20', '17:30', '18:00', '', 'ワンマンライブ']]);
+  assert.deepEqual(ends('12/20(日) ワンマンライブ @渋谷サンプルホール\nOPEN 17:30 START 18:00 END 20:00'), [['12-20', '17:30', '18:00', '20:00', 'ワンマンライブ']]);
+  assert.deepEqual(ends('12/20(日) ワンマンライブ @渋谷サンプルホール\n18:00 OPEN / 18:30 START'), [['12-20', '18:00', '18:30', '', 'ワンマンライブ']]);
+  /* (an end before the start is in the night after) */
+  assert.deepEqual(ends('12/20(日) オールナイト @渋谷サンプルホール\nOPEN 23:00\nEND 5:00'), [['12-20', '23:00', '', '05:00', 'オールナイト']]);
+  /* No end: a timetable (more than one range), the doors and the start in one, an act's own time, what ends after
+     the show (特典会終了), a time after it ends (終了後), and a start alone. */
+  assert.deepEqual(ends('12/20(日) サンプルフェス @渋谷サンプルホール\n13:00-13:20 Aさん\n13:25-13:45 Bさん').map(e => e[3]), ['']);
+  assert.deepEqual(ends('12/20(日) ワンマン @渋谷サンプルホール\nOPEN/START 18:00-18:30').map(e => e[3]), ['']);
+  assert.deepEqual(ends('12/20(日) サンプルフェス\n@渋谷サンプルホール\nOPEN 11:00 / START 11:30\n出番 13:55-14:15').map(e => e[3]), ['']);
+  assert.deepEqual(ends('12/20(日) ワンマン @渋谷サンプルホール\n開演 18:30 特典会終了 21:00').map(e => e[3]), ['']);
+  assert.deepEqual(ends('12/20(日) ワンマン @渋谷サンプルホール 18:30〜\n終了後 20:30〜 特典会').map(e => e[3]), ['']);
+  assert.deepEqual(ends('12/20(日) ワンマン @渋谷サンプルホール START 18:30').map(e => e[3]), ['']);
+  /* It is the event's end: on the screens, in a calendar's description and in the editing (endTime). */
+  const [e] = extractEvents('テスト\n\n第二回 サンプル試乗\n日時：2026年12月4日15:00-17:00\n場所：東京', at('09:00'));
+  assert.equal(endTime(e), '17:00');
+  assert.match(describe({ ...e, acts: [] }, () => '', ''), /開始 15:00 ／ 終了 17:00/);
 });
 
 test('not sleeping, said so, is a plan named as it is written, at the minute of the post', () => {

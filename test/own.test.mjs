@@ -42,7 +42,7 @@ test('as the screens show it: no post, the memo the reader wrote, the favourite 
   assert.deepEqual(ownEvent(newOwn(typed({ h: '' }), 1, '2026-12-01', [])).acts, []);
   /* Handed to a calendar: the memo first, whose it is, the times; not "read from a post". */
   const said = describe(e, () => 'ほしぞら', memoOf(e), LABELS.ja);
-  assert.equal(said, 'B列 12番\n19時に入口\n\nアカウント：ほしぞら\n開場 18:00 ／ 開始 18:30');
+  assert.equal(said, 'B列 12番\n19時に入口\n\nアカウント：ほしぞら\n開場 18:00 ／ 開始 18:30 ／ 終了 19:30');
   assert.doesNotMatch(describe(e, () => 'ほしぞら', memoOf(e), LABELS.en), /Read from/);
   assert.match(describe({ ...e, own: undefined }, () => 'ほしぞら', '', LABELS.ja), /読み取った情報です/);
   const link = new URL(googleLink(e, () => 'ほしぞら', memoOf(e), LABELS.ja));

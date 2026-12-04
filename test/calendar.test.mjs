@@ -46,14 +46,14 @@ test('the link that opens Google Calendar with the event filled in', () => {
   assert.equal(u.origin + u.pathname, 'https://calendar.google.com/calendar/r/eventedit');
   assert.deepEqual([u.searchParams.get('action'), u.searchParams.get('text'), u.searchParams.get('dates'), u.searchParams.get('stz'), u.searchParams.get('location')],
     ['TEMPLATE', 'サンプルフェス', '20261205T090000Z/20261205T100000Z', 'Asia/Tokyo', '新宿BLAZE　東京都']);
-  assert.match(u.searchParams.get('details'), /^アカウント：さんぷる（出番 19:20〜）\n開場 17:30 ／ 開始 18:00\n料金：前売 ¥3,000\nチケット：https:\/\/t\.livepocket\.jp\/e\/s\n投稿：https:\/\/x\.com\/sample_idol\/status\/101\n（イベント予定帳が投稿から読み取った/);
+  assert.match(u.searchParams.get('details'), /^アカウント：さんぷる（出番 19:20〜）\n開場 17:30 ／ 開始 18:00 ／ 終了 19:00\n料金：前売 ¥3,000\nチケット：https:\/\/t\.livepocket\.jp\/e\/s\n投稿：https:\/\/x\.com\/sample_idol\/status\/101\n（イベント予定帳が投稿から読み取った/);
   const day = new URL(googleLink(ev({ start: '', open: '', acts: [act('a')], venue: '', pref: '' })));
   assert.deepEqual([day.searchParams.get('dates'), day.searchParams.get('stz'), day.searchParams.get('location')], ['20261205/20261206', null, null]);
   assert.equal(place(ev({ venue: '東京都 サンプルホール' })), '東京都 サンプルホール');
   assert.match(describe(ev({ image: true })), /投稿の画像から読み取った/);
   /* A start time that was only told from the time of the post is said to be a guess. */
-  assert.match(describe(ev({ open: '', guess: true })), /^推測 18:00$/m);
-  assert.match(describe(ev({ open: '' })), /^開始 18:00$/m);
+  assert.match(describe(ev({ open: '', guess: true })), /^推測 18:00 ／ 終了 19:00$/m);
+  assert.match(describe(ev({ open: '' })), /^開始 18:00 ／ 終了 19:00$/m);
 });
 
 test('the memo goes to Google Calendar with the event', () => {
@@ -81,12 +81,13 @@ test('the length of an event with no end time is the reader\'s to choose: an hou
   const plan = { plan: true, date: '2026-12-05', start: '18:00', end: '' }, show = { date: '2026-12-05', start: '18:00', end: '' };
   const ends = () => [new Date(when(plan).end).toISOString(), endTime(plan), endTime(show), over(plan, Date.parse('2026-12-05T09:45:00Z'))];
   assert.equal(lengthNow(), LENGTH);
-  assert.deepEqual(ends(), ['2026-12-05T10:00:00.000Z', '19:00', '', false]);
+  /* (an announcement's too, since the same day: 「イベントなどは終了時刻も表示しておいて」) */
+  assert.deepEqual(ends(), ['2026-12-05T10:00:00.000Z', '19:00', '19:00', false]);
   try {
     setLength(30);
-    assert.deepEqual(ends(), ['2026-12-05T09:30:00.000Z', '18:30', '', true]);
+    assert.deepEqual(ends(), ['2026-12-05T09:30:00.000Z', '18:30', '18:30', true]);
     setLength(120);
-    assert.deepEqual(ends(), ['2026-12-05T11:00:00.000Z', '20:00', '', false]);
+    assert.deepEqual(ends(), ['2026-12-05T11:00:00.000Z', '20:00', '20:00', false]);
     /* An end time written still wins; a length not among the choices is an hour. */
     assert.equal(new Date(when({ ...plan, end: '21:00' }).end).toISOString(), '2026-12-05T12:00:00.000Z');
     setLength(7);

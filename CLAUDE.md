@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -195,9 +195,15 @@ what they need). Either needs Google's API and a sign-in: the owner's decision, 
 
 As in the app, and to be kept in step with it. Each event has a box of its own: its day as the
 heading, with the link to the post on X beside the day (the owner asked for it there, a line above the
-row), and under it the row, which says what, when, where and who. Opened, an event shows its memo, under it the
-day's other events to be made one with it (below), the link to Google Calendar and the editing, and nothing else: what the row says is not said again, and the
-post's picture is not shown. The memo starts as the whole words of the post (`wholeText` in
+row), and under it the row, which says what, when, where and who. Opened, an event is its editing at once, with
+its memo as the first field (the owner, 2026-12-04: 「タブを開いたら編集画面が出るようにして、トップにメモが来るようにして」;
+before, the memo was shown as words and the editing opened with a button 「編集」): the memo, with the https links in it
+under the field to be followed, the name, the days, the times, the place, 「保存」 and 「戻る」 (which keeps nothing and
+closes the event); under them the day's other events to be made one with it (below), the link to Google Calendar,
+「非表示」, and 「元に戻す」 when it was corrected; and nothing else: the post's picture is not shown. The editing is drawn
+when the event is opened (`opening` in `app/views.mjs`), so that a long list stays light; no field is typed in by
+itself (a phone's keys would stand over the screen), and the screens are turned by a flick unless a field was typed
+in (`data-typed`). The memo starts as the whole words of the post (`wholeText` in
 `lib/extract.mjs`, `memoOf` in `lib/merge.mjs`) and, for an event read from a picture, the words
 read off the picture under them. It can be rewritten by hand like the name or the day, and travels to
 Google Calendar and into a calendar file at the top of the event's description (`lib/calendar.mjs`
@@ -207,8 +213,9 @@ the memo must not say different things. It goes one way only: the memo rewritten
 leaves the row as it was read and does not mark the row as corrected. Only what was really changed is
 kept as a correction. What was corrected and what was put away are taken back apart (in the opened
 event, and in the list of events changed by hand): a correction made before an event was put away
-stays under it. The button that puts an event away stands beside the one that opens the editing, not
-among its fields (the owner asked for it there, 2026-12-01): 「非表示」, with a question first.
+stays under it. The button that puts an event away stands beside the link to Google Calendar, under the editing,
+not among its fields (the owner asked for it beside the button that opened the editing, 2026-12-01; that button is
+gone since the editing stands open): 「非表示」, with a question first.
 
 An event is also put away by sliding its box sideways (the owner asked for it, 2026-12-01: quickly, one
 after another, and as putting away, not as deleting; `slideAway` and `putAway` in `app/views.mjs`). Let
@@ -445,7 +452,7 @@ An event is over when its end has passed, and an event with no end time is an ho
   15分 to 12時間 (`LENGTHS`, `setLength` in `lib/calendar.mjs`; `length` in the settings, minutes, kept as the
   other settings are and checked by `settingsFrom` in `lib/backup.mjs`), an hour until chosen. It is the same for
   every event, whatever it is: everything that says "an hour" here and below is that length (what leaves today's
-  screen, the end under a plan's time and in its editing, what Google Calendar and a calendar file are given).
+  screen, the end under an event's time and in its editing, what Google Calendar and a calendar file are given).
   Chosen, the screens follow at once (`rebuild`). The terms say "the length chosen in the settings (one hour
   until chosen)".
 - What is over is not among what is to come (`S.events`: `rebuild` in `app/core.mjs`): today's screen
@@ -470,10 +477,11 @@ place at about the same time, as before, and now also of what is on the same day
 its own at about the same time, when the posts do not name two different places (`ownName`: a name any
 event may have, ライブ, ワンマン, 定期公演 vol.8, 生誕祭, is no reason: a wrong joining is worse than none).
 What it does not see as one, the reader makes one by hand (the owner asked for it the same day): in the
-opened event, under its memo, the other events of its day are listed, each with a box to tick
-(「この予定に統合」); ticked, it is made one with that event, at once. (The owner, 2026-12-02: 「この予定に
-統合のボタンは、編集画面開いたら表示ではなく、タブ開いたら、メモの下につけて」. Before, the list stood
-among the fields of the editing, and was kept when the editing was saved: do not put it back there.) Its
+opened event, under the editing (whose first field is the memo), the other events of its day are listed, each with
+a box to tick (「この予定に統合」); ticked, it is made one with that event, at once. (The owner, 2026-12-02: 「この予定に
+統合のボタンは、編集画面開いたら表示ではなく、タブ開いたら、メモの下につけて」; since 2026-12-04 the editing stands
+open, the memo at its top, and the list under it. Before, the list stood among the fields of the editing, and was
+kept when the editing was saved: do not put it among the fields.) Its
 name, day, times and place stay;
 the others' accounts are in it, each with its own words in the memo. It is kept as a mark on the
 announcements made one with it (`join` in `edits`: the key of one of the event's own announcements;
@@ -705,7 +713,7 @@ would be another way of reading: the owner's decision). The button to X is the w
 An event has a time at which it ends (the owner asked for it, 2026-12-02, with the words above: a start
 time and an end time). It is written in by hand: in an event of the reader's own, and as a correction of
 an event read (`end` in `lib/own.mjs`, among the corrections in `lib/merge.mjs` and
-`lib/backup.mjs`); no post is read for it, but for how long a stream is (2026-12-03: see "A plan told
+`lib/backup.mjs`); and it is read: an announcement's (below), how long a stream is (2026-12-03: see "A plan told
 in passing") and a plan's range (below). Under the event's time the row then says when it ends
 (「〜21:00」); Google Calendar and a calendar file get the event from its start to
 its end (`when` in `lib/calendar.mjs`: an end at or before the start is in the night after; with no
@@ -716,26 +724,39 @@ what was handed over before has not "changed since". The time the doors open is 
 event of the reader's own any more (what was written for one before is kept); in the editing of an
 event read, its field is there when the event has such a time.
 
-The end stands under the start, small and a little faint, whenever there is one to say (the owner,
-2026-12-04: 「開始時刻 - 終了時刻のように、基本的に終了時刻の記載あれば、つけておいて。たべもの投稿の1時間も、
-編集画面に1時間後の時間を書き、添付の時刻の下に終了時刻を書いて」, 「終了時刻の文字は小さくして、色も少し薄くていい」):
+The end stands under the start (the owner, 2026-12-04: 「開始時刻 - 終了時刻のように、基本的に終了時刻の記載あれば、
+つけておいて。たべもの投稿の1時間も、編集画面に1時間後の時間を書き」; and the same day: 「終了時刻も、読み取り、編集画面に
+記載して」, 「食べ物や挨拶のイベントについては、開始時刻の下の終了時刻は記載なしでいい」, 「イベントなどは終了時刻も表示
+しておいて。終了時刻は一行あけて下に書き、サイズは同じで、文字の色はもう少し濃くして」):
 
-- The row's time column is the start, then 「〜」 and the end (`.to`, 10px, `--till`: a grey between the words'
-  and the frame's, light and dark), then the word: 「推測」 for a time told from the time of the post (not a
-  greeting's), and, with no end to say, 「開始」, 「開場」, 「出番」 as before. Before, the end stood in the
-  place of the word.
-- What end: the end time written (by the reader, a stream's length, a plan's range, the morning post's
-  midnight); for a plan told in passing with none, an hour (the length chosen) after its start (`endTime` in `lib/calendar.mjs`:
-  the hour every event with no end is given, said on the screen). An announcement with no end time has none
-  to say: when a show ends is not made up, and it stays 「開始」 (its hour still counts, as before).
-- The editing has the same end in its field: a plan's hour is written there, and follows the start while the
-  reader has not changed it (a start moved from 12:01 to 22:15 moves the end to 23:15). Saved unchanged, it is
-  no correction. A calendar's description says it too (「推測 07:40 ／ 終了 08:40」).
+- The row's time column is the start, the word under it (「推測」 for a time told from the time of the post, not a
+  greeting's; 「開場」, 「出番」; 「開始」 only when no end is said), then, a blank line lower, 「〜」 and the end, as large
+  as the start (17px; 14px in English) in the grey of the words beside (`--sub`, light and dark), a little out of
+  its column when it must (`.to` in `index.html`). Small and faint under the start before, and in the place of the
+  word before that.
+- What end: the end time written (an announcement's, below; the reader's; a stream's length; a plan's range; the
+  morning post's midnight); else the hour after the start, else after the doors, else after the only act's own
+  time (`endTime` in `lib/calendar.mjs`: the length chosen, as `when` counts it). Over several days, or with no
+  time, none.
+- A plan told in passing (something to eat, a greeting, a lesson, a stream …) says on its row only an end that was
+  written: its hour is not said there (`to` in `eventCard`, `app/views.mjs`). The morning post's midnight is written,
+  and is said (「〜24:00」).
+- The editing has the end in its field, the hour too: it follows the start (or the doors) while the reader has not
+  changed it (a start moved from 12:01 to 22:15 moves the end to 23:15), and an end that is the hour after the start
+  when saved is no end written: no correction (an event's), nothing kept (one of the reader's own). A calendar's
+  description says the end (「開始 18:00 ／ 終了 19:00」, 「推測 07:40 ／ 終了 08:40」).
+- An announcement's end is read (`endIn` in `lib/extract.mjs`): a time with its word (終演 21:00, 終了予定 21時, END 5:00,
+  21:00終演; not 受付終了, 特典会終了, 終了後), or the range its start was read from (日時：12月4日15:00-17:00, 時間：11:00〜19:00,
+  11時〜19時) when it is the only range in its words (13:00-13:20 ⏎ 13:25-13:45 is a timetable; OPEN/START 18:00-18:30
+  is the doors and the start; 出番 13:55-14:15 is an act's). It comes after the start or the doors, within sixteen
+  hours (an end before the start is in the night after: OPEN 23:00 / END 5:00). Seen on the real posts kept for the
+  checks: none of them writes an end, and nothing they give changed.
+- With it, each word of the times goes with its own time, before or after it, as its line is written (`timeFirst`):
+  17:30開場／18:00開演 had its doors at 18:00 before, and 18:30開演 / 21:00終演 started at 21:00.
 - A plan's end is read when it is written as a range right after its start: 19時〜21時, 18:00-20:00,
   19時半〜20時半 (`RANGE_TO` in `lib/extract.mjs`). It is of the same half of the day as the start (7時〜9時
   in the evening is 19時〜21時, 夜8時〜10時 is 20時〜22時), and an end before the start is in the night after
-  (23時〜1時). 19:00〜 alone has none written. An announcement's range is not read: a show's times are read
-  as before.
+  (23時〜1時). 19:00〜 alone has none written.
 
 Nothing is said in a passing message when something worked (the owner, 2026-12-01: the black box stood
 over the foot of the screen, and the next press had to wait for it; no explaining either). The screen
@@ -834,7 +855,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 32: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 33: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -939,9 +960,9 @@ the day of the post, an hour long:
   挨拶の投稿は、時刻のところ、推測と書かないで。何も記載なしでいい」; `greet` on the plan, from `extractEvents`
   to `addEvent`, and the row in `app/views.mjs`). A calendar's description says the time alone (07:38). So
   for every plan of a greeting: alone, not sleeping, and a greeting and a plan as one (おはよう！レッスン); a
-  plan at another time in the same post (19時から配信します) is no greeting's. Its end stands under it as every
-  plan's does (its hour, 「〜08:38」, or the morning post's 「〜24:00」: below), and a start time written by the
-  reader has no word either, as it has an end.
+  plan at another time in the same post (19時から配信します) is no greeting's. Its hour is not said under it, as no
+  plan's is (the owner, 2026-12-04: 「食べ物や挨拶のイベントについては、開始時刻の下の終了時刻は記載なしでいい」); the
+  morning post's midnight is said (「〜24:00」: below), and its editing has the hour in the end's field.
 
 - おは and おやす followed by the sounds a greeting goes on with (おはよう, おはよー, おはちゅ; おやすみ,
   おやすー), and what follows in kana (ございます, ござらし, なさい, ちゅー); おはなし, おはぎ are none. お早う,

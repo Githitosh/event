@@ -170,9 +170,8 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await go('#/search');
     assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['手で直した題名']);
     /* and a correction can be made there */
-    await page.locator('details.ev h3').click();
-    await page.locator('details.ev .edit button', { hasText: '編集' }).click();
-    await page.locator('details.ev .edit input[type=text]').first().fill('機内で直した題名');
+    await page.locator('details.ev h3').click();                       // (opened, it is its editing at once)
+    await page.locator('details.ev .edit input[name=title]').fill('機内で直した題名');
     await page.locator('details.ev .edit button', { hasText: '保存' }).click();
     await page.waitForFunction(() => [...document.querySelectorAll('details.ev h3')].some(x => x.textContent === '機内で直した題名'));
     assert.deepEqual(net.asked, [], 'nobody is asked while there is no connection');
@@ -219,26 +218,33 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
        it, not 「推測」 (the same day); Google Calendar is told the time alone. */
     await go('#/');
     const under = async name => (await page.locator(`#main details.ev:has(h3:text-is("${name}")) .time`).innerText()).replace(/\s+/g, '');
-    /* (and the end time under the start, a greeting's hour too: the owner, the same day) */
-    assert.deepEqual([await under('おはよう！かわいい！☀️'), await under('おやすみ')], ['11:51〜24:00', '11:52〜12:52']);
-    await page.click('#main details.ev:has(h3:text-is("おやすみ")) summary');
+    /* (a greeting's hour is not said under its time (the owner, the same day: 「食べ物や挨拶のイベントについては、開始時刻の
+       下の終了時刻は記載なしでいい」); the morning post's midnight is an end written, and is said, a line below) */
+    assert.deepEqual([await under('おはよう！かわいい！☀️'), await under('おやすみ')], ['11:51〜24:00', '11:52']);
+    const goodnight = '#main details.ev:has(h3:text-is("おやすみ"))';
+    await page.click(goodnight + ' summary');
     const told = decodeURIComponent(await page.locator('details.ev[open] .gcal').getAttribute('href'));
     assert.ok(/11:52[ +]／[ +]終了[ +]12:52/.test(told) && !/推測/.test(told), told);
-    await page.click('#main details.ev:has(h3:text-is("おやすみ")) summary');
+    assert.equal(await page.inputValue(goodnight + ' input[name="end"]'), '12:52');            // its hour, in the editing
+    await page.click(goodnight + ' .leave');
     /* The length of an event with no end time is chosen in the settings, an hour until then (the owner, the same day):
-       the end under the time follows it, and what has passed leaves today's screen. */
+       the end in the editing follows it, and what has passed leaves today's screen. */
     await go('#/settings');
     assert.equal(await page.inputValue('#set-cal select[name="length"]'), '60');
     await page.selectOption('#set-cal select[name="length"]', '30');
     await go('#/');
-    assert.equal(await under('おやすみ'), '11:52〜12:22');
+    await page.click(goodnight + ' summary');
+    assert.equal(await page.inputValue(goodnight + ' input[name="end"]'), '12:22');
+    await page.click(goodnight + ' .leave');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('eventbook.settings')).length), 30);
     await go('#/settings'); await page.selectOption('#set-cal select[name="length"]', '60'); await go('#/');
-    assert.equal(await under('おやすみ'), '11:52〜12:52');
+    await page.click(goodnight + ' summary');
+    assert.equal(await page.inputValue(goodnight + ' input[name="end"]'), '12:52');
+    await page.click(goodnight + ' .leave');
     /* The greeting's end is in the field of the end time, as midnight (00:00: a time field has no 24:00), and it
        can be changed there (the owner, the same day: 「この中に24時終了を入れて、時刻は編集可能にして」). */
     const morning = '#main details.ev:has(h3:text-is("おはよう！かわいい！☀️"))';
-    await page.click(morning + ' summary'); await page.click(morning + ' .edit .open');
+    await page.click(morning + ' summary');
     assert.deepEqual([await page.inputValue(morning + ' input[name="start"]'), await page.inputValue(morning + ' input[name="end"]')], ['11:51', '00:00']);
     await page.fill(morning + ' input[name="end"]', '21:00'); await page.click(morning + ' .save');
     await page.waitForFunction(() => [...document.querySelectorAll('#main details.ev .time')].some(x => x.textContent.replace(/\s+/g, '') === '11:51〜21:00'));

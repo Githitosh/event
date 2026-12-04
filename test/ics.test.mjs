@@ -19,7 +19,7 @@ test('one event with a time: a moment, an hour long, with its place and where it
   assert.ok(lines.includes('SUMMARY:サンプルフェス\\; 冬\\, 2026'));
   assert.ok(lines.includes('LOCATION:新宿BLAZE　東京都'));
   assert.ok(lines.includes('URL:https://x.com/sample_idol/status/101'));
-  assert.match(lines.find(l => l.startsWith('DESCRIPTION:')), /^DESCRIPTION:アカウント：さんぷる（出番 19:20〜）\\n開場 17:30 ／ 開始 18:00\\n料金：前売 ¥3\\,000\\n/);
+  assert.match(lines.find(l => l.startsWith('DESCRIPTION:')), /^DESCRIPTION:アカウント：さんぷる（出番 19:20〜）\\n開場 17:30 ／ 開始 18:00 ／ 終了 19:00\\n料金：前売 ¥3\\,000\\n/);
 });
 
 test('no time, or a run of several days: whole days, the last day counted in', () => {
@@ -43,7 +43,7 @@ test('a line is 75 bytes at most, and a letter is never cut in two', () => {
 
 test('the description in English; the memo comes first, in a file whole', () => {
   const e = ev({ image: true });
-  assert.equal(describe(e, () => 'Sample', '', LABELS.en).split('\n').slice(0, 3).join('|'), 'With: Sample (on at 19:20)|Doors 17:30 / Start 18:00|Price: 前売 ¥3,000');
+  assert.equal(describe(e, () => 'Sample', '', LABELS.en).split('\n').slice(0, 3).join('|'), 'With: Sample (on at 19:20)|Doors 17:30 / Start 18:00 / End 19:00|Price: 前売 ¥3,000');
   assert.deepEqual([describe({ ...e, end: '20:30' }, () => 'Sample', '', LABELS.en).split('\n')[1], describe({ ...e, open: '', end: '20:30' }, () => 'Sample', '').split('\n')[1]], ['Doors 17:30 / Start 18:00 / End 20:30', '開始 18:00 ／ 終了 20:30']);
   assert.match(describe(e, () => 'Sample', '', LABELS.en), /\(Read from the post's picture by Event Book\./);
   assert.match(describe(e, () => 'Sample', 'B列 12番'), /^B列 12番\n\nアカウント：Sample[\s\S]*（イベント予定帳が投稿の画像から読み取った/);
