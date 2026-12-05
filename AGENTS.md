@@ -70,7 +70,13 @@ device's share sheet (`shareLink`, the browser's own `navigator.share`), where t
 mail, … No service of anybody's is asked, and no link of LINE's or anybody's is put in: the device's own sheet lists
 the apps. Where the browser has no share sheet they are copied, and that is said (「コピーしました。」: something copied
 where nothing else shows it); nothing is said when they went. The terms' risk about being seen by others says what it
-hands over (`WEB_WORDS`). The favourites are read again by pulling the screen down (and with 「すべて更新」 on the
+hands over (`WEB_WORDS`). The sheet is the device's, not Safari's: it has no 「ホーム画面に追加」, no 「ブックマークの追加先」 and
+no 「ページを検索」 (those are on Safari's own ⬆ only), and its heading shows a compass, not the app's icon (the browser
+hands it the address and the name, nothing more). The owner asked for Safari's sheet (2026-12-05, with two pictures of an
+iPhone's), was told that a page has no official way to open it, to add itself to the home screen, or to set that icon
+(only an image file shared beside the link would show one, and LINE and the like may send the image and lose the link),
+and chose to leave it as it is (「このまま」). Do not add a box of the page's own with directions, or share an image,
+without asking. The favourites are read again by pulling the screen down (and with 「すべて更新」 on the
 favourites' screen, 「全更新」 in the settings); while they are read, the line under the top bar says how far
 (`aria-busy` on it: the button at the top turned meanwhile, before). `test/e2e/web.cjs` looks at it. The app has no such
 button: it is the page's own (`app/main.mjs` and `index.html` differ from the app's here).
