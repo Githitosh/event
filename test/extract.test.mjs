@@ -578,14 +578,38 @@ test('being full is a plan named as written, at the minute of the post: お腹�
   assert.deepEqual(full.map(([t]) => plans(t, '07:38')), full.map(([, name]) => [['12-02', '07:38', name, 'guess']]));
   /* with a greeting, one plan */
   assert.deepEqual(extractEvents('おはよう！お腹いっぱい', at('08:00')).map(e => [e.start, e.title, !!e.greet]), [['08:00', 'おはよう！お腹いっぱい', true]]);
-  /* How much is eaten, what was, what is not, unsure, on a condition, asked, said of something, of another day; hungry. */
+  /* How much is eaten, what was, what is not, unsure, on a condition, asked, said of something or of somebody, of another day.
+     (Hungry is a plan of its own since 2026-12-06: below.) */
   for (const t of ['お腹いっぱい食べたい', 'お腹いっぱい食べた', 'お腹いっぱいでした', '昨日はお腹いっぱい', 'いつもお腹いっぱい', 'お腹いっぱいじゃない', 'お腹いっぱいではない', 'お腹いっぱいにならない',
-    'お腹いっぱいかも', 'お腹いっぱいになったら寝る', 'お腹いっぱい？', 'お腹いっぱいの幸せ', '明日はお腹いっぱい', 'お腹いっぱいにしてね', 'お腹すいた', 'お腹すいちゃった', '満腹感がすごい'])
+    'お腹いっぱいかも', 'お腹いっぱいになったら寝る', 'お腹いっぱい？', 'お腹いっぱいの幸せ', '明日はお腹いっぱい', 'お腹いっぱいにしてね', '満腹感がすごい', 'お腹いっぱいって幸せ', 'お腹いっぱいって言ってた'])
     assert.deepEqual(extractEvents(t, at('20:06')), [], t);
   /* (お腹いっぱい食べる is eating, as before: a plan of eating, named as written) */
   assert.deepEqual(plans('お腹いっぱい食べる', '12:00'), [['12-02', '12:00', 'お腹いっぱい食べる', 'guess']]);
   /* A face lying down keeps its arms (_ ), as written. */
   assert.deepEqual(plans('うどん_(^^)_', '12:00'), [['12-02', '12:00', 'うどん_(^^)_', 'guess']]);
+});
+
+test('being hungry is a plan named as written, at the minute of the post: お腹すいた, 腹減った, 腹ペコ', () => {
+  /* The owner asked for it (2026-12-06): 「お腹すいた などの投稿もイベントに入るようにして」. */
+  assert.deepEqual(plans('お腹すいた', '22:40'), [['12-02', '22:40', 'お腹すいた', 'guess']]);
+  const hungry = [['お腹空いた〜', 'お腹空いた〜'], ['おなかすいたなぁ', 'おなかすいたなぁ'], ['お腹すいたんだけど', 'お腹すいたんだけど'], ['お腹が空いた', 'お腹が空いた'], ['腹減った', '腹減った'],
+    ['はらへったー', 'はらへったー'], ['お腹ぺこぺこ🍙', 'お腹ぺこぺこ🍙'], ['腹ペコです', '腹ペコです'], ['空腹', '空腹'], ['もうお腹すいた', 'お腹すいた'], ['めっちゃお腹すいた', 'めっちゃお腹すいた'],
+    ['死ぬほどお腹すいた', '死ぬほどお腹すいた'], ['お腹すいてる', 'お腹すいてる'], ['お腹すいちゃった🥺', 'お腹すいちゃった🥺'], ['お腹すいてきた', 'お腹すいてきた'], ['お腹すきすぎて死ぬ', 'お腹すきすぎ'],
+    ['お腹ぺこぺこで動けない', 'お腹ぺこぺこ'], ['お腹すいた、つらい', 'お腹すいた'], ['お腹すいたw', 'お腹すいた'], ['お腹すいて眠れない', 'お腹すいて眠れない'], ['お腹すいた(T_T)', 'お腹すいた(T_T)']];
+  /* (it is so now: the minute of the post, whatever the part of the day) */
+  assert.deepEqual(hungry.map(([t]) => plans(t, '07:38')), hungry.map(([, name]) => [['12-02', '07:38', name, 'guess']]));
+  /* Another plan of the post comes first: the owner's own test 9, as it was. */
+  assert.deepEqual(plans('お腹すいた。カップ麺食べる（テスト9）', '00:02'), [['12-02', '00:02', 'カップ麺食べる', 'guess']]);
+  /* with a greeting, one plan */
+  assert.deepEqual(extractEvents('おはよう！お腹すいた', at('08:00')).map(e => [e.start, e.title, !!e.greet]), [['08:00', 'おはよう！お腹すいた', true]]);
+  /* What is not, was, unsure, on a condition, asked, said of a time or of somebody, hung on more, of another day; and
+     what is no hunger (腹立つ, はらはら, はらぺこあおむし). Not at the head of its sentence, as in a real post
+     (「やらなきゃな事してたよーーお腹すいちゃった🙂‍↕️おやすみー♡」: its greeting alone). */
+  for (const t of ['お腹すいてない', 'お腹すかない', 'お腹空いてません', 'お腹すいてなかった', 'お腹すいてた', 'お腹すいてしまった', '昨日はお腹すいた', 'お腹すいたかも', 'お腹すいたら食べる',
+    'お腹すいた？', 'みんなお腹すいた？', 'お腹すいた時に', 'お腹すいた人', 'お腹すいたって言ってた', 'お腹すいたーって', 'お腹すいたけど我慢', 'お腹すいたのに何もない', 'お腹すいたから食べに行く',
+    '明日はお腹すいてる', 'お腹すいてると思う', 'お腹空かせて待ってて', '空腹時', '空腹感', 'お腹すいて何も手につかないから早く帰りたい', '腹立つ', 'はらはらした', 'はらぺこあおむし読んだ', 'お腹痛い'])
+    assert.deepEqual(extractEvents(t, at('20:06')), [], t);
+  assert.deepEqual(extractEvents('やらなきゃな事してたよーーお腹すいちゃった🙂‍↕️おやすみー♡', at('23:10')).map(e => e.title), ['おやすみー♡🙂‍↕️']);
 });
 
 test('the names of entertainers and their duos are no plan, nor part of a greeting\'s name', () => {

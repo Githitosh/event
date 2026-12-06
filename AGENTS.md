@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry.)
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:
@@ -897,7 +897,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 34: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 35: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -1120,9 +1120,27 @@ long. Nothing may follow it in its sentence but what goes on from it (すぎて�
 something was eaten (ごちそうさま！お腹いっぱい) still tells it; with a greeting it is one plan (おはよう！お腹いっぱい). None:
 how much is eaten (お腹いっぱい食べたい; お腹いっぱい食べる is a plan of eating, as before, named as written), what was
 (お腹いっぱいでした, 昨日は…), what is not (じゃない, ではない, にならない), unsure (かも), on a condition (になったら), asked,
-said of something (お腹いっぱいの幸せ), for the reader (お腹いっぱいにしてね), of another day (明日は…: it is a state now),
-and hungry (お腹すいた). Seen on the real posts kept for the checks: no post says it is full (お腹すいちゃった is none), and
+said of something or of somebody (お腹いっぱいの幸せ, お腹いっぱいって言ってた: って is no sentence-final sound), for the
+reader (お腹いっぱいにしてね), and of another day (明日は…: it is a state now). (Hungry was none here; it is a plan of its own
+since 2026-12-06: below.) Seen on the real posts kept for the checks: no post says it is full (お腹すいちゃった is none), and
 nothing changed there.
+
+Being hungry, said so, is a plan too (the owner asked for it, 2026-12-06: 「お腹すいた などの投稿もイベントに入るようにして」;
+`hungry`, `HUNGRY` in `lib/extract.mjs`), as being full is. A sentence that begins with it (お腹すいた, お腹空いた, おなかすいた,
+お腹が空いた, 腹減った, はらへった, お腹ぺこぺこ, 腹ペコ, はらぺこ, 空腹; お腹すいてる, お腹すいちゃった, お腹すいてきた, お腹すきすぎ),
+with how much before it (めっちゃ, 死ぬほど; もう is no part of the name) and its sentence-final sounds (お腹空いた〜,
+おなかすいたなぁ, お腹すいたんだけど), is a plan named as written, with the emoji and faces of the post (お腹すいちゃった🥺), at the
+minute of the post whatever the part of the day (it is so now), 「推測」, an hour long. Nothing may follow it in its sentence
+but what goes on from it (すきすぎて死ぬ is お腹すきすぎ, ぺこぺこで動けない is お腹ぺこぺこ, 、つらい); お腹すいて with more after it
+is named by its sentence as written when that is short, twenty letters at most (お腹すいて眠れない). With a greeting it is one
+plan (おはよう！お腹すいた). Another plan of the post comes first: 「お腹すいた。カップ麺食べる（テスト9）」, the owner's own test,
+is カップ麺食べる, as it was (`tellsPlan` tells it last, and `plansIn` looks for every other plan first). None: what is not
+(お腹すいてない, すかない, 空いてません), was (お腹すいてた, 昨日は…), unsure (かも), on a condition (お腹すいたら), asked
+(みんなお腹すいた？), said of a time or of somebody (お腹すいた時, お腹すいた人, お腹すいたって言ってた), hung on more
+(お腹すいたけど, のに, から), of another day (明日は…), and what is no hunger (腹立つ, はらはら, はらぺこあおむし). Nor in a post that
+names an event with no word of now, as for every plan (ライブ楽しみ！お腹すいた). Not at the head of its sentence it tells
+nothing: the real post 「やらなきゃな事してたよーーお腹すいちゃった🙂‍↕️おやすみー♡」 is its greeting alone, as before. Seen on the
+real posts kept for the checks: nothing changed (twenty plans). The terms' risk (9) names it.
 
 The names of entertainers are no plan (the owner, 2026-12-03: 「サンドウィッチマンや、バナナマン、ドーナツ•ピーナツ、など、
 芸能人や芸人の名前、コンビ名は、予定に入れないこと。」; `PEOPLE`, `masked` in `lib/extract.mjs`). Before, a name was read
