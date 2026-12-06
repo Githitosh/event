@@ -143,13 +143,13 @@ export function eventCard(e, opened) {
      開始時刻の下の終了時刻は記載なしでいい」). A greeting's, only the reader's: the morning post's midnight is its end
      still (it stays on today's screen, its editing and a calendar have it), and is not said on its row (the same day:
      「「おはよう！かわいい！」はあいさつなので、終了時刻消して」). 〜 is said to a screen reader only (.sr). Under the time
-     stands 推測 for a time told from the time of the post (the owner asked for that word, 2026-12-03), but a
-     greeting's (2026-12-04: 「おはようなどの挨拶の投稿は、時刻のところ、推測と書かないで」); 開場 and 出番; 開始 when no
-     end is said.) */
+     stands no 推測 and no 開始 (the owner, 2026-12-06: 「時間のところに、推測などつけなくていい。開始なども書く必要はない。
+     情報量多いとわかりづらくなる」; 推測 for a time told from the time of the post, 2026-12-03, but a greeting's, and 開始
+     when no end was said, before): only 開場 and 出番, when the time is the doors' or the act's own and not a start.) */
   const written = v => (/^\d\d:\d\d$/.test(v || '') ? v : '');
   const to = !time ? '' : e.greet ? keysOf(e).map(k => written((S.edits[k] || {}).end)).find(Boolean) || ''
     : e.plan ? written(e.end) : endTime(e);
-  const said = !time ? '' : e.start && e.guess ? (e.greet ? '' : 'ev.guess') : e.start ? (to ? '' : 'ev.start') : e.open ? 'ev.doors' : 'ev.turn';
+  const said = !time || e.start ? '' : e.open ? 'ev.doors' : 'ev.turn';
   /* Opened, an event is its editing at once (below): drawn when it is opened (pressed, or opened by the screen), so that
      a long list stays light. */
   const edit = editor(e, google, note);

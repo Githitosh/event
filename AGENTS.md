@@ -768,8 +768,7 @@ The end stands under the start (the owner, 2026-12-04: 「開始時刻 - 終了�
 しておいて。終了時刻は一行あけて下に書き、サイズは同じで、文字の色はもう少し濃くして」; and the same day: 「終了時刻の表示は、
 開始時刻から0.5行あけて」, 「終了時刻の表示は、左に〜ではなく、時刻の上に縦の棒をつけて」, 「-ではなく、縦の棒」):
 
-- The row's time column is the start, the word under it (「推測」 for a time told from the time of the post, not a
-  greeting's; 「開場」, 「出番」; 「開始」 only when no end is said), then half a line (12 dots) with a short upright bar
+- The row's time column is the start, a word under it only when the time is no start (「開場」, 「出番」), then half a line (12 dots) with a short upright bar
   in its middle (2 by 8 dots, `.to::before`), then the end, as large as the start (17px; 14px in English) in the grey
   of the words beside (`--sub`, light and dark; the bar too), a little out of its column when it must (`.to` in
   `index.html`). No 「〜」 is seen before it: 〜 ("to" in English) is said to a screen reader only (`.sr`). A blank
@@ -870,9 +869,12 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
   対してでいい」, with a picture of 「うどん」 at 08:00 posted at 7:39; the next half hour, a quarter of an
   hour on at least, before: 0:02 → 0:30), not before the part of the day the words name (朝 7時, 昼 12時,
   夕方 17時, 夜 19時: 「今夜ラーメン食べる」 at 10:00 is 19:00). It is
-  marked `guess`: the row says 「推測」 under the time (and its end, since 2026-12-04), in the place of 「開始」 (`ev.guess`; "Guess" in
-  English), and a calendar's description says 「推測 00:02」; a greeting's says no word (below). A start time
-  written by the reader is no guess any more. A plan for another day (明日ラーメン食べる) has no time, but for such a word.
+  marked `guess`: a calendar's description says 「推測 00:02」 ("Guess" in English); a greeting's says no word (below).
+  On the row it said 「推測」 under the time, in the place of 「開始」, until the owner had both taken away (2026-12-06,
+  with a picture of 「お腹すいた」 at 11:38: 「時間のところに、推測などつけなくていい。開始なども書く必要はない。情報量多いと
+  わかりづらくなる」): the row's time stands alone, whatever the event; only 「開場」 and 「出番」 stay under a time that
+  is no start (`said` in `eventCard`, `app/views.mjs`). Where 「推測」 is said of a plan below, it is this mark. A start
+  time written by the reader is no guess any more. A plan for another day (明日ラーメン食べる) has no time, but for such a word.
 - What a plan is: with a time, what stands beside the time, whatever word it is (夜食, ラーメン, 歯医者).
   With no time, a sentence that ends in doing something: the verbs of doing and the things done that
   are listed in `lib/extract.mjs`, in the forms that say what is to come (食べる, 食べます,
@@ -999,8 +1001,9 @@ is written (おはようござらし, おはちゅ, おやすみちゅー, 寝�
 the day of the post, an hour long:
 
 - Its time has no word under it on the row: not 「推測」, and not 「開始」 (the owner, 2026-12-04: 「おはようなどの
-  挨拶の投稿は、時刻のところ、推測と書かないで。何も記載なしでいい」; `greet` on the plan, from `extractEvents`
-  to `addEvent`, and the row in `app/views.mjs`). A calendar's description says the time alone (07:38). So
+  挨拶の投稿は、時刻のところ、推測と書かないで。何も記載なしでいい」; since 2026-12-06 no event's time has either). It is
+  marked (`greet` on the plan, from `extractEvents` to `addEvent`) so that a calendar's description says the time alone
+  (07:38), not 「推測 07:38」. So
   for every plan of a greeting: alone, not sleeping, and a greeting and a plan as one (おはよう！レッスン); a
   plan at another time in the same post (19時から配信します) is no greeting's. Its hour is not said under it, as no
   plan's is (the owner, 2026-12-04: 「食べ物や挨拶のイベントについては、開始時刻の下の終了時刻は記載なしでいい」); the
@@ -1222,8 +1225,8 @@ The owner's wording (2026-12-01), in both languages, in the app and the page and
   「また表示する」 (the owner, 2026-12-01).
 - The screens use the words anybody uses, not a show's (the owner, 2026-12-02: 「開演と書かなくていい。
   開始として、時刻設定では、開始時刻、終了時刻とかいて。会場ではなく、場所でいい。一般的な表現を用いた
-  利用にして」): the app is used for any plan, a morning's run as well as a concert. An event's time says
-  「開始」 ("Start") under it, not 「開演」; the fields are 「開始時刻」 and 「終了時刻」 ("Start time",
+  利用にして」): the app is used for any plan, a morning's run as well as a concert. An event's time said
+  「開始」 ("Start") under it, not 「開演」 (since 2026-12-06 it says nothing: see "The end stands under the start"); the fields are 「開始時刻」 and 「終了時刻」 ("Start time",
   "End time"), and 「場所」 ("Place"), not 「会場」 ("Venue"); the numbers on today's screen count
   「予定」 and 「場所」, not 「公演」 and 「会場」; a calendar's description says 「アカウント：」, 「開始」,
   「終了」. What a post itself says stays as the post says it (the memo, 「出番」), and the time the doors

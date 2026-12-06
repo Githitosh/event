@@ -2102,7 +2102,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.deepEqual([count('sample_idol'), count('sample_actor')], [2, 2]);
   });
 
-  await step('a plan told in passing is an event of its own; a time told from the time of the post says 「推測」', async () => {
+  await step('a plan told in passing is an event of its own; under its time stands no word, 「推測」 or 「開始」', async () => {
     /* The owner asked for it (2026-12-03), with posts like these: a time and a word; and no time at all,
        when the time is told from the time of the post (its minute: the owner, 2026-12-03, 「時間は分刻みで書いて。
        投稿時刻に対してでいい」; the next half hour before). */
@@ -2118,11 +2118,12 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     const before = await page.locator('#main details.ev').count();
     POSTS.sample_idol.push({ id: '1095', at: new Date(posted).toISOString(), text: 'お腹すいた。カップ麺食べる（テスト9）' }, { id: '1096', at: new Date(posted + 20e3).toISOString(), text: '23:59 夜食（テスト）' });
     await refresh();
-    /* Two events more on the day, each by itself: the one with no time says 「推測」 under the time that
-       was told for it, the one with its time says 「開始」. */
+    /* Two events more on the day, each by itself: the one with no time has the time told for it, the one with its
+       time that time, and no word under either (the owner, 2026-12-06: 「時間のところに、推測などつけなくていい。開始なども
+       書く必要はない。情報量多いとわかりづらくなる」; 「推測」 and 「開始」 before). */
     assert.equal(await page.locator('#main details.ev').count(), before + (day === jst(posted).slice(0, 10) ? 2 : 1));
-    assert.equal(await under('カップ麺食べる'), clock + '推測');
-    if (day === jst(posted).slice(0, 10)) assert.equal(await under('夜食'), '23:59開始');
+    assert.equal(await under('カップ麺食べる'), clock);
+    if (day === jst(posted).slice(0, 10)) assert.equal(await under('夜食'), '23:59');
     /* Opened: the post's words are its memo, and Google Calendar is told that the time is a guess. */
     await page.click(row('カップ麺食べる') + ' summary');
     assert.equal(await memo(), 'お腹すいた。カップ麺食べる（テスト9）');
@@ -2134,14 +2135,17 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.fill('details.ev[open] input[name="start"]', '22:15');
     assert.equal(await page.inputValue('details.ev[open] input[name="end"]'), '23:15');
     await page.click('details.ev[open] .save');
-    await page.waitForFunction(() => [...document.querySelectorAll('#main details.ev .time')].some(x => x.textContent.replace(/\s+/g, '') === '22:15開始'));
-    assert.equal(await under('カップ麺食べる'), '22:15開始');          // (the hour that followed the start is no end written)
+    await page.waitForFunction(() => [...document.querySelectorAll('#main details.ev .time')].some(x => x.textContent.replace(/\s+/g, '') === '22:15'));
+    assert.equal(await under('カップ麺食べる'), '22:15');          // (the hour that followed the start is no end written)
     assert.equal(await page.inputValue(row('カップ麺食べる') + ' input[name="end"]'), '23:15');
-    /* The correction taken back: it is a guess again. (The two posts are taken away again; what was read
-       of them stays until its day is over, as an announcement that has moved down the account's page does.) */
+    /* The correction taken back: it is a guess again, and Google Calendar is told so. (The two posts are taken away
+       again; what was read of them stays until its day is over, as an announcement that has moved down the account's
+       page does.) */
     if (!await page.locator('details.ev[open]').count()) await page.click(row('カップ麺食べる') + ' summary');
     await page.click('details.ev[open] .edit .undo');
-    await page.waitForFunction(c => [...document.querySelectorAll('#main details.ev .time')].some(x => x.textContent.replace(/\s+/g, '') === c), clock + '推測');
+    await page.waitForFunction(c => [...document.querySelectorAll('#main details.ev .time')].some(x => x.textContent.replace(/\s+/g, '') === c), clock);
+    if (!await page.locator('details.ev[open]').count()) await page.click(row('カップ麺食べる') + ' summary');
+    assert.match(decodeURIComponent(await page.locator('details.ev[open] .gcal').getAttribute('href')), new RegExp('推測[ +]' + clock));
     POSTS.sample_idol.splice(-2);
   });
 
