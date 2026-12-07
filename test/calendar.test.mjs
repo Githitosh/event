@@ -90,11 +90,17 @@ test('the length of an event with no end time is the reader\'s to choose: an hou
     assert.deepEqual(ends(), ['2026-12-05T11:00:00.000Z', '20:00', '20:00', false]);
     /* An end time written still wins; a length not among the choices is an hour. */
     assert.equal(new Date(when({ ...plan, end: '21:00' }).end).toISOString(), '2026-12-05T12:00:00.000Z');
+    /* 18 and 24 hours too (the owner, 2026-12-07): the end is in the day after, said as its time */
+    setLength(1080);
+    assert.deepEqual(ends(), ['2026-12-06T03:00:00.000Z', '12:00', '12:00', false]);
+    setLength(1440);
+    assert.deepEqual([...ends(), over(plan, Date.parse('2026-12-06T08:59:00Z')), over(plan, Date.parse('2026-12-06T09:00:00Z'))], ['2026-12-06T09:00:00.000Z', '18:00', '18:00', false, false, true]);
     setLength(7);
     assert.equal(lengthNow(), LENGTH);
   } finally { setLength(60); }
   /* Kept with the settings, only as one of the choices. */
-  assert.deepEqual([settingsFrom({ length: 90 }), settingsFrom({ length: 7 }), settingsFrom({ length: '60' })], [{ length: 90 }, {}, {}]);
+  assert.deepEqual([settingsFrom({ length: 90 }), settingsFrom({ length: 1440 }), settingsFrom({ length: 7 }), settingsFrom({ length: 2880 }), settingsFrom({ length: '60' })], [{ length: 90 }, { length: 1440 }, {}, {}, {}]);
   assert.deepEqual(LENGTHS.map(writer('ja').minutes).slice(0, 5), ['15分', '30分', '45分', '1時間', '1時間30分']);
-  assert.deepEqual([60, 90, 120].map(writer('en').minutes), ['1 hour', '1 hr 30 min', '2 hours']);
+  assert.deepEqual(LENGTHS.map(writer('ja').minutes).slice(-3), ['12時間', '18時間', '24時間']);
+  assert.deepEqual([60, 90, 120, 1080, 1440].map(writer('en').minutes), ['1 hour', '1 hr 30 min', '2 hours', '18 hours', '24 hours']);
 });

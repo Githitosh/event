@@ -521,7 +521,9 @@ An event is over when its end has passed, and an event with no end time is an ho
   設定できるようにしておいて。デフォルト1時間」): in the settings' own part 「イベント時間」, after 「カレンダー」 (the owner, the
   same day: 「設定のところで、タブを追加して、デフォルトの終了時刻（イベント時間）を変更設定できるようにしておいて」; in
   「カレンダー」 before; `lengthCard` in `app/settings.mjs`, with no line explaining it), 「終了時刻のない予定の長さ」, one of
-  15分 to 12時間 (`LENGTHS`, `setLength` in `lib/calendar.mjs`; `length` in the settings, minutes, kept as the
+  15分 to 24時間 (`LENGTHS`, `setLength` in `lib/calendar.mjs`; 18時間 and 24時間 since the owner's word, 2026-12-07:
+  「設定のイベント時間は、18時間、24時間も設定できるようにしておいて」, 12時間 at most before: such an end is in the day after,
+  said as its time, as any end before the start is, and 24 hours on is the time of the start; `length` in the settings, minutes, kept as the
   other settings are and checked by `settingsFrom` in `lib/backup.mjs`), an hour until chosen. It is the same for
   every event, whatever it is: everything that says "an hour" here and below is that length (what leaves today's
   screen, the end under an event's time and in its editing, what Google Calendar and a calendar file are given).

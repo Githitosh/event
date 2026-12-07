@@ -324,6 +324,17 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     assert.equal(await page.inputValue(goodnight + ' input[name="end"]'), '12:22');
     await page.click(goodnight + ' .leave');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('eventbook.settings')).length), 30);
+    /* (18 and 24 hours too, the last of the choices: the owner, 2026-12-07; 24 hours on is the time of the start) */
+    await go('#/settings');
+    assert.deepEqual((await page.locator('#set-length select[name="length"] option').allInnerTexts()).slice(-3), ['12時間', '18時間', '24時間']);
+    await page.selectOption('#set-length select[name="length"]', '1440'); await go('#/');
+    await page.click(goodnight + ' summary');
+    assert.equal(await page.inputValue(goodnight + ' input[name="end"]'), '11:52');
+    await page.click(goodnight + ' .leave');
+    await go('#/settings'); await page.selectOption('#set-length select[name="length"]', '1080'); await go('#/');
+    await page.click(goodnight + ' summary');
+    assert.equal(await page.inputValue(goodnight + ' input[name="end"]'), '05:52');
+    await page.click(goodnight + ' .leave');
     await go('#/settings'); await page.selectOption('#set-length select[name="length"]', '60'); await go('#/');
     await page.click(goodnight + ' summary');
     assert.equal(await page.inputValue(goodnight + ' input[name="end"]'), '12:52');
