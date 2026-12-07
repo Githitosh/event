@@ -11,9 +11,9 @@
    picture are read on this device (vendor/tesseract), one picture at a time, each picture once.
 
    Everything is kept on the device (lib/store.mjs, app/native.mjs) and nowhere else: there is no server. */
-import { readAccount, ReadFailed, picture, portrait } from '../lib/readers.mjs';
+import { readAccount, ReadFailed, picture, portrait, cut as stillOf } from '../lib/readers.mjs';
 import { announcements, mergeAll, memoOf, carryOver, showDay, picturePosts, editKey, trimPast, groupsOf, amended, noticesOf, RULES, PAST_DAYS } from '../lib/merge.mjs';
-import { PREPARATIONS, LARGER, prepare, mergeReadings, picturesSay, waysFor, enoughFor } from '../lib/ocr.mjs';
+import { PREPARATIONS, LARGER, prepare, mergeReadings, picturesSay, waysFor, enoughFor, CUT_WAYS, cutSays } from '../lib/ocr.mjs';
 import { words, langOf, kindWord, prefWord } from '../lib/i18n.mjs';
 import { writer, regionOf, weekStartOf } from '../lib/dates.mjs';
 import { aboutOf, nearOf, moreNear, guessGroups, listed, moved, relatedTo, findAccounts } from '../lib/groups.mjs';
@@ -544,7 +544,7 @@ export async function read(hdl) {
     list: got ? amended(trimPast(carryOver(old && old.list, fresh, r.posts, now, PAST_DAYS), todayIso()), r.posts) : (old && old.list) || [],
     notes: got ? noticesOf(r.posts) : (old && old.notes) || [],
     state: r.locked ? 'locked' : r.unread ? 'unread' : '',
-    pending: got ? ask.filter(p => !known(p)).map(p => ({ id: p.id, at: p.at, text: p.text, pics: p.pics.slice(0, 2) })) : (old && old.pending) || [],
+    pending: got ? ask.filter(p => !known(p)).map(p => ({ id: p.id, at: p.at, text: p.text, pics: p.pics.slice(0, 2), ...(p.cut ? { cut: p.cut } : {}) })) : (old && old.pending) || [],
   };
 }
 const intoCache = hdl => items => { const c = S.cache[key(hdl)]; if (c) c.list = amended([...c.list, ...items], c.notes); };
@@ -618,7 +618,9 @@ export const pic = { jobs: [], ids: new Set(), busy: false, done: 0, total: 0, a
    file that the app does not have. In the app `native.engine` is nothing.) */
 export const ENGINE = at => ({ workerPath: at('vendor/tesseract/worker.min.js'), corePath: at('vendor/tesseract/core'), langPath: at('vendor/tesseract/lang'), gzip: false, workerBlobURL: false, cacheMethod: 'none', ...native.engine });
 /* `ways`: the ways the picture is made ready, in their order; `enough`: asked after each reading whether
-   what was read will do (lib/ocr.mjs waysFor, enoughFor: a post that names its day needs only the time). */
+   what was read will do (lib/ocr.mjs waysFor, enoughFor: a post that names its day needs only the time).
+   A way is a name, or { how, tall }: the picture drawn that many dots high for it (a video's first cut is
+   read small: lib/ocr.mjs CUT_WAYS). */
 async function letters(url, ways = PREPARATIONS, enough = null) {
   if (!pic.engine) {
     try {
@@ -653,12 +655,13 @@ async function letters(url, ways = PREPARATIONS, enough = null) {
     return mergeReadings([linesOf(data)]);
   }
   const readings = [];
-  for (const how of ways) {
+  for (const way of ways) {
+    const how = typeof way === 'string' ? way : way.how;
     /* A flyer's white letters are read larger (lib/ocr.mjs LARGER): drawn again from the picture, as
-       large as a phone can hold (2400 dots on the long side). */
-    const larger = Math.min(LARGER[how] || 1, 2400 / Math.max(shot.c.width, shot.c.height));
+       large as a phone can hold (2400 dots on the long side). A first cut's are read smaller. */
+    const larger = way.tall ? way.tall / shot.c.height : Math.min(LARGER[how] || 1, 2400 / Math.max(shot.c.width, shot.c.height));
     let c = shot.c, x = shot.x, im;
-    if (larger > 1.2) {
+    if (larger > 1.2 || larger < 0.9) {
       c = document.createElement('canvas');
       c.width = Math.round(shot.c.width * larger); c.height = Math.round(shot.c.height * larger);
       x = c.getContext('2d', { willReadFrequently: true });
@@ -696,7 +699,9 @@ export function pictures(hdl, posts, sink) {
            (lib/ocr.mjs picturesSay: two flyers for two days are both read, and each is matched to its
            day before its time is taken). */
         const read = [];
-        for (const p of job.post.pics) {
+        /* (a video's first cut: the name of a plan at the minute of the post, lib/ocr.mjs cutSays) */
+        if (job.post.cut) items = stillOf(job.post.cut) ? cutSays(await letters(stillOf(job.post.cut), CUT_WAYS), job.post, job.h) : [];
+        else for (const p of job.post.pics) {
           read.push(await letters(picture(p.url, 'medium'), waysFor(job.post), enoughFor(job.post)));
           const said = picturesSay(read, job.post, job.h, Date.now(), PAST_DAYS);
           items = said.items;

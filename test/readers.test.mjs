@@ -2,7 +2,7 @@
    really give (looked at on 2026-11-29). The accounts and posts are written for the test. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readAccount, ReadFailed, wake, resting, portrait } from '../lib/readers.mjs';
+import { readAccount, ReadFailed, wake, resting, portrait, cut } from '../lib/readers.mjs';
 import { announcements, mergeAll, linksOf, addEvent, carryOver, onDay, showDay, editKey, applyEdit, memoOf, trimPast, ownName, groupsOf, PAST_DAYS, KEEP_MOST } from '../lib/merge.mjs';
 import { wholeText, MEMO_MOST } from '../lib/extract.mjs';
 
@@ -251,6 +251,28 @@ test("the account's own picture on X comes with its posts: its address on X's pi
   assert.equal((await readAccount('quiet_idol', { fetch: page })).face, FACE);
   /* The address as it is kept is one this makes; the same again gives the same. */
   assert.deepEqual([portrait(FACE), portrait(FACE.replace('_200x200', '')), portrait(FACE.replace('.jpg', '.GIF'))], [FACE, FACE, FACE.replace('.jpg', '.gif')]);
+});
+
+test("the first cut of a post's video comes with it: the still X shows before the video plays, on X's picture host, or none", async () => {
+  wake();
+  const STILL = 'https://pbs.twimg.com/amplify_video_thumb/2100000000000000001/img/AbCdEf12_xy-Z.jpg';
+  const video = thumbnail_url => ({ type: 'video', url: 'https://video.twimg.com/amplify_video/2100000000000000001/vid/avc1/1080x1920/a.mp4', thumbnail_url, duration: 3.2, width: 1080, height: 1920 });
+  /* FxTwitter tells it with the post's videos; a post with photos only, or none, has none. */
+  const fx = standIn({ 'https://api.fxtwitter.com/2/profile/sample_idol/statuses': json(200, { code: 200, results: [
+    fxPost('9203', '2026年12月1日（火）\nニュース速報', { media: { all: [video(STILL)], videos: [video(STILL)] } }),
+    fxPost('9202', 'しゃしん', { media: { photos: [{ type: 'photo', url: 'https://pbs.twimg.com/media/GabcDEF123.jpg' }] } }),
+    fxPost('9201', 'どうが', { media: { videos: [video('https://example.com/amplify_video_thumb/1/img/a.jpg')] } }),
+  ], cursor: {} }) });
+  const a = await readAccount('sample_idol', { fetch: fx });
+  assert.deepEqual(a.posts.map(p => p.cut || ''), [STILL, '', '']);
+  /* vxTwitter tells it among the post's media. */
+  const vx = standIn({ 'https://api.vxtwitter.com/hoshi_group': json(200, { screen_name: 'hoshi_group', name: 'ほしぐみ', latest_tweets: [
+    { tweetID: '8003', user_screen_name: 'hoshi_group', user_name: 'ほしぐみ', text: 'ニュース速報', date_epoch: 1795860000, media_extended: [{ type: 'video', url: 'https://video.twimg.com/ext_tw_video/1/pu/vid/a.mp4', thumbnail_url: 'https://pbs.twimg.com/ext_tw_video_thumb/2100000000000000002/pu/img/Q1w2E3r4.jpg' }] }] }) });
+  assert.equal((await readAccount('hoshi_group', { fetch: vx })).posts[0].cut, 'https://pbs.twimg.com/ext_tw_video_thumb/2100000000000000002/pu/img/Q1w2E3r4.jpg');
+  /* Only such a still on X's picture host is one: not the video, not a post's photo, not anybody else's. */
+  for (const u of ['https://video.twimg.com/amplify_video/1/vid/a.mp4', 'https://pbs.twimg.com/media/GabcDEF123.jpg', 'http://pbs.twimg.com/amplify_video_thumb/1/img/AbCdEf12.jpg',
+    'https://pbs.twimg.com.example.com/amplify_video_thumb/1/img/AbCdEf12.jpg', 'https://pbs.twimg.com/amplify_video_thumb/1/img/../../media/a.jpg', STILL + '?x=https://example.com', '', null]) assert.equal(cut(u), '', String(u));
+  assert.equal(cut(STILL.replace('.jpg', '.JPG')), STILL);
 });
 
 test("the account's own words about itself come with its posts, or are not told", async () => {

@@ -29,7 +29,7 @@ test('the page may ask its own site, the two readers and the picture host, and n
   assert.deepEqual([...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(m => [/src="([^"]+)"/.exec(m[0])[1], m[1].trim()]), [['app/main.mjs', '']]);
 });
 
-test('the only addresses that are asked are in lib/readers.mjs; the picture host is asked for pictures of posts and for favourites\' own pictures on X; the page asks its own site whether it is new', async () => {
+test('the only addresses that are asked are in lib/readers.mjs; the picture host is asked for pictures of posts, the first cuts of videos and favourites\' own pictures on X; the page asks its own site whether it is new', async () => {
   const all = [...await files('lib/'), ...await files('app/')];
   for (const [name, code] of all) {
     const fetched = /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/.test(code);
@@ -38,10 +38,12 @@ test('the only addresses that are asked are in lib/readers.mjs; the picture host
        read its letters, and a favourite's own picture on X, to keep a small copy of it as the
        favourite's round picture (the owner asked for it, 2026-12-02; before, an account's picture was
        never fetched). Each address comes from readers.mjs, which lets nothing else through: picture()
-       for a post's, portrait() for an account's. */
+       for a post's, portrait() for an account's. The first cut of a video (a still, the owner asked for it,
+       2026-12-07) is read as a post's picture is, through the same place: cut() lets nothing else through. */
     if (name === 'app/core.mjs') {
       assert.equal((code.match(/\bfetch\(/g) || []).length, 2);
       assert.match(code, /letters\(picture\(p\.url, 'medium'\), waysFor\(job\.post\), enoughFor\(job\.post\)\)/);
+      assert.match(code, /items = stillOf\(job\.post\.cut\) \? cutSays\(await letters\(stillOf\(job\.post\.cut\), CUT_WAYS\), job\.post, job\.h\) : \[\];/);
       assert.match(code, /const from = portrait\(url\);\n  if \(DEMO \|\| !S\.agreed \|\| !from \|\| !has\(hdl\) \|\| isOwn\(hdl\)\) return;/);
       assert.match(code, /faceJobs\.push\(\{ h: hdl, from \}\)/);
       /* (the one place that fetches an account's picture lets nothing through but an address portrait() made;
@@ -129,4 +131,16 @@ test("an account's own picture on X is asked of X's picture host only, and of no
     'https://pbs.twimg.com/media/Gabc123xyz.jpg', 'data:image/jpeg;base64,AAAA', '', null]) assert.equal(portrait(u), '', String(u));
   /* (and a post's picture is still told apart from it) */
   assert.equal(picture('https://pbs.twimg.com/profile_images/1/a_normal.jpg'), '');
+});
+
+test("a video's first cut is asked of X's picture host only, as a still: never the video, and only in core's reading of pictures", async () => {
+  const { cut, picture, portrait } = await import('../lib/readers.mjs');
+  assert.equal(cut('https://pbs.twimg.com/amplify_video_thumb/2129887142004547584/img/Wnzi7SDM9dzxCFOr.jpg'), 'https://pbs.twimg.com/amplify_video_thumb/2129887142004547584/img/Wnzi7SDM9dzxCFOr.jpg');
+  for (const u of ['https://video.twimg.com/amplify_video/2129887142004547584/vid/avc1/1080x1920/a.mp4', 'https://pbs.twimg.com/media/Gabc123xyz.jpg', 'https://pbs.twimg.com/profile_images/1/a_normal.jpg',
+    'https://example.com/amplify_video_thumb/1/img/a1b2.jpg', 'https://pbs.twimg.com/amplify_video_thumb/1/img/a1b2.mp4', 'data:image/jpeg;base64,AAAA', '', null]) assert.equal(cut(u), '', String(u));
+  /* (a still is no post's picture, and no account's) */
+  assert.deepEqual([picture('https://pbs.twimg.com/amplify_video_thumb/1/img/a1b2.jpg'), portrait('https://pbs.twimg.com/amplify_video_thumb/1/img/a1b2.jpg')], ['', '']);
+  const core = (await readFile(at('app/core.mjs'), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.equal((core.match(/stillOf\(/g) || []).length, 2);
+  assert.doesNotMatch(core, /video\.twimg\.com/);
 });

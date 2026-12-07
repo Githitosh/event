@@ -114,6 +114,32 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   しておかないと、例として機能を示せない」): the field holds it as 00:00 (a phone's time field has no 24:00, and
   shows 0:00). `test/e2e/web.cjs` changes it to 21:00 (its last step): an end the reader wrote is said on the row.
   The terms' risk about the length of events says so (`WEB_WORDS`). Another such post is the owner's word.
+- The first cut of its videos is an event (the owner asked for it, 2026-12-07, with a picture of its post of 19:34:
+  「@reply_news123の投稿のショート動画の1カット目を、イベントに入れて。時間は設定のデフォルト通りで、変更してないなら1時間。
+  例えばこの投稿なら、19:34 ドバイチョコもち と表示される。題目だけでいい メモなど書かなくていい 開始時間は19:34で、終わりは
+  デフォルトで1時間後。挨拶と同じく、タブには開始時刻のみ表示」). Its news posts are a short video each, whose words say only the
+  day and 「ニュース速報」, and whose first cut says the news in large white letters on a photograph. The readers tell
+  that still (`cut` on a post: the still X shows before the video plays, `thumbnail_url` in both readers' answers;
+  `cut` in `lib/readers.mjs` lets nothing through but X's picture host's stills, `amplify_video_thumb/…` and
+  `ext_tw_video_thumb/…`); it is fetched from `pbs.twimg.com` and its letters read on the device, as a post's picture
+  is (`pictures` in `app/core.mjs`, `FIRST_CUT` and `cutPosts` in `lib/merge.mjs`: every such post read, the newest
+  first, before the pictures; each once, `S.seen`). The video itself is never asked for (`video.twimg.com` is not
+  allowed by the policy, and stays so), and nothing is shown. What it says is a plan (`cutSays` in `lib/ocr.mjs`):
+  its name is the largest letters the engine was sure of, line after line as written (「ドバイ ⏎ チョコもち」 is
+  ドバイチョコもち; thirty letters at most, else none), at the minute of the post, on its day; no end of its own,
+  so the length chosen in the settings (an hour until chosen), in the editing's end field as for any plan; its row
+  says its time alone, as a greeting's does (it is a plan); its memo is empty (no words of the post, none read off
+  the picture), and it is not marked as read from a picture; a calendar's description says 「開始 19:34 ／ 終了 20:34」.
+  It is kept under a key of its own (`<post id>_cut:<day>`), so that the post's words may tell a plan beside it. Such
+  letters are larger than the engine reads well: read as they are, or twice as large as a flyer's, it puts in letters
+  that are not there (seen: チョコもるもち, びぴびっく). So a cut is read drawn small, 420 and 300 dots high, in the
+  white letters' way, black and white and greys (`CUT_WAYS`), and each line is kept as two readings agree on it, else
+  as the surest reads it (`mergeReadings`, which now tells each kept line's sureness and height: `lines`). Seen on the
+  account's seventeen real cuts (kept outside the repository), read in the page itself: sixteen right, one with a
+  letter more (あにゃゎ as あにゃもゎ), and the ！！ under あつー not read. Only that account: another account's videos are
+  not looked at, and another account here is the owner's word. The terms' risk about misreading pictures, the
+  terms' and the privacy policy's lines about X's picture host and the page "アプリ" say so (`WEB_WORDS`).
+  `test/e2e/web.cjs` reads a made-up cut (`test/e2e/cut.jpg`) in its last step.
 
 ## How X is read: the owner's decision
 
@@ -127,9 +153,12 @@ vxTwitter when FxTwitter does not answer: for a named account they answer what X
   their letters read on the device: many announcements have their day and place only in the picture.
   They are never shown. A favourite's own picture on X is fetched from the same host too (the owner asked
   for it, 2026-12-02; before, never): once, to keep a small copy of it on the device as the favourite's
-  round picture (see "An event on the screen"). Nothing else is fetched there: pictures of posts
-  (`https://pbs.twimg.com/media/…`) and accounts' own pictures (`https://pbs.twimg.com/profile_images/…`),
-  as `lib/readers.mjs` tells them (`picture`, `portrait`).
+  round picture (see "An event on the screen"). The first cut of a video of @reply_news123's, a still, is
+  fetched from the same host too, to have its letters read on the device (the owner asked for it, 2026-12-07: see
+  "A favourite from the start" above); never the video. Nothing else is fetched there: pictures of posts
+  (`https://pbs.twimg.com/media/…`), accounts' own pictures (`https://pbs.twimg.com/profile_images/…`) and the
+  stills of videos (`https://pbs.twimg.com/amplify_video_thumb/…`, `…/ext_tw_video_thumb/…`), as `lib/readers.mjs`
+  tells them (`picture`, `portrait`, `cut`).
 - Only accounts somebody named are read (@reply_news123, a favourite from the start, was named by the
   owner: see "A favourite from the start" above). Nothing is searched outside the device; there are no search
   suggestions from anybody. (A word typed where an account is added is looked for among what the device

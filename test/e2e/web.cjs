@@ -36,6 +36,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
   const browser = await chromium.launch();
   const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, hasTouch: true });
   const net = { asked: [] }, trouble = [];
+  const CUT = 'pbs.twimg.com/amplify_video_thumb/2100000000000002004/img/SampleCut1.jpg';
   await context.route(u => ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'].includes(u.host), route => {
     const url = new URL(route.request().url());
     net.asked.push(url.host + url.pathname);
@@ -43,10 +44,14 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* (the favourite the page has from the start: a post made up for the test) */
     if (url.host === 'api.fxtwitter.com' && m && m[1] === 'reply_news123') {
       const by = { screen_name: 'reply_news123', name: 'さんぷるニュース' }, at = s => Date.parse(NOW) / 1000 - s;
-      const results = url.searchParams.get('cursor') ? [] : [{ id: '2003', author: by, created_timestamp: at(480), text: 'おやすみ' }, { id: '2002', author: by, created_timestamp: at(540), text: 'おはよう！かわいい！☀️' },
+      /* (its news: a short video whose first cut names the news in large letters; the still is made up for the test, test/e2e/cut.jpg) */
+      const video = { type: 'video', url: 'https://video.twimg.com/amplify_video/2100000000000002004/vid/avc1/1080x1920/sample.mp4', thumbnail_url: 'https://' + CUT, duration: 3.2, width: 1080, height: 1920 };
+      const results = url.searchParams.get('cursor') ? [] : [{ id: '2004', author: by, created_timestamp: at(420), text: '2026年12月1日（火）\nニュース速報', media: { all: [video], videos: [video] } },
+        { id: '2003', author: by, created_timestamp: at(480), text: 'おやすみ' }, { id: '2002', author: by, created_timestamp: at(540), text: 'おはよう！かわいい！☀️' },
         { id: '2001', author: by, created_timestamp: at(600), text: '12/6(日)『サンプル朗読会』\n@ 新宿BLAZE\nOPEN 13:30 / START 14:00' }];
       return route.fulfill({ json: { code: 200, results, cursor: { bottom: 'older' } }, headers: { 'access-control-allow-origin': '*' } });
     }
+    if (url.host + url.pathname === CUT) return route.fulfill({ body: fs.readFileSync(path.join(__dirname, 'cut.jpg')), contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' } });
     if (url.host === 'api.fxtwitter.com' && m && m[1] === 'sample_idol') {
       const results = url.searchParams.get('cursor') ? [] : [{ id: POST.id, author: { screen_name: 'sample_idol', name: 'ほしぞらパレット' }, created_timestamp: Date.parse(POST.at) / 1000, text: POST.text }];
       return route.fulfill({ json: { code: 200, results, cursor: { bottom: 'older' } }, headers: { 'access-control-allow-origin': '*' } });
@@ -65,7 +70,8 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
   await context.addInitScript(() => { try { if (sessionStorage.getItem('__firsts') !== 'on' && localStorage.getItem('eventbook.firsts') == null) localStorage.setItem('eventbook.firsts', '["reply_news123"]'); } catch (e) { /* no storage */ } });
   const page = await context.newPage();
   page.on('pageerror', e => trouble.push('error: ' + e.message));
-  page.on('console', m => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED|ERR_FAILED|404|Failed to load resource/i.test(m.text())) trouble.push('console: ' + m.text()); });
+  /* (the engine that reads pictures says which of its settings it has not: as in the app's journey, run.cjs, that is no trouble) */
+  page.on('console', m => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED|ERR_FAILED|404|Failed to load resource|^Warning: Parameter not found/i.test(m.text())) trouble.push('console: ' + m.text()); });
   page.on('dialog', d => d.accept());
   await page.clock.install({ time: new Date(NOW) });
   const text = sel => page.locator(sel).first().innerText();
@@ -266,7 +272,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     assert.equal(loads(), n);
   });
 
-  await step('a new reader finds @reply_news123 among the favourites; it is read after the terms, its greeting stays until midnight with no word under its time, and taken out it stays out', async () => {
+  await step('a new reader finds @reply_news123 among the favourites; it is read after the terms, its greeting stays until midnight with no word under its time, the first cut of its video is a plan of that name, and taken out it stays out', async () => {
     await page.evaluate(() => { localStorage.clear(); sessionStorage.setItem('__firsts', 'on'); });
     net.asked.length = 0;
     await page.goto(base); await page.waitForSelector('.welcome h1');
@@ -275,10 +281,15 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await page.click('#agree'); await page.waitForSelector('.tabs');
     await page.waitForFunction(() => document.querySelectorAll('details.ev').length > 0 || /12\/6|12月6日/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
     assert.ok(net.asked.includes('api.fxtwitter.com/2/profile/reply_news123/statuses'), JSON.stringify(net.asked));
+    /* The first cut of its video is read on the device (the owner, 2026-12-07: 「@reply_news123の投稿のショート動画の1カット目を、
+       イベントに入れて」): its large letters are a plan's name, at the minute of the post. The still is asked of X's picture
+       host; the video is never asked for. */
+    await page.waitForFunction(() => /きょうのカレー/.test(document.body.innerText), null, { timeout: 90000 });
+    assert.ok(net.asked.includes(CUT) && !net.asked.some(a => /^video\.twimg\.com/.test(a)), JSON.stringify(net.asked));
     await go('#/favs'); await page.waitForSelector('.idol');
     assert.deepEqual(await page.locator('.idol .name').allInnerTexts(), ['さんぷるニュース']);
     await go('#/search');
-    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['おはよう！かわいい！☀️', 'おやすみ', 'サンプル朗読会']);
+    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['おはよう！かわいい！☀️', 'おやすみ', 'きょうのカレー', 'サンプル朗読会']);
     /* Its morning greeting lasts until midnight (the owner, 2026-12-04), and a greeting's time has no word under
        it, not 「推測」 (the same day); Google Calendar is told the time alone. */
     await go('#/');
@@ -288,6 +299,15 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
        下の終了時刻は記載なしでいい」); nor is the morning post's midnight, a greeting's too (the same day: 「「おはよう！かわいい！」は
        あいさつなので、終了時刻消して」): it is its end still, in its editing and in a calendar) */
     assert.deepEqual([await under('おはよう！かわいい！☀️'), await under('おやすみ')], [['11:51'], ['11:52']]);
+    /* The news: its name, its time alone on its row, as a greeting's (「挨拶と同じく、タブには開始時刻のみ表示」); no memo
+       (「メモなど書かなくていい」); an hour long, the settings' length (「終わりはデフォルトで1時間後」). */
+    const news = '#main details.ev:has(h3:text-is("きょうのカレー"))';
+    assert.deepEqual(await under('きょうのカレー'), ['11:53']);
+    await page.click(news + ' summary');
+    assert.deepEqual([await page.inputValue(news + ' textarea[name="memo"]'), await page.inputValue(news + ' input[name="start"]'), await page.inputValue(news + ' input[name="end"]')], ['', '11:53', '12:53']);
+    const toldNews = decodeURIComponent(await page.locator(news + ' .gcal').getAttribute('href'));
+    assert.ok(/開始[ +]11:53[ +]／[ +]終了[ +]12:53/.test(toldNews) && /status\/2004/.test(toldNews), toldNews);
+    await page.click(news + ' .leave');
     const goodnight = '#main details.ev:has(h3:text-is("おやすみ"))';
     await page.click(goodnight + ' summary');
     const told = decodeURIComponent(await page.locator('details.ev[open] .gcal').getAttribute('href'));

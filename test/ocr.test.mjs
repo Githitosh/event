@@ -3,8 +3,9 @@
    The groups and events are not real. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tidyOcr, eventsInPicture, mergeReadings, prepare, PREPARATIONS, LARGER, READ_MOST, familiar, labelledTimes, picturesSay, waysFor, enoughFor } from '../lib/ocr.mjs';
-import { picturePosts, addEvent, mergeAll, announcements, memoOf } from '../lib/merge.mjs';
+import { tidyOcr, eventsInPicture, mergeReadings, prepare, PREPARATIONS, LARGER, READ_MOST, familiar, labelledTimes, picturesSay, waysFor, enoughFor, CUT_WAYS, cutTitle, cutSays } from '../lib/ocr.mjs';
+import { picturePosts, addEvent, mergeAll, announcements, memoOf, editKey, FIRST_CUT } from '../lib/merge.mjs';
+import { endTime, googleLink } from '../lib/calendar.mjs';
 import { readAccount, picture, wake } from '../lib/readers.mjs';
 import { hinted, nameIn, pictureWorth, extractEvents } from '../lib/extract.mjs';
 
@@ -251,4 +252,42 @@ test('the readers tell a post\'s pictures by their addresses on X\'s picture hos
   wake();
   const vx = async url => (url.includes('fxtwitter') ? json(404, { code: 404 }) : json(200, { screen_name: 'b_idol', name: 'B', latest_tweets: [{ tweetID: '2', user_screen_name: 'b_idol', user_name: 'B', text: 'タイテ', date_epoch: 1795860000, media_extended: [{ type: 'image', url: 'https://pbs.twimg.com/media/BBBBBBBB.png', altText: null }, { type: 'video', url: 'https://video.twimg.com/y.mp4', thumbnail_url: 'https://pbs.twimg.com/ext_tw_video_thumb/1/pu/img/y.jpg' }] }] }));
   assert.deepEqual((await readAccount('b_idol', { fetch: vx })).posts[0].pics, [{ url: 'https://pbs.twimg.com/media/BBBBBBBB?format=png&name=small', alt: '' }]);
+});
+
+test("@reply_news123's short videos: the first cut's large letters are the name of a plan at the minute of the post, with nothing else", () => {
+  /* (lines as the engine gives them, made up for the test the way the account's real cuts were read: two lines
+     of large letters, a mark under them it was not sure of; mergeReadings keeps how sure and how tall) */
+  const line = (text, confidence, y0, y1) => ({ text, confidence, y0, y1 });
+  const reading = mergeReadings([[line('ドバイ', 96, 170, 204), line('チョ コ も ち', 87, 214, 249), line('リリ', 14, 260, 300)], [line('ドバイ', 63, 171, 204), line('チョ コ も ち', 89, 214, 248), line('リリ', 6, 262, 300)]]);
+  assert.deepEqual(reading.lines.map(l => [l.text, l.confidence]), [['ドバイ', 96], ['チョ コ も ち', 89], ['リリ', 14]]);
+  assert.equal(cutTitle(reading), 'ドバイチョコもち');
+  /* Only the largest letters: a small line beside them is no part of the name; nor is what the engine was not sure of. */
+  const L = (text, confidence, tall) => ({ text, confidence, tall });
+  assert.equal(cutTitle({ lines: [L('お や', 96, 250), L('すみ', 95, 254)] }), 'おやすみ');
+  assert.equal(cutTitle({ lines: [L('カレ ー', 92, 160), L('@reply_news123', 90, 30)] }), 'カレー');
+  assert.equal(cutTitle({ lines: [L('Good', 90, 120), L('Night', 92, 118)] }), 'Good Night');
+  for (const r of [{ lines: [L('4', 40, 170)] }, { lines: [L('!!', 90, 150)] }, { lines: [L('あ'.repeat(31), 90, 100)] }, { lines: [] }, { text: 'ドバイ' }, null]) assert.equal(cutTitle(r), '', JSON.stringify(r));
+  /* The plan: its day and minute in Japan, its name, no words of the post, none read off the picture. */
+  const post = { id: '2100000000000000003', at: '2026-12-07T10:34:04.000Z', text: '2026年12月7日（月）\nニュース速報', cut: 'https://pbs.twimg.com/amplify_video_thumb/2100000000000000003/img/AbCdEf12.jpg', pics: [] };
+  const items = cutSays(reading, post, 'reply_news123');
+  assert.deepEqual(items.map(it => [it.found.date, it.found.start, it.found.title, !!it.found.plan, !!it.found.guess, !!it.found.image, it.found.end || '', it.src.text, it.src.read, it.src.post]),
+    [['2026-12-07', '19:34', 'ドバイチョコもち', true, false, false, '', '', '', 'https://x.com/reply_news123/status/2100000000000000003']]);
+  assert.equal(editKey(items[0].found, items[0].src), '2100000000000000003_cut:2026-12-07');   // its own key: the post's words may tell a plan too
+  assert.deepEqual(cutSays({ lines: [] }, post, 'reply_news123'), []);
+  /* As an event: the name alone, an empty memo, the length chosen in the settings (an hour until chosen). */
+  const e = addEvent([], items[0].found, items[0].src);
+  assert.deepEqual([e.title, e.start, memoOf(e), endTime(e)], ['ドバイチョコもち', '19:34', '', '20:34']);
+  const told = decodeURIComponent(googleLink(e, h => h, memoOf(e)));
+  assert.ok(/開始 19:34 ／ 終了 20:34/.test(told.replace(/\+/g, ' ')) && !/推測/.test(told), told);
+  /* Which posts: that account's posts with a video, the newest first, before the pictures; its other posts as before. */
+  assert.deepEqual(FIRST_CUT, ['reply_news123']);
+  const older = { ...post, id: '2100000000000000001', at: '2026-12-07T03:00:00.000Z' }, hello = { id: '2100000000000000002', at: '2026-12-06T21:03:00.000Z', text: 'おはよう！かわいい！☀️', pics: [] };
+  const flyer = { id: '2100000000000000004', at: '2026-12-07T09:00:00.000Z', text: 'お知らせ', pics: [{ url: 'https://pbs.twimg.com/media/GabcDEF123?format=jpg&name=small', alt: '' }] };
+  const now = Date.parse('2026-12-07T11:00:00Z');
+  assert.deepEqual(picturePosts([older, hello, post, flyer], 'reply_news123', now).ask.map(p => p.id), [post.id, older.id, flyer.id]);
+  assert.deepEqual(picturePosts([older, hello, post, { ...post, id: '2100000000000000005', sensitive: true }], 'Reply_News123', now).ask.map(p => p.id), [post.id, older.id]);
+  /* Another account's videos are not looked at. */
+  assert.deepEqual(picturePosts([older, post], 'sample_idol', now).ask, []);
+  /* (they are read small, as a flyer's white letters are not: lib/ocr.mjs says why) */
+  assert.ok(CUT_WAYS.length === 4 && CUT_WAYS.every(w => PREPARATIONS.includes(w.how) && w.tall > 0 && w.tall <= 420));
 });
