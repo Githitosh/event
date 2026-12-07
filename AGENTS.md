@@ -265,7 +265,11 @@ row), and under it the row, which says what, when, where and who. Opened, an eve
 its memo as the first field (the owner, 2026-12-04: 「タブを開いたら編集画面が出るようにして、トップにメモが来るようにして」;
 before, the memo was shown as words and the editing opened with a button 「編集」): the memo, with the https links in it
 under the field to be followed, the name, the days, the times, the place, 「保存」 and 「戻る」 (which keeps nothing and
-closes the event); under them the day's other events to be made one with it (below), the link to Google Calendar,
+closes the event); 「保存」 keeps what was changed and closes the event too (the owner, 2026-12-07: 「イベントのタブを開き、
+保存を押すとタブが閉じるようにして」; it was drawn again open before): its box stays where it stood on the screen, or comes
+down under the bar at the top when it stood above it, and the keys are on its row (`shut` in `app/views.mjs`; an event
+of the reader's own as any event; 「元に戻す」 and what is made one with it keep it open, and an event written in with
+「＋ 予定を追加」 is opened when it is kept, as before); under them the day's other events to be made one with it (below), the link to Google Calendar,
 「非表示」, and 「元に戻す」 when it was corrected; and nothing else: the post's picture is not shown. The editing is drawn
 when the event is opened (`opening` in `app/views.mjs`), so that a long list stays light; no field is typed in by
 itself (a phone's keys would stand over the screen), and the screens are turned by a flick unless a field was typed

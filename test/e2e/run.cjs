@@ -110,6 +110,19 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
   /* The words of the last passing message, if there was one. Nothing is said when something worked (the
      owner, 2026-12-01: the message stood over the foot of the screen, and the next press had to wait). */
   const lastSaid = () => page.evaluate(() => (document.getElementById('toast') || {}).textContent || '');
+  /* Saved, an opened event closes (the owner, 2026-12-07: 「イベントのタブを開き、保存を押すとタブが閉じるようにして」), and its
+     row is on the screen, under the bar at the top, with the keys on it. The journey opens it again to look at what
+     was kept. */
+  const saved = async () => {
+    const k = await page.locator('details.ev[open] .edit .save').first().evaluate(b => b.closest('details').dataset.keys.split(' ')[0]);
+    await page.click('details.ev[open] .edit .save');
+    const card = `#main details.ev[data-keys~="${k}"]`;
+    await page.waitForSelector(card + ':not([open])');
+    assert.equal(await page.locator('#main details.ev[open]').count(), 0);
+    assert.ok(await page.locator(card + ' summary').evaluate(s => { const r = s.getBoundingClientRect(), bar = document.querySelector('.top').getBoundingClientRect(); return document.activeElement === s && r.top >= bar.bottom && r.bottom <= innerHeight; }), 'the row saved is on the screen');
+    await page.click(card + ' summary');
+    await page.waitForSelector(card + '[open] .edit .form');
+  };
   const step = async (name, run) => { process.stdout.write('· ' + name + ' … '); await run(); console.log('ok'); };
   const fileOf = async download => fs.readFileSync(await download.path(), 'utf8');
   /* SHOTS=<folder>: pictures of the screens along the way (for the eye, and for a store's listing). */
@@ -293,7 +306,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.fill('.edit textarea[name="memo"]', 'B列 12番\n' + await page.inputValue('.edit textarea[name="memo"]'));
     await page.evaluate(() => document.activeElement.blur());
     await shot('04-edit-form');
-    await page.click('.edit .save');
+    await saved();
     await page.waitForSelector('details.ev[open] .tags .hand');
     assert.equal(await text('details.ev[open] h3'), '直した題名');
     assert.equal(await text('details.ev[open] .tags .hand'), '編集済み');
@@ -329,7 +342,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.equal((await page.locator('details.ev h3').allInnerTexts()).length, 3);
     await page.click('details.ev summary');
     await page.fill('.edit input[name="venue"]', '新宿BLAZE 2F');
-    await page.click('.edit .save');
+    await saved();
     await page.waitForSelector('details.ev[open] .tags .hand');
     assert.equal(await text('details.ev[open] .place'), '新宿BLAZE 2F・東京');
     assert.match(await memo(), /📍新宿BLAZE 2F\n/);
@@ -392,7 +405,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     /* Corrected again after it was handed over: the app says the calendar entry does not follow. */
     await page.click('#main details.ev summary');
     await page.fill('.edit input[name="start"]', '19:00');
-    await page.click('.edit .save');
+    await saved();
     await page.waitForSelector('details.ev[open] .tags .cal.wait');
     assert.equal(await text('details.ev[open] .tags .cal.wait'), 'カレンダー追加後に変更');
     assert.equal(await text('details.ev[open] .gcal'), 'Googleカレンダーにもう一度追加 ↗');
@@ -489,13 +502,13 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
   await step('saving a correction with nothing changed keeps nothing; every screen opens in both languages', async () => {
     await go('#/search?q=' + encodeURIComponent('ほしぞらの夜'));
     await page.click('details.ev summary');
-    await page.click('.edit .save');
+    await saved();
     assert.equal(await page.locator('details.ev .hand').count(), 0);
     assert.equal(await page.locator('.edit .undo').count(), 0);                  // no "undo": there is nothing to undo
     /* The memo rewritten alone is a matter of the memo alone: the row is not marked as corrected, and
        taking it back brings the post's words back. */
     await page.fill('.edit textarea[name="memo"]', '友だちと行く');
-    await page.click('.edit .save');
+    await saved();
     await page.waitForSelector('details.ev[open] .memo .label .hand');
     assert.equal(await memo(), '友だちと行く');
     assert.equal(await page.locator('details.ev .tags .hand').count(), 0);
@@ -569,13 +582,13 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     /* A place corrected by hand is corrected there too, at once. */
     await page.click('#main details.ev summary');
     await page.fill('.edit input[name="venue"]', '東京ドーム');
-    await page.click('.edit .save');
+    await saved();
     await page.waitForFunction(() => document.querySelector('.daysum .places').textContent === '東京ドーム');
     assert.deepEqual(await glance(), ['1件', '東京ドーム', 'ほしぞらパレット・森野さんぷる']);
     await page.evaluate(() => document.querySelector('.days').scrollIntoView());
     await shot('10-day-at-a-glance');
     await page.fill('.edit input[name="venue"]', '新宿BLAZE 2F');
-    await page.click('.edit .save');
+    await saved();
     await page.waitForFunction(() => document.querySelector('.daysum .places').textContent === '新宿BLAZE 2F');
     /* Every favourite is at the bottom, each with a button that puts its events out of sight. */
     const chips = () => page.locator('.homefoot .chip.fav').evaluateAll(l => l.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
@@ -791,7 +804,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.fill('.edit input[name="end"]', '21:00');
     await page.fill('.edit input[name="date"]', '2026-12-27');
     await page.selectOption('.edit select[name="account"]', '');
-    await page.click('.edit .save');
+    await saved();
     await page.waitForSelector('.cal-day[data-day="2026-12-27"].on');
     /* Under its time the row says when it ends; Google Calendar gets it from the start to the end. */
     const ended = new URL(await page.locator('details.ev[open] .gcal').getAttribute('href'));
@@ -1438,7 +1451,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await go('#/search?q=' + encodeURIComponent('ほしぞらの夜'));
     await page.click('details.ev summary');
     await page.fill('.edit input[name="venue"]', '渋谷WWW X');
-    await page.click('.edit .save');
+    await saved();
     await page.waitForSelector('details.ev[open] .tags .hand');
     /* "Hide" stands beside the link to Google Calendar, under the editing, not among the fields (the owner asked for it
        beside the editing's button, 2026-12-01; since 2026-12-04 the editing stands open); it asks first. */
@@ -1615,7 +1628,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.deepEqual(await page.locator('#main details.ev h3').allInnerTexts(), ['あしたの予定']);
     await page.click('#main details.ev summary');
     await page.fill('.edit input[name="title"]', 'すぎた予定');
-    await page.click('.edit .save');
+    await saved();
     await page.waitForFunction(() => [...document.querySelectorAll('#main details.ev h3')].some(x => x.textContent === 'すぎた予定'));
     assert.deepEqual([await page.locator('.cal-day.on').getAttribute('data-day'), await text('#main .box .dayhead h3'), await page.locator('#main .gone').count()], ['2026-12-02', '12月2日(水)', 2]);
     assert.doesNotMatch(await lastSaid(), /今日より前/);
@@ -1701,7 +1714,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.waitForFunction(() => document.querySelectorAll('#main details.ev').length === 1);
     assert.equal(await text('#main details.ev h3'), 'クリスマス朗読会');
     await page.fill('.edit input[name="title"]', 'クリスマスの会');
-    await page.click('.edit .save');
+    await saved();
     await page.waitForFunction(() => document.querySelector('#main details.ev h3').textContent === 'クリスマスの会');
     assert.deepEqual([await day(), await page.locator('#main details.ev .tags .hand').count()], [[['クリスマスの会', 2, 'ほしぞらパレット、森野さんぷる']], 1]);   // (who: in the order of the favourites, whoever's event it was made one with)
     await page.focus('#main details.ev summary');
@@ -2134,7 +2147,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.equal(await page.inputValue('details.ev[open] input[name="end"]'), hour(clock));
     await page.fill('details.ev[open] input[name="start"]', '22:15');
     assert.equal(await page.inputValue('details.ev[open] input[name="end"]'), '23:15');
-    await page.click('details.ev[open] .save');
+    await saved();
     await page.waitForFunction(() => [...document.querySelectorAll('#main details.ev .time')].some(x => x.textContent.replace(/\s+/g, '') === '22:15'));
     assert.equal(await under('カップ麺食べる'), '22:15');          // (the hour that followed the start is no end written)
     assert.equal(await page.inputValue(row('カップ麺食べる') + ' input[name="end"]'), '23:15');

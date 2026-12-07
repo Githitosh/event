@@ -189,20 +189,21 @@ function editor(e, google, note) {
   const keys = keysOf(e);
   if (DEMO || !keys.length) return null;
   const box = h('div', { class: 'edit' });
-  const done = () => { rebuild(); save(); S.reopen = keys[0]; hooks.route(true); };
+  /* (drawn again with the event open, as it was: but for 「保存」, which closes it: `shut`) */
+  const done = (stay = true) => { rebuild(); save(); if (stay) S.reopen = keys[0]; hooks.route(true); };
   /* The event's announcements: its own, and the ones made one with it by hand (their mark names the
      event they joined; what was corrected in the event is kept with its own announcements only, so that
      an announcement parted from it again is as it was read). A merged event put away is put away whole. */
   const drawn = () => keys.filter(k => (S.edits[k] || {}).join), own = () => keys.filter(k => !(S.edits[k] || {}).join);
   /* (an announcement parted from the others by hand keeps that mark, whatever is corrected in it) */
   const apart = k => ((S.edits[k] || {}).apart ? { apart: true } : {});
-  const put = edit => {
+  const put = (edit, stay) => {
     const row = Object.fromEntries(Object.entries(edit).filter(([f]) => f !== 'join' && f !== 'apart'));
     for (const k of drawn()) { const had = { ...S.edits[k] }; if (row.hidden) had.hidden = true; else delete had.hidden; S.edits[k] = had; }
     for (const k of own()) S.edits[k] = { ...row, ...apart(k), at: Date.now() };
-    done();
+    done(stay);
   };
-  const clear = () => { for (const k of own()) { if (apart(k).apart) S.edits[k] = { apart: true, at: Date.now() }; else delete S.edits[k]; } done(); };
+  const clear = stay => { for (const k of own()) { if (apart(k).apart) S.edits[k] = { apart: true, at: Date.now() }; else delete S.edits[k]; } done(stay); };
   /* Put away, with a question first: what was corrected before stays under it, and is there when the
      event is shown again. Its button stands beside the editing's, not among its fields (the owner asked
      for it, 2026-12-01). */
@@ -308,14 +309,14 @@ function editor(e, google, note) {
              (lib/memo.mjs). The other way round nothing follows: the memo changes the memo only. */
           const memoNow = syncMemo(memoField.value, e, { title: e.title, venue: e.venue, date: e.date, until: e.until, open: e.open, start: e.start, ...changed });
           if (memoNow.trim() === asRead.trim()) delete next.memo; else next.memo = memoNow;
-          if (Object.keys(next).length) put(next); else clear();
+          shut(box, keys[0], () => { if (Object.keys(next).length) put(next, false); else clear(false); });
         } }),
         h('button', { class: 'btn small ghost leave', type: 'button', text: t('edit.cancel'), onclick: () => box.back() }))),
       /* (a day with no other event has no such list: nothing stands in its place) */
       joinsBox(),
       h('div', { class: 'links' }, google,
         h('button', { class: 'btn small ghost hide', type: 'button', 'aria-label': t('edit.hide'), text: t('edit.hideShort'), onclick: away }),
-        e.edited || e.noted ? h('button', { class: 'btn small ghost undo', type: 'button', text: t('edit.revert'), onclick: clear }) : null)].filter(Boolean));
+        e.edited || e.noted ? h('button', { class: 'btn small ghost undo', type: 'button', text: t('edit.revert'), onclick: () => clear() }) : null)].filter(Boolean));
   };
   return opening(box, draw);
 }
@@ -326,6 +327,24 @@ function opening(box, draw) {
   box.addEventListener('input', () => { box.dataset.typed = '1'; });
   box.fill = () => { if (!box.firstChild) draw(); };
   return Object.assign(box, { back });
+}
+/* Saved, an opened event closes (the owner, 2026-12-07: 「イベントのタブを開き、保存を押すとタブが閉じるようにして」; it was
+   drawn again open before). 「保存」 stands under the editing, which may be taller than the screen: the event's box stays
+   where it stood on the screen, or comes down under the bar at the top when it stood above it, so that the row saved is
+   seen, closed, and the keys are on it. (An event that is on this screen no longer, moved to another day or over, is
+   not looked for.) Only 「保存」 closes it: 「元に戻す」 and what is made one with it keep it open, as before. */
+const cardOf = k => [...document.querySelectorAll('#main details.ev')].find(d => (d.dataset.keys || '').split(' ').includes(k));
+const frameOf = d => d.closest('.swipe') || d.closest('.box') || d;
+function shut(box, k, keep) {
+  const d = box.closest('details'), was = d ? frameOf(d).getBoundingClientRect().top : null;
+  if (d) d.open = false;
+  keep();
+  const now = k && cardOf(k);
+  if (!now || was == null) return;
+  const bar = document.querySelector('.top'), under = (bar ? bar.getBoundingClientRect().bottom : 0) + 12;
+  window.scrollBy(0, Math.round(frameOf(now).getBoundingClientRect().top - Math.max(was, under)));
+  const row = now.querySelector('summary');
+  if (row) row.focus({ preventScroll: true });
 }
 /* ---------- the reader's own events ----------
    An event written in by hand (the owner asked for it, 2026-12-01): on the calendar's screen a new one,
@@ -381,13 +400,13 @@ function ownFields(o, memoFirst = false) {
   return { form, value, title };
 }
 /* The screens go to the event's day, so that what was written is seen at once. */
-function followOwn(o) {
+function followOwn(o, open = true) {
   /* (An event that is over stays under its own day, in the calendar; today's strip has no such day.) */
   const over = (o.until || o.date) < S.today;
   const day = !over && o.date < S.today ? S.today : o.date;
   S.calDay = day; S.calMonth = day.slice(0, 7);
   if (!over && day < addDays(S.today, 30)) S.day = day;
-  S.reopen = ownKey(o);
+  if (open) S.reopen = ownKey(o);
 }
 function ownEditor(e, google) {
   const o = ownOf(e.own);
@@ -406,7 +425,8 @@ function ownEditor(e, google) {
         if (!v) return;
         const now = changeOwn(o.id, v);
         if (!now) return toast(t('own.needDate'));
-        followOwn(now); hooks.route(true); hooks.status();
+        /* (saved, it closes, as any event: `shut`) */
+        shut(box, ownKey(now), () => { followOwn(now, false); hooks.route(true); hooks.status(); });
       } }),
       h('button', { class: 'btn small ghost leave', type: 'button', text: t('edit.cancel'), onclick: () => box.back() })));
     box.replaceChildren(f.form, h('div', { class: 'links' }, google,
