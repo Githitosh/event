@@ -128,8 +128,9 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   its name is the largest letters the engine was sure of, line after line as written (「ドバイ ⏎ チョコもち」 is
   ドバイチョコもち; thirty letters at most, else none), at the minute of the post, on its day; no end of its own,
   so the length chosen in the settings (an hour until chosen), in the editing's end field as for any plan; its row
-  says its time alone, as a greeting's does (it is a plan); its memo is empty (no words of the post, none read off
-  the picture), and it is not marked as read from a picture; a calendar's description says 「開始 19:34 ／ 終了 20:34」.
+  says its time alone, as a greeting's does (it is a plan); its memo says its name and nothing more (the owner, the same
+  day: 「メモは、題目と同じもの書いておいて」; empty before: no words of the post, none read off the picture; a cut read
+  before is read once more for it, `whole` in `read`), and it is not marked as read from a picture; a calendar's description says 「開始 19:34 ／ 終了 20:34」.
   It is kept under a key of its own (`<post id>_cut:<day>`), so that the post's words may tell a plan beside it. Such
   letters are larger than the engine reads well: read as they are, or twice as large as a flyer's, it puts in letters
   that are not there (seen: チョコもるもち, びぴびっく). So a cut is read drawn small, 420 and 300 dots high, in the

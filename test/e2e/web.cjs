@@ -299,12 +299,12 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
        下の終了時刻は記載なしでいい」); nor is the morning post's midnight, a greeting's too (the same day: 「「おはよう！かわいい！」は
        あいさつなので、終了時刻消して」): it is its end still, in its editing and in a calendar) */
     assert.deepEqual([await under('おはよう！かわいい！☀️'), await under('おやすみ')], [['11:51'], ['11:52']]);
-    /* The news: its name, its time alone on its row, as a greeting's (「挨拶と同じく、タブには開始時刻のみ表示」); no memo
-       (「メモなど書かなくていい」); an hour long, the settings' length (「終わりはデフォルトで1時間後」). */
+    /* The news: its name, its time alone on its row, as a greeting's (「挨拶と同じく、タブには開始時刻のみ表示」); its memo
+       the same name (「メモは、題目と同じもの書いておいて」); an hour long, the settings' length (「終わりはデフォルトで1時間後」). */
     const news = '#main details.ev:has(h3:text-is("きょうのカレー"))';
     assert.deepEqual(await under('きょうのカレー'), ['11:53']);
     await page.click(news + ' summary');
-    assert.deepEqual([await page.inputValue(news + ' textarea[name="memo"]'), await page.inputValue(news + ' input[name="start"]'), await page.inputValue(news + ' input[name="end"]')], ['', '11:53', '12:53']);
+    assert.deepEqual([await page.inputValue(news + ' textarea[name="memo"]'), await page.inputValue(news + ' input[name="start"]'), await page.inputValue(news + ' input[name="end"]')], ['きょうのカレー', '11:53', '12:53']);
     const toldNews = decodeURIComponent(await page.locator(news + ' .gcal').getAttribute('href'));
     assert.ok(/開始[ +]11:53[ +]／[ +]終了[ +]12:53/.test(toldNews) && /status\/2004/.test(toldNews), toldNews);
     await page.click(news + ' .leave');

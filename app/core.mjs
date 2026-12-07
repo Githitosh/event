@@ -523,7 +523,8 @@ export async function read(hdl) {
   const { ready, ask } = got ? picturePosts(r.posts, r.h, now) : { ready: [], ask: [] };
   /* (A picture read before the words read off it were kept with its events is read once more: the
      memo of its events needs them.) */
-  const whole = k => !(k.items || []).some(it => it && it.src && it.src.read == null);
+  /* (So is a video's first cut read before its plan's memo said its name: lib/ocr.mjs cutSays.) */
+  const whole = k => !(k.items || []).some(it => it && it.src && (it.src.read == null || (it.found && it.found.n === 'cut' && !it.src.text)));
   /* A post whose picture was read is not read again, whatever has changed in the rules since (the owner,
      2026-12-02: reading the same posts' pictures at every update made the app heavy; only what was not
      read yet is read). A picture that could not be had is tried again a day later. Everything is read

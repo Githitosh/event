@@ -267,16 +267,17 @@ test("@reply_news123's short videos: the first cut's large letters are the name 
   assert.equal(cutTitle({ lines: [L('カレ ー', 92, 160), L('@reply_news123', 90, 30)] }), 'カレー');
   assert.equal(cutTitle({ lines: [L('Good', 90, 120), L('Night', 92, 118)] }), 'Good Night');
   for (const r of [{ lines: [L('4', 40, 170)] }, { lines: [L('!!', 90, 150)] }, { lines: [L('あ'.repeat(31), 90, 100)] }, { lines: [] }, { text: 'ドバイ' }, null]) assert.equal(cutTitle(r), '', JSON.stringify(r));
-  /* The plan: its day and minute in Japan, its name, no words of the post, none read off the picture. */
+  /* The plan: its day and minute in Japan, its name, and the same name as its words (the memo: the owner, the same day,
+     「メモは、題目と同じもの書いておいて」); no words of the post, none read off the picture. */
   const post = { id: '2100000000000000003', at: '2026-12-07T10:34:04.000Z', text: '2026年12月7日（月）\nニュース速報', cut: 'https://pbs.twimg.com/amplify_video_thumb/2100000000000000003/img/AbCdEf12.jpg', pics: [] };
   const items = cutSays(reading, post, 'reply_news123');
   assert.deepEqual(items.map(it => [it.found.date, it.found.start, it.found.title, !!it.found.plan, !!it.found.guess, !!it.found.image, it.found.end || '', it.src.text, it.src.read, it.src.post]),
-    [['2026-12-07', '19:34', 'ドバイチョコもち', true, false, false, '', '', '', 'https://x.com/reply_news123/status/2100000000000000003']]);
+    [['2026-12-07', '19:34', 'ドバイチョコもち', true, false, false, '', 'ドバイチョコもち', '', 'https://x.com/reply_news123/status/2100000000000000003']]);
   assert.equal(editKey(items[0].found, items[0].src), '2100000000000000003_cut:2026-12-07');   // its own key: the post's words may tell a plan too
   assert.deepEqual(cutSays({ lines: [] }, post, 'reply_news123'), []);
-  /* As an event: the name alone, an empty memo, the length chosen in the settings (an hour until chosen). */
+  /* As an event: the name, a memo of the same name, the length chosen in the settings (an hour until chosen). */
   const e = addEvent([], items[0].found, items[0].src);
-  assert.deepEqual([e.title, e.start, memoOf(e), endTime(e)], ['ドバイチョコもち', '19:34', '', '20:34']);
+  assert.deepEqual([e.title, e.start, memoOf(e), endTime(e)], ['ドバイチョコもち', '19:34', 'ドバイチョコもち', '20:34']);
   const told = decodeURIComponent(googleLink(e, h => h, memoOf(e)));
   assert.ok(/開始 19:34 ／ 終了 20:34/.test(told.replace(/\+/g, ' ')) && !/推測/.test(told), told);
   /* Which posts: that account's posts with a video, the newest first, before the pictures; its other posts as before. */
