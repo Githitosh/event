@@ -13,7 +13,7 @@
    Everything is kept on the device (lib/store.mjs, app/native.mjs) and nowhere else: there is no server. */
 import { readAccount, ReadFailed, picture, portrait, cut as stillOf } from '../lib/readers.mjs';
 import { announcements, mergeAll, memoOf, carryOver, showDay, picturePosts, editKey, trimPast, groupsOf, amended, noticesOf, RULES, PAST_DAYS } from '../lib/merge.mjs';
-import { PREPARATIONS, LARGER, prepare, mergeReadings, picturesSay, waysFor, enoughFor, CUT_WAYS, cutSays } from '../lib/ocr.mjs';
+import { PREPARATIONS, LARGER, prepare, mergeReadings, picturesSay, waysFor, enoughFor, CUT_WAYS, CUT_LINES, CUT_READS, cutWays, inkLines, together, cutSays } from '../lib/ocr.mjs';
 import { words, langOf, kindWord, prefWord } from '../lib/i18n.mjs';
 import { writer, regionOf, weekStartOf } from '../lib/dates.mjs';
 import { aboutOf, nearOf, moreNear, guessGroups, listed, moved, relatedTo, findAccounts } from '../lib/groups.mjs';
@@ -529,7 +529,9 @@ export async function read(hdl) {
      2026-12-02: reading the same posts' pictures at every update made the app heavy; only what was not
      read yet is read). A picture that could not be had is tried again a day later. Everything is read
      again only when the reader asks for it (the settings' 「全更新」). */
-  const known = p => { const k = all ? null : S.seen[p.id]; return k && whole(k) && (!k.failed || now - k.at < DAY) ? k : null; };
+  /* (A video's first cut that gave nothing before its yellow letters were read is read once more: lib/ocr.mjs CUT_LINES.) */
+  const again = (p, k) => p.cut && !(k.items || []).length && (k.cut || 0) < CUT_READS;
+  const known = p => { const k = all ? null : S.seen[p.id]; return k && whole(k) && !again(p, k) && (!k.failed || now - k.at < DAY) ? k : null; };
   /* (The days gone by are kept for the calendar, a year of them: lib/merge.mjs PAST_DAYS.) */
   const fresh = got ? [...announcements(r.posts, r.h, now, PAST_DAYS), ...ready, ...ask.flatMap(p => (known(p) || {}).items || [])] : [];
   return {
@@ -621,8 +623,8 @@ export const ENGINE = at => ({ workerPath: at('vendor/tesseract/worker.min.js'),
 /* `ways`: the ways the picture is made ready, in their order; `enough`: asked after each reading whether
    what was read will do (lib/ocr.mjs waysFor, enoughFor: a post that names its day needs only the time).
    A way is a name, or { how, tall }: the picture drawn that many dots high for it (a video's first cut is
-   read small: lib/ocr.mjs CUT_WAYS). */
-async function letters(url, ways = PREPARATIONS, enough = null) {
+   read small: lib/ocr.mjs CUT_WAYS). `lined`: its yellow letters too, line by line (lib/ocr.mjs CUT_LINES). */
+async function letters(url, ways = PREPARATIONS, enough = null, lined = null) {
   if (!pic.engine) {
     try {
       const at = p => new URL(p, document.baseURI).href;
@@ -649,8 +651,6 @@ async function letters(url, ways = PREPARATIONS, enough = null) {
     x.drawImage(bmp, 0, 0, c.width, c.height);
     shot = { c, x, bmp, first: x.getImageData(0, 0, c.width, c.height) };
   } catch (e) { /* the web view cannot hand the pixels over: the picture is read once, as it is */ }
-  /* (`k`: how much larger the picture was drawn for this reading: its lines are told where they stand in the picture as it is) */
-  const linesOf = (data, k = 1) => ((data && data.blocks) || []).flatMap(b => (b.paragraphs || []).flatMap(p => p.lines || [])).map(l => ({ text: l.text, confidence: l.confidence, y0: l.bbox.y0 / k, y1: l.bbox.y1 / k }));
   if (!shot) {
     const { data } = await pic.engine.recognize(blob, {}, { blocks: true });
     return mergeReadings([linesOf(data)]);
@@ -678,7 +678,47 @@ async function letters(url, ways = PREPARATIONS, enough = null) {
     const same = readings.length === 2 && readings[0].length === readings[1].length && readings[0].every((l, i) => l.text.replace(/\s+/g, '') === readings[1][i].text.replace(/\s+/g, ''));
     if (same) break;
   }
-  return mergeReadings(readings);
+  const read = mergeReadings(readings);
+  return lined ? together(read, await byLines(shot, lined)) : read;
+}
+/* (`k`: how much larger the picture was drawn for this reading: its lines are told where they stand in the picture as it is) */
+const linesOf = (data, k = 1) => ((data && data.blocks) || []).flatMap(b => (b.paragraphs || []).flatMap(p => p.lines || [])).map(l => ({ text: l.text, confidence: l.confidence, y0: l.bbox.y0 / k, y1: l.bbox.y1 / k }));
+/* A first cut's yellow letters (lib/ocr.mjs CUT_LINES says why): the picture made ready in that colour, each of
+   its lines cut out with white around it (three tenths of its height), drawn as high and as wide as each of its
+   ways says, black and white again, and read as one line. The engine goes back to reading a block after it. */
+async function byLines(shot, lined) {
+  const w = shot.c.width, h = shot.c.height;
+  const im = new ImageData(new Uint8ClampedArray(shot.first.data), w, h);
+  prepare(im.data, lined.how);
+  const found = inkLines(im.data, w, h);
+  if (!found.length) return null;
+  const mask = document.createElement('canvas');
+  mask.width = w; mask.height = h;
+  mask.getContext('2d').putImageData(im, 0, 0);
+  const readings = [];
+  await pic.engine.setParameters({ tessedit_pageseg_mode: '7' });
+  try {
+    for (const line of found) {
+      const ways = cutWays(line, w);
+      for (let i = 0; i < ways.length; i++) {
+        const way = ways[i], k = way.tall / (line.y1 - line.y0), wide = Math.max(1, Math.round((line.x1 - line.x0) * k * (way.wide || 1))), m = Math.round(way.tall * 0.3);
+        const c = document.createElement('canvas');
+        c.width = wide + 2 * m; c.height = way.tall + 2 * m;
+        const x = c.getContext('2d', { willReadFrequently: true });
+        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        x.imageSmoothingQuality = 'high';
+        x.drawImage(mask, line.x0, line.y0, line.x1 - line.x0, line.y1 - line.y0, m, m, wide, way.tall);
+        const drawn = x.getImageData(0, 0, c.width, c.height);
+        prepare(drawn.data, 'ink');
+        x.putImageData(drawn, 0, 0);
+        const { data } = await pic.engine.recognize(c, {}, { blocks: true });
+        const said = linesOf(data).filter(l => String(l.text || '').trim());
+        /* (one line, where the line stands in the picture; read as two, the less sure of them says how sure) */
+        if (said.length) (readings[i] = readings[i] || []).push({ text: said.map(l => l.text.trim()).join(' '), confidence: Math.min(...said.map(l => l.confidence)), y0: line.y0, y1: line.y1 });
+      }
+    }
+  } finally { await pic.engine.setParameters({ tessedit_pageseg_mode: '6' }); }
+  return mergeReadings(readings.filter(Boolean));
 }
 export function pictures(hdl, posts, sink) {
   /* Always, with no switch (the owner's choice): many announcements have their day only in the picture. */
@@ -701,7 +741,7 @@ export function pictures(hdl, posts, sink) {
            day before its time is taken). */
         const read = [];
         /* (a video's first cut: the name of a plan at the minute of the post, lib/ocr.mjs cutSays) */
-        if (job.post.cut) items = stillOf(job.post.cut) ? cutSays(await letters(stillOf(job.post.cut), CUT_WAYS), job.post, job.h) : [];
+        if (job.post.cut) items = stillOf(job.post.cut) ? cutSays(await letters(stillOf(job.post.cut), CUT_WAYS, null, CUT_LINES), job.post, job.h) : [];
         else for (const p of job.post.pics) {
           read.push(await letters(picture(p.url, 'medium'), waysFor(job.post), enoughFor(job.post)));
           const said = picturesSay(read, job.post, job.h, Date.now(), PAST_DAYS);
@@ -709,7 +749,7 @@ export function pictures(hdl, posts, sink) {
           if (said.done) break;
         }
       } catch (e) { if (e && e.engine) { pic.off = true; break; } failed = true; }
-      S.seen[job.post.id] = { v: RULES, at: Date.now(), items, ...(failed ? { failed: true } : {}) };
+      S.seen[job.post.id] = { v: RULES, at: Date.now(), items, ...(job.post.cut ? { cut: CUT_READS } : {}), ...(failed ? { failed: true } : {}) };
       const c = S.cache[key(job.h)];
       if (c && c.pending) c.pending = c.pending.filter(p => p.id !== job.post.id);
       if (items.length) { job.sink(items); dirty.now = true; }

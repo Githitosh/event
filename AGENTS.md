@@ -141,6 +141,24 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   not looked at, and another account here is the owner's word. The terms' risk about misreading pictures, the
   terms' and the privacy policy's lines about X's picture host and the page "アプリ" say so (`WEB_WORDS`).
   `test/e2e/web.cjs` reads a made-up cut (`test/e2e/cut.jpg`) in its last step.
+- A cut's yellow letters are read too (the owner asked for it, 2026-12-08, with a picture of a post of its, whose
+  cut says 「いつも」 in yellow with a thick black edge: 「この文字も読み込んでイベントに入れて。」). The white letters' ways
+  read none of them (white is what the first two keep, and the other two cannot tell the letters from their edge), so
+  a cut is made ready in one way more, that keeps the yellow alone (`'yellow'` in `prepare`, `lib/ocr.mjs`: red and
+  green high, blue low; nothing of a white cut is yellow). It is a cut's only: a flyer is read in its four ways as
+  before, and a fifth for flyers is still the owner's word. The yellow's lines (`inkLines`) are read one by one, each
+  cut out with white around it, drawn with its letters 28 to 40 dots high, and read as one line (the engine's page
+  mode 7; 6, its own, again after it: `byLines` in `app/core.mjs`). The account presses three letters or more
+  together to fit the picture's width, and so pressed the engine misreads them (いつも as いうも, ブンモジャ as
+  アルモメキャ): a line that fills more than seven tenths of the width is read drawn wider by four tenths too, three
+  times beside its own width's two, and kept as most of the readings agree (`CUT_LINES`, `cutWays`,
+  `mergeReadings`); a line that does not is read at its own width only (傘 drawn wider came out as ビビ). The white
+  and the yellow readings are one (`together`), and the name is the largest letters, as before. Seen on the
+  account's five real yellow cuts, read in the page itself: いつも, 傘, 大好き, ブンモジャ, 日曜日, all right; its
+  seventeen white cuts have no yellow and are read as before (the same day's white ones: five right, おはよー read as
+  おはェー). A cut read before this that gave nothing is read once more (`cut` on what was read of a post,
+  `CUT_READS`; `again` in `read`). The terms' risk about misreading a cut's words covers them. `test/e2e/web.cjs`
+  reads a made-up yellow cut (`test/e2e/cut-yellow.jpg`) in its last step, as a cut read before that gave nothing.
 
 ## How X is read: the owner's decision
 

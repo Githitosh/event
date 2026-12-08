@@ -3,7 +3,7 @@
    The groups and events are not real. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tidyOcr, eventsInPicture, mergeReadings, prepare, PREPARATIONS, LARGER, READ_MOST, familiar, labelledTimes, picturesSay, waysFor, enoughFor, CUT_WAYS, cutTitle, cutSays } from '../lib/ocr.mjs';
+import { tidyOcr, eventsInPicture, mergeReadings, prepare, PREPARATIONS, LARGER, READ_MOST, familiar, labelledTimes, picturesSay, waysFor, enoughFor, CUT_WAYS, cutTitle, cutSays, CUT_LINES, CUT_READS, cutWays, inkLines, together } from '../lib/ocr.mjs';
 import { picturePosts, addEvent, mergeAll, announcements, memoOf, editKey, FIRST_CUT } from '../lib/merge.mjs';
 import { endTime, googleLink } from '../lib/calendar.mjs';
 import { readAccount, picture, wake } from '../lib/readers.mjs';
@@ -291,4 +291,44 @@ test("@reply_news123's short videos: the first cut's large letters are the name 
   assert.deepEqual(picturePosts([older, post], 'sample_idol', now).ask, []);
   /* (they are read small, as a flyer's white letters are not: lib/ocr.mjs says why) */
   assert.ok(CUT_WAYS.length === 4 && CUT_WAYS.every(w => PREPARATIONS.includes(w.how) && w.tall > 0 && w.tall <= 420));
+});
+
+test("the first cut's yellow letters with a black edge (the owner, 2026-12-08): the yellow alone, line by line, and a line pressed to fit the width read wider too", () => {
+  /* The yellow is kept as ink; white letters, the black edge, the dark ground and an orange lamp are paper. A flyer is
+     still read in its four ways: the yellow is for a cut only. */
+  const px = new Uint8ClampedArray([250, 220, 0, 255, 255, 255, 255, 255, 20, 20, 20, 255, 230, 120, 40, 255, 200, 200, 150, 255]);
+  prepare(px, 'yellow');
+  assert.deepEqual([0, 4, 8, 12, 16].map(i => [px[i], px[i + 1], px[i + 2], px[i + 3]]), [[0, 0, 0, 255], [255, 255, 255, 255], [255, 255, 255, 255], [255, 255, 255, 255], [255, 255, 255, 255]]);
+  assert.ok(!PREPARATIONS.includes('yellow') && CUT_LINES.how === 'yellow');
+  /* The lines of ink, top to bottom: a row with less than three dots of ink is none, rows a little apart are one line,
+     and a speck is no line. (A picture made up for the test: 100 by 200 dots.) */
+  const w = 100, h = 200, pic = new Uint8ClampedArray(w * h * 4).fill(255);
+  const ink = (x0, y0, x1, y1) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) pic[(y * w + x) * 4] = pic[(y * w + x) * 4 + 1] = pic[(y * w + x) * 4 + 2] = 0; };
+  ink(10, 40, 90, 56); ink(12, 57, 88, 70);    // one line, with a row of no ink in it
+  ink(30, 100, 60, 130);                        // a second line
+  ink(5, 150, 8, 152);                          // a speck
+  ink(50, 160, 52, 190);                        // two dots a row: no row of letters
+  assert.deepEqual(inkLines(pic, w, h), [{ x0: 10, y0: 40, x1: 90, y1: 70 }, { x0: 30, y0: 100, x1: 60, y1: 130 }]);
+  assert.deepEqual(inkLines(new Uint8ClampedArray(w * h * 4).fill(255), w, h), []);
+  /* How a line is read: one that fills the width of the picture but for a margin was pressed to fit it (the account's
+     「いつも」: 61 to 614 of 675 dots), and is read drawn wider too, more times than at its own width, so that the wider
+     readings are kept when they agree; one that does not (「傘」: 171 to 506) is read at its own width only. */
+  assert.equal(cutWays({ x0: 61, y0: 495, x1: 614, y1: 766 }, 675), CUT_LINES.pressed);
+  assert.equal(cutWays({ x0: 171, y0: 483, x1: 506, y1: 773 }, 675), CUT_LINES.own);
+  assert.ok(CUT_LINES.own.every(x => !x.wide && x.tall >= 28 && x.tall <= 40));
+  const wider = CUT_LINES.pressed.filter(x => x.wide > 1).length;
+  assert.ok(wider > CUT_LINES.pressed.length - wider && CUT_LINES.pressed.every(x => x.tall >= 28 && x.tall <= 40));
+  /* So the readings of a line become one, as the account's real cuts were read: the wider ones agree on いつも, the line's
+     own width took つ for う; 傘 read at its own width, once as ビビ. */
+  const at = (text, confidence, y0, y1) => [{ text, confidence, y0, y1 }];
+  const itsumo = mergeReadings([at('いつ も', 96, 495, 766), at('いつ も', 96, 495, 766), at('いつ も', 96, 495, 766), at('いう も', 95, 495, 766), at('いう も', 91, 495, 766)]);
+  assert.equal(cutTitle(itsumo), 'いつも');
+  assert.equal(cutTitle(mergeReadings([at('傘', 78, 483, 773), at('ビビ', 12, 483, 773), at('傘', 88, 483, 773)])), '傘');
+  /* The white letters and the yellow ones of one picture as one, in the order they stand: the name is the largest. */
+  const white = mergeReadings([[{ text: '@reply_news123', confidence: 90, y0: 900, y1: 940 }]]);
+  assert.deepEqual(together(white, itsumo).lines.map(l => l.text), ['いつ も', '@reply_news123']);
+  assert.equal(cutTitle(together(white, itsumo)), 'いつも');
+  assert.equal(cutTitle(together(mergeReadings([at('ドバイ', 96, 170, 204)]), null)), 'ドバイ');   // (a cut with no yellow: its white letters as they are)
+  /* (a cut read before them that gave nothing is read once more: app/core.mjs keeps how a cut was read) */
+  assert.equal(CUT_READS, 2);
 });

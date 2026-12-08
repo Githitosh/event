@@ -43,7 +43,7 @@ test('the only addresses that are asked are in lib/readers.mjs; the picture host
     if (name === 'app/core.mjs') {
       assert.equal((code.match(/\bfetch\(/g) || []).length, 2);
       assert.match(code, /letters\(picture\(p\.url, 'medium'\), waysFor\(job\.post\), enoughFor\(job\.post\)\)/);
-      assert.match(code, /items = stillOf\(job\.post\.cut\) \? cutSays\(await letters\(stillOf\(job\.post\.cut\), CUT_WAYS\), job\.post, job\.h\) : \[\];/);
+      assert.match(code, /items = stillOf\(job\.post\.cut\) \? cutSays\(await letters\(stillOf\(job\.post\.cut\), CUT_WAYS, null, CUT_LINES\), job\.post, job\.h\) : \[\];/);
       assert.match(code, /const from = portrait\(url\);\n  if \(DEMO \|\| !S\.agreed \|\| !from \|\| !has\(hdl\) \|\| isOwn\(hdl\)\) return;/);
       assert.match(code, /faceJobs\.push\(\{ h: hdl, from \}\)/);
       /* (the one place that fetches an account's picture lets nothing through but an address portrait() made;
