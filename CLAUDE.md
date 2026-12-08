@@ -6,6 +6,11 @@
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
 > (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry.)
+>
+> **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
+> the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
+> hour-long events put there by mistake on 2026-12-03). What is said below of the app tells where the page's code
+> came from; it is no reason to change anything there.
 
 The owner asked that the page do what its app does ([Githitosh/app_event](https://github.com/Githitosh/app_event)).
 So the page is the app's own screens and code, opened in a browser, and no longer a program of its own:

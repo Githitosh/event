@@ -4,7 +4,7 @@ Xアカウントを入力すると、その投稿からライブ・舞台・イ�
 
 **サイト：https://githitosh.github.io/event/**
 
-アプリ版 [Githitosh/app_event](https://github.com/Githitosh/app_event) と**同じ画面・同じプログラム**で動きます（持ち主の判断、2026年12月1日）。`lib/` と `app/` のファイルはアプリ版と一字一句同じで、端末に触れる部分（`app/native.mjs`）だけを、ブラウザ用に置き換えています。
+もとはアプリ版 [Githitosh/app_event](https://github.com/Githitosh/app_event) と**同じ画面・同じプログラム**で動くように作りました（持ち主の判断、2026年12月1日）。2026年12月3日からはこのリポジトリだけを直していて、**アプリは作りません**（持ち主の判断、2026年12月8日：「app_event作らなくていい。アプリにしない」）。端末に触れる部分（`app/native.mjs`）は、ブラウザ用のものです。
 
 見た目だけ確かめるには `https://githitosh.github.io/event/?demo=1`、または「設定 → サンプル表示を見る」（架空のデータ。何も保存せず、通信もしません）。
 
