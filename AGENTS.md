@@ -1241,7 +1241,10 @@ asked (傘忘れた？, 忘れ物ない？; a question inside it, 何しに来�
 明日…), a habit (いつも), unsure (かも), on a condition (忘れたら), hung on more (忘れたけど, から), said of a time or of
 somebody (忘れた頃に, 宿題忘れた人, 忘れたって言ってた), said to the reader (忘れてください), the loss of somebody (亡くした), or in
 a post that names an event with no word of now, as for every plan (ライブのチケット忘れた). 寝坊した is still no greeting: it is
-a slip. Before, a post that tells what happened told nothing (食べた is still none): a slip is the owner's own exception.
+a slip. A post that tells what happened is a plan only when something may follow from it (the owner, the same day:
+「このように過去の出来事でも、ある出来事により、何かアクションがあり得るという予定になってある。アイス食べたなどは終わっているので、
+イベントには入らない。」): a slip is so (the umbrella is missing, the next train is waited for); what is only over is not
+(アイス食べた, ケーキ食べちゃった, ラーメン食べてきた, 映画見た: none, as before).
 Seen on the real posts kept for the checks: no post among them tells a slip, and nothing changed (twenty plans). The
 terms' risk (9) names it.
 

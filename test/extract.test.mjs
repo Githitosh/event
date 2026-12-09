@@ -630,7 +630,9 @@ test('a slip told as it happens is a plan named as written, at the minute of the
   /* Not done or wished, asked, of another day, a habit, unsure, on a condition, hung on more, said of a time or of
      somebody, said to the reader; the loss of somebody (亡くした); in a post that names an event and says no "now". */
   for (const t of ['傘忘れた？', '傘忘れてない', '忘れたい', '忘れないで', '忘れられない', '昨日傘忘れた', 'いつも傘忘れる', '傘忘れたかも', '傘忘れたら', '傘忘れたけど大丈夫',
-    '忘れた頃に', '宿題忘れた人', '忘れてください', '傘忘れたって言ってた', '明日傘忘れそう', '祖父を亡くした', '寝坊しないように', '遅刻しそう', '忘れ物ない？', 'ライブのチケット忘れた'])
+    '忘れた頃に', '宿題忘れた人', '忘れてください', '傘忘れたって言ってた', '明日傘忘れそう', '祖父を亡くした', '寝坊しないように', '遅刻しそう', '忘れ物ない？', 'ライブのチケット忘れた',
+    /* what is only over is still none (the owner, the same day: 「アイス食べたなどは終わっているので、イベントには入らない」) */
+    'アイス食べた', 'アイス食べた🍦', 'ケーキ食べちゃった', 'ラーメン食べてきた', '映画見た'])
     assert.deepEqual(extractEvents(t, at('18:00')), [], t);
   /* A shop that only begins as a slip is the shop, as before. */
   assert.deepEqual(plans('ミスドなう', '15:00').map(p => p[2]), ['ミスド']);
