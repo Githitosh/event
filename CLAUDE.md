@@ -82,7 +82,7 @@ iPhone's), was told that a page has no official way to open it, to add itself to
 (only an image file shared beside the link would show one, and LINE and the like may send the image and lose the link),
 and chose to leave it as it is (「このまま」). Do not add a box of the page's own with directions, or share an image,
 without asking. The favourites are read again by pulling the screen down (and with 「すべて更新」 on the
-favourites' screen, 「全更新」 in the settings); while they are read, the line under the top bar says how far
+favourites' screen, 「更新（データ取得）」 and 「全更新」 in the settings' part 「更新」); while they are read, the line under the top bar says how far
 (`aria-busy` on it: the button at the top turned meanwhile, before). `test/e2e/web.cjs` looks at it. The app has no such
 button: it is the page's own (`app/main.mjs` and `index.html` differ from the app's here).
 
@@ -176,7 +176,7 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   (kept outside the repository), read in the page itself: those three now right (ぎゅ〜, 大阪イルミネーション, 1kgのうどん),
   the other thirty-one as before (おはよー still おはェー). Cuts made up for the check keep their へ and ー (どこへ, へへへ,
   ヘヘ, うへ, カレー, あつー) and end in 〜 when drawn so (ぎゅ〜, おはよ〜, ねむ～, ん〜, わ〜, まって〜). A cut read before
-  stays as it was read (a picture is read once): 「全更新」 reads it again. `test/e2e/web.cjs` reads a made-up cut of
+  stays as it was read (a picture is read once): 「表示のみ全更新」 and 「全更新」 read it again. `test/e2e/web.cjs` reads a made-up cut of
   two lines (`test/e2e/cut-two.jpg`, 「きら〜 ⏎ イルミネーション」: the engine reads its 〜 as ー) in its last step.
 
 ## How X is read: the owner's decision
@@ -251,6 +251,15 @@ vxTwitter when FxTwitter does not answer: for a named account they answer what X
   button 「全更新」 (the owner asked for it the same day: 「設定のところに、全更新ボタン作って。そのボタン
   押すと全て改めて更新するようにして」; `refreshAnew` in `app/core.mjs`): every favourite now, as far
   back as a first read, and every picture again. Do not make an update read pictures again by itself.
+  It stands in the settings' part 「更新」, beside two more (the owner asked for them, 2026-12-09, with a picture of
+  「データ」, where 「全更新」 stood until then: 「更新のタブ作り、そこに、更新（データ取得）、表示のみ全更新、全更新の３つ
+  作って」; `updateCard` in `app/settings.mjs`, with no line explaining them): 「更新（データ取得）」 reads every
+  favourite now, as pulling the screen down does (`refresh(true)`: the newest posts, no picture read before);
+  「表示のみ全更新」 reads again the posts of what is shown (`refreshShown`): the events of today and the days to come,
+  today's that are over too, as the screens show them (not an event put away, nor a favourite or an area out of sight),
+  each from its post; only the accounts behind them are read, as far back as a first read, and the pictures and first
+  cuts of those posts are read again, also those read before (a cut read before a better way of reading it); the
+  other posts' pictures are not. Their order, from the top: 「更新（データ取得）」, 「表示のみ全更新」, 「全更新」.
 - A flyer's letters are white on photographs and colours, and the three ways a picture was made ready
   read next to nothing of them (seen on real flyers). A fourth way keeps the white letters alone, as
   ink on white, and is read twice as large (`bright`, `LARGER`). A post that names its day is read in
@@ -885,7 +894,8 @@ favourites on today's screen (what "hide" and "mute" do), in the form of an even
 in the box that says no events were found, and at the head of the favourites' screen. Do not put
 explaining lines back, or add new ones, without asking.
 
-The settings' parts (the language, the calendar, reminders, the data, about the app) are boxes that are
+The settings' parts (the language, the calendar, the length of an event, reminders, the update, the data, about the
+app) are boxes that are
 opened to be used (the owner asked for it, 2026-12-01): closed at first, each with its name on its bar.
 Which are open is kept while the app is open, so that a part stays open when the screen is drawn again
 after a choice made in it. The field for a reminder's time keeps to its half of the row (on an iPhone

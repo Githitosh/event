@@ -356,9 +356,10 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
        A part stays open when the screen is drawn again after a choice made in it. */
     await page.evaluate(() => { location.hash = '#/settings'; });
     await page.waitForSelector('details.fold');
-    /* (「イベント時間」, the length of an event with no end time, is a part of its own, after the calendar: the owner, 2026-12-04) */
-    assert.deepEqual([await page.locator('details.fold').count(), await page.locator('details.fold[open]').count()], [6, 0]);
-    assert.deepEqual(await page.locator('details.fold > summary').allInnerTexts(), ['言語（Language）', 'カレンダー', 'イベント時間', '通知（リマインダー）', 'データ', 'このアプリについて']);
+    /* (「イベント時間」, the length of an event with no end time, is a part of its own, after the calendar: the owner, 2026-12-04;
+       「更新」, the three ways of reading again, before 「データ」: the owner, 2026-12-09) */
+    assert.deepEqual([await page.locator('details.fold').count(), await page.locator('details.fold[open]').count()], [7, 0]);
+    assert.deepEqual(await page.locator('details.fold > summary').allInnerTexts(), ['言語（Language）', 'カレンダー', 'イベント時間', '通知（リマインダー）', '更新', 'データ', 'このアプリについて']);
     assert.equal(await page.locator('#set-cal .seg').first().isVisible(), false);
     await page.click('#set-cal > summary');
     await page.click('#set-cal .setrow:nth-of-type(1) button[data-value="sun"]');
@@ -2102,17 +2103,27 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     POSTS.sample_idol.pop();
     await again();
     assert.deepEqual(await seen(), ['19:00〜20:00', []]);
-    /* The settings have a button that reads everything anew (the owner asked for it, 2026-12-02): every
-       favourite of X now, though it was read a moment ago, and as far back as a first read. */
+    /* The settings have a part 「更新」 with three buttons (the owner asked for it, 2026-12-09: 「更新のタブ作り、そこに、
+       更新（データ取得）、表示のみ全更新、全更新の３つ作って」; 「全更新」 stood in 「データ」 before). 「更新（データ取得）」 reads
+       every favourite of X as pulling the screen down does (the newest posts); 「表示のみ全更新」 the accounts of what is
+       shown, as far back as a first read; 「全更新」 every favourite of X now, though it was read a moment ago, and as far
+       back as a first read (the owner asked for it, 2026-12-02). */
     await go('#/settings');
-    if (!await page.locator('#set-data[open]').count()) await page.click('#set-data > summary');
-    assert.equal(await text('#set-data #anew'), '全更新');
-    const asked = net.asked.length;
-    await page.click('#set-data #anew');
-    await page.waitForFunction(() => document.querySelector('#status[aria-busy="true"]'));
-    await page.waitForFunction(() => !document.querySelector('#status[aria-busy="true"]'));
-    const count = h => net.asked.slice(asked).filter(a => a === `api.fxtwitter.com/2/profile/${h}/statuses`).length;
-    assert.deepEqual([count('sample_idol'), count('sample_actor')], [2, 2]);
+    if (!await page.locator('#set-update[open]').count()) await page.click('#set-update > summary');
+    assert.deepEqual(await page.locator('#set-update button').allTextContents(), ['更新（データ取得）', '表示のみ全更新', '全更新']);
+    assert.equal(await page.locator('#set-data #anew').count(), 0);
+    const reads = async id => {
+      await page.clock.fastForward(20e3);
+      const asked = net.asked.length;
+      await page.click(`#set-update #${id}`);
+      await page.waitForFunction(() => document.querySelector('#status[aria-busy="true"]'));
+      await page.waitForFunction(() => !document.querySelector('#status[aria-busy="true"]'));
+      const count = h => net.asked.slice(asked).filter(a => a === `api.fxtwitter.com/2/profile/${h}/statuses`).length;
+      return [count('sample_idol'), count('sample_actor')];
+    };
+    assert.deepEqual(await reads('fetch'), [1, 1]);
+    assert.deepEqual(await reads('anew-shown'), [2, 2]);
+    assert.deepEqual(await reads('anew'), [2, 2]);
   });
 
   await step('a plan told in passing is an event of its own; under its time stands no word, 「推測」 or 「開始」', async () => {

@@ -5,7 +5,7 @@
    Nothing on these screens needs a connection. */
 import { h, icon, CHEV, confirmBox, toast } from './dom.mjs';
 import {
-  S, DEMO, VERSION, REMINDERS, hooks, t, W, lang, setLang, nameOf, listOf, rebuild, save, saved, wipe, refresh, refreshAnew, remind, keysOf, titleOf, todayIso, removeOwn,
+  S, DEMO, VERSION, REMINDERS, hooks, t, W, lang, setLang, nameOf, listOf, rebuild, save, saved, wipe, refresh, refreshAnew, refreshShown, remind, keysOf, titleOf, todayIso, removeOwn,
 } from './core.mjs';
 import { calendarFile, googleFor, waiting } from './views.mjs';
 import { editKey } from '../lib/merge.mjs';
@@ -105,14 +105,25 @@ async function readBackup(file) {
   hooks.route(true); hooks.status();
   refresh(false);
 }
+/* Reading again, a part of its own (the owner asked for it, 2026-12-09, with a picture of 「データ」, where 「全更新」 stood:
+   「更新のタブ作り、そこに、更新（データ取得）、表示のみ全更新、全更新の３つ作って」), with no line explaining it:
+   「更新（データ取得）」 reads every favourite now, as pulling the screen down does (the pictures of posts read before are not
+   read again); 「表示のみ全更新」 reads again the posts of the events of today and the days to come, their pictures and
+   first cuts too (refreshShown); 「全更新」 reads everything again (refreshAnew: the owner asked for it, 2026-12-02,
+   in 「データ」 until now). */
+function updateCard() {
+  const one = (id, text, onclick) => h('div', { class: 'rowbtns' }, h('button', { class: 'btn ghost', type: 'button', id, text, onclick }));
+  return fold('set-update', t('set.update'),
+    one('fetch', t('set.fetch'), () => refresh(true)),
+    one('anew-shown', t('set.shown'), () => refreshShown()),
+    one('anew', t('set.anew'), () => refreshAnew()));
+}
 function dataCard() {
   const picker = h('input', { type: 'file', accept: 'application/json,.json', hidden: true, id: 'backup-file', onchange: () => { const f = picker.files && picker.files[0]; picker.value = ''; if (f) readBackup(f); } });
   const later = S.events.filter(waiting).length;
   return fold('set-data', t('set.data'), h('p', { text: t('set.data.lead') }),
     DEMO ? null : [
-      /* Everything read anew (the owner asked for this button, 2026-12-02): every favourite, and the
-         pictures of their posts too, which an update otherwise reads once and never again. */
-      h('div', { class: 'rowbtns' }, h('button', { class: 'btn ghost', type: 'button', id: 'anew', text: t('set.anew'), onclick: () => refreshAnew() })),
+      /* (「全更新」 stood here until it went to 「更新」, with the two other ways of reading again: updateCard) */
       h('div', { class: 'rowbtns' },
         h('button', { class: 'btn ghost', type: 'button', id: 'backup-out', text: t('set.backup.out'), onclick: writeBackup }),
         h('button', { class: 'btn ghost', type: 'button', id: 'backup-in', text: t('set.backup.in'), onclick: () => picker.click() }), picker),
@@ -140,7 +151,7 @@ function aboutCard() {
 export function settings() {
   return [
     h('section', { class: 'hero' }, h('h1', { text: t('set.title') })),
-    languageCard(), calendarCard(), lengthCard(), DEMO ? null : remindCard(), dataCard(), aboutCard(),
+    languageCard(), calendarCard(), lengthCard(), DEMO ? null : remindCard(), DEMO ? null : updateCard(), dataCard(), aboutCard(),
   ];
 }
 

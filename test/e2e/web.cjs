@@ -372,6 +372,25 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* (an end the reader wrote is said on a greeting's row too, under its bar) */
     await page.waitForFunction(() => [...document.querySelectorAll('#main details.ev .time')].some(x => x.textContent.replace(/\s+/g, '') === '11:51〜21:00'));
     assert.deepEqual(await under('おはよう！かわいい！☀️'), ['11:51', '21:00']);
+    /* 「表示のみ全更新」 in the settings' part 「更新」 (the owner, 2026-12-09: 「更新のタブ作り、そこに、更新（データ取得）、
+       表示のみ全更新、全更新の３つ作って」): the posts of what is shown are read again, their first cuts too, though they
+       were read before; an event put away is not shown, and its cut is not read again. What the reader wrote stays. */
+    await page.focus('#main details.ev:has(h3:text-is("おにぎり")) summary');
+    await page.keyboard.press('Delete');
+    await page.waitForFunction(() => ![...document.querySelectorAll('#main details.ev h3')].some(h => h.textContent === 'おにぎり'));
+    await go('#/settings');
+    if (!await page.locator('#set-update[open]').count()) await page.click('#set-update > summary');
+    await page.waitForSelector('#set-update #anew-shown', { state: 'visible' });
+    net.asked.length = 0;
+    await page.click('#set-update #anew-shown');
+    for (let i = 0; i < 240 && !(net.asked.includes(CUT) && net.asked.includes(TWO_CUT)); i++) await page.waitForTimeout(500);
+    assert.ok(net.asked.includes('api.fxtwitter.com/2/profile/reply_news123/statuses') && net.asked.includes(CUT) && net.asked.includes(TWO_CUT), JSON.stringify(net.asked));
+    await go('#/search');
+    await page.waitForFunction(() => /きょうのカレー/.test(document.body.innerText) && /きら〜イルミネーション/.test(document.body.innerText), null, { timeout: 120000 });
+    assert.ok(!net.asked.includes(YELLOW_CUT), JSON.stringify(net.asked));
+    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['おはよう！かわいい！☀️', 'おやすみ', 'きょうのカレー', 'きら〜イルミネーション', 'サンプル朗読会']);
+    await go('#/');
+    assert.deepEqual(await under('おはよう！かわいい！☀️'), ['11:51', '21:00']);
     /* taken out of the favourites, it is not put back when the page is opened again */
     await go('#/favs'); await page.locator('.idol button.rm:not(.rename)').click(); await page.locator('dialog.ask-box button[value="yes"]').click();
     await page.waitForFunction(() => !document.querySelector('.idol'));

@@ -514,9 +514,11 @@ export async function read(hdl) {
   const now = Date.now();
   const had = S.cache[key(hdl)];
   const old = had && had.v === RULES ? had : null;
-  /* (everything anew, asked for in the settings: as far back as a first read, and every picture again) */
-  const all = anew.delete(key(hdl));
-  const r = await readAccount(hdl, { pages: !all && old && old.at ? 1 : FIRST_PAGES });
+  /* (everything anew, asked for in the settings: as far back as a first read, and every picture again; or the posts
+     of what is shown only, their pictures again: refreshShown) */
+  const all = anew.delete(key(hdl)), these = shownAnew.get(key(hdl));
+  shownAnew.delete(key(hdl));
+  const r = await readAccount(hdl, { pages: !all && !these && old && old.at ? 1 : FIRST_PAGES });
   const got = !r.unread && !r.locked;
   /* Posts that talk about an event but name no day in words: what their pictures say. A picture read
      before is not read again; the others wait their turn (pictures()). */
@@ -528,10 +530,10 @@ export async function read(hdl) {
   /* A post whose picture was read is not read again, whatever has changed in the rules since (the owner,
      2026-12-02: reading the same posts' pictures at every update made the app heavy; only what was not
      read yet is read). A picture that could not be had is tried again a day later. Everything is read
-     again only when the reader asks for it (the settings' 「全更新」). */
+     again only when the reader asks for it (the settings' 「全更新」, and 「表示のみ全更新」 for what is shown). */
   /* (A video's first cut that gave nothing before its yellow letters were read is read once more: lib/ocr.mjs CUT_LINES.) */
   const again = (p, k) => p.cut && !(k.items || []).length && (k.cut || 0) < CUT_READS;
-  const known = p => { const k = all ? null : S.seen[p.id]; return k && whole(k) && !again(p, k) && (!k.failed || now - k.at < DAY) ? k : null; };
+  const known = p => { const k = all || (these && these.has(String(p.id))) ? null : S.seen[p.id]; return k && whole(k) && !again(p, k) && (!k.failed || now - k.at < DAY) ? k : null; };
   /* (The days gone by are kept for the calendar, a year of them: lib/merge.mjs PAST_DAYS.) */
   const fresh = got ? [...announcements(r.posts, r.h, now, PAST_DAYS), ...ready, ...ask.flatMap(p => (known(p) || {}).items || [])] : [];
   return {
@@ -599,6 +601,31 @@ export function refreshAnew() {
   if (!S.online) return hooks.status();
   for (const a of S.accounts) if (!a.own) { anew.add(key(a.h)); const c = S.cache[key(a.h)]; if (c) c.tried = 0; }
   refresh(true);
+}
+/* What is shown, read anew (the owner asked for it, 2026-12-09: 「表示のみ全更新」, in the settings' part 「更新」 beside
+   「更新（データ取得）」 and 「全更新」): the events of today and the days to come, as today's screen, the lists and the
+   calendar show them (today's that are over too; not what was put away or put out of sight), each read again from its
+   post. The accounts behind them are read now, as far back as a first read, and the pictures and first cuts of those
+   posts are read again, also those read before (a cut read before a better way of reading it: 「ぎゅへ」 is ぎゅ〜 then).
+   The other posts' pictures are not read again: 「全更新」 is for everything. */
+const shownAnew = new Map();
+export function refreshShown() {
+  if (DEMO || !S.agreed) return;
+  if (!S.online) return hooks.status();
+  const names = new Set();
+  for (const e of [...S.events, ...pastEvents().filter(x => (x.until || x.date) >= S.today)]) {
+    for (const a of e.acts || []) {
+      const id = (/\/status\/(\d+)/.exec(String(a.post || '')) || [])[1];
+      if (!id || !a.h || isOwn(a.h) || !has(a.h)) continue;
+      const k = key(a.h);
+      if (!shownAnew.has(k)) shownAnew.set(k, new Set());
+      shownAnew.get(k).add(id);
+      names.add(k);
+      const c = S.cache[k];
+      if (c) c.tried = 0;
+    }
+  }
+  refresh(true, names);
 }
 export function keep(entry) {
   const a = S.accounts.find(x => key(x.h) === key(entry.h));
@@ -781,12 +808,13 @@ export const dirty = { now: false };
 /* The favourites that are due (or all of them) are read, two at a time. Nothing is read before the
    reader has agreed to the terms, and nothing is asked of anybody while the phone has no connection:
    what is kept is shown as it is. */
-export function refresh(all) {
+/* (`only`: the names of the accounts to read, when not every favourite: refreshShown) */
+export function refresh(all, only = null) {
   if (DEMO || !S.agreed) return;
   if (!S.online) return hooks.status();
   const now = Date.now();
   /* (An account of the reader's own is never read: it is no account of X.) */
-  const due = S.accounts.filter(a => !a.own && (all ? now - ((S.cache[key(a.h)] || {}).tried || 0) > 15e3 : stale(a, now)))
+  const due = S.accounts.filter(a => !a.own && (!only || only.has(key(a.h))) && (all ? now - ((S.cache[key(a.h)] || {}).tried || 0) > 15e3 : stale(a, now)))
     .sort((a, b) => ((S.cache[key(a.h)] || {}).at || 0) - ((S.cache[key(b.h)] || {}).at || 0)).map(a => a.h);
   if (run) { for (const x of due) if (!run.todo.includes(x)) { run.todo.push(x); run.total++; } return hooks.status(); }
   if (!due.length) return hooks.status();
