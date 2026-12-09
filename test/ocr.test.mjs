@@ -3,7 +3,7 @@
    The groups and events are not real. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tidyOcr, eventsInPicture, mergeReadings, prepare, PREPARATIONS, LARGER, READ_MOST, familiar, labelledTimes, picturesSay, waysFor, enoughFor, CUT_WAYS, cutTitle, cutSays, CUT_LINES, CUT_READS, cutWays, inkLines, together } from '../lib/ocr.mjs';
+import { tidyOcr, eventsInPicture, mergeReadings, prepare, PREPARATIONS, LARGER, READ_MOST, familiar, labelledTimes, picturesSay, waysFor, enoughFor, CUT_WAYS, cutTitle, cutSays, CUT_LINES, CUT_READS, cutWays, inkLines, together, waveAtEnd, waved } from '../lib/ocr.mjs';
 import { picturePosts, addEvent, mergeAll, announcements, memoOf, editKey, FIRST_CUT } from '../lib/merge.mjs';
 import { endTime, googleLink } from '../lib/calendar.mjs';
 import { readAccount, picture, wake } from '../lib/readers.mjs';
@@ -331,4 +331,39 @@ test("the first cut's yellow letters with a black edge (the owner, 2026-12-08): 
   assert.equal(cutTitle(together(mergeReadings([at('ドバイ', 96, 170, 204)]), null)), 'ドバイ');   // (a cut with no yellow: its white letters as they are)
   /* (a cut read before them that gave nothing is read once more: app/core.mjs keeps how a cut was read) */
   assert.equal(CUT_READS, 2);
+});
+
+test("a cut's wave dash and its smaller second line (the owner, 2026-12-09: 「文字間違って読み込んでいる。精度上げて」, with 「ぎゅ〜」 read as ぎゅへ and 「大阪 ⏎ イルミネーション」 as 大阪)", () => {
+  /* A line's last letter, drawn for the test as a thick stroke along a curve (100 by 60 dots for the line): 〜 turns
+     twice, up and down again; へ once; ー not at all. */
+  const w = 200, h = 100, line = { x0: 10, y0: 20, x1: 190, y1: 80 };
+  const draw = (f, x0 = 110, x1 = 186) => {
+    const pic = new Uint8ClampedArray(w * h * 4).fill(255);
+    const ink = (x, y) => { if (x >= 0 && x < w && y >= 0 && y < h) pic[(y * w + x) * 4] = pic[(y * w + x) * 4 + 1] = pic[(y * w + x) * 4 + 2] = 0; };
+    for (let x = 12; x < 70; x++) for (let y = 24; y < 76; y++) if ((x - 12) % 14 < 6) ink(x, y);   // the letters before it
+    for (let x = x0; x < x1; x++) { const mid = f((x - x0) / (x1 - x0)); for (let d = -4; d <= 4; d++) ink(x, Math.round(mid) + d); }
+    return pic;
+  };
+  const wave = t => 50 - 10 * Math.sin(t * 2 * Math.PI), he = t => (t < 0.3 ? 62 - (t / 0.3) * 22 : 40 + ((t - 0.3) / 0.7) * 24), bar = () => 50;
+  assert.equal(waveAtEnd(draw(wave), w, line), true);
+  assert.equal(waveAtEnd(draw(he), w, line), false);
+  assert.equal(waveAtEnd(draw(bar), w, line), false);
+  /* (a wave as high as the line, or narrower than it is high, is no wave dash; nor a line with no ink) */
+  assert.equal(waveAtEnd(draw(t => 50 - 26 * Math.sin(t * 2 * Math.PI)), w, line), false);
+  assert.equal(waveAtEnd(draw(wave, 160, 186), w, line), false);
+  assert.equal(waveAtEnd(new Uint8ClampedArray(w * h * 4).fill(255), w, line), false);
+  /* (a speck after it is no letter) */
+  const specked = draw(wave);
+  for (let y = 48; y < 51; y++) for (let x = 188; x < 190; x++) specked[(y * w + x) * 4] = 0;
+  assert.equal(waveAtEnd(specked, w, line), true);
+  /* What the engine read for it is written as one, or one is put at the end when it read nothing there. */
+  assert.deepEqual(['ぎゅ へ', 'きら ー', 'ぎゅ', 'まって ...', 'ねむ ~', 'わ〜'].map(waved), ['ぎゅ〜', 'きら〜', 'ぎゅ〜', 'まって〜', 'ねむ〜', 'わ〜']);
+  /* The name: lines a third as tall as the largest at least (イルミネーション stood at 118 dots beside 大阪's 261), with no
+     space beside a Japanese letter (1kg の); a line smaller than a third is still no part of it. */
+  const L = (text, confidence, tall) => ({ text, confidence, tall });
+  assert.equal(cutTitle({ lines: [L('大 阪', 92, 261), L('イル ミネ ーション', 96, 118)] }), '大阪イルミネーション');
+  assert.equal(cutTitle({ lines: [L('1kg の', 92, 282), L('うど ん', 96, 254)] }), '1kgのうどん');
+  assert.equal(cutTitle({ lines: [L('ぎゅ〜', 67, 264)] }), 'ぎゅ〜');
+  assert.equal(cutTitle({ lines: [L('大 阪', 92, 261), L('※イメージ', 96, 80)] }), '大阪');
+  assert.equal(cutTitle({ lines: [L('Snow Man', 92, 200), L('の ライブ', 96, 200)] }), 'Snow Manのライブ');
 });

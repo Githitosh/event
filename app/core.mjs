@@ -13,7 +13,7 @@
    Everything is kept on the device (lib/store.mjs, app/native.mjs) and nowhere else: there is no server. */
 import { readAccount, ReadFailed, picture, portrait, cut as stillOf } from '../lib/readers.mjs';
 import { announcements, mergeAll, memoOf, carryOver, showDay, picturePosts, editKey, trimPast, groupsOf, amended, noticesOf, RULES, PAST_DAYS } from '../lib/merge.mjs';
-import { PREPARATIONS, LARGER, prepare, mergeReadings, picturesSay, waysFor, enoughFor, CUT_WAYS, CUT_LINES, CUT_READS, cutWays, inkLines, together, cutSays } from '../lib/ocr.mjs';
+import { PREPARATIONS, LARGER, prepare, mergeReadings, picturesSay, waysFor, enoughFor, CUT_WAYS, CUT_LINES, CUT_READS, cutWays, inkLines, waveAtEnd, waved, together, cutSays } from '../lib/ocr.mjs';
 import { words, langOf, kindWord, prefWord } from '../lib/i18n.mjs';
 import { writer, regionOf, weekStartOf } from '../lib/dates.mjs';
 import { aboutOf, nearOf, moreNear, guessGroups, listed, moved, relatedTo, findAccounts } from '../lib/groups.mjs';
@@ -718,7 +718,16 @@ async function byLines(shot, lined) {
       }
     }
   } finally { await pic.engine.setParameters({ tessedit_pageseg_mode: '6' }); }
-  return mergeReadings(readings.filter(Boolean));
+  const read = mergeReadings(readings.filter(Boolean));
+  /* (a wave dash at a line's end is told by its shape, whatever the engine made of it: lib/ocr.mjs waveAtEnd) */
+  const waves = found.filter(line => waveAtEnd(im.data, w, line)).map(line => line.y0);
+  for (const l of read.lines) {
+    if (!waves.includes(l.y0)) continue;
+    const was = l.text;
+    l.text = waved(was);
+    read.unsure = read.unsure.map(u => (u === was ? l.text : u));
+  }
+  return { ...read, text: read.lines.map(l => l.text).join('\n') };
 }
 export function pictures(hdl, posts, sink) {
   /* Always, with no switch (the owner's choice): many announcements have their day only in the picture. */

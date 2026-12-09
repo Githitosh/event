@@ -36,7 +36,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
   const browser = await chromium.launch();
   const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, hasTouch: true });
   const net = { asked: [] }, trouble = [];
-  const CUT = 'pbs.twimg.com/amplify_video_thumb/2100000000000002004/img/SampleCut1.jpg', YELLOW_CUT = 'pbs.twimg.com/amplify_video_thumb/2100000000000002005/img/SampleCut2.jpg';
+  const CUT = 'pbs.twimg.com/amplify_video_thumb/2100000000000002004/img/SampleCut1.jpg', YELLOW_CUT = 'pbs.twimg.com/amplify_video_thumb/2100000000000002005/img/SampleCut2.jpg', TWO_CUT = 'pbs.twimg.com/amplify_video_thumb/2100000000000002006/img/SampleCut3.jpg';
   await context.route(u => ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'].includes(u.host), route => {
     const url = new URL(route.request().url());
     net.asked.push(url.host + url.pathname);
@@ -48,7 +48,11 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
       const video = { type: 'video', url: 'https://video.twimg.com/amplify_video/2100000000000002004/vid/avc1/1080x1920/sample.mp4', thumbnail_url: 'https://' + CUT, duration: 3.2, width: 1080, height: 1920 };
       /* (and one whose letters are yellow with a black edge, pressed to fit the width: test/e2e/cut-yellow.jpg, made up too) */
       const yellow = { ...video, url: 'https://video.twimg.com/amplify_video/2100000000000002005/vid/avc1/1080x1920/sample.mp4', thumbnail_url: 'https://' + YELLOW_CUT };
-      const results = url.searchParams.get('cursor') ? [] : [{ id: '2005', author: by, created_timestamp: at(360), text: '2026年12月1日（火）\nニュース速報', media: { all: [yellow], videos: [yellow] } },
+      /* (and one of two yellow lines, the first ending in a wave dash the engine reads as ー, the second under half as high:
+         test/e2e/cut-two.jpg, made up too) */
+      const two = { ...video, url: 'https://video.twimg.com/amplify_video/2100000000000002006/vid/avc1/1080x1920/sample.mp4', thumbnail_url: 'https://' + TWO_CUT };
+      const results = url.searchParams.get('cursor') ? [] : [{ id: '2006', author: by, created_timestamp: at(300), text: '2026年12月1日（火）\nニュース速報', media: { all: [two], videos: [two] } },
+        { id: '2005', author: by, created_timestamp: at(360), text: '2026年12月1日（火）\nニュース速報', media: { all: [yellow], videos: [yellow] } },
         { id: '2004', author: by, created_timestamp: at(420), text: '2026年12月1日（火）\nニュース速報', media: { all: [video], videos: [video] } },
         { id: '2003', author: by, created_timestamp: at(480), text: 'おやすみ' }, { id: '2002', author: by, created_timestamp: at(540), text: 'おはよう！かわいい！☀️' },
         { id: '2001', author: by, created_timestamp: at(600), text: '12/6(日)『サンプル朗読会』\n@ 新宿BLAZE\nOPEN 13:30 / START 14:00' }];
@@ -56,6 +60,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     }
     if (url.host + url.pathname === CUT) return route.fulfill({ body: fs.readFileSync(path.join(__dirname, 'cut.jpg')), contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' } });
     if (url.host + url.pathname === YELLOW_CUT) return route.fulfill({ body: fs.readFileSync(path.join(__dirname, 'cut-yellow.jpg')), contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' } });
+    if (url.host + url.pathname === TWO_CUT) return route.fulfill({ body: fs.readFileSync(path.join(__dirname, 'cut-two.jpg')), contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' } });
     if (url.host === 'api.fxtwitter.com' && m && m[1] === 'sample_idol') {
       const results = url.searchParams.get('cursor') ? [] : [{ id: POST.id, author: { screen_name: 'sample_idol', name: 'ほしぞらパレット' }, created_timestamp: Date.parse(POST.at) / 1000, text: POST.text }];
       return route.fulfill({ json: { code: 200, results, cursor: { bottom: 'older' } }, headers: { 'access-control-allow-origin': '*' } });
@@ -290,13 +295,15 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
        イベントに入れて」): its large letters are a plan's name, at the minute of the post. The still is asked of X's picture
        host; the video is never asked for. */
     /* (its letters yellow with a black edge too: the owner, 2026-12-08, 「この文字も読み込んでイベントに入れて。」) */
-    await page.waitForFunction(() => /きょうのカレー/.test(document.body.innerText) && /おにぎり/.test(document.body.innerText), null, { timeout: 90000 });
-    assert.ok(net.asked.includes(CUT) && net.asked.includes(YELLOW_CUT) && !net.asked.some(a => /^video\.twimg\.com/.test(a)), JSON.stringify(net.asked));
+    /* (a wave dash at a line's end, told by its shape, and a second line under half as high: the owner, 2026-12-09,
+       「文字間違って読み込んでいる。精度上げて」, with 「ぎゅ〜」 read as ぎゅへ and 「大阪 ⏎ イルミネーション」 as 大阪) */
+    await page.waitForFunction(() => /きょうのカレー/.test(document.body.innerText) && /おにぎり/.test(document.body.innerText) && /きら〜イルミネーション/.test(document.body.innerText), null, { timeout: 120000 });
+    assert.ok(net.asked.includes(CUT) && net.asked.includes(YELLOW_CUT) && net.asked.includes(TWO_CUT) && !net.asked.some(a => /^video\.twimg\.com/.test(a)), JSON.stringify(net.asked));
     await page.waitForFunction(() => (JSON.parse(localStorage.getItem('eventbook.seen') || '{}')[2005] || {}).cut === 2);
     await go('#/favs'); await page.waitForSelector('.idol');
     assert.deepEqual(await page.locator('.idol .name').allInnerTexts(), ['さんぷるニュース']);
     await go('#/search');
-    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['おはよう！かわいい！☀️', 'おやすみ', 'きょうのカレー', 'おにぎり', 'サンプル朗読会']);
+    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['おはよう！かわいい！☀️', 'おやすみ', 'きょうのカレー', 'おにぎり', 'きら〜イルミネーション', 'サンプル朗読会']);
     /* Its morning greeting lasts until midnight (the owner, 2026-12-04), and a greeting's time has no word under
        it, not 「推測」 (the same day); Google Calendar is told the time alone. */
     await go('#/');

@@ -164,6 +164,20 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   おはェー). A cut read before this that gave nothing is read once more (`cut` on what was read of a post,
   `CUT_READS`; `again` in `read`). The terms' risk about misreading a cut's words covers them. `test/e2e/web.cjs`
   reads a made-up yellow cut (`test/e2e/cut-yellow.jpg`) in its last step, as a cut read before that gave nothing.
+- A cut's wave dash and its smaller lines (the owner, 2026-12-09, with three pictures of today's screen: 「文字間違って
+  読み込んでいる。精度上げて」: 「ぎゅ〜」 was read as ぎゅへ, 「大阪 ⏎ イルミネーション」 as 大阪, 「1kgの ⏎ うどん」 as 「1kg のうどん」).
+  Drawn that large, the engine reads a wave dash as へ, as ー, as dots or not at all, so it is told by its shape
+  (`waveAtEnd` in `lib/ocr.mjs`): the last letter of a yellow line (inkLines), wider than high by four tenths at least,
+  lower than six tenths of the line, whose middle, column by column, turns twice (へ turns once, ー not at all); what the
+  engine read for it is written 〜, or 〜 is put at the line's end when it read nothing there (`waved`; `byLines` in
+  `app/core.mjs`). Only at a line's end, and only in the yellow letters: in the white ones none was seen. The name keeps
+  the lines a third as tall as the largest at least, as inkLines keeps a line (half before: イルミネーション stood at
+  0.45 of 大阪), and leaves no space beside a Japanese letter (`cutTitle`). Seen on the account's thirty-four real cuts
+  (kept outside the repository), read in the page itself: those three now right (ぎゅ〜, 大阪イルミネーション, 1kgのうどん),
+  the other thirty-one as before (おはよー still おはェー). Cuts made up for the check keep their へ and ー (どこへ, へへへ,
+  ヘヘ, うへ, カレー, あつー) and end in 〜 when drawn so (ぎゅ〜, おはよ〜, ねむ～, ん〜, わ〜, まって〜). A cut read before
+  stays as it was read (a picture is read once): 「全更新」 reads it again. `test/e2e/web.cjs` reads a made-up cut of
+  two lines (`test/e2e/cut-two.jpg`, 「きら〜 ⏎ イルミネーション」: the engine reads its 〜 as ー) in its last step.
 
 ## How X is read: the owner's decision
 
