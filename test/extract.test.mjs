@@ -994,6 +994,26 @@ test('a shop of food or drink, named, is a plan under its name with the food dra
     assert.deepEqual(extractEvents(t, at('15:00')), [], t);
 });
 
+test('what is eaten one after another, or at a shop, is a plan named as written', () => {
+  /* The owner asked for it (2026-12-09), with a post 「ロウリーズプライムリブの後、ケンタッキーで鶏肉」: 「これも食べる予定になる。
+     イベントになるようにして。クリスマスシーズンは、ケンタッキーやステーキなど増える」. (These posts are made up.) */
+  assert.deepEqual(plans('ロウリーズプライムリブの後、ケンタッキーで鶏肉🍗🎄', '18:12'), [['12-02', '18:12', 'ロウリーズプライムリブの後、ケンタッキーで鶏肉🍗🎄', 'guess']]);
+  const named = (t, hm = '18:00') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
+  assert.deepEqual(['ケンタッキーで鶏肉', 'スタバでコーヒー☕', '焼肉の後、ケーキ', 'ステーキからのケーキ', 'マックの後にスタバ', 'ケンタッキーでフライドチキン食べる', 'ロウリーズの後、ケンタッキーで鶏肉食べに行く'].map(t => named(t)),
+    ['18:00 ケンタッキーで鶏肉', '18:00 スタバでコーヒー☕', '18:00 焼肉の後、ケーキ', '18:00 ステーキからのケーキ', '18:00 マックの後にスタバ', '18:00 ケンタッキーでフライドチキン食べる', '18:00 ロウリーズの後、ケンタッキーで鶏肉食べに行く']);
+  /* Another day's has no time, as any plan's; with a greeting, one plan. */
+  assert.deepEqual(plans('明日はケンタッキーで鶏肉', '18:00'), [['12-03', '', 'ケンタッキーで鶏肉', 'plan']]);
+  assert.deepEqual(plans('おはよう！ケンタッキーで鶏肉🍗', '08:00').map(p => p[2]), ['おはよう！ケンタッキーで鶏肉🍗']);
+  /* What is eaten at Christmas, and the steak houses, alone: a food, and a shop, as before. */
+  assert.deepEqual(['プライムリブ', '鶏肉', 'ローストチキン', 'ターキー', 'サーロインステーキ', 'ブッシュドノエル', 'シュトーレン', '夜はステーキ', 'KFC', 'ケンタッキーフライドチキン', 'いきなりステーキ', 'ロウリーズプライムリブ', 'ロウリーズ行ってくる'].map(t => named(t)),
+    ['18:00 プライムリブ', '18:00 鶏肉', '18:00 ローストチキン', '18:00 ターキー', '18:00 サーロインステーキ', '18:00 ブッシュドノエル', '18:00 シュトーレン', '19:00 夜はステーキ', '18:00 KFC', '18:00 ケンタッキーフライドチキン', '18:00 いきなりステーキ', '18:00 ロウリーズプライムリブ', '18:00 ロウリーズ']);
+  /* A shop with anything else is the shop, as before. */
+  assert.deepEqual(named('ドトールで作業中'), '18:00 ドトール');
+  /* Eaten, wished, asked, of another day, said of it, or after something that is not eaten: none. */
+  for (const t of ['ケンタッキーで鶏肉。美味しかった', 'ケンタッキーで鶏肉食べた', 'ケンタッキーで鶏肉食べたい', 'ケンタッキーで鶏肉？', '昨日ケンタッキーで鶏肉', '今度ケンタッキーで鶏肉', 'ケンタッキーで鶏肉買った', 'ケンタッキーの鶏肉', 'ステーキの後', '仕事の後、ステーキ', '筋肉', 'お肉食べたい'])
+    assert.deepEqual(extractEvents(t, at('18:00')), [], t);
+});
+
 test('the morning post of @reply_news123 lasts until midnight; nothing else does', () => {
   /* (the owner asked for it, 2026-12-04: the account posts it every morning at six, and a reader who opens
      the page for the first time is to see it all day) */
