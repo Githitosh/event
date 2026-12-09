@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens.)
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -958,7 +958,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 36: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 37: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -1221,6 +1221,29 @@ is カップ麺食べる, as it was (`tellsPlan` tells it last, and `plansIn` lo
 names an event with no word of now, as for every plan (ライブ楽しみ！お腹すいた). Not at the head of its sentence it tells
 nothing: the real post 「やらなきゃな事してたよーーお腹すいちゃった🙂‍↕️おやすみー♡」 is its greeting alone, as before. Seen on the
 real posts kept for the checks: nothing changed (twenty plans). The terms' risk (9) names it.
+
+A slip, told as it happens, is a plan too (the owner asked for it, 2026-12-09, with a post 「傘忘れた」: 「忘れたなどの
+うっかりの報告もイベントに入るようにして」; `slipped`, `SLIPS`, `SLIP` in `lib/extract.mjs`), as being hungry is: what was let slip goes on, and that is the plan (the
+owner, the same day: 「忘れた状態が続くというのがポイント。電車に乗り遅れた。傘を持ってない状態が続くという予定になっている」:
+without the umbrella, the train missed, for the length chosen in the settings). A part of a
+sentence that ends in a slip (忘れた, 忘れてきた, 忘れちゃった, 忘れてしまいました, 忘れてもうた, 忘れ物した; 落とした, なくした,
+失くした, 間違えた, 寝坊した, 寝坊, 寝過ごした, 乗り過ごした, 乗り遅れた (電車に乗り遅れた), 逃した (終電逃した), 遅刻した, 紛失した, こぼした, やらかした, ミスった,
+うっかりしてた), with what it is of before it (傘忘れた, 鍵閉め忘れた, 家に財布忘れてきた, 何しに来たか忘れた) and its
+sentence-final sounds (傘忘れたー, 傘忘れたんだけど), is a plan named as written, with the emoji and faces of the post
+(さっき財布落とした😭 is 財布落とした😭), at the minute of the post whatever the part of the day (it is told now), 「推測」, an hour
+long. さっき and 今朝 before it are no part of the name, and do not make it another day's (the sentence is kept for it:
+`slippedSince`); the rest of its sentence after a comma (傘忘れた、最悪) or before one (どうしよう、財布落とした) neither. 忘れて,
+落として and the like with more after it are named by the part as written when it is short, twenty letters at most
+(傘忘れて濡れた). With a greeting it is one plan (おはよう！傘忘れた). Another plan of the post comes first, as with being
+hungry (傘忘れた。コンビニで傘買う is コンビニで傘買う). The slips are listed by hand, as the foods are: adding more is the owner's
+word. None: what did not happen or is wished (忘れてない, 忘れたい, 忘れないで, 忘れられない, 寝坊しないように, 遅刻しそう),
+asked (傘忘れた？, 忘れ物ない？; a question inside it, 何しに来たか忘れた, is told, and so is どうしよう), of another day (昨日傘忘れた,
+明日…), a habit (いつも), unsure (かも), on a condition (忘れたら), hung on more (忘れたけど, から), said of a time or of
+somebody (忘れた頃に, 宿題忘れた人, 忘れたって言ってた), said to the reader (忘れてください), the loss of somebody (亡くした), or in
+a post that names an event with no word of now, as for every plan (ライブのチケット忘れた). 寝坊した is still no greeting: it is
+a slip. Before, a post that tells what happened told nothing (食べた is still none): a slip is the owner's own exception.
+Seen on the real posts kept for the checks: no post among them tells a slip, and nothing changed (twenty plans). The
+terms' risk (9) names it.
 
 The names of entertainers are no plan (the owner, 2026-12-03: 「サンドウィッチマンや、バナナマン、ドーナツ•ピーナツ、など、
 芸能人や芸人の名前、コンビ名は、予定に入れないこと。」; `PEOPLE`, `masked` in `lib/extract.mjs`). Before, a name was read

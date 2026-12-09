@@ -612,6 +612,30 @@ test('being hungry is a plan named as written, at the minute of the post: お腹
   assert.deepEqual(extractEvents('やらなきゃな事してたよーーお腹すいちゃった🙂‍↕️おやすみー♡', at('23:10')).map(e => e.title), ['おやすみー♡🙂‍↕️']);
 });
 
+test('a slip told as it happens is a plan named as written, at the minute of the post: 傘忘れた, 財布落とした, 寝坊した', () => {
+  /* The owner asked for it (2026-12-09), with a post 「傘忘れた」: 「忘れたなどのうっかりの報告もイベントに入るようにして」;
+     「忘れた状態が続くというのがポイント。電車に乗り遅れた。傘を持ってない状態が続くという予定になっている」. (These posts are made up.) */
+  assert.deepEqual(plans('傘忘れた', '17:48'), [['12-02', '17:48', '傘忘れた', 'guess']]);
+  const slips = [['傘忘れた☔️', '傘忘れた☔️'], ['鍵閉め忘れた', '鍵閉め忘れた'], ['家に財布忘れてきた', '家に財布忘れてきた'], ['傘を忘れてしまいました', '傘を忘れてしまいました'], ['傘忘れてた', '傘忘れてた'],
+    ['忘れてもうた', '忘れてもうた'], ['忘れた！', '忘れた'], ['また傘忘れた', 'また傘忘れた'], ['忘れ物した', '忘れ物した'], ['スマホ落とした', 'スマホ落とした'], ['財布落としちゃった', '財布落としちゃった'],
+    ['イヤホン片方なくした', 'イヤホン片方なくした'], ['道間違えた', '道間違えた'], ['寝坊した', '寝坊した'], ['寝坊！', '寝坊'], ['乗り過ごした', '乗り過ごした'], ['電車に乗り遅れた', '電車に乗り遅れた'], ['終電逃した', '終電逃した'], ['遅刻した', '遅刻した'],
+    ['コーヒーこぼした', 'コーヒーこぼした'], ['やらかした', 'やらかした'], ['ミスった', 'ミスった'], ['うっかりしてた', 'うっかりしてた'], ['傘忘れたー', '傘忘れたー'], ['傘忘れたんだけど', '傘忘れたんだけど'],
+    ['傘忘れた、最悪', '傘忘れた'], ['どうしよう、財布落とした', '財布落とした'], ['さっき財布落とした😭', '財布落とした😭'], ['今朝傘忘れた', '傘忘れた'], ['何しに来たか忘れた', '何しに来たか忘れた'],
+    ['傘忘れて濡れた', '傘忘れて濡れた'], ['寝坊した(T_T)', '寝坊した(T_T)']];
+  /* (it is told now: the minute of the post, whatever the part of the day) */
+  assert.deepEqual(slips.map(([t]) => plans(t, '07:38')), slips.map(([, name]) => [['12-02', '07:38', name, 'guess']]));
+  /* With a greeting, one plan; another plan of the post comes first, as with being hungry. */
+  assert.deepEqual(extractEvents('おはよう！傘忘れた', at('08:00')).map(e => [e.start, e.title, !!e.greet]), [['08:00', 'おはよう！傘忘れた', true]]);
+  assert.deepEqual(plans('傘忘れた。コンビニで傘買う', '18:00').map(p => p[2]), ['コンビニで傘買う']);
+  /* Not done or wished, asked, of another day, a habit, unsure, on a condition, hung on more, said of a time or of
+     somebody, said to the reader; the loss of somebody (亡くした); in a post that names an event and says no "now". */
+  for (const t of ['傘忘れた？', '傘忘れてない', '忘れたい', '忘れないで', '忘れられない', '昨日傘忘れた', 'いつも傘忘れる', '傘忘れたかも', '傘忘れたら', '傘忘れたけど大丈夫',
+    '忘れた頃に', '宿題忘れた人', '忘れてください', '傘忘れたって言ってた', '明日傘忘れそう', '祖父を亡くした', '寝坊しないように', '遅刻しそう', '忘れ物ない？', 'ライブのチケット忘れた'])
+    assert.deepEqual(extractEvents(t, at('18:00')), [], t);
+  /* A shop that only begins as a slip is the shop, as before. */
+  assert.deepEqual(plans('ミスドなう', '15:00').map(p => p[2]), ['ミスド']);
+});
+
 test('the names of entertainers and their duos are no plan, nor part of a greeting\'s name', () => {
   /* The owner (2026-12-03): 「サンドウィッチマンや、バナナマン、ドーナツ•ピーナツ、など、芸能人や芸人の名前、コンビ名は、
      予定に入れないこと。」 Before, 「3時のヒロイン」 was 「ヒロイン」 at 15:00 and 「おはようバナナマン」 a greeting by
@@ -828,8 +852,10 @@ test('a greeting of the morning or of the night is a plan named as it is written
   assert.deepEqual(one('おはよう！19時から配信します', '08:10'), [['19:00', '配信します', undefined], ['08:10', 'おはよう', 1]]);
   assert.deepEqual([one('れっすんいってきます', '10:00'), one('レッスン行ってきます(^^)', '10:00')], [[['10:00', 'レッスン', undefined]], [['10:00', 'レッスン(^^)', undefined]]]);
   /* Not a greeting: asked, joined to more, of another day, a day off, a word that only begins as one. */
-  for (const t of ['起きた？', '起きたら雨だった', '寝る前に', '今日はおやすみ', 'おやすみの日は家にいる', 'おやすみ中です', 'おはなし会', 'ねるねるねるね', '昨日は寝るの遅かった', '寝坊した', '明日おはようツイートするね'])
+  for (const t of ['起きた？', '起きたら雨だった', '寝る前に', '今日はおやすみ', 'おやすみの日は家にいる', 'おやすみ中です', 'おはなし会', 'ねるねるねるね', '昨日は寝るの遅かった', '明日おはようツイートするね'])
     assert.deepEqual(extractEvents(t, at('09:00')), [], t);
+  /* 寝坊した is no greeting (it told nothing before 2026-12-09; since then a slip: below). */
+  assert.deepEqual(extractEvents('寝坊した', at('09:00')).map(e => [e.title, !!e.greet]), [['寝坊した', false]]);
 });
 
 test('a greeting by itself is named by its line as written: what follows it, its marks, then the emoji', () => {
