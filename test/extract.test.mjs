@@ -803,6 +803,30 @@ test('the snacks, dishes and drinks the owner named are something to eat too; �
   assert.deepEqual(plans('じゃ、寝る', '23:00'), [['12-02', '23:00', '寝る', 'guess']]);
 });
 
+test('whatever is eaten, posted, is a plan: the fish, the meat, the noodles, what a place is known for, and shops well known', () => {
+  /* The owner's own posts (2026-12-10, 21:06 to 21:19; written again here): 「食べ物投稿したらイベントに入れて。地元の名産品や有名店
+     などもイベントに入るようにして」. Each is named as it is written, at the minute of the post; a list of foods is one plan. */
+  const told = [['8番ラーメン', '21:06'], ['ゴーゴーカレー', '21:06'], ['チャンポン麺', '21:10'], ['のどぐろ、カニ、ブリ、イカ、タコ、鯛、アジ、サンマ', '21:15'],
+    ['トロ、中トロ、サーモン、トロサーモン、サバ', '21:17'], ['マグロ', '21:17'], ['焼肉、鶏肉、豚肉、鴨、そば、うどん、素麺', '21:18']];
+  assert.deepEqual(told.map(([t, hm]) => plans(t, hm)), told.map(([t, hm]) => [['12-02', hm, t, 'guess']]));
+  /* A company's name that begins as a fish does, and a list of hotels and places, are none. */
+  for (const t of ['ブリジストン', 'ブリヂストン', 'ANAホテルとフォーラス、鼓門、西口には、アパホテルやハヤット']) assert.deepEqual(extractEvents(t, at('21:13')), [], t);
+  /* What a place is known for, by its own name or by the place before a food; what a food is made into, and how it is. */
+  const named = (t, hm = '15:00') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
+  const local = ['治部煮', 'ハントンライス', '香箱ガニ', '白えび', 'ます寿司', 'ひつまぶし', '味噌カツ', '牛タン', 'ずんだ餅', '赤福', 'もみじ饅頭', '辛子明太子', '馬刺し', 'ゴーヤチャンプルー', 'ちんすこう',
+    '金沢カレー', '博多ラーメン', '讃岐うどん', '広島風お好み焼き', '大阪のたこ焼き', '地元のラーメン', '神戸牛', '松阪牛', 'マグロ丼', 'カニ鍋', '鯛めし', 'とり天', '本マグロ', '炙りサーモン', '寒ブリ', '生しらす', 'シャインマスカット', '桃'];
+  assert.deepEqual(local.map(t => named(t)), local.map(t => '15:00 ' + t));
+  /* Shops well known, all over and where they are from, as any shop: alone, there, going there, and eating there. */
+  assert.deepEqual([['一風堂'], ['餃子の王将'], ['王将行ってくる'], ['叙々苑なう'], ['スガキヤ'], ['崎陽軒'], ['８番ラーメン'], ['ゴーゴーカレー行ってくる'], ['リンガーハットで皿うどん'], ['マグロ🐟']].map(([t]) => named(t)),
+    ['15:00 一風堂', '15:00 餃子の王将', '15:00 王将', '15:00 叙々苑', '15:00 スガキヤ', '15:00 崎陽軒', '15:00 8番ラーメン', '15:00 ゴーゴーカレー', '15:00 リンガーハットで皿うどん', '15:00 マグロ🐟']);
+  /* A food that begins with a letter that joins words (も, は, の, に) is read too: it stayed unread before. */
+  assert.deepEqual(['もつ鍋', 'もんじゃ', 'はま寿司', 'はまち', 'にしんそば', 'のり弁', 'のどぐろ'].map(t => named(t)), ['15:00 もつ鍋', '15:00 もんじゃ', '15:00 はま寿司', '15:00 はまち', '15:00 にしんそば', '15:00 のり弁', '15:00 のどぐろ']);
+  assert.deepEqual([named('今日はマグロ'), plans('明日はのどぐろ', '22:00')], ['15:00 マグロ', [['12-03', '', 'のどぐろ', 'plan']]]);
+  /* Said of it, eaten already, wished, asked, of another day, or a word that only begins as one: none. */
+  for (const t of ['マグロ漁船', 'イカした', 'タコ殴り', 'サバゲー', 'サーモンピンク', 'トロい', 'アジアン', 'カニ座', '魚釣り', '魚屋', '桃太郎', '柿の木', '栗原さん', '野菜嫌い', '王将戦', 'マグロ美味しかった', 'カニ食べた',
+    'のどぐろ食べたい', 'のどぐろ？', '昨日のマグロ', 'マグロ好き', '#マグロ', 'イカの塩辛が好き', 'サーモン色の服', '博多駅', '神戸の夜景', '一風堂のラーメン美味しかった']) assert.deepEqual(extractEvents(t, at('15:00')), [], t);
+});
+
 test('eating now (もぐもぐタイム) is a plan named as it is written, at the minute of the post, an hour long', () => {
   /* The owner asked for it (2026-12-03): 「もぐもぐタイムの投稿も、食べているので、予定に、もぐもぐタイムなど
      記載の通り書き、正確な投稿時間から1時間予定をいれるようにして」. */
