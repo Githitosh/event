@@ -1780,6 +1780,10 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     /* The favourites say who is in which group. */
     assert.deepEqual([(await text(row('sample_actor') + ' .handle')).replace(/^.*・/, ''), (await text(row('sample_idol') + ' .handle')).replace(/^.*・/, '')], ['ほしぞらパレット のメンバー', 'グループ（メンバー1人）']);
     await shot('18-groups-favourites');
+    /* A group's own account of X has its members on its own screen too, in a row and in a list. */
+    await go('#/account/sample_idol');
+    assert.deepEqual(await page.evaluate(() => [[...document.querySelectorAll('.dayfaces.members .face')].map(f => f.dataset.h), [...document.querySelectorAll('.memberlist .idol')].map(r => r.querySelector('.name').textContent + ' ' + r.querySelector('.handle').textContent)]),
+      [['sample_actor'], ['森野さんぷる @sample_actor']]);
     /* The day of the group's concert: what the member announced for it (another name, no place, the same
        time) is the group's event, under the group's name and place, with both of them in it. */
     await go('#/calendar?d=2026-12-23');
@@ -1970,6 +1974,19 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.click('.ownbox .save');
     await page.waitForSelector('details.ev[open] .tags .own');
     assert.deepEqual([await page.locator('details.ev[open] .who .av').count(), await text('.daysum .names')], [3, 'ほしもり座・ほしぞらパレット・森野さんぷる']);
+    /* The group's own screen: its members' round pictures side by side, and under them the list of them (the
+       owner asked for it, 2026-12-10, with a picture of a group of the reader's own), each a way to its screen. */
+    await go('#/account/' + hdl);
+    const group = () => page.evaluate(() => [[...document.querySelectorAll('.dayfaces.members .face')].map(f => [f.dataset.h, f.querySelector('.n').textContent, f.querySelector('a.go').getAttribute('href')]),
+      [...document.querySelectorAll('.memberlist .idol')].map(r => [r.querySelector('.name').textContent, r.querySelector('.handle').textContent, r.querySelector('.cnt').textContent]),
+      document.querySelector('.dayfaces.members + .sec').textContent, [...document.querySelector('main').children].map(c => c.className).join(' / ')]);
+    assert.deepEqual(await group(), [[['sample_idol', 'ほしぞらパレット', '#/account/sample_idol'], ['sample_actor', '森野さんぷる', '#/account/sample_actor']],
+      [['ほしぞらパレット', '@sample_idol', '2件'], ['森野さんぷる', '@sample_actor', '3件']], 'メンバー2人', 'back / profile / rowbtns / dayfaces members / sec / box memberlist / sec / swipe']);   // (their events: the one written in for the group just now has them in it)
+    await shot('20-group-screen');
+    await page.click('.dayfaces.members .face[data-h="sample_actor"] a.go');
+    await page.waitForFunction(() => location.hash === '#/account/sample_actor' && (document.querySelector('.profile h1') || {}).textContent === '森野さんぷる');
+    assert.equal(await page.locator('.memberlist, .dayfaces.members').count(), 0);                  // (a member has none)
+    await go('#/calendar?d=2026-12-24');
     /* Kept on the device; the group taken out of the favourites, its members are members of nothing, and
        the day's two announcements are two events again. */
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));

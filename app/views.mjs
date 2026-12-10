@@ -1212,6 +1212,30 @@ export function favs(adding = null) {
   ];
 }
 
+/* A group's own screen: its members' round pictures side by side, large, and under them the list of the
+   group's accounts (the owner asked for it, 2026-12-10, with a picture of a group of the reader's own:
+   「グループを見たら、そのグループに所属のアカウントのアイコンが並ぶようにして。またその下には、グループの
+   アカウント一覧を表示して」). The members in the order of the favourites, a muted one too (it says so);
+   each picture and each row is a way to that account's own screen, and a row says how many events it has,
+   as on the favourites' screen. An account with no members has none of it. (The row is drawn as the row of a
+   day's accounts under the calendar: `.dayfaces`.) */
+function membersOf(a) {
+  const ms = inOrder(S.accounts.filter(x => x.group && key(x.group) === key(a.h)));
+  if (!ms.length) return [];
+  const count = new Map();
+  for (const e of S.events) for (const x of e.acts) count.set(key(x.h), (count.get(key(x.h)) || 0) + 1);
+  const to = x => '#/account/' + encodeURIComponent(x.h);
+  return [
+    h('div', { class: 'dayfaces members', role: 'list', 'aria-label': t('account.members') }, ms.map(x => h('div', { class: 'face', role: 'listitem', 'data-h': key(x.h) },
+      h('a', { class: 'go', href: to(x), 'aria-label': shownName(x) }, avatar(x.h, shownName(x), 'six'), h('span', { class: 'n', text: shownName(x) }))))),
+    h('div', { class: 'sec' }, h('h2', { text: t('account.members') }), h('span', { class: 'n num', text: t('n.members', ms.length) })),
+    h('div', { class: 'box memberlist' }, ms.map(x => h('div', { class: 'idol', 'data-h': key(x.h) },
+      h('a', { class: 'main', href: to(x) }, avatar(x.h, shownName(x), 'big'),
+        h('div', { class: 't' }, h('div', { class: 'name', text: shownName(x) }),
+          h('div', { class: 'handle num', text: (x.own ? t('own.tag') : '@' + x.h) + (x.hidden ? '・' + t('favs.hidden') : '') }))),
+      h('div', { class: 'cnt num' }, h('b', { text: String(count.get(key(x.h)) || 0) }), t('count.events', count.get(key(x.h)) || 0))))),
+  ];
+}
 export function account(hdl) {
   const a = S.accounts.find(x => key(x.h) === key(hdl));
   if (!a) { location.replace('#/add?q=' + encodeURIComponent(hdl)); return []; }
@@ -1224,6 +1248,7 @@ export function account(hdl) {
       h('section', { class: 'profile' }, avatar(a.h, shownName(a), 'huge'),
         h('div', { style: 'min-width:0;flex:1' }, h('h1', { text: shownName(a) }), h('div', { class: 'handle', text: t('own.tag') }))),
       h('div', { class: 'rowbtns' }, h('button', { class: 'btn ghost small rename', type: 'button', text: t('favs.edit'), onclick: () => editName(a) })),
+      ...membersOf(a),
       h('div', { class: 'sec' }, h('h2', { text: t('account.upcoming') }), h('span', { class: 'n num', text: t('n.events', mine.length) })),
       byDay(mine),
     ];
@@ -1242,6 +1267,7 @@ export function account(hdl) {
     h('section', { class: 'profile' }, avatar(a.h, shownName(a), 'huge'),
       h('div', { style: 'min-width:0;flex:1' }, h('h1', { text: shownName(a) }), h('a', { class: 'handle', href: 'https://x.com/' + encodeURIComponent(a.h), target: '_blank', rel: 'noopener', text: '@' + a.h + ' ↗' }))),
     DEMO ? null : h('div', { class: 'rowbtns' }, again, h('button', { class: 'btn ghost small rename', type: 'button', text: t('favs.edit'), onclick: () => editName(a) })), msg,
+    ...membersOf(a),
     h('div', { class: 'sec' }, h('h2', { text: t('account.upcoming') }), h('span', { class: 'n num', text: t('n.events', list.length) })),
     list.length ? byDay(list) : empty(t('account.none'), t('account.none.text')),
   ];

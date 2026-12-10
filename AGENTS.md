@@ -683,6 +683,18 @@ too, by its name alone (`guessGroups`: an account whose name on X carries the gr
 its own). The button 「グループ設定」 is there as soon as there is a favourite: so is the heading 「グループ」 that
 carries it, also before there is a group.
 
+A group's own screen shows its members (the owner asked for it, 2026-12-10, with a picture of the screen of a group
+of the reader's own: 「グループを見たら、そのグループに所属のアカウントのアイコンが並ぶようにして。またその下には、グループの
+アカウント一覧を表示して」; `membersOf` in `app/views.mjs`). Under the button that edits its name and icon (and the line
+that says when it was read, for an account of X), the members' round pictures stand side by side, large, each with its
+name under it, as the row of a day's accounts under the calendar (`.dayfaces`, 72 dots; more than fit are reached by
+moving the row sideways); under them the heading 「メンバー」 with how many, and the list of the members, each row with
+its round picture, its name, its @name (or 「自分で追加」, and 「ミュート中」 when it is muted) and its number of events, as on
+the favourites' screen. They are in the order of the favourites, a muted member too; a picture and a row are each a way
+to that account's own screen, and nothing else (no button that mutes, renames or takes out: that is the favourites'
+screen). Then its events, as before. An account of X that is a group's own account has them too; an account with no
+members has none of it. Nothing is read for it: it is made from the favourites as they are kept.
+
 The favourites are in the reader's order, and the groups are listed apart from them (the owner asked for
 it, 2026-12-02: 「グループと分けて表示して、お気に入りは表示順変えられるようにして。その順番が、優先して
 カレンダーやイベントのアイコンの最初に表示されるように紐付けしておいて」). On the favourites' screen the
