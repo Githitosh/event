@@ -638,6 +638,39 @@ test('a slip told as it happens is a plan named as written, at the minute of the
   assert.deepEqual(plans('ミスドなう', '15:00').map(p => p[2]), ['ミスド']);
 });
 
+test('the weather, told, is a plan named as written: now, at the minute of the post; to come, at the part of the day named', () => {
+  /* The owner asked for it (2026-12-10), with a post 「小雨降ってる」: 「天気の投稿もイベントに入れて。晴れだとか、雨ふりそうとかも。
+     夜更けには雨は雪に変わるだろうなどの投稿も、イベントに入れること」. */
+  assert.deepEqual(plans('小雨降ってる', '10:01'), [['12-02', '10:01', '小雨降ってる', 'guess']]);
+  assert.deepEqual(plans('晴れ', '10:01'), [['12-02', '10:01', '晴れ', 'guess']]);
+  assert.deepEqual(plans('雨ふりそう', '10:01'), [['12-02', '10:01', '雨ふりそう', 'guess']]);
+  /* (夜更け, 深夜, 夜中: the late night, 23時; said after midnight, the time then) */
+  assert.deepEqual(plans('夜更けには雨は雪に変わるだろう', '10:01'), [['12-02', '23:00', '夜更けには雨は雪に変わるだろう', 'guess']]);
+  assert.deepEqual(plans('夜更けには雨は雪に変わるだろう', '00:40'), [['12-02', '00:40', '夜更けには雨は雪に変わるだろう', 'guess']]);
+  const told = [['晴れ☀️', '晴れ☀️'], ['雨降ってきた☔', '雨降ってきた☔'], ['急に雨降ってきた', '急に雨降ってきた'], ['外は雨', '外は雨'], ['こっちは雪', 'こっちは雪'],
+    ['雪積もってる', '雪積もってる'], ['雨止んだ', '雨止んだ'], ['雨すごいね', '雨すごいね'], ['晴れてきた！', '晴れてきた'], ['快晴', '快晴'], ['曇ってきた', '曇ってきた'],
+    ['いい天気', 'いい天気'], ['天気悪い', '天気悪い'], ['虹出てる🌈', '虹出てる🌈'], ['雷すごい', '雷すごい'], ['台風来てる', '台風来てる'], ['風強い', '風強い'],
+    ['雨らしい', '雨らしい'], ['雪の予報', '雪の予報'], ['雨やばい、帰れない', '雨やばい'], ['雨降ってるんだけど', '雨降ってるんだけど'], ['しとしと雨', 'しとしと雨'],
+    /* (the days and the words of now are no part of the name; さっきから says it goes on) */
+    ['今日も雨', '雨'], ['今日は晴れ', '晴れ'], ['まだ雨降ってる', '雨降ってる'], ['さっきから雨降ってる', '雨降ってる']];
+  assert.deepEqual(told.map(([t]) => plans(t, '10:01').map(p => p[1] + ' ' + p[2] + ' ' + p[3])), told.map(([, name]) => ['10:01 ' + name + ' guess']));
+  /* (a part of the day: not before it; another day: that day, with no time) */
+  assert.deepEqual(plans('朝から雨', '10:01'), [['12-02', '10:01', '朝から雨', 'guess']]);
+  assert.deepEqual(plans('夜から雪の予報', '10:01'), [['12-02', '19:00', '夜から雪の予報', 'guess']]);
+  assert.deepEqual(plans('明日は雨', '10:01'), [['12-03', '', '雨', 'plan']]);
+  assert.deepEqual(plans('明日は雪らしい', '22:30'), [['12-03', '', '雪らしい', 'plan']]);
+  /* (with a greeting, one plan; another plan of the post comes first) */
+  assert.deepEqual(plans('おはよう！雨降ってる', '07:40'), [['12-02', '07:40', 'おはよう！雨降ってる', 'guess']]);
+  assert.deepEqual(plans('雨。カップ麺食べる', '10:01'), [['12-02', '10:01', 'カップ麺食べる', 'guess']]);
+  /* None: what was, is not, is wished, unsure, on a condition, asked, hung on more, said of something, a habit, and in a post
+     that names an event with no word of now. */
+  for (const t of ['雨だった', '昨日は雨', '雨降ってた', '雨降ってない', '晴れない', '晴れてほしい', '晴れますように', '雨かも', '雨なら中止', '晴れたら行く', '雨降ってる？', '雨だけど頑張る',
+    '雨だから家にいる', '雨の日', '雨女', '晴れ舞台', '気分が晴れた', 'いつも雨', '毎日雨', 'ライブの日、雨降りそう', '雨宮さん', 'あめ', 'ゆき', '晴れ晴れした気分', '#雨', '東京は雨'])
+    assert.deepEqual(plans(t, '10:01'), [], t);
+  /* (the late night is 23時 for every plan with no time now: 深夜ラーメン at 10:00 is 23:00; at 01:00, 01:00) */
+  assert.deepEqual([plans('深夜ラーメン', '10:00'), plans('深夜ラーメン', '01:00')], [[['12-02', '23:00', '深夜ラーメン', 'guess']], [['12-02', '01:00', '深夜ラーメン', 'guess']]]);
+});
+
 test('the names of entertainers and their duos are no plan, nor part of a greeting\'s name', () => {
   /* The owner (2026-12-03): 「サンドウィッチマンや、バナナマン、ドーナツ•ピーナツ、など、芸能人や芸人の名前、コンビ名は、
      予定に入れないこと。」 Before, 「3時のヒロイン」 was 「ヒロイン」 at 15:00 and 「おはようバナナマン」 a greeting by
@@ -868,7 +901,8 @@ test('a greeting by itself is named by its line as written: what follows it, its
   assert.deepEqual(['おはよう！', 'おはよう〜！', 'おはよう!', 'おはよう！起きてる？', 'みんなおはよう！今日も寒いね', 'おはよう☀️かわいい', 'おはよう☀️！', 'おはよう(^^)かわいい！'].map(t => named(t)),
     [['おはよう！'], ['おはよう〜！'], ['おはよう!'], ['おはよう！起きてる？'], ['おはよう！今日も寒いね'], ['おはよう かわいい☀️'], ['おはよう！☀️'], ['おはよう かわいい！(^^)']]);
   /* Its own line only; whole sentences while the name stays short (30 letters), else the greeting and its marks. */
-  assert.deepEqual(named('おはよう！かわいい！\n今日は雨'), ['おはよう！かわいい！']);
+  /* (今日は雨 was the line under it: since 2026-12-10 the weather is a plan, and one with the greeting: the weather's test) */
+  assert.deepEqual(named('おはよう！かわいい！\n今日は寒い'), ['おはよう！かわいい！']);
   assert.deepEqual(named('おはよう！今日はとても長い文章が続いていて全然終わらない感じの文です'), ['おはよう！']);
   assert.deepEqual(named('おはよう！かわいい！今日はとても長い文章が続いていて全然終わらない'), ['おはよう！かわいい！']);
   /* A tag, an @name, an entertainer's name, a link, and a remark that only says it is a test, are no part of it. */

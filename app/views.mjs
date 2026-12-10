@@ -1317,6 +1317,11 @@ export function add(params) {
   /* (a favourite found by its name: its group's posts are looked at further back for its members, once a day) */
   const found = words => { const all = foundFor(words), hits = fresh(all), named = all.find(x => x.fav && x.called); if (named) lookFurther(named.h); return [
     h('div', { class: 'sec' }, h('h2', { text: t('add.found', words) }), h('span', { class: 'n num', text: t('add.many', hits.length) })), rows(hits), onXRow(words)]; };
+  /* What was found stands right under the field that asked for it (the owner, 2026-12-10: 「お気に入りアカウントの検索
+     結果は、すぐ下つまり、既存のアカウントの上に表示させて」): a favourite chosen in the second field, its list stands
+     between that field and the favourites' buttons, which grow with the favourites; a word or a name typed in the
+     first field, its answer stands under that field, above the second. */
+  const below = !!chosen && !q;
   const pickBox = () => {
     const field = h('input', { class: 'favfind', type: 'search', name: 'fav', placeholder: t('add.fav'), 'aria-label': t('add.fav'), autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'search' });
     const chips = h('div', { class: 'chips favpick' });
@@ -1328,7 +1333,7 @@ export function add(params) {
     };
     field.addEventListener('input', draw);
     draw();
-    return h('div', { class: 'favfind-box' }, field, chips);
+    return h('div', { class: 'favfind-box' }, field, below ? out : null, chips);
   };
   /* (The favourites have no limit: the owner, 2026-12-02. Their number is said, and no more.) */
   const addMany = (list, box) => {
@@ -1393,7 +1398,7 @@ export function add(params) {
     askBox(q, { placeholder: t('add.placeholder'), label: t('add.label'), go: t('search.go'), typed: v => { onX.href = onXFor(String(v || '').trim() ? v : xWord); } }),
     h('div', { class: 'rowbtns onxrow' }, onX),
     h('p', { class: 'hint', text: t('add.hint') }),
+    below ? null : out,
     S.accounts.length ? pickBox() : null,
-    out,
   ]);
 }

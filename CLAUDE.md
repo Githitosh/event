@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00.)
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -797,6 +797,11 @@ so nothing was listed for it. What was done, with what the device has and nothin
   a favourite found by its own words only brings nobody).
 - The list keeps its rows where they are while it is added from (`taken.order` in `app/views.mjs`): a row
   must not move under the finger; what is found meanwhile comes after them, until the list is opened anew.
+- What was found stands right under the field that asked for it (the owner, 2026-12-10: 「お気に入りアカウントの検索結果は、
+  すぐ下つまり、既存のアカウントの上に表示させて」; `below` in `add`, `app/views.mjs`): a favourite chosen in the second field,
+  its list stands between that field and the favourites' buttons (they grow with the favourites, and pushed the list out of
+  sight); a word or a name typed in the first field, its answer stands under that field, above the second. Before, both stood
+  under the favourites' buttons.
 - A name in 【 】 is what members are looked for by (the owner, 2026-12-02: 「メンバーの検索には、【】の
   ところだけ検索して。アカウント名に【】をつけて、その【】にグループの略称をかくことが、そのメンバで共通
   していることが多い」, 「【】付きの検索では、【記載のグループ名】で検索し、一覧表示させて」; `bracketOf` in
@@ -951,7 +956,9 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
   from when the post was written: its minute (the owner, 2026-12-03: 「時間は分刻みで書いて。投稿時刻に
   対してでいい」, with a picture of 「うどん」 at 08:00 posted at 7:39; the next half hour, a quarter of an
   hour on at least, before: 0:02 → 0:30), not before the part of the day the words name (朝 7時, 昼 12時,
-  夕方 17時, 夜 19時: 「今夜ラーメン食べる」 at 10:00 is 19:00). It is
+  夕方 17時, 夜 19時: 「今夜ラーメン食べる」 at 10:00 is 19:00; the late night, 夜更け, 深夜, 夜中, 23時, and said after
+  midnight, before 5:00, the time then: the owner, 2026-12-10, with 「夜更けには雨は雪に変わるだろう」; 19時 before,
+  `notBefore` in `lib/extract.mjs`). It is
   marked `guess`: a calendar's description says 「推測 00:02」 ("Guess" in English); a greeting's says no word (below).
   On the row it said 「推測」 under the time, in the place of 「開始」, until the owner had both taken away (2026-12-06,
   with a picture of 「お腹すいた」 at 11:38: 「時間のところに、推測などつけなくていい。開始なども書く必要はない。情報量多いと
@@ -982,7 +989,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 37: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 38: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -1271,6 +1278,28 @@ a slip. A post that tells what happened is a plan only when something may follow
 (アイス食べた, ケーキ食べちゃった, ラーメン食べてきた, 映画見た: none, as before).
 Seen on the real posts kept for the checks: no post among them tells a slip, and nothing changed (twenty plans). The
 terms' risk (9) names it.
+
+The weather, told, is a plan too (the owner asked for it, 2026-12-10, with a post 「小雨降ってる」: 「また小雨降ってるなど、
+天気の投稿もイベントに入れて。晴れだとか、雨ふりそうとかも。夜更けには雨は雪に変わるだろうなどの投稿も、イベントに入れること」;
+`weather`, `WEATHER` in `lib/extract.mjs`). A sentence that is the weather, now or to come, is a plan named as written, with
+the emoji and faces of the post: what falls (雨, 小雨, 大雨, 霧雨, 雪, 粉雪, みぞれ, 雹, 吹雪 …), alone or with falling,
+beginning to fall, stopping, being heavy or lying (小雨降ってる, 雪降ってきた, 雨止んだ, 雨すごいね, 雪積もってる); the sky
+(晴れ, 晴れてきた, 快晴, 青空, 曇り, 曇ってきた); thunder, fog, a rainbow, a typhoon, a storm, a strong wind; the weather good
+or bad (いい天気, 天気悪い); one turning into another (雨は雪に変わるだろう); each also as it is said to come (雨ふりそう,
+雪らしい, 雨みたい, だろう, でしょう, 雪の予報). Where and how may stand before it, kept in the name (外は雨, こっちは雪,
+急に雨降ってきた, しとしと雨), and its sentence-final sounds after it (雨降ってるんだけど, 晴れだー); the days and the words of
+now are no part of the name (今日も雨 is 雨, まだ雨降ってる is 雨降ってる), and さっきから before it says it goes on (it is told,
+as a slip told a little after it is). Its time: the minute of the post, not before the part of the day named, as for any
+plan with no time (朝から雨 at 10:01 is 10:01; 夜から雪の予報 is 19:00; 夜更けには雨は雪に変わるだろう is 23:00, the late night:
+above); 「推測」, an hour long. Of another day, that day, with no time (明日は雨). With a greeting it is one plan (おはよう！雨降ってる);
+another plan of the post comes first, as with being hungry (雨。カップ麺食べる is カップ麺食べる). The words are listed by hand,
+as the foods are; adding more is the owner's word. None: what was (雨だった, 雨降ってた, 昨日は雨), is not (降ってない, 晴れない),
+is wished (晴れてほしい, 晴れますように), unsure (雨かも), on a condition (雨なら, 晴れたら), asked (雨降ってる？), hung on more
+(雨だけど, 雨だから), said of something (雨の日, 雨女, 晴れ舞台, 気分が晴れた, 雨宮さん), a habit (いつも, 毎日), a place not
+listed before it (東京は雨: an empty answer is better than a wrong one), a word in kana that is something else too (あめ, ゆき),
+a tag alone (#雨), or in a post that names an event with no word of now, as for every plan (ライブの日、雨降りそう). The weather
+is read from the words alone: no weather service is asked, and the real weather is not known (the terms' risk (9) says so).
+Seen on the real posts kept for the checks: none of them names the weather, and nothing changed (twenty plans).
 
 The names of entertainers are no plan (the owner, 2026-12-03: 「サンドウィッチマンや、バナナマン、ドーナツ•ピーナツ、など、
 芸能人や芸人の名前、コンビ名は、予定に入れないこと。」; `PEOPLE`, `masked` in `lib/extract.mjs`). Before, a name was read

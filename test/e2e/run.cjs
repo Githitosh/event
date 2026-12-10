@@ -2364,6 +2364,8 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.waitForSelector('.result .msg.bad');
     await page.waitForSelector('.result .sec h2');
     assert.deepEqual([await text('.result .sec h2'), (await rows()).map(r => r[0] + '|' + r[2])], ['「sora」の検索結果', ['@sample_sora|追加']]);
+    /* (a word's answer stands right under the first field, above the second) */
+    assert.deepEqual(await page.locator('.addbody > *').evaluateAll(l => l.map(x => x.className).filter(c => /result|favfind-box/.test(c))), ['result', 'favfind-box']);
     /* The second field: the favourites are looked through as it is typed in, and one is chosen. Its group
        and the accounts its words name are listed, each with the button that adds it. */
     await go('#/add');
@@ -2374,6 +2376,9 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.waitForSelector('.result .sec h2');
     assert.deepEqual([await text('.result .sec h2'), await text('.result .sec .n'), await rows(), await chips()],
       ['ほしぞらパレット のグループとアカウント', '2件のアカウント', [['@sample_sora', 'ほしぞらパレット のプロフィールより', '追加'], ['@sample_moon', 'ほしぞらパレット のプロフィールより', '追加']], ['ほしぞらパレット*', '森野さんぷる']]);
+    /* (the list stands right under the field, above the favourites' buttons: the owner, 2026-12-10, 「お気に入りアカウントの
+       検索結果は、すぐ下つまり、既存のアカウントの上に表示させて」) */
+    assert.deepEqual(await page.locator('.favfind-box > *').evaluateAll(l => l.map(x => x.className)), ['favfind', 'result', 'chips favpick']);
     /* A favourite chosen: its posts are looked at further back for whom they point to (the owner asked
        for a group's members to be listed, 2026-12-02): the favourite itself is asked, as far back as its
        answers go, once; chosen again the same day, nothing is asked. Nobody else is asked. */
