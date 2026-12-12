@@ -1118,6 +1118,37 @@ test('not sleeping, with why before it, is a plan named by the reason and not sl
     assert.deepEqual(extractEvents(t, at('16:55')), [], t);
 });
 
+test('what is worn and how the hair is, told, is a plan named as written: ポニーテール, 手編みのセーター着てます, 前髪切った', () => {
+  /* (the owner asked for it, 2026-12-12: 「髪型、ポニーテールやツインテール、ちょんまげ、ボブなども予定に入るようにして 服装も、コーデ、ワンピース、
+     ジーンズ、セーター、手編みのセーター、パジャマ、スウェット、クロックス、マーチン靴など 着てますとか、コーデにしましたとか、過去だけど、身につけている
+     ものは未来も続くので予定に入れて」, 「前髪切ったも入れて」) */
+  const named = (t, hm = '17:30') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
+  assert.deepEqual(plans('ポニーテール', '17:30'), [['12-02', '17:30', 'ポニーテール', 'guess']]);
+  /* The owner's words: the hairstyles, the clothes, alone or worn, said as done too (it goes on); at the minute of the post,
+     whatever the part of the day; with the emoji of the post. */
+  assert.deepEqual(['ツインテール🎀', 'ちょんまげ', 'ボブ', 'ボブにしました', 'コーデにしました', 'ワンピース', 'ジーンズ', 'セーター', '手編みのセーター着てます🧶',
+    'パジャマ', 'パジャマなう', 'スウェット', 'クロックス', 'クロックス履いてる', 'マーチン靴', '前髪切った', '前髪切りすぎた', '髪ばっさり切った', '髪染めました'].map(t => named(t)),
+    ['17:30 ツインテール🎀', '17:30 ちょんまげ', '17:30 ボブ', '17:30 ボブにしました', '17:30 コーデにしました', '17:30 ワンピース', '17:30 ジーンズ', '17:30 セーター',
+      '17:30 手編みのセーター着てます🧶', '17:30 パジャマ', '17:30 パジャマなう', '17:30 スウェット', '17:30 クロックス', '17:30 クロックス履いてる', '17:30 マーチン靴',
+      '17:30 前髪切った', '17:30 前髪切りすぎた', '17:30 髪ばっさり切った', '17:30 髪染めました']);
+  assert.deepEqual([named('パジャマ', '07:10'), named('前髪切った', '23:40')], ['07:10 パジャマ', '23:40 前髪切った']);
+  /* What it is before it stays; a kind in katakana (ニット, ロング, サンタ) too, and any word before コーデ; 今日は, みんな、 and さっき or
+     今朝 before it are no part of the name (今日のコーデ is コーデ: the day is taken out of a plan, as everywhere); with a greeting, one plan;
+     in a post that names an event it is told (it is now). */
+  assert.deepEqual(['黒のワンピース', '白いセーター', 'もこもこパジャマ', 'ニットワンピース', 'ロングスカート履いてる', 'サンタコーデにしました🎅', '冬コーデ', '双子コーデしました',
+    '今日はボブ', '今日のコーデはこちら👗', 'みんな、ツインテールにしたよ', 'さっき前髪切った✂️', '今朝前髪切った', '新しい靴履いてる', 'ドレス着ました👗', 'コート着てきた',
+    'おはよう！今日はポニーテール', 'ライブ楽しみ！今日はツインテール'].map(t => named(t)),
+    ['17:30 黒のワンピース', '17:30 白いセーター', '17:30 もこもこパジャマ', '17:30 ニットワンピース', '17:30 ロングスカート履いてる', '17:30 サンタコーデにしました🎅',
+      '17:30 冬コーデ', '17:30 双子コーデしました', '17:30 ボブ', '17:30 コーデはこちら👗', '17:30 ツインテールにしたよ', '17:30 前髪切った✂️', '17:30 前髪切った',
+      '17:30 新しい靴履いてる', '17:30 ドレス着ました👗', '17:30 コート着てきた', '17:30 おはよう！ポニーテール', '17:30 ツインテール']);
+  /* None: wished, asked, not, was, another day, a habit, said to the reader, said of it or of somebody, a tag alone, a word that says
+     nothing alone (髪, 前髪, 靴, ストレート), a word in katakana that only ends as one (ユニット, アドレス, テニスコート, スーパーマーケット). */
+  for (const t of ['ポニーテールにしたい', 'ポニーテール似合う？', 'ワンピース着てない', 'ツインテールでした', '昨日ポニーテールだった', '明日はツインテール', '明日はツインテールにする',
+    'いつもポニーテール', '毎日ジーンズ', 'ツインテールにしてね', 'みんなもポニーテールにしよう', 'ポニーテール好き', 'ポニーテールの子', '妹がツインテール', 'ワンピース買った',
+    'パジャマパーティー', 'ワンピース最新話', '#今日のコーデ', '髪', '前髪', '靴', 'ストレート', 'ユニット', 'アドレス', 'テニスコート', 'スーパーマーケット', 'ボブにしようかな'])
+    assert.deepEqual(extractEvents(t, at('17:30')), [], t);
+});
+
 test('a post of faces alone is a plan named by them, at the minute of the post', () => {
   /* The owner asked for it (2026-12-03), with a post 「(ˆ.  ̫ . ˆ)」: 「顔文字だけでも予定にいれて」. */
   const alone = [['(ˆ.  ̫ . ˆ)', '(ˆ.  ̫ . ˆ)'], ['꒰՞ ܸ. .ܸ՞꒱', '꒰՞ ܸ. .ܸ՞꒱'], ['꒰ ᐢ. ̫ .ᐢ ꒱', '꒰ ᐢ. ̫ .ᐢ ꒱'], ['( ˶ˆ꒳ˆ˵ )', '( ˶ˆ꒳ˆ˵ )'], ['( ›⩊‹ )', '( ›⩊‹ )'], ['(ᵕᴗᵕ)', '(ᵕᴗᵕ)'],

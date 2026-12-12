@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる; 48 with why before not sleeping.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる; 48 with why before not sleeping; 49 with hairstyles and what is worn.)
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -1041,7 +1041,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 48: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 49: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -1476,6 +1476,33 @@ and goes on from now, as being hungry does:
   from vxTwitter that day (FxTwitter answered nothing), is ねこに進化なう🐱 at 14:05, the minute of the post; one greeting with a plan
   lost its ！！ (おはよ> ̫ <♪♪レッスン向かってる！！ is おはよ> ̫ <♪♪レッスン向かってる, as a greeting and a plan as one are named); nothing
   else changed. The terms' risk (9) names it.
+
+What is worn, and how the hair is, told, is a plan too (the owner asked for it, 2026-12-12: 「髪型、ポニーテールやツインテール、ちょんまげ、
+ボブなども予定に入るようにして 服装も、コーデ、ワンピース、ジーンズ、セーター、手編みのセーター、パジャマ、スウェット、クロックス、マーチン靴など
+着てますとか、コーデにしましたとか、過去だけど、身につけているものは未来も続くので予定に入れて」, 「前髪切ったも入れて」; `wearing`, `WEAR_HAIR`,
+`WEAR_CLOTHES`, `WEAR_HOW` in `lib/extract.mjs`). What is worn goes on from now, even when it is said as done:
+
+- A sentence that names a hairstyle or a thing worn (listed by hand, as the foods are: ポニーテール, ツインテール, ちょんまげ, ボブ, お団子,
+  三つ編み, 巻き髪, 黒髪 …; コーデ, ワンピース, ジーンズ, セーター, パジャマ, スウェット, パーカー, 制服, 浴衣, 着物, 衣装, コート, ブーツ,
+  クロックス, マーチン靴, メガネ, カチューシャ …), alone or with its being worn or done (着てる, 着てます, 着ました, 着てきた, 履いてる,
+  被ってる, つけてる, してる, にした, にしました, 結んだ, 切った, 切りすぎた, 染めた, なう, 中, です, だよ, はこちら), is a plan named as written,
+  with the emoji and faces of the post (ツインテール🎀, 手編みのセーター着てます🧶, 前髪切った), at the minute of the post whatever the part
+  of the day, 「推測」, as long as the length chosen in the settings, as being hungry.
+- What it is before it is a part of the name (手編みの, 黒の, 白い, もこもこ, 新しい; a kind in katakana: ニット, ロング, ミニ, デニム, ダウン,
+  サンタ, ハイ: ニットワンピース, ハイヒール); any word before コーデ (サンタコーデ, 冬コーデ, 双子コーデ). Another katakana word before it is
+  another word (`WEAR_KIND` and the item's lookbehind: ユニット, アドレス, テニスコート, ハンディキャップ, スーパーマーケット are none). Some words
+  say nothing alone and are read only with their doing (`WEAR_NEEDS`: 髪, 前髪, 靴, ツイン, ストレート, ウルフ, パーマ, メッシュ, 衣装, 帽子:
+  前髪切った, 髪染めました, 新しい靴履いてる).
+- 今日は, みんな、 before it are no part of the name, and さっき or 今朝 before it say it was just done (it is told: `wearingSince`); 今日のコーデ
+  is コーデ, as the day is taken out of every plan. With a greeting it is one plan (おはよう！ポニーテール); in a post that names an event it is
+  told (it is now).
+- None: wished (ポニーテールにしたい), asked (似合う？), not (着てない), was (でした, だった), on a condition or a reason (寒いからコート着た),
+  maybe (ボブにしようかな), a habit (いつも, 毎日), said to the reader (ツインテールにしてね), another day (明日はツインテール), said of it or of
+  somebody (ポニーテール好き, ポニーテールの子, 妹がツインテール, ワンピース買った, パジャマパーティー, ワンピース最新話), a tag alone (#今日のコーデ).
+- Seen on the real posts kept for the checks (335 posts): one more plan, 「…今日はばあばのお着物を着てるよ👘♡」 is ばあばのお着物を着てるよ at the
+  minute of the post (with the post's first emoji, as one plan of a post has them); nothing else changed. Adding words to the lists is the
+  owner's word. The terms' risk (9) names it: a word not listed is not read, and the same word meaning something else (ワンピース the comic,
+  ボブ a name) or a thing no longer worn may be read as a plan.
 
 The names of entertainers are no plan (the owner, 2026-12-03: 「サンドウィッチマンや、バナナマン、ドーナツ•ピーナツ、など、
 芸能人や芸人の名前、コンビ名は、予定に入れないこと。」; `PEOPLE`, `masked` in `lib/extract.mjs`). Before, a name was read
