@@ -935,6 +935,23 @@ test('a greeting of the morning or of the night is a plan named as it is written
   /* 寝坊した is no greeting (it told nothing before 2026-12-09; since then a slip: below). */
   assert.deepEqual(extractEvents('寝坊した', at('09:00')).map(e => [e.title, !!e.greet]), [['寝坊した', false]]);
 });
+test('おは and a name is a greeting: 「おはあず💙」', () => {
+  /* (the owner asked for it, 2026-12-12, with a real post: 「おはあずとか、おはようではなく、おはの後に名前とか入れる挨拶も予定に入るようにして」) */
+  const named = (t, hm = '07:30') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
+  /* The owner's words, written for the test as the post was: named as written, with its emoji, at the minute of the post,
+     marked as a greeting (no word under its time). */
+  assert.deepEqual(extractEvents('おはあず💙', at('07:30')).map(e => [e.date.slice(5), e.start, e.title, !!e.greet]), [['12-02', '07:30', 'おはあず💙', true]]);
+  /* A name in hiragana, katakana or kanji, with ちゃん and its like, and the sounds and marks a greeting goes on with; みんな
+     before it is no part of it; with a plan, one plan, as every greeting. */
+  assert.deepEqual(['おはあずちゃん〜', 'おはりな', 'おはリナ！', 'おは杏', 'おはまい', 'みんなおはあず', 'おはあず〜！', 'おはあず！今日もレッスン'].map(t => named(t)),
+    ['07:30 おはあずちゃん〜', '07:30 おはりな', '07:30 おはリナ！', '07:30 おは杏', '07:30 おはまい', '07:30 おはあず', '07:30 おはあず〜！', '07:30 おはあず！レッスン']);
+  /* おはぎ is a food, as before. */
+  assert.deepEqual(named('おはぎ'), '07:30 おはぎ');
+  /* None: a word that begins with おは, more words after the name, asked, another day, said of it. */
+  for (const t of ['おはし', 'おはな', 'おはなし', 'おはなし聞いて', 'おはしを使う', 'おはつ', 'おはこ', 'おはか', 'おはかまいり', 'おはなみ', 'おはずかしい',
+    'おはじき', 'おはさみ', 'おはやく', 'おはらい', 'おはり', 'おはあず？', '昨日おはあず', 'おはあずって言った', 'おはあずの日', 'おはあず配信'])
+    assert.deepEqual(extractEvents(t, at('07:30')), [], t);
+});
 
 test('a greeting by itself is named by its line as written: what follows it, its marks, then the emoji', () => {
   /* The owner (2026-12-04), with a post 「おはよう！かわいい！☀️」: 「おはようの予定とりこみは、おはよう！かわいい！☀️になるようにして」
