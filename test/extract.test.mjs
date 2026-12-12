@@ -497,12 +497,12 @@ test('a plan told in passing: no time written, and the time told from the time o
      「時間は分刻みで書いて。投稿時刻に対してでいい」; the next half hour before, 0:30). */
   assert.deepEqual(plans('お腹すいた。カップ麺食べる（テスト 9）', '00:02'), [['12-02', '00:02', 'カップ麺食べる', 'guess']]);
   assert.deepEqual([plans('カップ麺食べる', '00:15'), plans('カップ麺食べる', '00:16')], [[['12-02', '00:15', 'カップ麺食べる', 'guess']], [['12-02', '00:16', 'カップ麺食べる', 'guess']]]);
-  assert.deepEqual(plans('お風呂入って寝る〜', '23:40'), [['12-02', '23:40', 'お風呂入って寝る', 'guess']]);
+  assert.deepEqual(plans('お風呂入って寝る〜', '23:40'), [['12-02', '23:40', 'お風呂入って寝る〜', 'guess']]);
   /* The ways a plan is said: plainly, politely, going and coming back, meaning to; and what is said after it. */
   /* (a lesson is named by itself since 2026-12-03: below) */
   assert.deepEqual(plans('レッスン行ってきます💪', '09:40'), [['12-02', '09:40', 'レッスン💪', 'guess']]);
-  assert.deepEqual(plans('散歩してくるー', '16:44'), [['12-02', '16:44', '散歩してくる', 'guess']]);
-  assert.deepEqual(plans('カレー作るぞ', '17:10'), [['12-02', '17:10', 'カレー作る', 'guess']]);
+  assert.deepEqual(plans('散歩してくるー', '16:44'), [['12-02', '16:44', '散歩してくるー', 'guess']]);
+  assert.deepEqual(plans('カレー作るぞ', '17:10'), [['12-02', '17:10', 'カレー作るぞ', 'guess']]);
   assert.deepEqual(plans('映画観に行く！', '11:00'), [['12-02', '11:00', '映画観に行く', 'guess']]);
   assert.deepEqual(plans('カップ麺食べよっと', '00:02'), [['12-02', '00:02', 'カップ麺食べよっと', 'guess']]);
   assert.deepEqual(plans('髪切ってくる', '14:00'), [['12-02', '14:00', '髪切ってくる', 'guess']]);
@@ -559,8 +559,8 @@ test('a stream about to begin: named by what comes up to the streaming word, thr
 test('come to eat, and eating to come, are plans named as written: 食べに来た, 食べきた, 食べる, 食べるぞ, 食べぞ', () => {
   /* The owner asked for it (2026-12-03), with a post 「友達と麻辣湯食べきた💜」: 「これも予定入れるようにして。
      食べに来た。食べきた 食べる 食べるぞ 食べぞ！ などは予定になる」. */
-  const eats = [['友達と麻辣湯食べきた💜', '友達と麻辣湯食べきた💜'], ['食べに来た。', '食べに来た'], ['食べきた', '食べきた'], ['食べる', '食べる'], ['食べるぞ', '食べる'], ['食べぞ！', '食べぞ'],
-    ['ラーメン食べに来た', 'ラーメン食べに来た'], ['食べにきたよ', '食べにきた'], ['食べに来ました', '食べに来ました'], ['食べきたー', '食べきた'], ['たべる', 'たべる'], ['食べます', '食べます'], ['ラーメン食べぞ！', 'ラーメン食べぞ']];
+  const eats = [['友達と麻辣湯食べきた💜', '友達と麻辣湯食べきた💜'], ['食べに来た。', '食べに来た'], ['食べきた', '食べきた'], ['食べる', '食べる'], ['食べるぞ', '食べるぞ'], ['食べぞ！', '食べぞ'],
+    ['ラーメン食べに来た', 'ラーメン食べに来た'], ['食べにきたよ', '食べにきたよ'], ['食べに来ました', '食べに来ました'], ['食べきたー', '食べきたー'], ['たべる', 'たべる'], ['食べます', '食べます'], ['ラーメン食べぞ！', 'ラーメン食べぞ']];
   assert.deepEqual(eats.map(([t]) => plans(t, '18:40')), eats.map(([, name]) => [['12-02', '18:40', name, 'guess']]));
   /* Over, wished, asked, hung on more, of another day, said to the reader, or no eating at all. */
   for (const t of ['ラーメン食べた', 'ラーメン食べてきた', 'ラーメン食べに行ってきた', '食べに来たかった', '食べに来たけど閉まってた', '昨日ラーメン食べに来た', 'また食べに来たい', '食べに来てね', '食べに来た人', '食べる？', '食べきった', '食べきれない', '食べるの好き', '食べ放題', '見る', '行く'])
@@ -794,7 +794,7 @@ test('something to eat, named and nothing more said, is a plan; an hour long as 
     [[['12-02', '08:13', 'ヨーグルト', 'guess']], [['12-02', '12:10', 'ラーメン', 'guess']], [['12-02', '18:05', 'カレー🍛', 'guess']], [['12-02', '19:20', '寿司🍣', 'guess']], [['12-02', '07:40', 'うどん', 'guess']]]);
   /* Several foods; a meal; when it is eaten, before what is eaten; a choice made. */
   assert.deepEqual([plans('ラーメンと餃子', '20:00'), plans('夜食', '15:00'), plans('ランチ', '11:00'), plans('夜ラー', '22:50'), plans('〆のラーメン', '23:40'), plans('うどんにする', '11:40')],
-    [[['12-02', '20:00', 'ラーメンと餃子', 'guess']], [['12-02', '19:00', '夜食', 'guess']], [['12-02', '12:00', 'ランチ', 'guess']], [['12-02', '22:50', '夜ラー', 'guess']], [['12-02', '23:40', '〆のラーメン', 'guess']], [['12-02', '11:40', 'うどん', 'guess']]]);
+    [[['12-02', '20:00', 'ラーメンと餃子', 'guess']], [['12-02', '19:00', '夜食', 'guess']], [['12-02', '12:00', 'ランチ', 'guess']], [['12-02', '22:50', '夜ラー', 'guess']], [['12-02', '23:40', '〆のラーメン', 'guess']], [['12-02', '11:40', 'うどんにする', 'guess']]]);
   assert.deepEqual([plans('お昼はうどん', '10:00'), plans('今夜はカレー', '10:00'), plans('明日はカレー', '22:00'), plans('お腹すいた。うどん', '13:00')],
     [[['12-02', '12:00', 'お昼はうどん', 'guess']], [['12-02', '19:00', 'カレー', 'guess']], [['12-03', '', 'カレー', 'plan']], [['12-02', '13:00', 'うどん', 'guess']]]);
   /* It has no end time: it is an hour long, and over an hour after the minute of the post. */
@@ -815,7 +815,7 @@ test('the snacks, dishes and drinks the owner named are something to eat too; �
   /* With what is said around them, as any food; カフェ as any shop, with the drink drawn. */
   const named = (t, hm = '15:00') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
   assert.deepEqual([['じゃがりこ！'], ['朝コーヒー', '06:40'], ['コーヒーとケーキ'], ['お昼は味噌ラーメン', '10:00'], ['天ぷらうどんにする'], ['カフェなう☕'], ['カフェで作業中'], ['おはよう！コーヒー', '08:00']].map(([t, hm]) => named(t, hm)),
-    ['15:00 じゃがりこ', '07:00 朝コーヒー', '15:00 コーヒーとケーキ', '12:00 お昼は味噌ラーメン', '15:00 天ぷらうどん', '15:00 カフェ☕', '15:00 カフェ', '08:00 おはよう！コーヒー']);
+    ['15:00 じゃがりこ', '07:00 朝コーヒー', '15:00 コーヒーとケーキ', '12:00 お昼は味噌ラーメン', '15:00 天ぷらうどんにする', '15:00 カフェ☕', '15:00 カフェ', '08:00 おはよう！コーヒー']);
   /* Said of it, drunk or eaten already, wished, or another word: none. (じゃ before a sentence is still no part of it.) */
   for (const t of ['コーヒー美味しい', 'コーヒー飲んだ', 'コーヒー。飲んだ〜', 'ポテチ食べたい', 'じゃがりこ美味しかった', 'プリン硬い', '麦茶ください', 'コーヒー豆', 'コーヒーショップ', '塩', 'みそ',
     'カフェラテ', '猫カフェ', 'カフェ巡り', 'カフェ好き', 'カフェ行きたい']) assert.deepEqual(extractEvents(t, at('15:00')), [], t);
@@ -1123,16 +1123,23 @@ test('赤から, a shop\'s food alone, and the fillings of a rice ball as a cart
   /* (the owner asked for it, 2026-12-12, with a real post: 「これは予定ではないが、一風堂の赤からなど、イベントに入るようにして。
      呪術廻戦の合言葉で、おにぎりの具を言うけど、それを意識して、「みんな、そろそろツナマヨでいくよ」とか言う発言もイベントに入れるようにして」) */
   const named = (t, hm = '12:22') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
-  /* The owner's words: the choice made, as うどんにする, the ones it is said to at its head no part of the name. */
-  assert.deepEqual(plans('みんな、そろそろツナマヨでいくよ', '12:22'), [['12-02', '12:22', 'ツナマヨ', 'guess']]);
-  assert.deepEqual(['みんなそろそろツナマヨでいくよ', 'そろそろツナマヨでいくよ🍙', 'ツナマヨでいく', 'ツナマヨで行こう', 'ツナマヨで行こうかな', 'ツナマヨにするよ', '皆さん、今日はしゃけでいきます'].map(t => named(t)),
-    ['12:22 ツナマヨ', '12:22 ツナマヨ🍙', '12:22 ツナマヨ', '12:22 ツナマヨ', '12:22 ツナマヨ', '12:22 ツナマヨ', '12:22 しゃけ']);
+  /* The owner's words: the choice made, as うどんにする, the ones it is said to at its head no part of the name, and what is said
+     after it part of it, as written (the owner, the same day, with a post 「そろそろ、ツナマヨで行くぞ」: 「題目は、ツナマヨで行くぞ と、
+     ぞまでつけて。中途半端に切らないように」; ツナマヨ before). */
+  assert.deepEqual(plans('そろそろ、ツナマヨで行くぞ', '12:25'), [['12-02', '12:25', 'ツナマヨで行くぞ', 'guess']]);
+  assert.deepEqual(plans('みんな、そろそろツナマヨでいくよ', '12:22'), [['12-02', '12:22', 'ツナマヨでいくよ', 'guess']]);
+  assert.deepEqual(['みんなそろそろツナマヨでいくよ', 'そろそろツナマヨでいくよ🍙', 'ツナマヨでいく', 'ツナマヨで行こう', 'ツナマヨで行こうかな', 'ツナマヨにするよ', '皆さん、今日はしゃけでいきます', 'ツナマヨで行くぞー！'].map(t => named(t)),
+    ['12:22 ツナマヨでいくよ', '12:22 ツナマヨでいくよ🍙', '12:22 ツナマヨでいく', '12:22 ツナマヨで行こう', '12:22 ツナマヨで行こうかな', '12:22 ツナマヨにするよ', '12:22 しゃけでいきます', '12:22 ツナマヨで行くぞー']);
+  /* (a word that is no food is a plan of doing, named as written too: ツママヨで行くぞ; and so is every plan of doing: ラーメン食べるぞ,
+     散歩行ってくるね; what only says it is, うどんです, is no part of the name) */
+  assert.deepEqual(['そろそろ、ツママヨで行くぞ', 'ラーメン食べるぞ', '散歩行ってくるね', 'カラオケ行くよー', 'ケンタッキーで鶏肉食べるぞ', 'おはよう！ラーメン食べるぞ', 'うどんです', 'ケンタッキーで鶏肉だな', '散歩する予定だよ'].map(t => named(t)),
+    ['12:22 ツママヨで行くぞ', '12:22 ラーメン食べるぞ', '12:22 散歩行ってくるね', '12:22 カラオケ行くよー', '12:22 ケンタッキーで鶏肉食べるぞ', '12:22 おはよう！ラーメン食べるぞ', '12:22 うどん', '12:22 ケンタッキーで鶏肉', '12:22 散歩']);
   /* The fillings, alone or one after another, and a rice ball of them. */
   assert.deepEqual(['しゃけ', 'おかか', 'ツナマヨ', 'こんぶ', 'すじこ', '明太子', 'いくら', '高菜', 'ツナ', '昆布', 'しゃけ、おかか、ツナマヨ', 'ツナマヨおにぎり🍙'].map(t => named(t)),
     ['12:22 しゃけ', '12:22 おかか', '12:22 ツナマヨ', '12:22 こんぶ', '12:22 すじこ', '12:22 明太子', '12:22 いくら', '12:22 高菜', '12:22 ツナ', '12:22 昆布', '12:22 しゃけ、おかか、ツナマヨ', '12:22 ツナマヨおにぎり🍙']);
   /* 赤から: the shop, and its pot; a shop's food alone, named as written, with the food drawn in the post. */
   assert.deepEqual(['赤から', '赤から鍋', '赤からなう', '今日は赤から', '一風堂の赤から', '一風堂の赤丸新味', 'からか麺', 'ケンタッキーの鶏肉🍗', 'みんな、一風堂の赤からでいくよ', '赤から🌶️'].map(t => named(t)),
-    ['12:22 赤から', '12:22 赤から鍋', '12:22 赤から', '12:22 赤から', '12:22 一風堂の赤から', '12:22 一風堂の赤丸新味', '12:22 からか麺', '12:22 ケンタッキーの鶏肉🍗', '12:22 一風堂の赤から', '12:22 赤から🌶️']);
+    ['12:22 赤から', '12:22 赤から鍋', '12:22 赤から', '12:22 赤から', '12:22 一風堂の赤から', '12:22 一風堂の赤丸新味', '12:22 からか麺', '12:22 ケンタッキーの鶏肉🍗', '12:22 一風堂の赤からでいくよ', '12:22 赤から🌶️']);
   /* (a food drawn with the mark that makes it a picture is taken once, as drawn: 赤から🌶️ was 赤から🌶🌶️) */
   assert.deepEqual(named('マック🌶️'), '12:22 マック🌶️');
   /* What is over, wished, asked, of another day or said of it; red that is a colour; going by train: none. The post the
@@ -1142,7 +1149,7 @@ test('赤から, a shop\'s food alone, and the fillings of a rice ball as a cart
     '真っ赤から', '電車でいくよ', 'みんな、ありがとう', 'みんなの赤から', 'みんな、ツナマヨ食べてね'])
     assert.deepEqual(extractEvents(t, at('12:22')), [], t);
   /* Of another day, that day, with no time. */
-  assert.deepEqual(plans('明日はツナマヨでいく', '12:22'), [['12-03', '', 'ツナマヨ', 'plan']]);
+  assert.deepEqual(plans('明日はツナマヨでいく', '12:22'), [['12-03', '', 'ツナマヨでいく', 'plan']]);
 });
 
 test('the morning post of @reply_news123 lasts until midnight; nothing else does', () => {
