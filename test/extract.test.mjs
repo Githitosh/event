@@ -638,6 +638,25 @@ test('a slip told as it happens is a plan named as written, at the minute of the
   assert.deepEqual(plans('ミスドなう', '15:00').map(p => p[2]), ['ミスド']);
 });
 
+test('a slip with what was meant, or why, before it is a plan named as written: パン持ってこようと思ってたのに忘れた', () => {
+  /* The owner asked for it (2026-12-12), with a post 「パン持ってこようと思ってたのに忘れた…😑」: 「これ、イベントに入るようにして。
+     忘れたなどは、食べ物と同じく予定に入る」. (These posts are made up, in the same words.) */
+  assert.deepEqual(plans('パン持ってこようと思ってたのに忘れた…😑', '09:17'), [['12-02', '09:17', 'パン持ってこようと思ってたのに忘れた😑', 'guess']]);
+  const told = [['パン持ってこようと思ってたのに、忘れた', 'パン持ってこようと思ってたのに、忘れた'], ['買おうと思ってたけど忘れた', '買おうと思ってたけど忘れた'],
+    ['急いでたから財布忘れた', '急いでたから財布忘れた'], ['楽しみにしてたのに寝坊した', '楽しみにしてたのに寝坊した'], ['寝坊したから遅刻した', '寝坊したから遅刻した'],
+    ['傘持ってきたのに電車に忘れてきた', '傘持ってきたのに電車に忘れてきた'], ['買いたかったのに財布忘れた', '買いたかったのに財布忘れた'],
+    /* (long, it is named by what follows the joining word) */
+    ['ずっと前から本当に楽しみにしてて準備も全部してたのに家に忘れてきた', '家に忘れてきた']];
+  assert.deepEqual(told.map(([t]) => plans(t, '07:38')), told.map(([, name]) => [['12-02', '07:38', name, 'guess']]));
+  /* Still none: hung on more after it, unsure or on a condition, another day. */
+  for (const t of ['思ってたのに忘れたけど大丈夫', 'もし雨なら傘持ってこうと思ってたのに忘れた', '雨かもって思ってたのに傘忘れた', '忘れたのに', '財布忘れたので取りに帰る',
+    '明日持っていこうと思ってたのに忘れた', '昨日の夜から楽しみにしてたのに忘れた', 'パン持ってこようと思ってたのに忘れて泣いちゃったよ'])
+    assert.deepEqual(extractEvents(t, at('18:00')), [], t);
+  /* Dots at the end (… is written ... once the letters are made plain) end a sentence, as a stop does. */
+  assert.deepEqual(['傘忘れた…', 'お腹すいた…', 'ラーメン食べる…', 'うどん...', '雨降ってる…'].map(t => plans(t, '12:00').map(p => p[2])),
+    [['傘忘れた'], ['お腹すいた'], ['ラーメン食べる'], ['うどん'], ['雨降ってる']]);
+});
+
 test('the weather, told, is a plan named as written: now, at the minute of the post; to come, at the part of the day named', () => {
   /* The owner asked for it (2026-12-10), with a post 「小雨降ってる」: 「天気の投稿もイベントに入れて。晴れだとか、雨ふりそうとかも。
      夜更けには雨は雪に変わるだろうなどの投稿も、イベントに入れること」. */

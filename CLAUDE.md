@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end.)
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -1001,7 +1001,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 39: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 40: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -1308,6 +1308,16 @@ a slip. A post that tells what happened is a plan only when something may follow
 (アイス食べた, ケーキ食べちゃった, ラーメン食べてきた, 映画見た: none, as before).
 Seen on the real posts kept for the checks: no post among them tells a slip, and nothing changed (twenty plans). The
 terms' risk (9) names it.
+What was meant, or why it slipped, before a slip is told with it (the owner asked for it, 2026-12-12, with a real post
+「パン持ってこようと思ってたのに忘れた…😑」: 「これ、イベントに入るようにして。忘れたなどは、食べ物と同じく予定に入る」; it was none, as hung on
+のに; `SLIP_BEFORE` in `lib/extract.mjs`). Joined to the slip by のに, けど, ので or から (パン持ってこようと思ってたのに忘れた,
+買おうと思ってたけど忘れた, 急いでたから財布忘れた, 寝坊したから遅刻した), with a comma too (…のに、忘れた), it is no condition and no reason that hangs
+the slip on more: the whole is named as written (パン持ってこようと思ってたのに忘れた😑), and when it is longer than thirty letters, by
+what follows the joining word (…のに家に忘れてきた is 家に忘れてきた). A wish before it is told too (買いたかったのに財布忘れた). Still none:
+the same words after the slip (忘れたけど大丈夫, 財布忘れたので取りに帰る), unsure or on a condition before it (もし…なら, かも), another day
+(明日…, 昨日…). With it, dots at the end of a sentence (…, which tidy writes ..., and ‥) end it as a stop does, for every plan
+(`plainly`): 傘忘れた…, お腹すいた…, ラーメン食べる…, うどん... were none before (a greeting kept them, おやすみ…, and still does). Seen
+on the real posts kept for the checks: nothing changed (twenty plans).
 
 The weather, told, is a plan too (the owner asked for it, 2026-12-10, with a post 「小雨降ってる」: 「また小雨降ってるなど、
 天気の投稿もイベントに入れて。晴れだとか、雨ふりそうとかも。夜更けには雨は雪に変わるだろうなどの投稿も、イベントに入れること」;
