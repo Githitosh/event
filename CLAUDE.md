@@ -86,6 +86,19 @@ favourites' screen, 「更新（データ取得）」 and 「全更新」 in the
 (`aria-busy` on it: the button at the top turned meanwhile, before). `test/e2e/web.cjs` looks at it. The app has no such
 button: it is the page's own (`app/main.mjs` and `index.html` differ from the app's here).
 
+### Comments and doing the same: the owner's decision (2026-12-12)
+
+The owner told what the page is for (2026-12-12, with a post 「パン持ってこようと思ってたのに忘れた…😑」): 「それを見た人から
+コメントなどできる仕組みになる。また、予定を共有だけでなく出来事も予定に入れ、リアルタイムで同じことするファンが増える
+インフルエンサー予定帳になるように」. Asked the same day, the owner chose to leave the page as it is (「いまのままでよい」),
+for both:
+
+- Comments are made on X: an event's day has the link to its post beside it, and the reader replies there. The page has no
+  comments of its own (they would need a server, accounts and keeping watch over what is written: there is none, and that
+  is a rule) and no button that opens X's reply. Do not add either without asking.
+- Doing the same in real time is seeing a favourite's plan at the minute of its post, as the page does. There is no
+  button that copies a favourite's plan into the reader's own events (「わたしも」). Do not add one without asking.
+
 ### A favourite from the start: the owner's decision (2026-12-04)
 
 The owner asked for it: 「@reply_news123のアカウントはお気に入り、デフォルトに入れておいて」. The page opens
