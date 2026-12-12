@@ -5,6 +5,8 @@ import { pack, unpack, join, settingsFrom, FORMAT, VERSION } from '../lib/backup
 
 test('the areas put out of sight are kept with the settings: prefectures only, each once', () => {
   assert.deepEqual(settingsFrom({ lang: 'ja', areasOut: ['東京都', '神奈川県'] }), { lang: 'ja', areasOut: ['東京都', '神奈川県'] });
+  /* the three languages (French since 2026-12-12), and no other */
+  assert.deepEqual(['ja', 'en', 'fr', 'de', 'auto'].map(lang => settingsFrom({ lang }).lang), ['ja', 'en', 'fr', undefined, undefined]);
   assert.deepEqual(settingsFrom({ areasOut: [] }), { areasOut: [] });
   for (const bad of [['月'], ['東京都', '東京都'], '東京都', [1], { 0: '東京都' }]) assert.deepEqual(settingsFrom({ areasOut: bad }), {});
 });
@@ -59,7 +61,7 @@ test('a file from outside may hold anything: only what has the right shape comes
       stranger: { list: [item('stranger', '1', '2026-12-05')] },
     },
     edits: { '5:2026-12-05': { title: 'ok', open: 'late', date: 'x', pref: '月面', price: '¥1', extra: '<b>', at: 1 }, 'not a key': { title: 'x' }, '6:2026-12-06': 'junk', '7:2026-12-07': { pref: '', memo: 'あ'.repeat(3000), hidden: 1, at: 2 } },
-    settings: { lang: 'fr', weekStart: 'mon', holidays: 'moon' },
+    settings: { lang: 'de', weekStart: 'mon', holidays: 'moon' },
     calendar: { sent: { '5:2026-12-05': { at: 'x' }, '6:2026-12-06': { at: 9, sig: 7 } }, later: 'junk' },
   };
   const { ok, data } = unpack(JSON.stringify(bad));

@@ -1,4 +1,5 @@
-/* settings.mjs: the screens that are about the app itself: the settings (language, calendar, reminders,
+/* settings.mjs: the screens that are about the app itself: the settings (language: Japanese, English or
+   French; calendar, reminders,
    the reader's data), the events changed by hand, the events waiting to be handed to Google Calendar,
    the terms and the privacy policy, and the first screen a new reader sees.
 
@@ -15,6 +16,7 @@ import { LENGTHS, setLength } from '../lib/calendar.mjs';
 import { pack, unpack, join } from '../lib/backup.mjs';
 import { DAYS_BEFORE, isClock } from '../lib/reminders.mjs';
 import { PAGES, DATED, UPDATED, CONTACT } from './legal.mjs';
+import { LANGS } from '../lib/i18n.mjs';
 import * as native from './native.mjs';
 
 /* One of a few choices: the chosen one is filled. */
@@ -33,7 +35,7 @@ const fold = (id, title, ...kids) => h('details', { class: 'card fold', id, open
 
 function languageCard() {
   return fold('set-lang', t('set.lang'),
-    choice(t('set.lang'), [['ja', t('set.lang.ja')], ['en', t('set.lang.en')]], lang(), v => { setLang(v); rebuild(); again(); }));
+    choice(t('set.lang'), LANGS.map(l => [l, t('set.lang.' + l)]), lang(), v => { setLang(v); rebuild(); again(); }));
 }
 function calendarCard() {
   const set = k => v => { S.settings[k] = v; again(); };
@@ -259,7 +261,7 @@ export function page(name) {
 export function welcome() {
   return [
     h('section', { class: 'welcome' },
-      h('div', { class: 'welcome-lang' }, choice(t('set.lang'), [['ja', t('set.lang.ja')], ['en', t('set.lang.en')]], lang(), v => { setLang(v); save(); hooks.shell(); hooks.route(true); })),
+      h('div', { class: 'welcome-lang' }, choice(t('set.lang'), LANGS.map(l => [l, t('set.lang.' + l)]), lang(), v => { setLang(v); save(); hooks.shell(); hooks.route(true); })),
       h('h1', { text: t('welcome.title') }),
       h('p', { class: 'lead', text: t('welcome.lead') }),
       h('ul', { class: 'points' }, ['welcome.b1', 'welcome.b2', 'welcome.b3'].map(k => h('li', { text: t(k) }))),

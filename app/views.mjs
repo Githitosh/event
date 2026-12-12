@@ -58,7 +58,7 @@ function dayMarks(on) {
 }
 const en = () => lang() === 'en';
 /* A day as a heading: 12月5日(土) / Sat, Dec 5 — the weekday in its own colour. */
-const dayWords = d => (en() ? [h('span', { class: 'w', text: W.wd(d) }), ', ' + W.md(d)] : [W.md(d), h('span', { class: 'w', text: `(${W.wd(d)})` })]);
+const dayWords = d => (lang() !== 'ja' ? [h('span', { class: 'w', text: W.wd(d) }), (en() ? ', ' : ' ') + W.md(d)] : [W.md(d), h('span', { class: 'w', text: `(${W.wd(d)})` })]);
 const dayTags = d => [
   d === S.today ? h('span', { class: 'tag', text: t('tag.today') }) : d === addDays(S.today, 1) ? h('span', { class: 'tag', text: t('tag.tomorrow') }) : null,
   holidayName(d) ? h('span', { class: 'holiday', text: holidayName(d) }) : null,
@@ -749,8 +749,8 @@ export function search(params) {
   const all = S.events;
   const areas = new Map();
   for (const e of all) if (e.pref) areas.set(e.pref, (areas.get(e.pref) || 0) + 1);
-  /* Found by the words as written and by the app's own words in either language. */
-  const index = all.map(e => [e, fold([e.title, e.venue, e.pref, prefWord(e.pref, 'en'), e.kind, kindWord(e.kind, 'en'), e.price, memoFor(e), ...e.acts.flatMap(a => [a.h, nameOf(a.h), givenName(a.h)])].join(' '))]);
+  /* Found by the words as written and by the app's own words in any of the three languages. */
+  const index = all.map(e => [e, fold([e.title, e.venue, e.pref, prefWord(e.pref, 'en'), e.kind, kindWord(e.kind, 'en'), kindWord(e.kind, 'fr'), e.price, memoFor(e), ...e.acts.flatMap(a => [a.h, nameOf(a.h), givenName(a.h)])].join(' '))]);
   const out = h('div'), count = h('span', { class: 'n num' }), chips = h('div', { class: 'chips' });
   const show = () => {
     const wanted = state.q.split(/[\s　]+/).map(fold).filter(Boolean);

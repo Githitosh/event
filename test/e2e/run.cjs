@@ -480,6 +480,28 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.equal(await page.getAttribute('html', 'lang'), 'en');
     assert.equal(await text('.tabs a.on span'), 'Calendar');
     assert.equal(await text('.cal-head .cal-wd'), 'Sun');
+    /* French too (the owner, 2026-12-12: 「日本語、英語、フランス語の３つにして」): the words, the day before the month,
+       the clock of 24 hours; the calendar stays the reader's choice. */
+    await go('#/settings');
+    assert.deepEqual(await page.locator('#set-lang .seg button').allInnerTexts(), ['日本語', 'English', 'Français']);
+    await page.click('#set-lang button[data-value="fr"]');
+    assert.deepEqual([await text('.hero h1'), await page.getAttribute('html', 'lang')], ['Réglages', 'fr']);
+    assert.deepEqual(await page.locator('.tabs a span').allInnerTexts(), ["Aujourd'hui", 'Calendrier', 'Chercher', 'Favoris', 'Réglages']);
+    assert.deepEqual([await said(1), await said(2)], [['Lundi', 'Dimanche*'], ['Japon', 'États-Unis*', 'Aucun']]);
+    assert.deepEqual([await lines(1), await lines(2)], [1, 1]);
+    await go('#/calendar?d=2026-12-05');
+    assert.equal(await text('.cal-title'), 'Décembre 2026');
+    assert.deepEqual(await page.locator('.cal-head .cal-wd').allInnerTexts(), ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.']);
+    assert.equal(await text('.cal-day[data-day="2026-12-25"].hol .hn'), 'Noël');
+    assert.equal(await text('.cal-note'), 'Jours fériés fédéraux des États-Unis affichés');
+    assert.equal(await text('#main details.ev .time b'), '19:00');
+    assert.equal(await text('#main .dayhead h3'), 'sam. 5 déc.');
+    assert.equal(await text('#main details.ev .place'), '新宿BLAZE 2F・Tokyo');
+    await page.click('#main details.ev summary');
+    assert.match(new URL(await page.locator('details.ev[open] .gcal').getAttribute('href')).searchParams.get('details'), /\n\nAvec : ほしぞらパレット \(passage à 19:20\), 森野さんぷる \(passage à 20:00\)\nOuverture 17:30 \/ Début 19:00 \/ Fin 20:00\n/);
+    assert.deepEqual(await page.locator('details.ev[open] .edit .form .links .btn').allInnerTexts(), ['Enregistrer', 'Retour']);
+    await page.click('.edit .leave');
+    await shot('09c-calendar-fr');
     /* Back to Monday and Japan, and to Japanese: the same choices in Japanese, the holidays' in one line. */
     await go('#/settings');
     await page.click('#set-cal .setrow:nth-of-type(2) button[data-value="none"]');
@@ -500,7 +522,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await shot('09b-settings-calendar');
   });
 
-  await step('saving a correction with nothing changed keeps nothing; every screen opens in both languages', async () => {
+  await step('saving a correction with nothing changed keeps nothing; every screen opens in the three languages', async () => {
     await go('#/search?q=' + encodeURIComponent('ほしぞらの夜'));
     await page.click('details.ev summary');
     await saved();
@@ -517,7 +539,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.click('.edit .undo');
     await page.waitForFunction(() => !document.querySelector('details.ev .hand'));
     assert.match(await memo(), /^12月23日\(水\) ワンマンライブ「ほしぞらの夜」\n会場：渋谷WWW/);
-    for (const lang of ['en', 'ja']) {
+    for (const lang of ['en', 'fr', 'ja']) {
       await go('#/settings');
       await page.click(`#set-lang button[data-value="${lang}"]`);
       for (const [hash, sel] of [['#/', '.hero h1'], ['#/weekend', '.hero h1'], ['#/calendar', '.cal-title'], ['#/search?area=' + encodeURIComponent('東京都'), '.hero h1'], ['#/favs', '.hero h1'],

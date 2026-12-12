@@ -2,17 +2,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import { WORDS, words, kindWord, prefWord, KIND_NAMES, PREF_NAMES } from '../lib/i18n.mjs';
+import { WORDS, LANGS, words, langOf, kindWord, prefWord, KIND_NAMES, PREF_NAMES } from '../lib/i18n.mjs';
 import { PREFS } from '../lib/places.mjs';
 import { DAYS_BEFORE } from '../lib/reminders.mjs';
 import { PAGES } from '../app/legal.mjs';
 
-test('Japanese and English have the same words, of the same kind', () => {
-  assert.deepEqual(Object.keys(WORDS.ja).sort(), Object.keys(WORDS.en).sort());
-  for (const k of Object.keys(WORDS.ja)) {
-    assert.equal(typeof WORDS.ja[k], typeof WORDS.en[k], k);
-    if (typeof WORDS.ja[k] === 'string') assert.deepEqual((WORDS.ja[k].match(/\{\d\}/g) || []).sort(), (WORDS.en[k].match(/\{\d\}/g) || []).sort(), k);
+test('Japanese, English and French have the same words, of the same kind', () => {
+  assert.deepEqual(Object.keys(WORDS).sort(), [...LANGS].sort());
+  for (const l of ['en', 'fr']) {
+    assert.deepEqual(Object.keys(WORDS.ja).sort(), Object.keys(WORDS[l]).sort(), l);
+    for (const k of Object.keys(WORDS.ja)) {
+      assert.equal(typeof WORDS.ja[k], typeof WORDS[l][k], l + ': ' + k);
+      if (typeof WORDS.ja[k] === 'string') assert.deepEqual((WORDS.ja[k].match(/\{\d\}/g) || []).sort(), (WORDS[l][k].match(/\{\d\}/g) || []).sort(), l + ': ' + k);
+    }
   }
+  /* each language is named in its own words in all three, so that it is found whatever the language in use */
+  for (const l of LANGS) assert.deepEqual(LANGS.map(x => WORDS[l]['set.lang.' + x]), ['日本語', 'English', 'Français'], l);
 });
 
 test('every word a screen asks for is there', async () => {
@@ -37,12 +42,19 @@ test('the values take their places; a missing word shows as its key', () => {
   assert.deepEqual([ja('n.events', 1), en('n.events', 1), en('n.events', 3), en('count.events', 1), en('count.events', 0)], ['1件', '1 event', '3 events', ' event', ' events']);
   assert.deepEqual([en('ev.others', 2), ja('ev.others', 2)], [' and 2 more', ' ほか2組']);
   assert.equal(en('no.such.word'), 'no.such.word');
-  assert.equal(words('fr')('tab.home'), '今日');   // Japanese when the language is not one of the two
+  assert.equal(words('de')('tab.home'), '今日');   // Japanese when the language is not one of the three
+  assert.deepEqual([langOf('ja'), langOf('en'), langOf('fr'), langOf('de'), langOf()], ['ja', 'en', 'fr', 'ja', 'ja']);
+  /* French: the singular for none and one */
+  const fr = words('fr');
+  assert.deepEqual([fr('tab.home'), fr('status.reading', 2, 5), fr('n.events', 0), fr('n.events', 1), fr('n.events', 3), fr('count.events', 1), fr('count.events', 2), fr('ev.others', 1), fr('ev.others', 2), fr('cal.day', 0)],
+    ["Aujourd'hui", 'Lecture… 2/5', '0 événement', '1 événement', '3 événements', ' événement', ' événements', ' et 1 autre', ' et 2 autres', 'aucun événement']);
 });
 
 test("the app's own words for an event, in English; what a post wrote stays as it was written", () => {
   assert.deepEqual([kindWord('フェス', 'en'), kindWord('フェス', 'ja'), kindWord('なにか', 'en'), kindWord('', 'en')], ['Festival', 'フェス', 'なにか', '']);
   assert.deepEqual([prefWord('東京都', 'en'), prefWord('東京都', 'ja'), prefWord('大阪府', 'en')], ['Tokyo', '東京都', 'Osaka']);
+  /* in French: the kinds in French, the prefectures by their names in Latin letters, as in English */
+  assert.deepEqual([kindWord('フェス', 'fr'), kindWord('サイン会', 'fr'), kindWord('なにか', 'fr'), prefWord('東京都', 'fr'), prefWord('北海道', 'fr')], ['Festival', 'Séance de dédicaces', 'なにか', 'Tokyo', 'Hokkaido']);
   assert.deepEqual([...PREF_NAMES].sort(), [...PREFS].sort());
   assert.ok(KIND_NAMES.length >= 19);
 });

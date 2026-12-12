@@ -1,4 +1,4 @@
-/* Days and times as Japanese and English write them, and the month as each calendar shows it. */
+/* Days and times as Japanese, English and French write them, and the month as each calendar shows it. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { writer, clock, monthGrid, addMonths, weekStartOf, weekOrder, regionOf, monthFlick, pageFlick } from '../lib/dates.mjs';
@@ -11,6 +11,21 @@ test('a day, in Japanese and in English', () => {
   assert.equal(en.span('2026-12-05', '2026-12-14'), 'Sat, Dec 5 – Mon, Dec 14');
   assert.deepEqual([ja.monthTitle(2026, 12), en.monthTitle(2026, 12)], ['2026年12月', 'December 2026']);
   assert.deepEqual([ja.wdName(0), en.wdName(0), ja.wdLong(6), en.wdLong(6)], ['日', 'Sun', '土曜日', 'Saturday']);
+});
+
+test('a day in French (the owner, 2026-12-12): the day before the month, 1er for the first, the month in small letters', () => {
+  const fr = writer('fr');
+  assert.deepEqual([fr.md('2026-12-05'), fr.mdw('2026-12-05'), fr.long('2026-12-05'), fr.md('2026-08-01'), fr.long('2026-12-01')],
+    ['5 déc.', 'sam. 5 déc.', 'samedi 5 décembre 2026', '1er août', 'mardi 1er décembre 2026']);
+  assert.equal(fr.span('2026-12-05', '2026-12-14'), 'sam. 5 déc. – lun. 14 déc.');
+  assert.deepEqual([fr.monthTitle(2026, 12), fr.monthName(2), fr.wdName(1), fr.wdLong(0)], ['Décembre 2026', 'févr.', 'lun.', 'dimanche']);
+  /* the clock is 24 hours, a night's small hours of a Japanese notice are of the next day */
+  assert.deepEqual(['18:30', '00:00', '09:05', '25:00'].map(x => clock(x, 'fr')), ['18:30', '00:00', '09:05', '01:00 (+1)']);
+  assert.deepEqual([15, 60, 90, 1440].map(fr.minutes), ['15 min', '1 h', '1 h 30', '24 h']);
+  const at = Date.parse('2026-12-05T09:30:00Z');   // 18:30 in Japan
+  assert.deepEqual([fr.stamp(at, '2026-12-05'), fr.stamp(at, '2026-12-06')], ['18:30', '5 déc. 18:30']);
+  /* a language that is not one of the three is Japanese */
+  assert.equal(writer('de').md('2026-12-05'), '12月5日');
 });
 
 test('the time: 24 hours in Japanese, am and pm in English', () => {

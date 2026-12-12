@@ -66,7 +66,7 @@ const sleep = t => new Promise(r => setTimeout(r, t));
               list = [{ found, src }] (lib/merge.mjs), state = '' | 'unread' | 'locked' | 'notfound'
    edits      what the reader corrected or put away by hand, by announcement (lib/merge.mjs applyEdit)
    seen       what was read in the pictures of a post, by the post's id: { v, at, items } (a picture is read once)
-   settings   lang 'ja' | 'en', weekStart, holidays, length (minutes: an event with no end time), and the two reminders: eve, morning (on or off), each
+   settings   lang 'ja' | 'en' | 'fr', weekStart, holidays, length (minutes: an event with no end time), and the two reminders: eve, morning (on or off), each
               with its days before the event (…Days) and its time of day (…At) (lib/backup.mjs SETTINGS);
               areasOut: the areas (prefectures) whose events are put out of sight
    agreed     the day the reader agreed to the terms ('' before): nothing is read from outside until then
@@ -111,7 +111,7 @@ export const wdClass = iso => (dow(iso) === 6 ? 'sat' : dow(iso) === 0 ? 'sun' :
 export const kindOf = e => kindWord(e.kind, S.settings.lang);
 /* A prefecture as it is shown: 東京, 神奈川, 大阪, without 都, 府 or 県 (the owner's choice; 北海道 as it
    is), Tokyo in English. Kept whole everywhere else (what is stored, the place sent to a calendar). */
-export const prefShown = p => (S.settings.lang === 'en' ? prefWord(p, 'en') : p === '北海道' ? p : String(p || '').replace(/[都府県]$/, ''));
+export const prefShown = p => (S.settings.lang !== 'ja' ? prefWord(p, S.settings.lang) : p === '北海道' ? p : String(p || '').replace(/[都府県]$/, ''));
 /* The memo of an event: the reader's own words, else the words it was read from (lib/merge.mjs). */
 export const memoFor = e => memoOf(e, nameOf);
 export const titleOf = e => (e.auto ? kindWord(e.title, S.settings.lang) : e.title);

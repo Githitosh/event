@@ -49,13 +49,17 @@ test('the United States: a holiday on a Sunday is kept on the Monday; New Year o
   assert.equal(holidayOn('2028-11-23', 'us').en, 'Thanksgiving Day');             // the fourth Thursday
 });
 
-test('each calendar has its own days, in both languages, with a short name for the small squares', () => {
+test('each calendar has its own days, in the three languages, with a short name for the small squares', () => {
   assert.equal(holidayOn('2026-07-04', 'jp'), null);
   assert.equal(holidayOn('2026-11-03', 'us'), null);
   assert.equal(holidayOn('2026-11-26', 'us').ja, '感謝祭');
   assert.equal(holidayOn('2026-11-23', 'jp').en, 'Labor Thanksgiving Day');
+  assert.deepEqual([holidayOn('2026-01-01', 'jp').fr, holidayOn('2026-12-25', 'us').fr, holidayOn('2026-05-06', 'jp').fr], ["Jour de l'An", 'Noël', 'Jour férié reporté']);
+  /* kept on a weekday in the United States: said so in each language */
+  assert.deepEqual(['ja', 'en', 'fr'].map(l => holidayOn('2026-07-03', 'us')[l]), ['独立記念日（振替）', 'Independence Day (observed)', "Fête de l'Indépendance (reporté)"]);
   for (const r of ['jp', 'us']) for (const n of Object.values(holidays(2026, r))) {
-    assert.ok(n.ja && n.en && n.jaShort && n.enShort);
+    assert.ok(n.ja && n.en && n.fr && n.jaShort && n.enShort && n.frShort);
+    assert.ok(n.frShort.length <= 13, n.frShort);
     assert.ok([...n.jaShort].length <= 5, n.jaShort);
     assert.ok(n.enShort.length <= 13, n.enShort);
   }
