@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく.)
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -1014,7 +1014,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 40: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 41: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -1089,6 +1089,23 @@ food or of a meal and no more is a plan under that name:
   もんじゃ, はま寿司, にしんそば, のどぐろ) is read: `noDays` took such a letter off the head of every sentence, and now takes it only
   after a day it takes away (今日はマグロ is マグロ). Seen on the real posts kept for the checks: nothing changed (twenty plans). The
   terms' risk (9) says that a food or a shop not listed is not read, and a word written the same way that means something else may be.
+- 赤から, a shop's food alone, and the fillings of a rice ball (the owner asked for it, 2026-12-12, with a real post 「昨日久しぶりに
+  赤からを食べて幸せ感じた ⏎ またすぐにでも食べたいです」: 「これは予定ではないが、一風堂の赤からなど、イベントに入るようにして。呪術廻戦の合言葉で、
+  おにぎりの具を言うけど、それを意識して、「みんな、そろそろツナマヨでいくよ」とか言う発言もイベントに入れるようにして」). That post stays none, as
+  the owner said (昨日, and 食べたい). 赤から is a shop (`SHOPS`, with 赤から鍋) and a food (`FOODS`: 赤から鍋 by `DISH`), and so are 一風堂's
+  bowls in full (赤丸新味, 白丸元味, からか麺; 赤丸 alone is a word too). A shop and its food alone, joined by の, is a plan named as
+  written, as with で (`SHOP_FOOD`: 一風堂の赤から, ケンタッキーの鶏肉🍗); said of it, it is still none (一風堂の赤から美味しい,
+  マックのポテト値上がり), and so is what is no food (スタバの新作). `FOODS` has what goes into a rice ball, as the cartoon's watchwords say
+  them (ツナマヨ, ツナ, シーチキン, おかか, こんぶ, 昆布, すじこ, 筋子, 高菜, いくら; しゃけ, 明太子 and イクラ were read before; 梅 alone is
+  a flower too, and is not), and a rice ball is what a food is made into (`DISH`: ツナマヨおにぎり). The choice is said with でいく as with
+  にする (`CHOSEN`: ツナマヨでいく, でいくよ, で行こう, で行こうかな, でいきます; にするよ too), and the plan is named by what is eaten, as for
+  にする (ツナマヨ). Those it is said to, at the head of the sentence (みんな、, 皆さん、, みんな before そろそろ), are no part of it
+  (`CALLING`): 「みんな、そろそろツナマヨでいくよ」 is ツナマヨ at the minute of the post. A food alone with such an ending is read before the
+  verbs of doing (`tellsPlan`), so that ツナマヨで行こう is ツナマヨ as ツナマヨでいく is. None: asked (いくら？), red that is a colour
+  (赤から青に変わった, 信号が赤から青: the sentence must be the shop or the food), going by train (電車でいくよ), and みんなの赤から. With it, a
+  food drawn with the mark that makes it a picture (🌶️) is taken once, as drawn (`IN_NAME`, `BARE_FOOD` in `withEmoji`): 赤から🌶️
+  and マック🌶️ were named 赤から🌶🌶️. Seen on the real posts kept for the checks: nothing changed (twenty plans). The terms' risk (9)
+  names the fillings, the choice and a shop's food, and says that a word such as いくら, which asks a price, may be read as one.
 
 Eating now, said and no more, is a plan too (the owner asked for it, 2026-12-03: 「もぐもぐタイムの投稿も、
 食べているので、予定に、もぐもぐタイムなど記載の通り書き、正確な投稿時間から1時間予定をいれるようにして」;
@@ -1212,7 +1229,7 @@ in it, as a shop's; so is a shop and what is eaten there alone (ケンタッキ�
 alone before), and either with eating after it (ケンタッキーでフライドチキン食べる, …食べに行く). A shop alone and a food
 alone are told as before, and so is a shop with anything else (ドトールで作業中 is ドトール). In a post that says it was
 eaten (美味しかった, 食べた) it tells nothing, nor the shop alone then. None: wished, asked, of another day, said of it
-(ケンタッキーの鶏肉), or after something that is not eaten (仕事の後、ステーキ: an empty answer is better than a wrong
+(ケンタッキーの鶏肉美味しい; ケンタッキーの鶏肉 alone was none too, and is a plan since 2026-12-12: below), or after something that is not eaten (仕事の後、ステーキ: an empty answer is better than a wrong
 one). With it, what is eaten at Christmas is listed (`FOODS`: プライムリブ, ローストチキン, クリスマスチキン, 骨付きチキン,
 骨付き肉, ターキー, 七面鳥, ブッシュドノエル, シュトーレン, サーロイン and ヒレ before ステーキ; and meat, 鶏肉, 牛肉, 豚肉, お肉,
 肉), and so are the steak houses and the chicken (`SHOPS`: ロウリーズ・ザ・プライムリブ as it is written, ロウリーズ,

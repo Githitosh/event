@@ -1115,8 +1115,34 @@ test('what is eaten one after another, or at a shop, is a plan named as written'
   /* A shop with anything else is the shop, as before. */
   assert.deepEqual(named('ドトールで作業中'), '18:00 ドトール');
   /* Eaten, wished, asked, of another day, said of it, or after something that is not eaten: none. */
-  for (const t of ['ケンタッキーで鶏肉。美味しかった', 'ケンタッキーで鶏肉食べた', 'ケンタッキーで鶏肉食べたい', 'ケンタッキーで鶏肉？', '昨日ケンタッキーで鶏肉', '今度ケンタッキーで鶏肉', 'ケンタッキーで鶏肉買った', 'ケンタッキーの鶏肉', 'ステーキの後', '仕事の後、ステーキ', '筋肉', 'お肉食べたい'])
+  for (const t of ['ケンタッキーで鶏肉。美味しかった', 'ケンタッキーで鶏肉食べた', 'ケンタッキーで鶏肉食べたい', 'ケンタッキーで鶏肉？', '昨日ケンタッキーで鶏肉', '今度ケンタッキーで鶏肉', 'ケンタッキーで鶏肉買った', 'ケンタッキーの鶏肉美味しい', 'ステーキの後', '仕事の後、ステーキ', '筋肉', 'お肉食べたい'])
     assert.deepEqual(extractEvents(t, at('18:00')), [], t);
+});
+
+test('赤から, a shop\'s food alone, and the fillings of a rice ball as a cartoon\'s watchwords: 「みんな、そろそろツナマヨでいくよ」', () => {
+  /* (the owner asked for it, 2026-12-12, with a real post: 「これは予定ではないが、一風堂の赤からなど、イベントに入るようにして。
+     呪術廻戦の合言葉で、おにぎりの具を言うけど、それを意識して、「みんな、そろそろツナマヨでいくよ」とか言う発言もイベントに入れるようにして」) */
+  const named = (t, hm = '12:22') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
+  /* The owner's words: the choice made, as うどんにする, the ones it is said to at its head no part of the name. */
+  assert.deepEqual(plans('みんな、そろそろツナマヨでいくよ', '12:22'), [['12-02', '12:22', 'ツナマヨ', 'guess']]);
+  assert.deepEqual(['みんなそろそろツナマヨでいくよ', 'そろそろツナマヨでいくよ🍙', 'ツナマヨでいく', 'ツナマヨで行こう', 'ツナマヨで行こうかな', 'ツナマヨにするよ', '皆さん、今日はしゃけでいきます'].map(t => named(t)),
+    ['12:22 ツナマヨ', '12:22 ツナマヨ🍙', '12:22 ツナマヨ', '12:22 ツナマヨ', '12:22 ツナマヨ', '12:22 ツナマヨ', '12:22 しゃけ']);
+  /* The fillings, alone or one after another, and a rice ball of them. */
+  assert.deepEqual(['しゃけ', 'おかか', 'ツナマヨ', 'こんぶ', 'すじこ', '明太子', 'いくら', '高菜', 'ツナ', '昆布', 'しゃけ、おかか、ツナマヨ', 'ツナマヨおにぎり🍙'].map(t => named(t)),
+    ['12:22 しゃけ', '12:22 おかか', '12:22 ツナマヨ', '12:22 こんぶ', '12:22 すじこ', '12:22 明太子', '12:22 いくら', '12:22 高菜', '12:22 ツナ', '12:22 昆布', '12:22 しゃけ、おかか、ツナマヨ', '12:22 ツナマヨおにぎり🍙']);
+  /* 赤から: the shop, and its pot; a shop's food alone, named as written, with the food drawn in the post. */
+  assert.deepEqual(['赤から', '赤から鍋', '赤からなう', '今日は赤から', '一風堂の赤から', '一風堂の赤丸新味', 'からか麺', 'ケンタッキーの鶏肉🍗', 'みんな、一風堂の赤からでいくよ', '赤から🌶️'].map(t => named(t)),
+    ['12:22 赤から', '12:22 赤から鍋', '12:22 赤から', '12:22 赤から', '12:22 一風堂の赤から', '12:22 一風堂の赤丸新味', '12:22 からか麺', '12:22 ケンタッキーの鶏肉🍗', '12:22 一風堂の赤から', '12:22 赤から🌶️']);
+  /* (a food drawn with the mark that makes it a picture is taken once, as drawn: 赤から🌶️ was 赤から🌶🌶️) */
+  assert.deepEqual(named('マック🌶️'), '12:22 マック🌶️');
+  /* What is over, wished, asked, of another day or said of it; red that is a colour; going by train: none. The post the
+     owner showed with the words is none, as the owner said (「これは予定ではない」). */
+  for (const t of ['昨日久しぶりに赤からを食べて幸せ感じた\nまたすぐにでも食べたいです', '赤から食べたい', '赤から？', '明日は赤から行きたい', '赤から美味しかった',
+    '一風堂の赤から美味しい', 'マックのポテト値上がり', 'スタバの新作', 'いくら？', 'ツナマヨでいくよ。美味しかった', 'ツナマヨ好き', '赤から青に変わった', '信号が赤から青',
+    '真っ赤から', '電車でいくよ', 'みんな、ありがとう', 'みんなの赤から', 'みんな、ツナマヨ食べてね'])
+    assert.deepEqual(extractEvents(t, at('12:22')), [], t);
+  /* Of another day, that day, with no time. */
+  assert.deepEqual(plans('明日はツナマヨでいく', '12:22'), [['12-03', '', 'ツナマヨ', 'plan']]);
 });
 
 test('the morning post of @reply_news123 lasts until midnight; nothing else does', () => {
