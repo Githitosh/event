@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる.)
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -1041,7 +1041,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 46: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 47: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -1438,6 +1438,33 @@ listed before it (東京は雨: an empty answer is better than a wrong one), a w
 a tag alone (#雨), or in a post that names an event with no word of now, as for every plan (ライブの日、雨降りそう). The weather
 is read from the words alone: no weather service is asked, and the real weather is not known (the terms' risk (9) says so).
 Seen on the real posts kept for the checks: none of them names the weather, and nothing changed (twenty plans).
+
+What goes on now, said so, is a plan too (the owner asked for it, 2026-12-12, with a real post 「ねこに進化なう🐱」: 「これも予定に
+入るようにして。 なう など現在から未来が見える内容は予定に入れること」; `goingOn`, `NAU`, `ON_ENDS` in `lib/extract.mjs`). It is so now,
+and goes on from now, as being hungry does:
+
+- なう (ナウ) at the end of a sentence, after anything (ねこに進化なう, 渋谷なう, おうちなう, 帰宅中なう; です, だよ and the like after it), is a
+  plan named as written. A verb that ends in なう is none (`NAU_VERB`: かなう, おこなう, ともなう, うしなう, になう, そこなう, つぐなう, いざなう,
+  あきなう, まかなう, in kanji too: 夢がかなう), and so is now in Latin letters: at a sentence's end it cannot be told from the w of a
+  laugh, which goes (渋谷now was read as 渋谷no).
+- A doing of the list (`DONE`, but for 開店, 営業, 出店 and 参加, which are a shop's or an event's; and 運転, 待機, 通勤, 通学, 充電, 電話,
+  授業, 講義, 試験, 遠征) with 中, してる, してます or やってる after it (移動中, 作業中🔥, 電車移動中です, 撮影中, ゲームしてる), and the bath
+  (お風呂入ってる), is a plan named as written; so is a verb of the list (`WHAT_ONE`, `WHAT_FIVE`, but for 行く) said as going on, with
+  what is done before it (ラーメン食べてる, YouTube見てる, 映画観てる, 会場向かってる, 友達と遊んでる; 見てる alone is none, as 見る alone is).
+- At the minute of the post whatever the part of the day, 「推測」, as long as the length chosen in the settings, as being hungry. 今,
+  いま, ただいま, 現在 before it and those it is said to (みんな、) are no part of the name; a name of more than thirty letters is the part
+  after its last comma. With a greeting it is one plan (おはよう！電車移動中); in a post that names an event it is told, as a lesson is
+  (ライブ楽しみ！会場向かってる). A shop and a lesson keep their names, as before (スタバなう is スタバ, レッスンなう is レッスン, ドトールで作業中
+  is ドトール).
+- None: what is offered or sold (募集中, 発売中, 販売中, 受付中, 公開中, 開催中, 営業中: not in the list), a state that is no doing
+  (ダイエット中, 入院中, 片思い中), what is not or was (作業してない, 作業してた, 作業中でした), asked, a habit or what is always so (毎日, 最近,
+  いつも, 全部, ちゃんと: リプ返全部見てる), unsure (かも), on a condition (暇なら渋谷なう), hung on more (作業してるけど眠い), said of somebody
+  (勉強してる人), another day (明日は撮影中, 昨日渋谷なう), なう alone (今なう).
+- Eating and watching now were none before (ラーメン食べてる, もぐもぐ食べてる, TikTok見てます): they are plans since. The lists are kept by
+  hand, as the foods are: adding more is the owner's word. Seen on the real posts kept for the checks (315 posts): that post, read once
+  from vxTwitter that day (FxTwitter answered nothing), is ねこに進化なう🐱 at 14:05, the minute of the post; one greeting with a plan
+  lost its ！！ (おはよ> ̫ <♪♪レッスン向かってる！！ is おはよ> ̫ <♪♪レッスン向かってる, as a greeting and a plan as one are named); nothing
+  else changed. The terms' risk (9) names it.
 
 The names of entertainers are no plan (the owner, 2026-12-03: 「サンドウィッチマンや、バナナマン、ドーナツ•ピーナツ、など、
 芸能人や芸人の名前、コンビ名は、予定に入れないこと。」; `PEOPLE`, `masked` in `lib/extract.mjs`). Before, a name was read

@@ -716,7 +716,7 @@ test('the names of entertainers and their duos are no plan, nor part of a greeti
 test('what is no plan: over, wanted, asked, said to the reader, a habit, some day, the time of the moment', () => {
   for (const t of [
     '今日もがんばる！', 'ありがとうございます', 'よろしくお願いします', '楽しみにしてます', '眠い', '今日寒い', '思う', '見る',
-    'ラーメン食べた', 'ラーメン食べてる', 'ラーメン食べない', 'ラーメン食べたい', 'ラーメン食べる？', '何食べる？', 'みんなで食べる', '一緒に行こう', '会いに行くね',
+    'ラーメン食べた', 'ラーメン食べない', 'ラーメン食べたい', 'ラーメン食べる？', '何食べる？', 'みんなで食べる', '一緒に行こう', '会いに行くね',
     '毎日コーヒー飲む', '今度ラーメン食べる', '来週映画観る', '土曜 19時 飲み', '次は絶対行く', '暇なら行く', '明日早いから寝る',
     'もう3時か…', '現在22時です', 'まだ5時', '3時間寝た', 'あと1時間', '24時間テレビ', '2:1で勝った', '23時に帰宅した', '昨日は23時に寝た', '3時のおやつ美味しかった',
     '元気出る', '落ち着く', 'うまくいく', '頑張っていく', '新曲出します', '写真載せる', 'いってきます', 'ダイエットする',
@@ -801,7 +801,7 @@ test('something to eat, named and nothing more said, is a plan; an hour long as 
   const [e] = extractEvents('うどん', at('07:39'));
   assert.deepEqual([e.end, over({ ...e, acts: [] }, Date.parse('2026-12-02T08:38:00+09:00')), over({ ...e, acts: [] }, Date.parse('2026-12-02T08:39:00+09:00'))], [undefined, false, true]);
   /* What is said of a food is no plan; nor a food in a post that says it was eaten; nor a tag. */
-  for (const t of ['うどん食べた', 'うどん美味しかった', 'うどん。美味しかった', 'カレーでした', 'ピザ食べてる', 'ラーメン食べたい', 'ラーメン？', 'うどん県', 'うどん派', 'ラーメン屋', 'カレー味', 'カレーの日',
+  for (const t of ['うどん食べた', 'うどん美味しかった', 'うどん。美味しかった', 'カレーでした', 'ラーメン食べたい', 'ラーメン？', 'うどん県', 'うどん派', 'ラーメン屋', 'カレー味', 'カレーの日',
     'うどんの写真', '好きな食べ物はラーメン', 'ラーメン最高', 'そばにいて', 'パンダ', 'アイスランド', 'チョコちゃん', '昨日のカレー', '#ラーメン']) assert.deepEqual(extractEvents(t, at('15:00')), [], t);
 });
 
@@ -864,7 +864,7 @@ test('eating now (もぐもぐタイム) is a plan named as it is written, at th
   const [e] = extractEvents('もぐもぐタイム', at('12:34'));
   assert.deepEqual([e.end, over({ ...e, acts: [] }, Date.parse('2026-12-02T13:33:00+09:00')), over({ ...e, acts: [] }, Date.parse('2026-12-02T13:34:00+09:00'))], [undefined, false, true]);
   /* Eaten already, asked, said of another day, or another word with いただきます: no plan. */
-  for (const t of ['もぐもぐタイム。美味しかった', 'もぐもぐタイムでした', 'もぐもぐたいむでした', 'もぐもぐたいむ終わり', 'もぐもぐタイムは何食べる？', 'もぐもぐ食べてる', '昨日のもぐもぐタイム', '参加させていただきます', 'いただきました', 'ありがとうございます、いただきます'])
+  for (const t of ['もぐもぐタイム。美味しかった', 'もぐもぐタイムでした', 'もぐもぐたいむでした', 'もぐもぐたいむ終わり', 'もぐもぐタイムは何食べる？', '昨日のもぐもぐタイム', '参加させていただきます', 'いただきました', 'ありがとうございます、いただきます'])
     assert.deepEqual(extractEvents(t, at('12:00')), [], t);
 });
 
@@ -951,6 +951,39 @@ test('おは and a name is a greeting: 「おはあず💙」', () => {
   for (const t of ['おはし', 'おはな', 'おはなし', 'おはなし聞いて', 'おはしを使う', 'おはつ', 'おはこ', 'おはか', 'おはかまいり', 'おはなみ', 'おはずかしい',
     'おはじき', 'おはさみ', 'おはやく', 'おはらい', 'おはり', 'おはあず？', '昨日おはあず', 'おはあずって言った', 'おはあずの日', 'おはあず配信'])
     assert.deepEqual(extractEvents(t, at('07:30')), [], t);
+});
+
+test('what goes on now is a plan: なう, 〜中, 〜してる: 「ねこに進化なう🐱」', () => {
+  /* (the owner asked for it, 2026-12-12, with a real post: 「これも予定に入るようにして。 なう など現在から未来が見える内容は予定に入れること」) */
+  const named = (t, hm = '16:52') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
+  /* The owner's words, written for the test as the post was: named as written, with its emoji, at the minute of the post, a guess. */
+  assert.deepEqual(plans('ねこに進化なう🐱', '16:52'), [['12-02', '16:52', 'ねこに進化なう🐱', 'guess']]);
+  /* なう after anything; ナウ; 今, みんな, 今日は before it are no part of the name; the rest of its post on another sentence is not. */
+  assert.deepEqual(['渋谷なう', 'おうちなう', 'お風呂なう', '電車なう', '会場なう', 'ライブ会場なう', '帰宅中なう', '渋谷ナウ', 'みんな、おうちなう',
+    '今日はおうちなう', 'ねこに進化なう🐱 かわいい', 'あそこなうです'].map(t => named(t)),
+    ['16:52 渋谷なう', '16:52 おうちなう', '16:52 お風呂なう', '16:52 電車なう', '16:52 会場なう', '16:52 ライブ会場なう', '16:52 帰宅中なう', '16:52 渋谷ナウ',
+      '16:52 おうちなう', '16:52 おうちなう', '16:52 ねこに進化なう🐱', '16:52 あそこなうです']);
+  /* What is being done now, of the doings listed (〜中, 〜してる) and of the verbs listed (〜てる, 〜でる), at the minute of the post,
+     whatever the part of the day; a shop and a lesson keep their names, as before. */
+  assert.deepEqual(['移動中', '電車移動中です', '作業中🔥', '作業中だよ〜', '撮影中📸', 'ただいま撮影中', '今ゲームしてる', 'ずっと作業してる', 'ラーメン食べてる',
+    '会場向かってる', 'お風呂入ってます', '映画観てる', 'YouTube見てる', '友達と遊んでる', '待機中', '旅行中', 'スタバなう', 'レッスンなう', 'ドトールで作業中'].map(t => named(t)),
+    ['16:52 移動中', '16:52 電車移動中です', '16:52 作業中🔥', '16:52 作業中だよ〜', '16:52 撮影中📸', '16:52 撮影中', '16:52 ゲームしてる', '16:52 ずっと作業してる',
+      '16:52 ラーメン食べてる', '16:52 会場向かってる', '16:52 お風呂入ってます', '16:52 映画観てる', '16:52 YouTube見てる', '16:52 友達と遊んでる',
+      '16:52 待機中', '16:52 旅行中', '16:52 スタバ', '16:52 レッスン', '16:52 ドトール']);
+  assert.deepEqual([named('作業中', '09:10'), named('移動中', '23:40')], ['09:10 作業中', '23:40 移動中']);
+  /* Eating or watching now was none before (ラーメン食べてる, もぐもぐ食べてる, TikTok見てます); it goes on now, and is a plan since. */
+  assert.deepEqual(['ピザ食べてる', 'もぐもぐ食べてる', 'TikTok見てます', 'TikTokライブ見てる'].map(t => named(t)),
+    ['16:52 ピザ食べてる', '16:52 もぐもぐ食べてる', '16:52 TikTok見てます', '16:52 TikTokライブ見てる']);
+  /* With a greeting, one plan; in a post that names an event, it is told (it is now). */
+  assert.deepEqual([named('おはよう！電車移動中', '08:00'), named('ライブ楽しみ！会場向かってる')], ['08:00 おはよう！電車移動中', '16:52 会場向かってる']);
+  /* None: a verb that ends in なう (かなう …), なう alone, now in Latin letters (a laugh's w cannot be told from it), what is offered
+     or sold (募集中, 発売中), a state that is no doing (ダイエット中, 入院中), not listed (見てる alone, 学校行ってる), what is not or
+     was, asked, a habit or what is always so (全部, ちゃんと), unsure, on a condition, hung on more, said of somebody, or another day. */
+  for (const t of ['夢がかなう', '願いが叶う', 'おこなう', '責任をともなう', '自信をうしなう', 'なう', '今なう', '渋谷now', 'right now', '募集中', '発売中',
+    'グッズ販売中', '予約受付中', '好評公開中', '開催中', '営業中', 'ダイエット中', '入院中', '片思い中', '見てる', '学校行ってる', '作業してない', '作業してた',
+    '作業中でした', '勉強してる？', '渋谷なう？', '毎日勉強してる', '最近ヨガしてる', 'いつも作業中', '作業中かも', '暇なら渋谷なう', '作業してるけど眠い',
+    '勉強してる人', '明日は撮影中', '昨日渋谷なう', 'リプ返全部見てる', 'ちゃんと勉強してる'])
+    assert.deepEqual(extractEvents(t, at('16:52')), [], t);
 });
 
 test('a greeting by itself is named by its line as written: what follows it, its marks, then the emoji', () => {
@@ -1219,7 +1252,7 @@ test('a stream written in hiragana, and a live stream of TikTok\'s: 「TikTokは
   assert.deepEqual(['はい、配信します', 'はい、ラーメン食べる'].map(t => named(t)), ['15:00 配信', '14:57 ラーメン食べる']);
   /* None: はいしん alone (as 配信 alone), a word that only begins so (はいしんどい: はい、しんどい), TikTok alone, what is over,
      wished, asked, a habit, said of somebody, or thanked for. */
-  for (const t of ['はいしん', 'はいしんどい', 'はいしんぱいです', 'TikTokします', 'TikTok見てます', 'TikTokライブ見てる', 'TikTokライブ見に来てね',
+  for (const t of ['はいしん', 'はいしんどい', 'はいしんぱいです', 'TikTokします', 'TikTokライブ見に来てね',
     'はいしんした', 'はいしんしたい', 'はいしんする？', '配信してますか？', '毎日はいしんしてます', 'いつも配信してる', '昨日配信してた',
     'TikTokライブしてました', 'TikTokライブしてた', 'TikTokライブしてる人', 'TikTokライブありがとう'])
     assert.deepEqual(extractEvents(t, at('14:57')), [], t);
