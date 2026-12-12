@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on.)
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -1023,7 +1023,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 44: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 45: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -1055,6 +1055,17 @@ or the word alone after a word of now: 今から配信！) is a plan:
 - But a word of now with it (今から配信ありがとう, 今から配信！ありがとう) says the stream is to come: it is a
   plan, at the minute of the post, and the thanks is let go (the owner, the same day: 「今から配信ありがとうの
   場合、今から配信するということが分かるので、予定に入れて」). Only 終わり, 終了, おしまい still say it is over.
+- 配信 written in hiragana, はいしん, and a live stream of TikTok's are streams too (the owner asked for it, 2026-12-12, with two
+  real posts, 「TikTokはいしんにしまつ」 and 「てぃっくとっくらいぶしてます」: 「これも予定に入るようにして」; `STREAM`, `DONE`): TikTokライブ,
+  TikTok LIVE, TikTokらいぶ, ティックトックライブ, てぃっくとっくらいぶ, as written; TikTok alone is none (a video is made there too), and
+  so is はいしん alone, as 配信 alone is. A stream chosen (配信にします, はいしんにしまつ) and said in baby talk (しまつ, やりまつ, しまーす)
+  is a stream to come, three minutes after the post (「TikTokはいしんにしまつ」 at 14:57 is TikTokはいしん at 15:00); a stream said to be
+  going on (配信してます, してる, やってます: `STREAM_LIVE`) is at the minute of the post, as 配信中 is (「てぃっくとっくらいぶしてます」 at
+  19:06 is てぃっくとっくらいぶ at 19:06). はいしん at the head of a sentence is no はい ("yes") with しん after it (`FILLER`, `noDays`:
+  はいしんします was read as しんします, and told nothing). None: what is over (配信してた, してました), a habit (毎日配信してます), asked
+  (配信してますか？), said of somebody (配信してる人), thanked for, and はいしんどい (はい、しんどい). Seen on the real posts kept for the
+  checks: nothing changed (twenty plans); on the account's posts as FxTwitter gave them that day, those two posts, and nothing else
+  changed. The terms' risk (9) names the streams and says that a stream written another way may not be read.
 
 Something to eat, named and nothing more said, is a plan (the owner asked for it, 2026-12-03, with two
 posts of the owner's own, 「朝ラー」 at 7:38 and 「うどん」 at 7:39: 「食べ物を、何も説明せず、言う場合も、

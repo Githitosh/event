@@ -1183,6 +1183,31 @@ test('who it is eaten with, and 麻辣湯: 「ねるちまと麻辣湯꒰ᐡ⸝�
     assert.deepEqual(extractEvents(t, at('14:05')), [], t);
 });
 
+test('a stream written in hiragana, and a live stream of TikTok\'s: 「TikTokはいしんにしまつ」, 「てぃっくとっくらいぶしてます」', () => {
+  /* (the owner asked for it, 2026-12-12, with two real posts: 「これも予定に入るようにして」) */
+  const named = (t, hm = '14:57') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
+  /* The owner's words, written for the test as the posts were: a stream chosen, three minutes after the post; a stream
+     going on, at the minute of the post. Each is named up to the streaming word, as written. */
+  assert.deepEqual(plans('TikTokはいしんにしまつ', '14:57'), [['12-02', '15:00', 'TikTokはいしん', 'guess']]);
+  assert.deepEqual(plans('てぃっくとっくらいぶしてます', '19:06'), [['12-02', '19:06', 'てぃっくとっくらいぶ', 'guess']]);
+  /* はいしん is 配信, also at the head of a sentence (はい was taken for "yes"); a stream chosen (配信にします), said in baby
+     talk (しまつ), or said to be going on (配信してます, TikTokライブ中); TikTokライブ as it is written. */
+  assert.deepEqual(['はいしんします', '今からはいしん！', '今日ははいしんします', 'ちょっとだけはいしんしよかな', '配信にします', '配信しまーす',
+    'はいしんしてます', '配信してるよ', 'TikTokライブします', 'TikTok LIVEやります', 'TikTokらいぶ中', 'ティックトックライブ中'].map(t => named(t)),
+    ['15:00 はいしん', '14:57 はいしん', '15:00 はいしん', '15:00 ちょっとだけはいしん', '15:00 配信', '15:00 配信',
+      '14:57 はいしん', '14:57 配信', '15:00 TikTokライブ', '15:00 TikTok LIVE', '14:57 TikTokらいぶ', '14:57 ティックトックライブ']);
+  /* A time written, or another day, is as for 配信; はい that is "yes" is let go as before. */
+  assert.deepEqual(named('21時からはいしんします'), '21:00 はいしんします');
+  assert.deepEqual(plans('明日はいしんします', '14:57'), [['12-03', '', 'はいしんします', 'plan']]);
+  assert.deepEqual(['はい、配信します', 'はい、ラーメン食べる'].map(t => named(t)), ['15:00 配信', '14:57 ラーメン食べる']);
+  /* None: はいしん alone (as 配信 alone), a word that only begins so (はいしんどい: はい、しんどい), TikTok alone, what is over,
+     wished, asked, a habit, said of somebody, or thanked for. */
+  for (const t of ['はいしん', 'はいしんどい', 'はいしんぱいです', 'TikTokします', 'TikTok見てます', 'TikTokライブ見てる', 'TikTokライブ見に来てね',
+    'はいしんした', 'はいしんしたい', 'はいしんする？', '配信してますか？', '毎日はいしんしてます', 'いつも配信してる', '昨日配信してた',
+    'TikTokライブしてました', 'TikTokライブしてた', 'TikTokライブしてる人', 'TikTokライブありがとう'])
+    assert.deepEqual(extractEvents(t, at('14:57')), [], t);
+});
+
 test('the morning post of @reply_news123 lasts until midnight; nothing else does', () => {
   /* (the owner asked for it, 2026-12-04: the account posts it every morning at six, and a reader who opens
      the page for the first time is to see it all day) */
