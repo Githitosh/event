@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる; 48 with why before not sleeping.)
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -1041,7 +1041,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 47: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 48: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -1237,6 +1237,17 @@ the day of the post, an hour long:
   (寝れないかも, 寝れないかな), said of a time or of somebody (寝れない夜, 寝れない時は, 寝れない人), hung on more
   (寝れないから起きてる, 寝れなくて), asked, of another day (昨日は寝れない), or a habit (いつも, 毎日, 最近). 眠い is
   none (it says nothing is to be done).
+- Why, said before not sleeping, is a part of its name (the owner asked for it, 2026-12-12, with a real post 「太ももの上に猫が
+  のってて寝れない ⏎ 重い、、、暖かいけど、、、」: 「寝れない という投稿も予定に入れること 猫がのってて寝れない と題目に入れて」; `SLEEP_WHY`,
+  `sleepWhy` in `lib/extract.mjs`): a reason in its て or で form right before it (猫がのってて, 寒くて, うるさくて, 飲みすぎて, 雷で,
+  緊張で). The name begins with what is so (…が) when a place or a time stands before it (太ももの上に, 部屋で: 太ももの上に猫がのってて寝れない
+  is 猫がのってて寝れない, 部屋で猫が鳴いてて寝れない is 猫が鳴いてて寝れない); what says whose or which stays (隣の部屋がうるさくて寝れない);
+  今日も, また before it are no part of it, as before. A name longer than thirty letters is the part after the reason's last comma,
+  else 寝れない alone. At the minute of the post, as a greeting (no word under its time); with a greeting, one plan
+  (おはよう！猫がのってて寝れない). Where or how it is slept is no reason (ひとりで, ここで, ソファで, 布団で: 子供がひとりで寝れない says what
+  somebody cannot do), and none as before: unsure, over, on a condition (猫がのってたら寝れない), of a time, asked, a habit, another
+  day. お腹すいて寝れない was a plan of being hungry, and is this since (the same name). Seen on the real posts kept for the checks
+  (315 posts): nothing changed; that post, read once from FxTwitter that day, is 猫がのってて寝れない at 01:50, the minute of the post.
 - Not asked (起きた？), not of another day (昨日は…), not a day off or a break (今日はおやすみ, おやすみの日,
   おやすみ中), not in a post that announces an event or tells a change.
 - A greeting and a plan of the same post at the same minute are one plan, named by both: the greeting,

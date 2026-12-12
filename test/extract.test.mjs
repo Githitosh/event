@@ -1094,6 +1094,30 @@ test('not sleeping, said so, is a plan named as it is written, at the minute of 
     assert.deepEqual(extractEvents(t, at('02:10')), [], t);
 });
 
+test('not sleeping, with why before it, is a plan named by the reason and not sleeping: 「猫がのってて寝れない」', () => {
+  /* (the owner asked for it, 2026-12-12, with a real post: 「寝れない という投稿も予定に入れること 猫がのってて寝れない と題目に入れて」) */
+  const named = (t, hm = '16:55') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
+  /* The owner's words, written for the test as the post was: the place before what is so (太ももの上に) is no part of the name; the
+     other lines say nothing of a plan. At the minute of the post, as not sleeping alone; a greeting's (no word under its time). */
+  const post = '太ももの上に猫がのってて寝れない\n重い、、、暖かいけど、、、\n\n重い...\n\n暖かいけど...';
+  assert.deepEqual(plans(post, '16:55'), [['12-02', '16:55', '猫がのってて寝れない', 'guess']]);
+  assert.equal(extractEvents(post, at('16:55'))[0].greet, true);
+  /* A reason in its て or で form; what says whose stays (隣の部屋が), a place or a time before what is so goes (部屋で, 膝の上に);
+     今日も and また before it are no part of the name, as before; with a greeting, one plan. */
+  assert.deepEqual(['猫がのってて寝れない', '寒くて寝れない', '隣の部屋がうるさくて寝れない', '膝の上にねこがのってて全然寝れない', '雷で寝れない', '緊張で寝れない',
+    'コーヒー飲みすぎて眠れない😭', '今日も猫がのってて寝れない', 'また寒くて寝れない', '部屋で猫が鳴いてて寝れない', '緊張して寝れないんだけど', 'おはよう！猫がのってて寝れない'].map(t => named(t)),
+    ['16:55 猫がのってて寝れない', '16:55 寒くて寝れない', '16:55 隣の部屋がうるさくて寝れない', '16:55 ねこがのってて全然寝れない', '16:55 雷で寝れない', '16:55 緊張で寝れない',
+      '16:55 コーヒー飲みすぎて眠れない😭', '16:55 猫がのってて寝れない', '16:55 寒くて寝れない', '16:55 猫が鳴いてて寝れない', '16:55 緊張して寝れないんだけど',
+      '16:55 おはよう！猫がのってて寝れない']);
+  /* A long reason: the part after its last comma. */
+  assert.equal(named('昨日の夜から隣の家の工事の音がずっと響いてて、うるさくて寝れない'), '');
+  assert.equal(named('隣の家の工事の音が朝からずっと響いてて、それにうるさくて寝れない'), '16:55 それにうるさくて寝れない');
+  /* None: unsure, over, on a condition, of a time, asked, a habit, another day, where or how it is slept (ひとりで, ソファで). */
+  for (const t of ['猫がのってて寝れないかも', '猫がのってて寝れなかった', '猫がのってたら寝れない', '猫がのってて寝れない夜', '猫がのってて寝れない？', 'いつも猫がのってて寝れない',
+    '昨日は猫がのってて寝れない', 'ひとりで寝れない', '子供がひとりで寝れない', 'ソファで寝れない', '寒くて寝れなくて'])
+    assert.deepEqual(extractEvents(t, at('16:55')), [], t);
+});
+
 test('a post of faces alone is a plan named by them, at the minute of the post', () => {
   /* The owner asked for it (2026-12-03), with a post 「(ˆ.  ̫ . ˆ)」: 「顔文字だけでも予定にいれて」. */
   const alone = [['(ˆ.  ̫ . ˆ)', '(ˆ.  ̫ . ˆ)'], ['꒰՞ ܸ. .ܸ՞꒱', '꒰՞ ܸ. .ܸ՞꒱'], ['꒰ ᐢ. ̫ .ᐢ ꒱', '꒰ ᐢ. ̫ .ᐢ ꒱'], ['( ˶ˆ꒳ˆ˵ )', '( ˶ˆ꒳ˆ˵ )'], ['( ›⩊‹ )', '( ›⩊‹ )'], ['(ᵕᴗᵕ)', '(ᵕᴗᵕ)'],
