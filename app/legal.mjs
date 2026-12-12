@@ -1,4 +1,4 @@
-/* legal.mjs: the Terms of Use, the Privacy Policy, how the app works and the licences, in both languages.
+/* legal.mjs: the Terms of Use, the Privacy Policy, how the app works and the licences, in Japanese, English and French.
 
    Shown inside the app (Settings) with no connection, and written out as web pages for the stores'
    "privacy policy URL" by scripts/legal-pages.mjs (docs/*.html): one text, two places.
@@ -148,7 +148,7 @@ const terms = {
       { h: "14. 一般条項", p: [
         "本規約の定めのどれかが、無効である、または効力を持たないとされた場合でも、その定めは必要な最小限の範囲で改められ、または除かれるものとし、残りの定めは引き続き効力を持ちます。",
         "開発者が本規約の権利や定めを使わなかったとしても、その権利や定めを放棄したことにはなりません。",
-        "本規約は日本語で作成し、英語の訳を付けています。両者に違いがある場合は、日本語のものが優先します。",
+        "本規約は日本語で作成し、英語とフランス語の訳を付けています。違いがある場合は、日本語のものが優先します。",
       ] },
       { h: "15. 準拠法", p: [
         "本規約は、日本法に基づいて解釈されます。",
@@ -288,13 +288,153 @@ const terms = {
       { h: "14. General", p: [
         "If any provision of these Terms is held to be invalid or unenforceable, it is limited or removed to the least extent necessary, and the rest of these Terms stays in force.",
         "If the developer does not use a right or a provision of these Terms, that is not a waiver of it.",
-        "These Terms are written in Japanese, with an English translation. Where the two differ, the Japanese prevails.",
+        "These Terms are written in Japanese, with an English and a French translation. Where they differ, the Japanese prevails.",
       ] },
       { h: "15. Governing law", p: [
         "These Terms are governed by the laws of Japan.",
       ] },
       { h: "16. Contact", p: [
         "Questions and bug reports: " + CONTACT,
+      ] },
+    ],
+  },
+  fr: {
+    title: "Conditions d'utilisation",
+    intro: "Les présentes conditions d'utilisation (les « Conditions ») fixent les conditions d'utilisation de l'application « Event Book » (イベント予定帳 ; l'« Application »). Veuillez les lire avant d'utiliser l'Application. En utilisant l'Application, vous acceptez les présentes Conditions. Si vous ne les acceptez pas, n'utilisez pas l'Application.",
+    sections: [
+      { h: "1. À propos de l'Application", p: [
+        "L'Application est destinée à un usage personnel. À partir des publications publiques des comptes X (anciennement Twitter) que vous indiquez, elle lit, sur votre appareil, les événements qu'ils annoncent (le jour, le lieu, les horaires) et les présente sous forme d'agenda.",
+        "L'Application est gratuite et fournie en l'état. Il n'y a ni inscription ni identification.",
+      ] },
+      { h: "2. Qui peut utiliser l'Application", p: [
+        "Vous ne pouvez utiliser l'Application que si vous acceptez les présentes Conditions, et seulement si les lois du lieu où vous vivez ne vous interdisent pas de l'utiliser.",
+        "Vous devez avoir au moins 13 ans pour utiliser l'Application. Si vous êtes mineur, utilisez-la avec le consentement de votre parent ou de votre représentant légal. Un parent ou un représentant légal qui laisse un mineur utiliser l'Application est réputé avoir accepté les présentes Conditions.",
+      ] },
+      { h: "3. Où vos données sont conservées, et vie privée", p: [
+        "Vos comptes favoris, les photos choisies comme leurs icônes, les événements lus, vos corrections, les événements que vous avez ajoutés vous-même, vos mémos et vos réglages sont conservés sur cet appareil.",
+        "Supprimer l'Application efface les données de l'appareil. Pour les garder, exportez un fichier de sauvegarde depuis les Réglages et rangez-le vous-même. Les fichiers de sauvegarde, et les événements que vous avez ajoutés à Google Agenda ou ailleurs, restent là où vous les avez mis, et il vous appartient d'en prendre soin.",
+        "Veuillez lire aussi la Politique de confidentialité, qui indique comment les informations sont traitées.",
+      ] },
+      { h: "4. Services extérieurs", p: [
+        "Pour lire les publications, l'Application se connecte directement, depuis votre appareil, aux services extérieurs suivants.",
+        [
+          "FxTwitter (api.fxtwitter.com) et vxTwitter (api.vxtwitter.com) : des services gratuits gérés par des tiers, utilisés pour lire les publications publiques des comptes que vous indiquez. Ils ne sont gérés ni par le développeur ni par X Corp.",
+          "L'hébergeur d'images de X (pbs.twimg.com) : utilisé pour lire, sur votre appareil, les mots des images jointes aux publications (les images des publications elles-mêmes ne sont pas affichées). Il sert aussi à récupérer l'icône (photo de profil) d'un compte X que vous gardez en favori : une petite copie en est conservée sur cet appareil et affichée comme icône du favori.",
+        ],
+        "Ces services peuvent s'arrêter ou changer sans préavis. Dans ce cas, les nouvelles publications ne peuvent plus être lues, mais les événements déjà conservés sur votre appareil peuvent toujours être affichés.",
+        "Les liens tels que « Ajouter à Google Agenda », la publication d'origine et les pages de billetterie s'ouvrent dans votre navigateur ou dans les applications de ces entreprises. Chacun de ces services a ses propres conditions et sa propre politique de confidentialité.",
+        "L'Application ne lit que les comptes que vous indiquez. Elle ne fait aucune recherche et ne propose aucune suggestion de recherche. Elle limite le nombre et le rythme de ses lectures afin de ne pas surcharger les services extérieurs.",
+      ] },
+      { h: "5. Ce que l'Application affiche", p: [
+        "Les publications à l'origine des événements et des mémos affichés dans l'Application sont l'œuvre de ceux qui les ont publiées. Les droits sur les mots et les images des publications, et la responsabilité de ce qu'elles disent, appartiennent à leurs auteurs et aux titulaires des droits. L'icône (photo de profil) d'un compte X, affichée comme icône d'un favori, appartient de même au titulaire du compte ou aux titulaires de ses droits.",
+        "Le développeur ne vérifie, ne surveille ni ne contrôle ce que disent les publications. Le développeur ne garantit pas que ce qui est affiché soit complet, vrai, exact ou fiable, et ne l'approuve ni ne le recommande.",
+        "L'Application peut afficher des contenus choquants, nuisibles, inexacts ou inappropriés, ainsi que des contenus trompeurs ou faux (y compris des annonces de comptes qui se font passer pour quelqu'un d'autre). Il vous appartient de décider, à vos propres risques, d'utiliser ce qui est affiché ou de vous y fier.",
+        "L'Application affiche les mots d'une publication (comme mémo d'un événement), avec un lien vers l'original, pour que vous puissiez vérifier un événement par vous-même. Elle n'affiche pas les images des publications. Pour un compte X que vous gardez en favori, elle affiche une petite copie de l'icône du compte (photo de profil) comme icône du favori (vous pouvez la remplacer par une photo ou une couleur de votre choix). Ne copiez pas et ne redistribuez pas ce qui est affiché sans l'autorisation du titulaire des droits.",
+        "Vous pouvez ne plus voir un événement avec « Masquer cet événement », et un compte en le retirant de vos favoris. Si une publication pose problème en elle-même, veuillez la signaler à X depuis la publication d'origine. Si la façon dont l'Application affiche quelque chose pose problème, veuillez écrire à l'adresse de contact ci-dessous.",
+      ] },
+      { h: "6. Exactitude de ce qui est lu", p: [
+        "Les événements sont des estimations lues automatiquement dans les mots et les images des publications. Le jour, l'heure, le lieu ou le prix peuvent être faux ou manquants, et les changements ou annulations survenus après une publication peuvent ne pas être pris en compte.",
+        "Avant de vous déplacer ou d'acheter un billet, vérifiez toujours la publication d'origine ou l'annonce de l'organisateur lui-même. Vous pouvez corriger une erreur de lecture à la main dans l'Application (un événement corrigé porte la mention « Modifié »).",
+      ] },
+      { h: "7. Utilisation de l'Application", p: [
+        "Utilisez l'Application pour votre usage personnel, afin de consulter des événements, dans le respect des présentes Conditions et de la loi.",
+        "L'Application peut changer sans préavis. Le développeur peut cesser de fournir tout ou partie de l'Application, temporairement ou définitivement. Les mises à jour, les corrections et les réponses aux questions ne sont pas promises.",
+        "Les rappels sont donnés par votre appareil lui-même et ne sont qu'une aide. Selon les réglages et l'état de l'appareil, ils peuvent ne pas arriver. Ne vous fiez pas uniquement à eux.",
+      ] },
+      { h: "8. Ce que vous ne devez pas faire", p: [
+        "Vous ne devez pas utiliser l'Application pour faire l'une des choses suivantes.",
+        [
+          "Utiliser l'Application en violation de la loi ou des conditions des services extérieurs qu'elle utilise",
+          "Modifier l'Application, ou l'utiliser autrement, de façon à imposer une charge excessive aux services extérieurs",
+          "Contourner les mesures de sécurité ou les limites des services extérieurs ou de l'Application",
+          "Utiliser l'Application pour porter atteinte aux droits d'autrui, ou pour suivre ou harceler une personne",
+          "Copier, redistribuer ou vendre ce qui est affiché sans l'autorisation du titulaire des droits",
+          "Faire faire l'une de ces choses par quelqu'un d'autre, ou l'y aider",
+        ],
+      ] },
+      { h: "9. Risques", p: [
+        "L'utilisation de l'Application comporte des risques tels que les suivants. Ne l'utilisez que si vous les comprenez et les acceptez.",
+        [
+          "Erreurs dans ce que vous avez écrit vous-même : un événement que vous avez ajouté, une correction que vous avez faite et un nom que vous avez donné sont affichés, et rappelés, exactement tels que vous les avez saisis. L'Application ne les vérifie pas.",
+          "Photos choisies comme icônes : une petite copie de la photo que vous choisissez comme icône d'un favori est conservée sur cet appareil, et figure dans un fichier de sauvegarde. Tout ce qui se passe entre vous et les personnes de la photo, ou ceux qui détiennent des droits sur elle, relève de votre responsabilité.",
+          "Icônes des comptes X : l'icône d'un compte X affichée pour un favori est récupérée à l'adresse que donne le service de lecture. Elle peut être périmée, ne pas être récupérée du tout, ou être une image à laquelle vous ne vous attendiez pas.",
+          "Erreurs et oublis de lecture : le jour, le jour de la semaine, l'heure, le lieu, la préfecture, le prix, les artistes ou le titre peuvent être mal lus, ou pas lus du tout. Un événement peut être pris pour un autre jour, ou pour un autre lieu au nom semblable.",
+          "Événements réunis ou séparés : les annonces prises pour le même événement sont affichées comme un seul événement. Des événements différents peuvent être affichés comme un seul, et un même événement comme plusieurs. Quand vous définissez un groupe, un événement annoncé par le compte du groupe affiche tous les membres du groupe, y compris un membre qui n'y participe pas. Un groupe peut être défini automatiquement à partir des noms et des mots de profil des comptes que vous gardez en favoris, et des comptes qui n'ont rien à voir ensemble peuvent être définis comme un groupe et son membre (vous pouvez le changer dans « Groupes », dans Favoris). Là où l'on ajoute un compte, les comptes qui apparaissent dans les profils et les publications de vos favoris sont proposés comme comptes à ajouter. Un compte sans rapport avec un favori peut être proposé, et un compte peut être présenté à tort comme son « Groupe » ou un « Membre ».",
+          "Erreurs de lecture des images : les mots d'une image sont lus par une machine sur votre appareil, qui peut confondre une lettre ou un chiffre avec un autre. Quand les mots d'une publication ne donnent ni heure ni lieu, l'heure ou le lieu lus sur l'image de la publication sont ajoutés à l'événement (avec la mention « Heure lue sur une image »). Une heure mal lue, ou l'heure de l'image d'un autre événement, peut être ajoutée.",
+          "Avis de changement : quand une publication indique qu'un événement a changé, est reporté ou est annulé, l'Application l'applique à l'événement de l'annonce que cette publication cite (ou, si elle n'en cite aucune, à l'événement du jour qu'elle indique) et marque l'événement « Changement », « Reporté » ou « Annulé ». Un avis peut ne pas être appliqué, être appliqué à un autre événement, ou être mal lu. Un événement marqué comme annulé n'est pas retiré.",
+          "Projets lus dans les publications du quotidien : une publication qui n'est pas une annonce est tout de même lue comme un événement quand elle donne une heure et une chose à faire (« 23:59 en-cas de minuit »), dit ce que son auteur va faire (« manger des nouilles instantanées ») ou qu'il est venu manger (« venu manger une fondue »), ne fait que nommer quelque chose à manger ou à boire (« udon », « thon », « nodoguro, crabe, sériole », « café »), ce qu'on met dans une boulette de riz ou ce qu'on choisit de manger (« thon mayo », « bonite séchée », « tout le monde, ce sera thon mayo »), ou une spécialité locale (« jibuni », « curry de Kanazawa »), dit que son auteur mange en ce moment (« c'est l'heure de grignoter »), nomme une leçon ou une répétition (« je pars à ma leçon »), est un salut du matin ou du soir (« bonjour », « bonne nuit », ou « oha » suivi d'un nom, comme « ohaazu »), dit ce que son auteur fait en ce moment (« devenu un chat, là », « à Shibuya, là », « en déplacement », « en train de travailler », « en train de jouer à un jeu »), décrit la coiffure de son auteur ou ce qu'il porte (« queue de cheval », « coupe au carré », « je porte un pull tricoté main », « j'ai coupé ma frange »), dit que son auteur n'arrive pas à dormir (« impossible de dormir », « le chat est sur moi, impossible de dormir »), qu'il a le ventre plein (« je suis repu ») ou qu'il a faim (« j'ai trop faim »), raconte une étourderie (« j'ai oublié mon parapluie », « j'ai fait tomber mon portefeuille », « je ne me suis pas réveillé »), décrit le temps qu'il fait (« petite pluie », « beau temps », « on dirait qu'il va pleuvoir », « la pluie se changera en neige tard dans la nuit »), nomme un café ou une chaîne de restaurants, présente partout ou locale (« Go Go Curry », « Hachiban Ramen »), un restaurant et ce qu'on y mange, ou ce qu'on mange l'un après l'autre (« du poulet chez KFC », « l'Akakara d'Ippudo », « un gâteau après le yakiniku »), ou avec qui on le mange (« un malatang avec une amie », « Starbucks avec une amie »), ou dit que son auteur répond aux réponses (« je réponds aux réponses ») ou qu'il diffuse en direct, ou va le faire (« un petit direct », « je lance un live TikTok », « en live sur TikTok »), et il en va de même d'une publication faite seulement de visages dessinés avec des signes. Une phrase qui n'est pas un projet peut être lue comme tel, un projet peut être placé à un autre jour, ou ne pas être lu du tout. Quand aucune heure n'est écrite, l'heure de la publication est donnée comme son heure (rien n'est écrit à côté sur les écrans ; la description remise à Google Agenda et écrite dans un fichier d'agenda indique « Estimation »). Une heure estimée peut différer de l'heure réelle. Une publication sur le temps qu'il fait est ajoutée comme ses mots le disent, à l'heure que donne son moment de la journée (« tard dans la nuit » correspond à 23:00), et peut différer du temps et de l'heure réels. Les aliments, les spécialités locales et les lieux où manger ne sont lus que d'après les mots de listes écrites à la main : un mot absent de ces listes n'est pas ajouté, et un mot écrit de la même façon mais qui veut dire autre chose (le nom d'une personne, d'une entreprise ou d'une chose, ou « ikura » quand il demande un prix) peut l'être. Les directs, eux aussi, ne sont lus que d'après les mots d'une telle liste (« stream », « haishin » en kana, « TikTok live » et autres) : un direct écrit autrement peut ne pas être ajouté. Les mots placés devant « avec » un aliment ou un lieu où manger sont pris pour la personne avec qui l'on mange, et gardés dans le nom du projet : un projet peut porter des mots qui ne désignent personne, et un projet avec quelqu'un peut ne pas être lu. Jusqu'à trois des émojis et des visages dessinés avec des signes de la publication sont placés après le nom, et ils peuvent n'avoir rien à voir avec le projet. « Oha » suivi d'un nom se distingue des autres mots qui commencent ainsi (« ohashi », les baguettes ; « ohanashi », une histoire) grâce à une liste écrite à la main : un mot absent de la liste peut être lu comme un salut, et un salut avec un nom peut ne pas être lu. La raison donnée pour ne pas dormir (« le chat est sur moi », « il fait froid ») est mise dans le nom, et un lieu ou une heure placés devant sont laissés de côté : des mots qui ne sont pas une raison peuvent figurer dans le nom, et le nom peut être trop court. Une coiffure ou une chose portée n'est lue que d'après les mots d'une liste écrite à la main, y compris quand elle est dite comme faite (« je l'ai mis », « j'ai coupé ma frange ») : un mot absent de la liste n'est pas lu, et le même mot voulant dire autre chose (une bande dessinée, un nom) ou une chose qui n'est plus portée peut être lu comme un projet. « En ce moment » (なう) est lu après n'importe quel mot, et une action en cours (〜中, 〜してる) seulement pour les mots d'une liste écrite à la main : ce qui précède « en ce moment » peut ne pas être un projet, un mot absent de la liste n'est pas lu, et ce qui est terminé ou n'est pas en cours peut être lu comme un projet. Un salut est nommé avec le reste de sa ligne tel qu'il est écrit, qui peut ne rien dire d'un projet. Seuls les noms d'artistes et de duos comiques figurant sur une liste écrite à la main sont écartés de la lecture des projets : un nom qui n'y figure pas peut être lu comme un projet, et un projet contenant un mot qui est aussi un tel nom peut ne pas être lu.",
+          "Quand un événement est considéré comme terminé : un événement sans heure de fin est considéré comme terminé une fois écoulée, depuis son début, la durée choisie dans les réglages (une heure tant qu'aucune n'est choisie), quel qu'il soit. Une fois sa fin passée, il est retiré de l'écran du jour, des listes et de la recherche, et ne reste que dans le calendrier. Un événement qui est en réalité toujours en cours (un long concert ou une longue pièce) peut être retiré de l'écran du jour. L'heure de fin affichée sur la ligne d'un événement et dans sa modification est celle lue dans la publication ou, à défaut, celle calculée à partir de cette durée : ce n'est pas forcément l'heure à laquelle l'événement se termine vraiment. Une heure de fin peut être mal lue, ou une autre heure (d'un accueil ou d'une rencontre avec les fans) être lue comme la fin. La durée remise à Google Agenda ou écrite dans un fichier d'agenda est elle aussi cette durée quand il n'y a pas d'heure de fin.",
+          "Informations périmées : un changement, un report, une annulation, un changement de lieu ou le fait que tout soit complet après la publication peuvent ne pas être pris en compte. Un événement issu d'une publication supprimée peut rester.",
+          "Publications erronées ou fausses : une publication peut contenir des erreurs de son auteur, provenir d'un compte qui se fait passer pour quelqu'un d'autre, être une fausse annonce, ou contenir un lien menant à une escroquerie. L'Application ne vérifie pas si une publication est vraie.",
+          "Ce qui peut en découler : manquer un événement, arriver en retard, se rendre au mauvais endroit, le coût des billets, du transport, de l'hébergement ou d'une annulation, et des occasions perdues.",
+          "Arrêt ou changement des services extérieurs : FxTwitter, vxTwitter, X et l'hébergeur d'images ne sont pas gérés par le développeur. Ils peuvent s'arrêter, changer, répondre de façon erronée ou limiter leur usage sans préavis ; la lecture peut alors échouer, ou ce qui est affiché peut être faux.",
+          "La façon dont les publications sont lues : l'Application ne lit pas les publications par un moyen que fournit X lui-même, mais par des services gérés par des tiers. Les conditions de X restreignent l'utilisation de X par d'autres moyens que ceux que X publie. La lecture peut donc être limitée ou bloquée par X ou par ces services, et des différends peuvent survenir entre vous et X ou ces services.",
+          "Rappels : un rappel peut ne pas arriver, arriver en retard ou sans son, ou arriver à un jour et à une heure inattendus (à cause des réglages de l'appareil, de l'économie d'énergie, d'un redémarrage, de l'horloge ou du fuseau horaire, ou d'un événement mal lu).",
+          "Perte ou altération des données : les données de l'appareil peuvent être perdues ou altérées à la suite d'une panne, d'une perte ou d'une réinitialisation de l'appareil, d'une mise à jour du système ou de l'Application, de la suppression de l'Application, d'un manque d'espace de stockage ou d'un bug. L'exportation ou l'importation d'une sauvegarde peut échouer.",
+          "Être vu par d'autres : ce qui est conservé peut être vu par d'autres s'ils utilisent votre appareil, ou selon l'endroit où vous mettez les fichiers de sauvegarde et les fichiers d'agenda, et selon la façon dont votre Google Agenda est partagé.",
+          "Fuites d'informations personnelles : à la suite de la perte ou du vol de l'appareil, de son utilisation par d'autres, d'un accès non autorisé ou de cyberattaques, d'un bug, ou de la façon dont les services extérieurs, les sites liés, l'endroit où vous mettez une sauvegarde ou Google Agenda traitent les choses, vos informations personnelles (y compris vos comptes favoris, les photos choisies comme leurs icônes, vos événements, ce que vous avez écrit dans les mémos, la façon dont vous utilisez l'Application, et ce que transporte une connexion, comme votre adresse IP) et d'autres informations peuvent fuiter, être divulguées, venir à la connaissance de tiers ou être utilisées de façon abusive.",
+          "Problèmes sur les sites liés : les pages de billetterie, les liens dans les publications, Google Agenda et autres appartiennent à ceux qui les gèrent. Les achats, les inscriptions, les informations personnelles que vous y saisissez, et tout problème qui y survient, ne concernent que vous et eux.",
+          "Connexion et charge de l'appareil : la lecture utilise votre connexion, ce qui peut entraîner des frais de données. Les images sont lues sur l'appareil, ce qui peut consommer de la batterie, faire chauffer ou ralentir l'appareil, et occuper de l'espace de stockage.",
+          "Modifications, corrections et mises à jour : l'Application peut être modifiée, corrigée ou mise à jour sans préavis. Cela peut changer son fonctionnement ou son apparence, supprimer une fonction, modifier ou effacer les réglages ou ce qui était conservé, introduire de nouveaux bugs, ou ne laisser aucun moyen de revenir à la version précédente. Une mise à jour peut aussi ne pas venir, ou venir tard.",
+          "Bugs et comportements que le développeur n'avait pas prévus : l'Application peut contenir des bugs, des comportements erronés, des corrections erronées et des failles de sécurité que le développeur n'avait pas prévus. Sur certains appareils et certaines versions du système, elle peut ne pas fonctionner, ou ne pas s'afficher correctement.",
+          "Cyberattaques et autres : à la suite d'un accès non autorisé, d'une falsification, de virus et d'autres programmes malveillants, de l'écoute ou de l'usurpation de connexions, de copies fausses ou modifiées présentées comme l'Application, d'attaques contre les services extérieurs, contre les lieux où l'Application est distribuée, contre l'appareil ou contre son système, ou de l'exploitation d'une faille de sécurité, l'Application peut ne pas fonctionner correctement, ce qu'elle affiche peut être modifié, des données peuvent être perdues ou divulguées, et l'appareil peut être endommagé.",
+          "Fin de l'Application : sans préavis, l'Application peut cesser d'être mise à jour ou distribuée, ou cesser de fonctionner.",
+          "Différends avec des tiers : des différends peuvent survenir, en lien avec votre utilisation de l'Application, avec les auteurs des publications, les organisateurs, les lieux, les titulaires de droits, ceux qui gèrent les services extérieurs, ou toute autre personne.",
+          "Changements des lois et des règles : un changement de la loi, des conditions des services extérieurs ou des règles des boutiques d'applications peut rendre tout ou partie de l'Application inutilisable.",
+        ],
+        "Ce ne sont que des exemples ; les risques ne s'y limitent pas. Dans chacun de ces cas, comme dans tout cas qui n'est pas cité ici, le développeur n'assume aucune responsabilité, de quelque nature que ce soit.",
+      ] },
+      { h: "10. Clause de non-responsabilité", p: [
+        "L'Application, et ce qu'elle affiche, sont fournis « en l'état » et « selon disponibilité ». Votre utilisation de l'Application, et de ce qu'elle affiche, relève entièrement de votre propre jugement et se fait à vos propres risques.",
+        "Le développeur ne donne aucune garantie d'aucune sorte, expresse ou implicite. Par exemple, rien de ce qui suit n'est garanti.",
+        [
+          "Que l'Application ou ce qu'elle affiche soit exact, complet, à jour, fiable ou sûr",
+          "Que l'Application convienne à votre objectif ou réponde à vos attentes",
+          "Que l'Application fonctionne sans interruption, sans erreur et sans bug, ou continue de fonctionner",
+          "Que les données soient gardées, et ne soient ni perdues ni altérées",
+          "Que les services extérieurs puissent être utilisés, ou que leurs réponses soient justes",
+          "Que l'utilisation de l'Application ne porte pas atteinte aux droits d'autrui ni aux conditions des services extérieurs",
+        ],
+        "Le développeur n'assume aucune responsabilité, de quelque nature que ce soit, à l'égard de quoi que ce soit en lien avec l'Application.",
+        "Il en va de même pour toute perte, tout dommage, tout désavantage ou tout problème, de quelque sorte que ce soit, découlant de l'un des éléments suivants.",
+        [
+          "L'utilisation de l'Application, ou l'impossibilité de l'utiliser",
+          "Ce que l'Application affiche (y compris les erreurs de lecture, les erreurs et les informations périmées), et tout ce qui est fait en s'y fiant",
+          "Les actes ou le contenu des auteurs des publications, de ceux qui gèrent les services extérieurs ou les sites liés, ou de tout autre tiers",
+          "Une fuite ou une divulgation d'informations personnelles ou autres, le fait qu'elles viennent à la connaissance de tiers, et leur utilisation abusive",
+          "La perte ou l'altération de données, et les effets sur l'appareil ou sur d'autres logiciels",
+          "Un rappel qui n'arrive pas, ou qui arrive en retard",
+          "Une modification, une correction ou une mise à jour de l'Application (faite, non faite ou faite en retard), une interruption de l'Application, ou sa fin",
+          "Les bugs, les comportements erronés et les corrections erronées que le développeur n'avait pas prévus",
+          "Les cyberattaques, les accès non autorisés, les falsifications, les virus et autres programmes malveillants, et l'exploitation de failles de sécurité",
+          "Tout ce qui est cité sous « 9. Risques », et toute autre chose, quelle qu'elle soit, en lien avec l'Application",
+        ],
+        "Les pertes pour lesquelles aucune responsabilité n'est assumée comprennent les pertes de toute sorte : pertes directes, indirectes, accessoires, spéciales et consécutives, manques à gagner et occasions perdues, frais, données perdues, et préjudice moral.",
+        "Cela vaut quel que soit le fondement de la réclamation, qu'il s'agisse d'un contrat, d'une responsabilité délictuelle (y compris la négligence) ou de toute autre chose, et même si le développeur savait, ou avait été averti, que la perte pouvait survenir.",
+        "Vous ne tenez le développeur pour responsable de quoi que ce soit en lien avec l'Application, y compris une fuite d'informations personnelles, et vous ne formulez contre lui aucune réclamation, en indemnisation ou pour toute autre raison.",
+        "Si l'Application ne vous satisfait pas, la seule chose que vous puissiez faire est de cesser de l'utiliser.",
+      ] },
+      { h: "11. Votre responsabilité", p: [
+        "Utilisez l'Application selon votre propre jugement et à vos propres risques. Avant de vous déplacer, d'acheter un billet ou de vous inscrire à quoi que ce soit, vérifiez toujours la publication d'origine ou l'annonce de l'organisateur lui-même.",
+        "Si un différend survient entre vous et un tiers (l'auteur d'une publication, un organisateur, ceux qui gèrent les services extérieurs, ou toute autre personne) en lien avec votre utilisation de l'Application, vous le réglez sous votre propre responsabilité et à vos frais. Le développeur n'y prend aucune part et n'assume aucune responsabilité, de quelque nature que ce soit.",
+        "Si votre utilisation de l'Application contraire aux présentes Conditions ou à la loi cause au développeur une perte ou des frais, vous les réparez.",
+      ] },
+      { h: "12. Marques", p: [
+        "X, Twitter, Google, Google Agenda et les autres noms sont des marques ou des marques déposées de leurs propriétaires. L'Application n'est ni affiliée à X Corp., Google LLC, FxTwitter ou vxTwitter, ni approuvée ou parrainée par eux.",
+      ] },
+      { h: "13. Modification des présentes Conditions", p: [
+        "Les présentes Conditions peuvent changer avec une mise à jour de l'Application. Les Conditions modifiées sont affichées dans l'Application. Si vous continuez à utiliser l'Application après une modification, vous êtes réputé avoir accepté les Conditions modifiées.",
+      ] },
+      { h: "14. Dispositions générales", p: [
+        "Si une disposition des présentes Conditions est jugée nulle ou inapplicable, elle est limitée ou supprimée dans la mesure strictement nécessaire, et le reste des présentes Conditions reste en vigueur.",
+        "Le fait que le développeur n'exerce pas un droit ou une disposition des présentes Conditions ne vaut pas renonciation à celui-ci.",
+        "Les présentes Conditions sont rédigées en japonais, avec une traduction en anglais et une traduction en français. En cas de divergence, la version japonaise prévaut.",
+      ] },
+      { h: "15. Droit applicable", p: [
+        "Les présentes Conditions sont régies par le droit japonais.",
+      ] },
+      { h: "16. Contact", p: [
+        "Questions et signalements de bugs : " + CONTACT,
       ] },
     ],
   },
@@ -417,6 +557,64 @@ const privacy = {
       { h: '12. Contact', p: ['Questions: ' + CONTACT] },
     ],
   },
+  fr: {
+    title: "Politique de confidentialité",
+    intro: "Cette politique indique comment l'application « Event Book » (イベント予定帳 ; l'« Application ») traite les informations. Ce que l'Application traite est conservé sur cet appareil.",
+    sections: [
+      { h: "1. Ce qui n'est pas collecté", p: [
+        [
+          "Il n'y a ni inscription ni identification. L'Application ne demande ni votre nom, ni votre adresse e-mail, ni votre numéro de téléphone.",
+          "Il n'y a ni publicité, ni mesure d'audience, ni pistage, et aucun composant (SDK) servant à cela n'est inclus.",
+          "L'Application n'utilise ni votre position, ni vos contacts, ni votre appareil photo, ni votre micro. Parmi vos photos, elle ne lit que celles que vous choisissez vous-même comme icône d'un favori (voir le point 2 ci-dessous).",
+        ],
+      ] },
+      { h: "2. Ce qui est conservé sur votre appareil", p: [
+        "Les informations suivantes sont conservées sur cet appareil (dans l'espace de stockage propre à l'Application).",
+        [
+          "Les noms des comptes X que vous gardez en favoris, une petite copie de l'icône (photo de profil) de chacun de ces comptes, les mots du profil de chacun d'eux (utilisés pour reconnaître un groupe et ses membres), les autres comptes X qui apparaissent dans les publications de chacun d'eux (les auteurs des publications qu'il a republiées ou citées, et les comptes que ses publications nomment avec un @) : leurs noms de compte, leurs noms et une partie des mots de leurs profils (utilisés pour les proposer comme comptes à ajouter), vos groupes, et les noms de compte que vous avez saisis vous-même (y compris un nom que vous avez donné à l'un d'eux, la couleur de son icône, une petite copie d'une photo choisie comme son icône, et le fait que vous avez masqué ses événements)",
+          "Les événements lus dans les publications (jour, horaires, lieu, prix, mots de la publication, mots lus sur ses images, adresses de ses images, lien vers la publication d'origine)",
+          "Vos corrections, vos mémos, les événements que vous avez masqués et les événements que vous avez ajoutés vous-même",
+          "Vos réglages (langue, calendrier, rappels) et les marques de ce que vous avez ajouté à Google Agenda",
+        ],
+        "Si vous utilisez la sauvegarde propre à votre appareil (sauvegarde iCloud ou Google), ces données peuvent figurer dans cette sauvegarde selon les réglages de votre appareil. C'est une affaire entre vous et Apple ou Google ; le développeur n'y prend aucune part.",
+      ] },
+      { h: "3. Connexions vers l'extérieur", p: [
+        "L'Application se connecte à ces trois hôtes. Les connexions se font directement depuis votre appareil.",
+        [
+          "api.fxtwitter.com et api.vxtwitter.com : quand les publications publiques d'un compte que vous avez indiqué sont lues (quand vous saisissez un compte, ou que vous actualisez)",
+          "pbs.twimg.com : quand les mots des images jointes aux publications sont lus (les images des publications ne sont pas affichées), et quand l'icône d'un compte X que vous gardez en favori est récupérée (une fois par compte, et une fois de plus quand son icône sur X a changé)",
+        ],
+        "Avec ces connexions, ce que transporte toute connexion à Internet (votre adresse IP, le type d'appareil et d'application) et le nom du compte à lire parviennent à ces services. L'Application n'ajoute aucun numéro ni aucun autre identifiant qui lui soit propre. La façon dont chaque service traite ces informations relève de sa propre politique.",
+        "Sans connexion (en mode avion, par exemple), l'Application affiche les événements déjà conservés sur votre appareil.",
+      ] },
+      { h: "4. Lecture des mots dans les images", p: [
+        "Les mots d'une image sont lus sur votre appareil par un moteur qui fait partie de l'Application.",
+      ] },
+      { h: "5. Google Agenda et fichiers d'agenda", p: [
+        "Quand vous appuyez sur « Ajouter à Google Agenda », la page (ou l'application) de Google s'ouvre par un lien qui porte l'événement (son titre, son jour et son heure, son lieu, ses artistes, son mémo (les mots de la publication, ou ce que vous avez écrit à leur place) et le lien vers la publication d'origine). Si vous l'y enregistrez, l'événement est gardé dans votre compte Google selon la politique de confidentialité de Google. L'Application ne s'identifie pas auprès de Google et ne lit jamais votre Google Agenda.",
+        "Un fichier d'agenda (.ics) est créé sur votre appareil et remis à l'application ou à l'emplacement que vous choisissez.",
+      ] },
+      { h: "6. Rappels", p: [
+        "Les rappels sont des notifications locales données par votre appareil lui-même. Vous choisissez le jour et l'heure de chacun dans les Réglages. L'autorisation des notifications n'est demandée que lorsque vous activez les rappels.",
+      ] },
+      { h: "7. Fichiers de sauvegarde", p: [
+        "Un fichier de sauvegarde n'est créé sur votre appareil que lorsque vous appuyez sur « Exporter une sauvegarde », et il est enregistré à l'emplacement que vous choisissez. Il contient les données énumérées au point 2 ci-dessus.",
+      ] },
+      { h: "8. Effacer vos données", p: [
+        "« Tout effacer sur cet appareil », dans les Réglages, ou supprimer l'Application, efface les données de l'appareil. Les événements que vous avez ajoutés à Google Agenda et les fichiers que vous avez exportés restent là où vous les avez mis ; veuillez les supprimer vous-même à cet endroit.",
+      ] },
+      { h: "9. Enfants", p: [
+        "L'Application ne collecte les informations personnelles de personne. Elle ne s'adresse pas aux enfants de moins de 13 ans.",
+      ] },
+      { h: "10. Responsabilité", p: [
+        "Le développeur n'assume aucune responsabilité, de quelque nature que ce soit, en cas de fuite, de divulgation, de perte ou d'altération des informations que l'Application traite (y compris les informations personnelles), ni en cas d'obtention ou d'utilisation abusive de celles-ci par des tiers. Voir « Risques » et « Clause de non-responsabilité » dans les Conditions d'utilisation.",
+      ] },
+      { h: "11. Modification de cette politique", p: [
+        "Cette politique peut changer avec une mise à jour de l'Application. La politique modifiée est affichée dans l'Application.",
+      ] },
+      { h: "12. Contact", p: ["Questions : " + CONTACT] },
+    ],
+  },
 };
 
 const how = {
@@ -484,6 +682,38 @@ const how = {
       ]] },
     ],
   },
+  fr: {
+    title: "Application",
+    intro: "Tous les écrans et tout le code de cette application se trouvent dans l'application elle-même. Elle n'affiche pas un site web : elle démarre donc en mode avion, et ce qui est conservé peut y être consulté et corrigé.",
+    sections: [
+      { h: "Ce qui fonctionne sans connexion", p: [[
+        "Voir les événements conservés (Aujourd'hui, Calendrier, Rechercher)",
+        "Corriger un événement à la main, réécrire son mémo, le masquer (chaque action peut être annulée)",
+        "Exporter et importer des fichiers d'agenda (.ics) et des sauvegardes",
+        "Recevoir des rappels (vous choisissez le jour et l'heure dans les Réglages)",
+        "Changer de langue et de calendrier (les jours fériés du Japon et des États-Unis sont calculés sur l'appareil)",
+      ]] },
+      { h: "Ce qui demande une connexion", p: [[
+        "Lire les dernières publications d'un compte (api.fxtwitter.com, ou api.vxtwitter.com quand celui-ci ne répond pas)",
+        "Lire les mots des images d'une publication (pbs.twimg.com ; les images ne sont pas affichées, et la lecture elle-même se fait sur l'appareil)",
+        "Récupérer l'icône d'un compte X que vous gardez en favori (pbs.twimg.com ; une petite copie est conservée sur cet appareil et affichée ensuite sans connexion)",
+        "Ouvrir Google Agenda, la publication d'origine ou une page de billetterie (elles s'ouvrent dans votre navigateur)",
+      ]] },
+      { h: "Comment vos données restent", p: [
+        "Les données sont écrites dans l'espace de stockage propre à l'application, sur l'appareil, et non dans le stockage d'un navigateur (qui peut être effacé au bout d'un certain temps).",
+        "Pour les garder plus longtemps, il existe deux moyens. Tous deux résistent à l'effacement des données de cette application.",
+        [
+          "Ajouter à Google Agenda : l'événement reste chez Google.",
+          "Exporter une sauvegarde : vos favoris et vos événements dans un seul fichier, gardé où vous voulez.",
+        ],
+      ] },
+      { h: "Les règles de lecture", p: [[
+        "Seuls les comptes que vous indiquez sont lus. Il n'y a ni recherche ni suggestions de recherche.",
+        "Deux lectures à la fois, à une demi-seconde d'intervalle. Un compte lu il y a moins d'une demi-heure n'est pas relu automatiquement.",
+        "Ce qui ne peut pas être lu est signalé comme non lu, et ce qui a été lu auparavant reste. Rien n'est inventé.",
+      ]] },
+    ],
+  },
 };
 
 const licenses = {
@@ -505,6 +735,16 @@ const licenses = {
       { h: 'tessdata (Japanese data)', p: ['@tesseract.js-data/jpn 1.0.0 (tesseract-ocr/tessdata). Apache License 2.0.'] },
       { h: 'Capacitor 8 and its official plugins', p: ["The app's foundation (@capacitor/core, ios, android, app, filesystem, local-notifications, network, preferences, share). MIT License. © Ionic / Capacitor contributors"] },
       { h: 'Full text of the Apache License 2.0 and the MIT License', p: ["The full texts are in this app's source code (https://github.com/Githitosh/app_event), under vendor/tesseract and node_modules."] },
+    ],
+  },
+  fr: {
+    title: "Licences",
+    intro: "Cette application comprend les logiciels open source suivants. Tous se trouvent dans l'application ; rien n'est chargé de l'extérieur quand l'application fonctionne.",
+    sections: [
+      { h: "tesseract.js 7.0.0 / tesseract.js-core 6.1.2", p: ["Le moteur qui lit les mots des images sur l'appareil. Apache License 2.0. © Tesseract.js contributors"] },
+      { h: "tessdata (données japonaises)", p: ["@tesseract.js-data/jpn 1.0.0 (tesseract-ocr/tessdata). Apache License 2.0."] },
+      { h: "Capacitor 8 et ses extensions officielles", p: ["La base de l'application (@capacitor/core, ios, android, app, filesystem, local-notifications, network, preferences, share). MIT License. © Ionic / Capacitor contributors"] },
+      { h: "Texte intégral de l'Apache License 2.0 et de la MIT License", p: ["Les textes intégraux se trouvent dans le code source de cette application (https://github.com/Githitosh/app_event), dans vendor/tesseract et node_modules."] },
     ],
   },
 };

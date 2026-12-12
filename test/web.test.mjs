@@ -15,25 +15,35 @@ test('every passage the page says in its own words is found in the app\'s text, 
   assert.deepEqual(again, pages);
   /* and the app's own text is not touched by the saying */
   assert.match(words(PAGES.how.ja), /アプリ本体に画面とプログラムをすべて入れてあります/);
-  /* both languages, the same passages */
-  assert.deepEqual(WEB_WORDS.filter(w => w[1] === 'ja').map(w => w[0]), WEB_WORDS.filter(w => w[1] === 'en').map(w => w[0]));
+  /* the three languages, the same passages (French since 2026-12-12) */
+  for (const l of ['en', 'fr']) assert.deepEqual(WEB_WORDS.filter(w => w[1] === 'ja').map(w => w[0]), WEB_WORDS.filter(w => w[1] === l).map(w => w[0]), l);
+  assert.deepEqual(WEB_WORDS.filter(w => w[1] === 'en').map(w => w[4] || ''), WEB_WORDS.filter(w => w[1] === 'fr').map(w => w[4] || ''));
 });
 
 test('what is true of the app only is not said on the page', () => {
   const pages = structuredClone(PAGES);
   webWords(pages);
-  const ja = ['terms', 'privacy', 'how', 'licenses'].map(n => words(pages[n].ja)).join('\n'), en = ['terms', 'privacy', 'how', 'licenses'].map(n => words(pages[n].en)).join('\n');
+  const all = l => ['terms', 'privacy', 'how', 'licenses'].map(n => words(pages[n][l])).join('\n');
+  const ja = all('ja'), en = all('en'), fr = all('fr');
   for (const gone of ['アプリ専用の保存領域', '本アプリ専用の保存領域', 'アプリ本体に画面とプログラムをすべて', 'ブラウザの保存領域（一定期間で消えることがあります）は使いません', '本アプリを削除すると', '本アプリの削除で', '同梱', 'Capacitor', 'node_modules', 'ローカル通知']) assert.equal(ja.includes(gone), false, gone);
   for (const gone of ["the App's own storage", "the app's own storage", 'are inside the app itself', 'Deleting the App erases', 'deleting the App, erases', 'an engine that is part of the App', 'Capacitor', 'node_modules', 'local notifications']) assert.equal(en.includes(gone), false, gone);
   /* what the page says instead */
   assert.match(ja, /ブラウザの保存領域（このサイト用）/); assert.match(ja, /7日間開かなかった場合/); assert.match(ja, /Web版では、通知（リマインダー）は使えません/); assert.match(ja, /ブラウザがページの控えを持つので、機内モードでも開いて/); assert.match(ja, /ブラウザが控えを消したあとは、開けません/);
   assert.match(en, /your browser's storage for this site/); assert.match(en, /seven days without a visit/); assert.match(en, /there are no reminders/); assert.match(en, /the browser keeps a copy of it, so it opens in flight mode/);
+  /* in French too */
+  for (const gone of ["Supprimer l'Application efface", "supprimer l'Application, efface", "stockage propre à l'Application", "stockage propre à l'application", "se trouvent dans l'application elle-même", "un moteur qui fait partie de l'Application", 'notifications locales', 'Capacitor', 'node_modules']) {
+    assert.equal(fr.includes(gone), false, gone);
+    assert.ok(['terms', 'privacy', 'how', 'licenses'].some(n => words(PAGES[n].fr).includes(gone)), 'in the app\'s text: ' + gone);
+  }
+  assert.match(fr, /le stockage de votre navigateur pour ce site/); assert.match(fr, /sept jours sans visite/); assert.match(fr, /il n'y a pas de rappels/); assert.match(fr, /le navigateur en garde une copie, elle s'ouvre donc en mode avion/);
+  assert.match(fr, /github\.com\/Githitosh\/event\), dans vendor\/tesseract/);
+  assert.equal(pages.licenses.fr.sections.length, 3);
   assert.match(ja, /github\.com\/Githitosh\/event）の vendor\/tesseract/);
   /* the licences: the engine and its data, not the app's foundation */
   assert.deepEqual(pages.licenses.ja.sections.map(s => s.h), ['tesseract.js 7.0.0 / tesseract.js-core 6.1.2', 'tessdata（日本語の学習データ）', 'Apache License 2.0 の全文']);
   assert.equal(pages.licenses.en.sections.length, 3);
   /* the rest is the app's text, word for word: the same sections, the same number of paragraphs */
-  for (const n of ['terms', 'privacy', 'how']) for (const l of ['ja', 'en']) {
+  for (const n of ['terms', 'privacy', 'how']) for (const l of ['ja', 'en', 'fr']) {
     assert.deepEqual(pages[n][l].sections.map(s => s.p.flat().length), PAGES[n][l].sections.map(s => s.p.flat().length), n + '/' + l);
     assert.equal(pages[n][l].title, PAGES[n][l].title);
   }
@@ -115,5 +125,5 @@ test('a favourite from the start: put in once, after what was kept, and not put 
   assert.equal(startWith('eventbook.', odd, '2026-12-04'), true);
   /* the terms, the privacy policy and the page "App" say that it is read */
   const pages = structuredClone(PAGES); webWords(pages);
-  for (const n of ['terms', 'privacy', 'how']) for (const l of ['ja', 'en']) assert.match(words(pages[n][l]), /@reply_news123/, n + '/' + l);
+  for (const n of ['terms', 'privacy', 'how']) for (const l of ['ja', 'en', 'fr']) assert.match(words(pages[n][l]), /@reply_news123/, n + '/' + l);
 });

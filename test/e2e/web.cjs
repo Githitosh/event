@@ -171,6 +171,14 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* in English too */
     await page.click('#set-lang button[data-value="en"]'); await go('#/how');
     assert.match(await text('.legal'), /This page is the web version of the app "Event Book"\./);
+    /* and in French (the owner, 2026-12-12): the page's own words, the owner's words on responsibility */
+    await go('#/settings'); await page.click('#set-lang button[data-value="fr"]'); await go('#/how');
+    assert.match(await text('.legal h1'), /^Application$/);
+    assert.match(await text('.legal'), /le navigateur en garde une copie, elle s'ouvre donc en mode avion/);
+    assert.match(await text('.legal'), /Les rappels ne sont pas disponibles sur le Web\./);
+    await go('#/terms');
+    assert.match(await text('.legal'), /n'assume aucune responsabilité, de quelque nature que ce soit/);
+    assert.doesNotMatch(await text('.legal'), /Supprimer l'Application efface/);
     await go('#/settings'); await page.click('#set-lang button[data-value="ja"]');
   });
 
@@ -231,6 +239,8 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* its name in English */
     await page.click('#set-lang button[data-value="en"]');
     assert.deepEqual(await page.evaluate(() => [document.getElementById('share').getAttribute('aria-label'), document.getElementById('share').title]), ['Share this app', 'Share this app']);
+    await page.click('#set-lang button[data-value="fr"]');
+    assert.deepEqual(await page.evaluate(() => [document.getElementById('share').getAttribute('aria-label'), document.getElementById('add-pill').textContent]), ["Partager l'application", '@ Ajouter']);
     await page.click('#set-lang button[data-value="ja"]');
     await page.reload(); await page.waitForSelector('.tabs');
   });

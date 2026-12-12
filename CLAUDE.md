@@ -950,7 +950,7 @@ after a choice made in it. The field for a reminder's time keeps to its half of 
 it stood out of the box).
 
 What the app has beside these stays (the owner, 2026-11-30: "the calendar and the two languages as they
-are"): the month calendar with its holidays, a holiday named beside an event's day, the two languages,
+are"): the month calendar with its holidays, a holiday named beside an event's day, the languages (three since 2026-12-12),
 the marks that an event was handed to a calendar (and has changed since, or waits to be handed over),
 reminders, the backup and the calendar file of every event (in the settings).
 
@@ -1550,12 +1550,39 @@ what is stored and in the place sent to a calendar.
 Every file in `lib/` is the same file as in the app (`src/lib/`), letter for letter, and so are their
 tests (but for where the files are): see "The page is its app's code" above.
 
-## Two languages, two calendars
+## Three languages, two calendars
 
-Every word the app shows is in `lib/i18n.mjs`, in Japanese and in English; `test/i18n.test.mjs` holds
-the two to the same words.
+Every word the app shows is in `lib/i18n.mjs`, in Japanese, in English and in French (French since the owner's
+word, 2026-12-12: 「フランス語も対応させて　日本語、英語、フランス語の３つにして」); `test/i18n.test.mjs` holds the three
+to the same words. A word added to the screens is added in the three languages.
 
-The owner's wording (2026-12-01), in both languages, in the app and the page and their terms:
+French is the same app in French, nothing more and nothing less:
+
+- The reader chooses it in 「言語」 beside 日本語 and English (`LANGS` in `lib/i18n.mjs`), on the first screen too:
+  the three in one line, each named in its own words whatever the language in use (日本語, English, Français).
+- The screens' words (`WORDS.fr`; the singular for none and one, `pluriel`: 0 événement), the kinds of events
+  (`KINDS_FR`), and the prefectures by their names in Latin letters, as in English (Tokyo). Google Calendar is
+  called by its French name, « Google Agenda ». The app's name is Event Book, as in English. French writes a
+  no-break space before « : ; ? ! » and inside « », in the screens' words and in the terms alike.
+- A date as French writes it (`writer` in `lib/dates.mjs`): sam. 5 déc., samedi 1er décembre 2026, Décembre 2026,
+  the days of a week from lun. or dim. as the reader chose; the clock of 24 hours (a Japanese notice's 25:00 is
+  01:00 (+1), as it is 1:00 AM (+1) in English); a length as 1 h 30. The month's title is a little smaller in
+  French (16 dots: `html:lang(fr)` in `index.html`), so that « Septembre 2026 » stands on one line beside
+  « Aujourd'hui » on a phone 375 dots wide.
+- The holidays' names (`FR` in `lib/holidays.mjs`, with a short one for a calendar's day: Nouvel An, Noël; a
+  holiday kept on another day is « (reporté) »), and what a calendar's description says (`LABELS.fr` in
+  `lib/calendar.mjs`: Avec, Ouverture, Début, Estimation, Fin).
+- The terms, the privacy policy, the page "Application" and the licences (`app/legal.mjs`, `fr`), the same
+  sections, paragraphs and lists as the other two, and each passage of the page's own (WEB_WORDS) in French too.
+  A name of the screens they quote is the screens' own (« Masquer cet événement », « Heure lue sur une image »,
+  « Changement », « Estimation », « Rechercher »). The terms say that they are written in Japanese, with an
+  English and a French translation, and that the Japanese prevails (14, in the three languages).
+- Only the app's own words change. What a post says is read as before (`lib/extract.mjs`): French posts are not
+  read for events, and the names of events, places and memos stay as the posts wrote them.
+
+The owner's wording (2026-12-01), in the three languages, in the app and the page and their terms (in French:
+« conservé sur cet appareil », nothing of a server or of sending, « n'assume aucune responsabilité, de quelque
+nature que ce soit »):
 
 - Where things are kept is said plainly and no more: 「この端末に保存されます」 ("kept on this device").
   The app does not say 「どこにも送信されません」 or 「サーバーには送りません」 ("sent nowhere", "not
@@ -1578,7 +1605,7 @@ The owner's wording (2026-12-01), in both languages, in the app and the page and
 - The button that leaves a form with nothing kept (an event being corrected or written in, a
   favourite's name) says 「戻る」 ("Back"), not 「やめる」. The button at the top that adds an account
   says 「@追加」 ("@ Add"), not 「＋ 追加」: a plus did not say what is added (the owner, 2026-12-01).
-- The setting that chooses between Japanese and English is called 「言語」 ("Language"), not
+- The setting that chooses between Japanese, English and French is called 「言語」 ("Language", « Langue »), not
   「ことば」, in the settings and wherever the terms and the notes name it (the owner, 2026-12-01).
 - The button that brings back an event put away (in the list of events changed by hand) says 「表示する」 ("Show"), not
   「また表示する」 (the owner, 2026-12-01).
@@ -1595,10 +1622,11 @@ The owner's wording (2026-12-01), in both languages, in the app and the page and
 2026-12-01): weeks begin on Monday and Japan's holidays are marked until the reader chooses otherwise in
 the settings (Monday or Sunday; Japan, the United States, none: `lib/dates.mjs`). There is no "auto"
 among the choices, and the three choices of holidays stand in one line; what was kept as 'auto' before
-reads as Monday and Japan. The words, the order of a date and the clock (AM and PM) follow the language. The terms and the
-privacy policy (`app/legal.mjs`) are in both languages too. They are the app's text, word for word; the
+reads as Monday and Japan. The words, the order of a date and the clock (AM and PM in English; 24 hours in Japanese and
+in French) follow the language. The terms and the
+privacy policy (`app/legal.mjs`) are in the three languages too. They are the app's text, word for word; the
 few passages that are true of the app and not of a web page (where the data is kept, what erases it,
-reminders, the licences) are said for the page in `app/web.mjs` (WEB_WORDS), each in both languages.
+reminders, the licences) are said for the page in `app/web.mjs` (WEB_WORDS), each in the three languages.
 `test/web.test.mjs` holds that every such passage is still found in the app's text: when the app's terms
 change, bring `legal.mjs` over and run the tests. The owner's words on responsibility are not among them
 and are not to be touched there.

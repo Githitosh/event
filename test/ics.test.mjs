@@ -51,7 +51,7 @@ test('the description in English; the memo comes first, in a file whole', () => 
   assert.deepEqual(Object.keys(LABELS.ja).sort(), Object.keys(LABELS.en).sort());
   assert.deepEqual(Object.keys(LABELS.ja).sort(), Object.keys(LABELS.fr).sort());
   /* in French (the owner, 2026-12-12) */
-  assert.equal(describe(e, () => 'Sample', '', LABELS.fr).split('\n').slice(0, 2).join('|'), 'Avec : Sample (passage à 19:20)|Ouverture 17:30 / Début 18:00 / Fin 19:00');
+  assert.equal(describe(e, () => 'Sample', '', LABELS.fr).split('\n').slice(0, 2).join('|'), 'Avec\u00a0: Sample (passage à 19:20)|Ouverture 17:30 / Début 18:00 / Fin 19:00');   // (a no-break space before the colon, as French writes it)
   assert.match(describe(e, () => 'Sample', '', LABELS.fr), /\(Lu dans l'image de la publication par Event Book\./);
   /* a memo too long for a link is cut in the language in use; a calendar file takes it whole */
   const long = 'あ'.repeat(3000);

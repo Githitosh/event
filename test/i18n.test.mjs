@@ -59,22 +59,25 @@ test("the app's own words for an event, in English; what a post wrote stays as i
   assert.ok(KIND_NAMES.length >= 19);
 });
 
-test('the terms and the privacy policy are whole in both languages', () => {
+test('the terms and the privacy policy are whole in the three languages', () => {
   for (const [name, page] of Object.entries(PAGES)) {
     assert.equal(page.ja.sections.length, page.en.sections.length, name);
-    for (const l of ['ja', 'en']) {
+    assert.equal(page.ja.sections.length, page.fr.sections.length, name);
+    for (const l of LANGS) {
       assert.ok(page[l].title && page[l].intro, name);
       for (const s of page[l].sections) { assert.ok(s.h && s.p.length, name); for (const x of s.p.flat()) assert.equal(typeof x, 'string'); }
     }
   }
   /* The two languages say the same things in the same order: paragraph for paragraph, list for list. */
   const shape = page => page.sections.map(s => s.p.map(x => (Array.isArray(x) ? x.length : 'p')));
-  for (const [name, page] of Object.entries(PAGES)) assert.deepEqual(shape(page.ja), shape(page.en), name);
+  for (const [name, page] of Object.entries(PAGES)) for (const l of ['en', 'fr']) assert.deepEqual(shape(page.ja), shape(page[l]), name + '/' + l);
+  /* the headings are numbered alike */
+  for (const n of ['terms', 'privacy']) assert.deepEqual(PAGES[n].fr.sections.map(s => s.h.split(' ')[0]), PAGES[n].ja.sections.map(s => s.h.split(' ')[0]), n);
   /* The owner's wording (AGENTS.md): the risks are named, and of every one of them, as of anything
      else, the terms say that no responsibility whatsoever is borne. Where things are kept is said
      plainly: nothing about servers or sending. */
-  const said = { ja: '一切の責任を負いません。', en: 'bears no responsibility whatsoever' };
-  for (const l of ['ja', 'en']) {
+  const said = { ja: '一切の責任を負いません。', en: 'bears no responsibility whatsoever', fr: "n'assume aucune responsabilité, de quelque nature que ce soit" };
+  for (const l of LANGS) {
     const part = n => JSON.stringify(PAGES.terms[l].sections.find(s => s.h.startsWith(n + '.')));
     assert.ok(PAGES.terms[l].sections.find(s => s.h.startsWith('9.')).p.find(Array.isArray).length >= 12, 'the risks, one by one');
     assert.ok(part(9).includes(said[l]), 'the risks: ' + l);
@@ -82,14 +85,14 @@ test('the terms and the privacy policy are whole in both languages', () => {
     /* Changes, fixes and updates, what the developer did not intend, and cyberattacks: among the risks
        and among what no responsibility is borne for; and the user holds the developer responsible for
        nothing to do with the app. */
-    for (const word of (l === 'ja' ? ['アップデート', '意図していない', 'サイバー攻撃', '個人情報'] : ['update', 'did not intend', 'yberattacks', 'personal'])) {
+    for (const word of ({ ja: ['アップデート', '意図していない', 'サイバー攻撃', '個人情報'], en: ['update', 'did not intend', 'yberattacks', 'personal'], fr: ['mise à jour', "n'avait pas prévu", 'cyberattaques', 'personnelles'] })[l]) {
       assert.ok(part(9).includes(word) && part(10).includes(word), word);
     }
-    assert.ok(part(10).includes(l === 'ja' ? '一切の責任を問わない' : 'You do not hold the developer responsible for anything whatsoever'), 'not held responsible: ' + l);
+    assert.ok(part(10).includes({ ja: '一切の責任を問わない', en: 'You do not hold the developer responsible for anything whatsoever', fr: 'Vous ne tenez le développeur pour responsable de quoi que ce soit' }[l]), 'not held responsible: ' + l);
     /* The privacy policy says the same of a leak, and points to the terms. */
-    assert.ok(JSON.stringify(PAGES.privacy[l]).includes(l === 'ja' ? '漏えい、流出、消失、破損、第三者による取得や悪用などについて、開発者は一切の責任を負いません。' : 'bears no responsibility whatsoever for a leak'), 'the privacy policy: ' + l);
-    assert.doesNotMatch(JSON.stringify([PAGES.terms[l], PAGES.privacy[l]]), /サーバー|送信|server|sent (?:nowhere|to )/i);
+    assert.ok(JSON.stringify(PAGES.privacy[l]).includes({ ja: '漏えい、流出、消失、破損、第三者による取得や悪用などについて、開発者は一切の責任を負いません。', en: 'bears no responsibility whatsoever for a leak', fr: "n'assume aucune responsabilité, de quelque nature que ce soit, en cas de fuite" }[l]), 'the privacy policy: ' + l);
+    assert.doesNotMatch(JSON.stringify([PAGES.terms[l], PAGES.privacy[l]]), /サーバー|送信|server|sent (?:nowhere|to )|serveur|envoy/i);
   }
   const text = l => JSON.stringify([PAGES.terms[l], PAGES.privacy[l]]);
-  for (const l of ['ja', 'en']) for (const host of ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com']) assert.ok(text(l).includes(host), host);
+  for (const l of LANGS) for (const host of ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com']) assert.ok(text(l).includes(host), host);
 });
