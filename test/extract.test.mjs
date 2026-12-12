@@ -1155,8 +1155,14 @@ test('赤から, a shop\'s food alone, and the fillings of a rice ball as a cart
 test('who it is eaten with, and 麻辣湯: 「ねるちまと麻辣湯꒰ᐡ⸝⸝ᴗ ̫ ᴗ⸝⸝ᐡ꒱」', () => {
   /* (the owner asked for it, 2026-12-12, with a real post: 「これも、予定に入るようにして。麻辣湯ブームきてるから、麻辣湯はヒットするように」) */
   const named = (t, hm = '14:05') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
-  /* The owner's words, written for the test as the post was: named as written, with its face, at the minute of the post. */
+  /* The owner's words, written for the test as the post was: named as written, with its face, at the minute of the post.
+     (Its face has ɞ, a Latin letter, with three marks drawn over it: the face was none, and so was the post, until the owner
+     said, the same day, 「入ってない。確認して修正して」.) */
+  assert.deepEqual(plans('ねるちまと麻辣湯꒰ᐡ⸝ɞ̴̶̷ ·̮ ɞ̴̶̷⸝ᐡ꒱', '13:34'), [['12-02', '13:34', 'ねるちまと麻辣湯꒰ᐡ⸝ɞ̴̶̷ ·̮ ɞ̴̶̷⸝ᐡ꒱', 'guess']]);
   assert.deepEqual(plans('ねるちまと麻辣湯꒰ᐡ⸝⸝ᴗ ̫ ᴗ⸝⸝ᐡ꒱', '14:05'), [['12-02', '14:05', 'ねるちまと麻辣湯꒰ᐡ⸝⸝ᴗ ̫ ᴗ⸝⸝ᐡ꒱', 'guess']]);
+  /* (so are the faces with ʚ ɞ, ʘ, ᵔ for eyes or wings, alone and after a food; a Latin word in brackets is still none) */
+  assert.deepEqual(['꒰ᐡ⸝ɞ̴̶̷ ·̮ ɞ̴̶̷⸝ᐡ꒱', 'ʚ(｡˃ ᵕ ˂ )ɞ', 'うどん(ʘᴗʘ)', 'ラーメン(ᵔᴥᵔ)', 'ラーメン(abc)'].map(t => named(t)),
+    ['14:05 ꒰ᐡ⸝ɞ̴̶̷ ·̮ ɞ̴̶̷⸝ᐡ꒱', '14:05 ʚ(｡˃ ᵕ ˂ )ɞ', '14:05 うどん(ʘᴗʘ)', '14:05 ラーメン(ᵔᴥᵔ)', '14:05 ラーメン']);
   /* 麻辣湯, as it is written, alone; and its shops, as they write themselves in full. */
   assert.deepEqual(['麻辣湯', 'マーラータン🍲', 'まーらーたん', '麻辣烫', '激辛麻辣湯', '麻辣香鍋', '七宝麻辣湯なう', '楊國福麻辣湯', '張亮麻辣湯行ってくる'].map(t => named(t)),
     ['14:05 麻辣湯', '14:05 マーラータン🍲', '14:05 まーらーたん', '14:05 麻辣烫', '14:05 激辛麻辣湯', '14:05 麻辣香鍋', '14:05 七宝麻辣湯', '14:05 楊國福麻辣湯', '14:05 張亮麻辣湯']);
