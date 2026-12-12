@@ -12,8 +12,9 @@
 
    Everything is kept on the device (lib/store.mjs, app/native.mjs) and nowhere else: there is no server. */
 import { readAccount, ReadFailed, picture, portrait, cut as stillOf } from '../lib/readers.mjs';
-import { announcements, mergeAll, memoOf, carryOver, showDay, picturePosts, editKey, trimPast, groupsOf, amended, noticesOf, RULES, PAST_DAYS } from '../lib/merge.mjs';
-import { PREPARATIONS, LARGER, prepare, mergeReadings, picturesSay, waysFor, enoughFor, CUT_WAYS, CUT_LINES, CUT_READS, cutWays, inkLines, waveAtEnd, waved, together, cutSays } from '../lib/ocr.mjs';
+import { announcements, mergeAll, memoOf, carryOver, showDay, picturePosts, cutPosts, editKey, trimPast, groupsOf, amended, noticesOf, RULES, PAST_DAYS } from '../lib/merge.mjs';
+import { PREPARATIONS, LARGER, prepare, mergeReadings, picturesSay, waysFor, enoughFor, CUT_WAYS, CUT_LINES, CUT_READS, cutWays, inkLines, waveAtEnd, waved, together, cutSays, cutPlan } from '../lib/ocr.mjs';
+import { CUTS_FILE, cutsFrom, givenCut } from '../lib/cuts.mjs';
 import { words, langOf, kindWord, prefWord } from '../lib/i18n.mjs';
 import { writer, regionOf, weekStartOf } from '../lib/dates.mjs';
 import { aboutOf, nearOf, moreNear, guessGroups, listed, moved, relatedTo, findAccounts } from '../lib/groups.mjs';
@@ -522,7 +523,16 @@ export async function read(hdl) {
   const got = !r.unread && !r.locked;
   /* Posts that talk about an event but name no day in words: what their pictures say. A picture read
      before is not read again; the others wait their turn (pictures()). */
-  const { ready, ask } = got ? picturePosts(r.posts, r.h, now) : { ready: [], ask: [] };
+  const { ready, ask: asked } = got ? picturePosts(r.posts, r.h, now) : { ready: [], ask: [] };
+  /* The first cuts the owner's list names (lib/cuts.mjs): their names as written there, not read off the stills; what
+     the list gave is kept as a cut read, so that it stays when the list cannot be had. */
+  const videos = got ? cutPosts(r.posts, r.h) : [], cuts = videos.length ? await cutsNow(r.h) : [];
+  const given = new Map();
+  for (const p of videos) {
+    const items = cutPlan(givenCut(cuts, p, videos), p, r.h);
+    if (items.length) { given.set(String(p.id), items); S.seen[p.id] = { v: RULES, at: now, items, cut: CUT_READS, given: true }; }
+  }
+  const ask = asked.filter(p => !given.has(String(p.id)));
   /* (A picture read before the words read off it were kept with its events is read once more: the
      memo of its events needs them.) */
   /* (So is a video's first cut read before its plan's memo said its name: lib/ocr.mjs cutSays.) */
@@ -533,9 +543,10 @@ export async function read(hdl) {
      again only when the reader asks for it (the settings' 「全更新」, and 「表示のみ全更新」 for what is shown). */
   /* (A video's first cut that gave nothing before its yellow letters were read is read once more: lib/ocr.mjs CUT_LINES.) */
   const again = (p, k) => p.cut && !(k.items || []).length && (k.cut || 0) < CUT_READS;
-  const known = p => { const k = all || (these && these.has(String(p.id))) ? null : S.seen[p.id]; return k && whole(k) && !again(p, k) && (!k.failed || now - k.at < DAY) ? k : null; };
+  /* (a cut the owner's list named is kept so, also when everything is read anew: it is not read off its still) */
+  const known = p => { const k = all || (these && these.has(String(p.id))) ? (S.seen[p.id] && S.seen[p.id].given ? S.seen[p.id] : null) : S.seen[p.id]; return k && whole(k) && !again(p, k) && (!k.failed || now - k.at < DAY) ? k : null; };
   /* (The days gone by are kept for the calendar, a year of them: lib/merge.mjs PAST_DAYS.) */
-  const fresh = got ? [...announcements(r.posts, r.h, now, PAST_DAYS), ...ready, ...ask.flatMap(p => (known(p) || {}).items || [])] : [];
+  const fresh = got ? [...announcements(r.posts, r.h, now, PAST_DAYS), ...ready, ...[...given.values()].flat(), ...ask.flatMap(p => (known(p) || {}).items || [])] : [];
   return {
     h: r.h, name: r.name || (had && had.name) || '', face: r.face || (had && had.face) || '',
     /* (the account's own words about itself: what was kept stays when the reader did not tell them) */
@@ -551,6 +562,14 @@ export async function read(hdl) {
     state: r.locked ? 'locked' : r.unread ? 'unread' : '',
     pending: got ? ask.filter(p => !known(p)).map(p => ({ id: p.id, at: p.at, text: p.text, pics: p.pics.slice(0, 2), ...(p.cut ? { cut: p.cut } : {}) })) : (old && old.pending) || [],
   };
+}
+/* The owner's list of what the first cuts say (lib/cuts.mjs), asked of the page's own site, afresh each time: nothing
+   when it cannot be had (what it gave before is kept with the cuts read). */
+async function cutsNow(h) {
+  try {
+    const res = await fetch(new URL(CUTS_FILE, document.baseURI), { cache: 'no-store' });
+    return res.ok ? cutsFrom(await res.json(), h) : [];
+  } catch { return []; }
 }
 const intoCache = hdl => items => { const c = S.cache[key(hdl)]; if (c) c.list = amended([...c.list, ...items], c.notes); };
 /* The members of a group are looked for further back (the owner, 2026-12-02: 「アカウント名やプロフィール
@@ -769,6 +788,8 @@ export function pictures(hdl, posts, sink) {
   (async () => {
     while (pic.jobs.length && !pic.off && S.online) {
       const job = pic.jobs.shift();
+      /* (a cut the owner's list has named since it was put in line is not read off its still: read()) */
+      if (job.post.cut && (S.seen[job.post.id] || {}).given) { pic.done++; continue; }
       let items = [], failed = false;
       try {
         /* A post's pictures are read one after another until they have given what they can: an event,

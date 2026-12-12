@@ -21,12 +21,14 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
 
 (async () => {
   /* The site: its files as they lie in the repository, with the time it was "published" (the test moves it). */
-  const site = { published: Date.parse('2026-11-30T10:00:00Z'), mark: 'one', asked: [] };
+  /* (and the owner's list of what the first cuts say, cuts.json: made up for the test, lib/cuts.mjs) */
+  const site = { published: Date.parse('2026-11-30T10:00:00Z'), mark: 'one', asked: [], cuts: { reply_news123: [{ post: '2007', text: 'おはよう☼' }] } };
   const server = http.createServer((req, res) => {
     const name = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     const file = path.join(ROOT, name.endsWith('/') ? name + 'index.html' : name);
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404).end('not found'); return; }
     site.asked.push(req.method + ' ' + name);
+    if (name === '/cuts.json') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'max-age=600' }).end(JSON.stringify(site.cuts)); return; }
     const head = { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'last-modified': new Date(site.published).toUTCString(), 'cache-control': 'max-age=600' };
     if (req.method === 'HEAD') { res.writeHead(200, head).end(); return; }
     res.writeHead(200, head).end(name.endsWith('/') ? fs.readFileSync(file, 'utf8').replace('</body>', `<i id="mark" hidden>${site.mark}</i></body>`) : fs.readFileSync(file));
@@ -37,6 +39,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
   const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, hasTouch: true });
   const net = { asked: [] }, trouble = [];
   const CUT = 'pbs.twimg.com/amplify_video_thumb/2100000000000002004/img/SampleCut1.jpg', YELLOW_CUT = 'pbs.twimg.com/amplify_video_thumb/2100000000000002005/img/SampleCut2.jpg', TWO_CUT = 'pbs.twimg.com/amplify_video_thumb/2100000000000002006/img/SampleCut3.jpg';
+  const LISTED_CUT = 'pbs.twimg.com/amplify_video_thumb/2100000000000002007/img/SampleCut4.jpg';
   await context.route(u => ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'].includes(u.host), route => {
     const url = new URL(route.request().url());
     net.asked.push(url.host + url.pathname);
@@ -51,7 +54,10 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
       /* (and one of two yellow lines, the first ending in a wave dash the engine reads as ー, the second under half as high:
          test/e2e/cut-two.jpg, made up too) */
       const two = { ...video, url: 'https://video.twimg.com/amplify_video/2100000000000002006/vid/avc1/1080x1920/sample.mp4', thumbnail_url: 'https://' + TWO_CUT };
-      const results = url.searchParams.get('cursor') ? [] : [{ id: '2006', author: by, created_timestamp: at(300), text: '2026年12月1日（火）\nニュース速報', media: { all: [two], videos: [two] } },
+      /* (and one whose first cut the owner's list names: its still is never asked for, and stands nowhere) */
+      const listed = { ...video, url: 'https://video.twimg.com/amplify_video/2100000000000002007/vid/avc1/1080x1920/sample.mp4', thumbnail_url: 'https://' + LISTED_CUT };
+      const results = url.searchParams.get('cursor') ? [] : [{ id: '2007', author: by, created_timestamp: at(240), text: '2026年12月1日（火）\nニュース速報', media: { all: [listed], videos: [listed] } },
+        { id: '2006', author: by, created_timestamp: at(300), text: '2026年12月1日（火）\nニュース速報', media: { all: [two], videos: [two] } },
         { id: '2005', author: by, created_timestamp: at(360), text: '2026年12月1日（火）\nニュース速報', media: { all: [yellow], videos: [yellow] } },
         { id: '2004', author: by, created_timestamp: at(420), text: '2026年12月1日（火）\nニュース速報', media: { all: [video], videos: [video] } },
         { id: '2003', author: by, created_timestamp: at(480), text: 'おやすみ' }, { id: '2002', author: by, created_timestamp: at(540), text: 'おはよう！かわいい！☀️' },
@@ -299,11 +305,17 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
        「文字間違って読み込んでいる。精度上げて」, with 「ぎゅ〜」 read as ぎゅへ and 「大阪 ⏎ イルミネーション」 as 大阪) */
     await page.waitForFunction(() => /きょうのカレー/.test(document.body.innerText) && /おにぎり/.test(document.body.innerText) && /きら〜イルミネーション/.test(document.body.innerText), null, { timeout: 120000 });
     assert.ok(net.asked.includes(CUT) && net.asked.includes(YELLOW_CUT) && net.asked.includes(TWO_CUT) && !net.asked.some(a => /^video\.twimg\.com/.test(a)), JSON.stringify(net.asked));
+    /* A cut the owner's list names is that name, and is not read off its still (the owner, 2026-12-12: 「正しく、表示されていない。
+       おはよう☼ になる。」, 「動画の日付・速報テロップ削除のチャットで動画作るから、そこから読み込んで」): the list is asked of the page's
+       own site, after the terms. */
+    await page.waitForFunction(() => /おはよう☼/.test(document.body.innerText), null, { timeout: 60000 });
+    assert.ok(!net.asked.includes(LISTED_CUT), JSON.stringify(net.asked));
+    assert.ok(site.asked.includes('GET /cuts.json'), JSON.stringify(site.asked));
     await page.waitForFunction(() => (JSON.parse(localStorage.getItem('eventbook.seen') || '{}')[2005] || {}).cut === 2);
     await go('#/favs'); await page.waitForSelector('.idol');
     assert.deepEqual(await page.locator('.idol .name').allInnerTexts(), ['さんぷるニュース']);
     await go('#/search');
-    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['おはよう！かわいい！☀️', 'おやすみ', 'きょうのカレー', 'おにぎり', 'きら〜イルミネーション', 'サンプル朗読会']);
+    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['おはよう！かわいい！☀️', 'おやすみ', 'きょうのカレー', 'おにぎり', 'きら〜イルミネーション', 'おはよう☼', 'サンプル朗読会']);
     /* Its morning greeting lasts until midnight (the owner, 2026-12-04), and a greeting's time has no word under
        it, not 「推測」 (the same day); Google Calendar is told the time alone. */
     await go('#/');
@@ -316,7 +328,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* The news: its name, its time alone on its row, as a greeting's (「挨拶と同じく、タブには開始時刻のみ表示」); its memo
        the same name (「メモは、題目と同じもの書いておいて」); an hour long, the settings' length (「終わりはデフォルトで1時間後」). */
     const news = '#main details.ev:has(h3:text-is("きょうのカレー"))';
-    assert.deepEqual([await under('きょうのカレー'), await under('おにぎり')], [['11:53'], ['11:54']]);
+    assert.deepEqual([await under('きょうのカレー'), await under('おにぎり'), await under('おはよう☼')], [['11:53'], ['11:54'], ['11:56']]);
     await page.click(news + ' summary');
     assert.deepEqual([await page.inputValue(news + ' textarea[name="memo"]'), await page.inputValue(news + ' input[name="start"]'), await page.inputValue(news + ' input[name="end"]')], ['きょうのカレー', '11:53', '12:53']);
     const toldNews = decodeURIComponent(await page.locator(news + ' .gcal').getAttribute('href'));
@@ -381,14 +393,16 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await go('#/settings');
     if (!await page.locator('#set-update[open]').count()) await page.click('#set-update > summary');
     await page.waitForSelector('#set-update #anew-shown', { state: 'visible' });
+    /* (the owner's list names a cut read off its still before: the list has the last word, and the still is not read again) */
+    site.cuts.reply_news123.push({ post: 'https://x.com/reply_news123/status/2004', text: 'きょうのカレー☼' });
     net.asked.length = 0;
     await page.click('#set-update #anew-shown');
-    for (let i = 0; i < 240 && !(net.asked.includes(CUT) && net.asked.includes(TWO_CUT)); i++) await page.waitForTimeout(500);
-    assert.ok(net.asked.includes('api.fxtwitter.com/2/profile/reply_news123/statuses') && net.asked.includes(CUT) && net.asked.includes(TWO_CUT), JSON.stringify(net.asked));
+    for (let i = 0; i < 240 && !net.asked.includes(TWO_CUT); i++) await page.waitForTimeout(500);
+    assert.ok(net.asked.includes('api.fxtwitter.com/2/profile/reply_news123/statuses') && net.asked.includes(TWO_CUT), JSON.stringify(net.asked));
     await go('#/search');
-    await page.waitForFunction(() => /きょうのカレー/.test(document.body.innerText) && /きら〜イルミネーション/.test(document.body.innerText), null, { timeout: 120000 });
-    assert.ok(!net.asked.includes(YELLOW_CUT), JSON.stringify(net.asked));
-    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['おはよう！かわいい！☀️', 'おやすみ', 'きょうのカレー', 'きら〜イルミネーション', 'サンプル朗読会']);
+    await page.waitForFunction(() => /きょうのカレー☼/.test(document.body.innerText) && /きら〜イルミネーション/.test(document.body.innerText), null, { timeout: 120000 });
+    assert.ok(!net.asked.includes(YELLOW_CUT) && !net.asked.includes(CUT) && !net.asked.includes(LISTED_CUT), JSON.stringify(net.asked));
+    assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['おはよう！かわいい！☀️', 'おやすみ', 'きょうのカレー☼', 'きら〜イルミネーション', 'おはよう☼', 'サンプル朗読会']);
     await go('#/');
     assert.deepEqual(await under('おはよう！かわいい！☀️'), ['11:51', '21:00']);
     /* taken out of the favourites, it is not put back when the page is opened again */

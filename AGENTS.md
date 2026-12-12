@@ -191,6 +191,23 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   ヘヘ, うへ, カレー, あつー) and end in 〜 when drawn so (ぎゅ〜, おはよ〜, ねむ～, ん〜, わ〜, まって〜). A cut read before
   stays as it was read (a picture is read once): 「表示のみ全更新」 and 「全更新」 read it again. `test/e2e/web.cjs` reads a made-up cut of
   two lines (`test/e2e/cut-two.jpg`, 「きら〜 ⏎ イルミネーション」: the engine reads its 〜 as ー) in its last step.
+- What a cut says may be told by the owner's list instead (the owner, 2026-12-12, with a picture of the morning's post, whose
+  cut says 「おはよう」 in yellow with a white sun beside it, and of today's screen, where it was 「おはよう ※※。おはょう」:
+  「正しく、表示されていない。おはよう☼ になる。」, then: 「動画の日付・速報テロップ削除のチャットで動画作るから、そこから読み込んで」).
+  The videos are made in a chat of the owner's that this page cannot see; no repository here has what their cuts say. So
+  what they say is written in a list on the page's own site, `cuts.json` beside `index.html`, kept in this repository (by
+  the owner, or by that chat, or by whoever the owner asks), and the page reads it from there (`lib/cuts.mjs`; `cutsNow`
+  in `app/core.mjs`, the policy's connect-src 'self': from no other site, and only when the account is read, after the
+  terms). An entry names its post (its number or its address on X) or the minute it was posted (Japan's time,
+  「2026-12-12 07:00」: the account's video post nearest to it within ten minutes, when no other is as near), and the cut's
+  words as they are to stand (`text`, forty letters at most, lines joined). A cut the list names is that name: it is not
+  read off its still (the still is not asked for), and the list has the last word over a reading kept from before (it
+  is kept as a cut read, `given` in `S.seen`, so that it stays when the list cannot be had, and is not read again by
+  「全更新」). A cut the list does not name is read off its still as before. The list was begun with the day's three cuts
+  (おはよう☼, 12月, パン: パン was read as 7パン). The terms' risk about misreading a cut's words names the list. The
+  reading of the stills was not mended for that cut (the white ways read the yellow おはよう through its edge as おははう,
+  and the sun as ※; the yellow way read おははう too): it is as it was. `test/e2e/web.cjs` serves a list made up for the
+  test in its last step.
 
 ## How X is read: the owner's decision
 
@@ -227,7 +244,8 @@ vxTwitter when FxTwitter does not answer: for a named account they answer what X
 
 ## The page asks nobody else
 
-- Everything the page runs is on its own site: `index.html`, `app/`, `lib/`, `vendor/tesseract`, `sw.js`.
+- Everything the page runs is on its own site: `index.html`, `app/`, `lib/`, `vendor/tesseract`, `sw.js` (and the
+  owner's list of what @reply_news123's first cuts say, `cuts.json`: see "A favourite from the start").
   No script, font, style or data comes from another site. The Content-Security-Policy in `index.html`
   allows the page's own site, the two readers and the picture host only (the picture host for fetching,
   not for showing: nothing is shown from another site's address), and no script written in the page itself:

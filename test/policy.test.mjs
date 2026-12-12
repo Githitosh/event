@@ -29,7 +29,7 @@ test('the page may ask its own site, the two readers and the picture host, and n
   assert.deepEqual([...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(m => [/src="([^"]+)"/.exec(m[0])[1], m[1].trim()]), [['app/main.mjs', '']]);
 });
 
-test('the only addresses that are asked are in lib/readers.mjs; the picture host is asked for pictures of posts, the first cuts of videos and favourites\' own pictures on X; the page asks its own site whether it is new', async () => {
+test('the only addresses that are asked are in lib/readers.mjs; the picture host is asked for pictures of posts, the first cuts of videos and favourites\' own pictures on X; the page asks its own site whether it is new, and for the owner\'s list of what the first cuts say', async () => {
   const all = [...await files('lib/'), ...await files('app/')];
   for (const [name, code] of all) {
     const fetched = /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/.test(code);
@@ -40,8 +40,12 @@ test('the only addresses that are asked are in lib/readers.mjs; the picture host
        never fetched). Each address comes from readers.mjs, which lets nothing else through: picture()
        for a post's, portrait() for an account's. The first cut of a video (a still, the owner asked for it,
        2026-12-07) is read as a post's picture is, through the same place: cut() lets nothing else through. */
+    /* And one from the page's own site (the owner, 2026-12-12: 「動画の日付・速報テロップ削除のチャットで動画作るから、そこから
+       読み込んで」): the list of what the first cuts say, cuts.json beside the page (lib/cuts.mjs), from no other site. */
     if (name === 'app/core.mjs') {
-      assert.equal((code.match(/\bfetch\(/g) || []).length, 2);
+      assert.equal((code.match(/\bfetch\(/g) || []).length, 3);
+      assert.match(code, /const res = await fetch\(new URL\(CUTS_FILE, document\.baseURI\), \{ cache: 'no-store' \}\);/);
+      assert.match(await readFile(new URL('../lib/cuts.mjs', import.meta.url), 'utf8'), /\nexport const CUTS_FILE = 'cuts\.json';\n/);
       assert.match(code, /letters\(picture\(p\.url, 'medium'\), waysFor\(job\.post\), enoughFor\(job\.post\)\)/);
       assert.match(code, /items = stillOf\(job\.post\.cut\) \? cutSays\(await letters\(stillOf\(job\.post\.cut\), CUT_WAYS, null, CUT_LINES\), job\.post, job\.h\) : \[\];/);
       assert.match(code, /const from = portrait\(url\);\n  if \(DEMO \|\| !S\.agreed \|\| !from \|\| !has\(hdl\) \|\| isOwn\(hdl\)\) return;/);
