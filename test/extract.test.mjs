@@ -1152,6 +1152,31 @@ test('赤から, a shop\'s food alone, and the fillings of a rice ball as a cart
   assert.deepEqual(plans('明日はツナマヨでいく', '12:22'), [['12-03', '', 'ツナマヨでいく', 'plan']]);
 });
 
+test('who it is eaten with, and 麻辣湯: 「ねるちまと麻辣湯꒰ᐡ⸝⸝ᴗ ̫ ᴗ⸝⸝ᐡ꒱」', () => {
+  /* (the owner asked for it, 2026-12-12, with a real post: 「これも、予定に入るようにして。麻辣湯ブームきてるから、麻辣湯はヒットするように」) */
+  const named = (t, hm = '14:05') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
+  /* The owner's words, written for the test as the post was: named as written, with its face, at the minute of the post. */
+  assert.deepEqual(plans('ねるちまと麻辣湯꒰ᐡ⸝⸝ᴗ ̫ ᴗ⸝⸝ᐡ꒱', '14:05'), [['12-02', '14:05', 'ねるちまと麻辣湯꒰ᐡ⸝⸝ᴗ ̫ ᴗ⸝⸝ᐡ꒱', 'guess']]);
+  /* 麻辣湯, as it is written, alone; and its shops, as they write themselves in full. */
+  assert.deepEqual(['麻辣湯', 'マーラータン🍲', 'まーらーたん', '麻辣烫', '激辛麻辣湯', '麻辣香鍋', '七宝麻辣湯なう', '楊國福麻辣湯', '張亮麻辣湯行ってくる'].map(t => named(t)),
+    ['14:05 麻辣湯', '14:05 マーラータン🍲', '14:05 まーらーたん', '14:05 麻辣烫', '14:05 激辛麻辣湯', '14:05 麻辣香鍋', '14:05 七宝麻辣湯', '14:05 楊國福麻辣湯', '14:05 張亮麻辣湯']);
+  /* Who it is eaten with: a name or a word for somebody, several, with 一緒に; with a shop too, and a shop's food. Two foods
+     are two foods, as before; a greeting and the day before it as for any food; another day has no time. */
+  assert.deepEqual(['友達と麻辣湯', 'ママとさやちゃんと一緒にラーメン', 'ねるちま、さやとラーメン🍜', 'さとみと麻辣湯', 'ももとマーラータン(^^)', '友達とスタバ☕', '推しと一風堂の赤から',
+    'ねるちまと七宝麻辣湯', 'ラーメンと餃子', 'おはよう！ねるちまと麻辣湯', '今日はねるちまと麻辣湯', 'みんな、そろそろねるちまと麻辣湯でいくよ', 'ねるちまと麻辣湯食べる'].map(t => named(t)),
+    ['14:05 友達と麻辣湯', '14:05 ママとさやちゃんと一緒にラーメン', '14:05 ねるちま、さやとラーメン🍜', '14:05 さとみと麻辣湯', '14:05 ももとマーラータン(^^)', '14:05 友達とスタバ☕', '14:05 推しと一風堂の赤から',
+      '14:05 ねるちまと七宝麻辣湯', '14:05 ラーメンと餃子', '14:05 おはよう！ねるちまと麻辣湯', '14:05 ねるちまと麻辣湯', '14:05 ねるちまと麻辣湯でいくよ', '14:05 ねるちまと麻辣湯食べる']);
+  assert.deepEqual(plans('夜はねるちまと麻辣湯', '10:00'), [['12-02', '19:00', '夜はねるちまと麻辣湯', 'guess']]);
+  assert.deepEqual(plans('明日はねるちまと麻辣湯', '14:05'), [['12-03', '', 'ねるちまと麻辣湯', 'plan']]);
+  /* A word before と that says how, when or what follows, or a condition, a question, another day, a habit; what is over,
+     wished, asked; and a post that names an event with no word of now: none. */
+  for (const t of ['ちょっと麻辣湯', 'ずっと麻辣湯', 'もっと麻辣湯', 'きっと麻辣湯', 'あと麻辣湯', 'それと麻辣湯', 'なんと麻辣湯', 'ちゃんと麻辣湯', 'ゆっくりと麻辣湯',
+    'もぐもぐと麻辣湯', 'すると麻辣湯', '家に帰ると麻辣湯', '寒いと麻辣湯', '雨だと麻辣湯', '食べると麻辣湯', '仕事の後、ねるちまと麻辣湯', '今日と明日は麻辣湯', '誰と麻辣湯',
+    '暇ならねるちまと麻辣湯', '昨日はねるちまと麻辣湯', '昨日ねるちまと麻辣湯', '今度ねるちまと麻辣湯', 'いつもねるちまと麻辣湯', 'ねるちまと麻辣湯食べた', 'ねるちまと麻辣湯美味しかった',
+    'ねるちまと麻辣湯食べたい', 'ねるちまと麻辣湯？', 'ねるちまとの麻辣湯', '麻辣湯好き', '麻辣湯ブーム', 'ライブ終わりにねるちまと麻辣湯'])
+    assert.deepEqual(extractEvents(t, at('14:05')), [], t);
+});
+
 test('the morning post of @reply_news123 lasts until midnight; nothing else does', () => {
   /* (the owner asked for it, 2026-12-04: the account posts it every morning at six, and a reader who opens
      the page for the first time is to see it all day) */
