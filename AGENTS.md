@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる; 48 with why before not sleeping; 49 with hairstyles and what is worn.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる; 48 with why before not sleeping; 49 with hairstyles and what is worn; 50 with a long sentence named by its last part, attending, and the first sentence of a long post.)
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -1049,7 +1049,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
   with their ね (お弁当2個食べるね😭, …ご飯食べるね⭐💤).
 - An empty answer is better than a wrong one. Nothing is read from a post that looks back, from a
   notice of a change, from a line about tickets or goods (21時からチケ発), from a post of many words
-  (120 letters), or from an announcement whose day is not in its words (OPEN / START, タイムテーブル; an
+  (120 letters; but for its first sentence when that begins with setting out now: below), or from an announcement whose day is not in its words (OPEN / START, タイムテーブル; an
   event named with 決定, 解禁, 詳細: the picture has the day). A post that names an event (ライブ …)
   tells a plan with no time only with a word of now (今から, 行ってきます).
 - Each sentence with a time of its own is a plan (「18時 美容院 ⏎ 20時 ごはん」: two; eight at most for a
@@ -1063,7 +1063,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 49: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 50: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -1525,6 +1525,32 @@ What is worn, and how the hair is, told, is a plan too (the owner asked for it, 
   minute of the post (with the post's first emoji, as one plan of a post has them); nothing else changed. Adding words to the lists is the
   owner's word. The terms' risk (9) names it: a word not listed is not read, and the same word meaning something else (ワンピース the comic,
   ボブ a name) or a thing no longer worn may be read as a plan.
+
+A long sentence is named short, attending is named by what is attended, and a post of many words tells a plan by its first sentence (the
+owner, 2026-12-13, with two real posts: 「G20サミットに出席するため、高市総理は、雨の降る羽田空港を発ち、米国マイアミへと向かいます。」, a plan named by
+that whole sentence: 「コンパクトに題目に入るように これなら マイアミへと向かいます。 くらいでいい」; and a long post that began 「これより、米国を訪問し、
+G20マイアミ・サミットに出席してまいります。」, which told nothing: 「この内容も予定に入るようにして G20マイアミ・サミット くらいで土地名と出席内容が
+わかるところ切り出すだけでいい」; `lastPart`, `attending`, `ATTEND`, `SETTING_OUT` in `lib/extract.mjs`):
+
+- A plan of doing whose sentence is longer than thirty letters is named by its last part, after its last comma, when that part says what is
+  done or where to (two letters at least before its verb): 米国マイアミへと向かいます. A last part that is the verb alone (…を買って、食べる)
+  takes the parts before it while they are thirty letters at most, else the whole sentence is the name, as before. A sentence of thirty
+  letters or fewer is named whole, as before (駅前で友達と待ち合わせて、ラーメン食べに行く). The other kinds of plan keep their own ways.
+  Seen: the owner's wish was マイアミへと向かいます; the name is 米国マイアミへと向かいます, the country kept (no list of countries is kept here).
+- Attending is a plan (…に出席します, 出席する, 出席してきます, 出席してまいります, 出席いたします, 出席する予定です), named by what is attended, cut out
+  (G20マイアミ・サミット, 首脳会談, 友人の結婚式); a place visited on the way (米国を訪問し、) is no part of the name. At the minute of the post, 「推測」,
+  as long as the length chosen; another day (明日、首脳会談に出席します) has no time, as for any plan. None: over (出席した), not done, wished,
+  asked, on a condition, said to the reader (ご出席ください), another day gone by, and a purpose (サミットに出席するため、…: the sentence must
+  end in attending; such a sentence is read as before, by its own verb). 出席 alone; 参加 is named as written, as before, and other words
+  for attending (参列, 列席, 訪問 alone) are the owner's word.
+- A post of many words (more than 120 letters) tells a plan only by its first sentence (up to its first 。, ! or ?), and only when that
+  begins with setting out now: これより, これから, 今から, いまから (これからも is none). What follows it is not read for a plan, and its
+  notices of a change, its OPEN / START still keep the whole post from telling one. The sentence is read as any plan is (attending, doing,
+  …), and its name carries the emoji of its own line. これより is a word of now beside これから (`NOW`, `FILLER`).
+- Seen on the real posts kept for the checks (360 posts, with twenty of that account's as vxTwitter gave them that day): that post is
+  G20マイアミ・サミット at 19:22, the minute of the post; nothing else changed. The first post, read from the owner's picture (the account was
+  not read here), is 米国マイアミへと向かいます at 18:10. The terms' risk (9) names it: a word that matters may be left out of a name, and a
+  plan written after a long post's first sentence is not read.
 
 The names of entertainers are no plan (the owner, 2026-12-03: 「サンドウィッチマンや、バナナマン、ドーナツ•ピーナツ、など、
 芸能人や芸人の名前、コンビ名は、予定に入れないこと。」; `PEOPLE`, `masked` in `lib/extract.mjs`). Before, a name was read

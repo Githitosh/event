@@ -1313,6 +1313,36 @@ test('a stream written in hiragana, and a live stream of TikTok\'s: 「TikTokは
     assert.deepEqual(extractEvents(t, at('14:57')), [], t);
 });
 
+test('a long sentence is named by its last part, and attending by what is attended: 「G20マイアミ・サミットに出席してまいります」', () => {
+  /* (the owner, 2026-12-13, with two real posts: 「コンパクトに題目に入るように これなら マイアミへと向かいます。 くらいでいい」, and 「この内容も
+     予定に入るようにして G20マイアミ・サミット くらいで土地名と出席内容がわかるところ切り出すだけでいい」) */
+  const named = (t, hm = '18:10') => plans(t, hm).map(p => p[1] + ' ' + p[2]).join();
+  /* Written for the test as the posts were. A sentence longer than thirty letters is named by its last part, after a comma, when
+     that says what is done or where to; at the minute of the post, as before. */
+  assert.deepEqual(plans('国際会議に出席するため、代表団は、雨の降る羽田空港を発ち、パリへと向かいます。', '18:10'), [['12-02', '18:10', 'パリへと向かいます', 'guess']]);
+  assert.equal(named('朝からずっと準備していた資料をやっと全部まとめ終わったので、今日は、カフェでゆっくり本読む'), '');
+  assert.equal(named('朝からずっと準備していた資料をやっと全部まとめ終わって、カフェでゆっくり本読む'), '18:10 カフェでゆっくり本読む');
+  /* The last part that says no more than the verb is no name: the parts before it go with it while they are short, else the
+     whole sentence, as before. A short sentence is named whole, as before. */
+  assert.equal(named('駅前の新しくできたパン屋さんで限定のクロワッサンを買って、食べる'), '18:10 駅前の新しくできたパン屋さんで限定のクロワッサンを買って、食べる');
+  assert.equal(named('駅前で友達と待ち合わせて、ラーメン食べに行く'), '18:10 駅前で友達と待ち合わせて、ラーメン食べに行く');
+  /* Attending: named by what is attended, a place visited on the way left out. */
+  assert.deepEqual(plans('これより、フランスを訪問し、サンプル国際会議に出席してまいります。', '19:22'), [['12-02', '19:22', 'サンプル国際会議', 'guess']]);
+  assert.deepEqual(['首脳会談に出席します', '友人の結婚式に出席してきます🎉', '式典に出席いたします', '総会に出席する予定です'].map(t => named(t)),
+    ['18:10 首脳会談', '18:10 友人の結婚式🎉', '18:10 式典', '18:10 総会']);
+  assert.deepEqual(plans('明日、首脳会談に出席します', '18:10'), [['12-03', '', '首脳会談', 'plan']]);
+  for (const t of ['式典に出席した', '会議に出席しました', '会議に出席したい', '会議に出席しない', '会議に出席する？', 'ぜひご出席ください',
+    '暇なら会議に出席する', '昨日の会議に出席します', 'サミットに出席するため、羽田を発ちます'])
+    assert.deepEqual(extractEvents(t, at('18:10')), [], t);
+  /* A post of many words: only its first sentence, when it begins with setting out now (これより, これから, 今から). */
+  const long = '\n\n今回の会議は、\n・経済、\n・環境、\n・技術\nの3つが主なテーマです。\n\n各国が責任を共有し、国際社会が直面する課題の解決に取り組むことの大切さを強調し、'
+    + 'こちらの立場と取組をしっかりと伝えます。\n\nその上で、協力の方向性を確かめます。\n\n首脳会談も予定しています。\n\n協力を強める機会にしてまいります。';
+  assert.deepEqual(plans('これより、フランスを訪問し、サンプル国際会議に出席してまいります。' + long, '19:22'), [['12-02', '19:22', 'サンプル国際会議', 'guess']]);
+  assert.deepEqual(plans('これから首脳会談に出席します🇫🇷' + long + '🎉', '19:22'), [['12-02', '19:22', '首脳会談🇫🇷', 'guess']]);
+  for (const t of ['サンプル国際会議に出席してまいります。' + long, '本日、サンプル国際会議に出席しました。' + long, 'これからも、サンプル国際会議に出席してまいります。' + long])
+    assert.deepEqual(extractEvents(t, at('19:22')), [], t);
+});
+
 test('the morning post of @reply_news123 lasts until midnight; nothing else does', () => {
   /* (the owner asked for it, 2026-12-04: the account posts it every morning at six, and a reader who opens
      the page for the first time is to see it all day) */
