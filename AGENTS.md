@@ -38,6 +38,18 @@ So the page is the app's own screens and code, opened in a browser, and no longe
   iPhone's Safari after seven days without a visit, unless the page is on the home screen). The terms
   and the page "アプリ" say so; a backup file is the way to keep things. Do not add a server to mend
   this: there is none, and that is a rule.
+- **Storage refused.** A browser may refuse that storage to a page altogether (reaching it throws, as it may
+  where a browser blocks what sites keep). The page then keeps what it has in memory while it is open, starts
+  with its favourite from the start as ever, and the line under the top bar says that nothing can be kept and
+  that what is put in is gone when it is closed (`canKeep` in `app/native.mjs`, `status.nostore`). Before
+  (2026-12-14) it stood blank under its top bar there: the owner saw a page that blank in an app's own browser
+  (LINE's, it seems: 「サーバーダウンした？でないぞ」), the site answering all the while. That this was the cause
+  there was not seen: it is one cause that gives that page, found here.
+- **A page that cannot start.** When a file of the page cannot be had, or the browser stops it before the first
+  screen, nothing of the app runs to say so. So the page itself holds, where the first screen comes, the words
+  「起動できませんでした / Could not start / Impossible de démarrer」 and a button that loads the page again, hidden
+  for twelve seconds (`.stuck` in `index.html`, CSS alone); the first screen takes their place. An error once
+  the app runs is shown in the same words, with what went wrong and the same button (`app/main.mjs`).
 - **Reminders.** A web page cannot ask the phone for a notice at a later time by itself, and no push
   service is used. `app/native.mjs` answers "not here", and the settings say so. Do not add a push
   service, or anybody's notification service, without asking.

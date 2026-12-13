@@ -32,14 +32,29 @@ export const engine = { gzip: true, cacheMethod: 'write' };
 
 /* ---------- storage ---------- */
 const PREFIX = 'eventbook.';
+/* The browser's storage for this site. A browser may refuse it to a page (reaching it throws, as it may where
+   a browser blocks what sites keep): the page then keeps what it has in memory, as long as it is open, starts
+   all the same with the favourite it has from the start, and the line under the top bar says that nothing
+   can be kept (canKeep: app/main.mjs). Before (2026-12-14), the page stood blank under its top bar there:
+   what follows ran first, and stopped. */
+const canReach = () => { try { localStorage.getItem(PREFIX + 'agreed'); return true; } catch (e) { return false; } };
+export const canKeep = canReach();
+const memory = new Map();
+const shelf = canKeep ? localStorage : {
+  getItem: k => (memory.has(k) ? memory.get(k) : null),
+  setItem: (k, v) => { memory.set(k, String(v)); },
+  removeItem: k => { memory.delete(k); },
+  key: i => [...memory.keys()][i] ?? null,
+  get length() { return memory.size; },
+};
 /* What the page kept before it shared its code with the app (event.*.v1) is taken over, once; then the
    favourite the page has from the start is put in, once (not in the sample, which keeps nothing). */
-carryOver(PREFIX);
-if (!new URLSearchParams(location.search).has('demo')) startWith(PREFIX);
+carryOver(PREFIX, shelf);
+if (!new URLSearchParams(location.search).has('demo')) startWith(PREFIX, shelf);
 const local = {
-  get: async key => localStorage.getItem(PREFIX + key),
-  set: async (key, text) => { localStorage.setItem(PREFIX + key, text); },
-  remove: async key => { localStorage.removeItem(PREFIX + key); },
+  get: async key => shelf.getItem(PREFIX + key),
+  set: async (key, text) => { shelf.setItem(PREFIX + key, text); },
+  remove: async key => { shelf.removeItem(PREFIX + key); },
 };
 export const bulky = key => key === 'seen' || key === 'pics' || key === 'faces' || String(key).startsWith('cache/');
 export const backend = routed(() => 'local', { local });
@@ -48,8 +63,8 @@ export const backend = routed(() => 'local', { local });
 export async function wipe() {
   try {
     const mine = [];
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.startsWith(PREFIX) || /^event\.[a-z.]+\.(?:v1|on)$/.test(k))) mine.push(k); }
-    for (const k of mine) localStorage.removeItem(k);
+    for (let i = 0; i < shelf.length; i++) { const k = shelf.key(i); if (k && (k.startsWith(PREFIX) || /^event\.[a-z.]+\.(?:v1|on)$/.test(k))) mine.push(k); }
+    for (const k of mine) shelf.removeItem(k);
   } catch (e) { /* nothing was kept */ }
 }
 

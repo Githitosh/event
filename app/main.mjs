@@ -41,11 +41,13 @@ function showStatus(pending) {
   const bar = (key_, done, total) => [h('span', { class: 'num', text: t(key_, done, total) }), h('span', { class: 'bar' }, h('i', { style: `width:${Math.round(100 * done / total)}%` }))];
   /* (while the favourites are read; the line says how far: a button at the top turned meanwhile, until it was taken away) */
   statusBox.setAttribute('aria-busy', String(!!run));
-  statusBox.classList.toggle('warn', !run && (!!S.note || S.unsaved));
+  statusBox.classList.toggle('warn', !run && (!!S.note || S.unsaved || !native.canKeep));
   if (run) box.replaceChildren(...bar('status.reading', run.done, run.total));
   /* (a group's posts looked at further back, for its members: core.mjs lookFurther) */
   else if (dig.busy && dig.total) box.replaceChildren(...bar('status.reading', dig.done, dig.total));
   else if (pic.busy && pic.total) box.replaceChildren(...bar('status.pictures', pic.done, pic.total));
+  /* (a browser that lets the page keep nothing: app/native.mjs canKeep) */
+  else if (!native.canKeep && !DEMO) box.replaceChildren(h('span', { text: t('status.nostore') }));
   else if (S.unsaved) box.replaceChildren(h('span', { text: t('status.unsaved') }));
   else if (!S.online) box.replaceChildren(h('span', { class: 'offline', text: t('status.offline') }));
   else if (S.note) box.replaceChildren(h('span', { text: t(S.note === 'offline' ? 'status.failed' : 'status.busy') }));
@@ -260,6 +262,6 @@ try {
   remindSoon();
 } catch (e) {
   /* What went wrong is shown, not hidden: nothing is sent anywhere, so it can only be read here. */
-  main.replaceChildren(h('div', { class: 'empty' }, h('b', { text: 'Could not start / 起動できませんでした' }), String((e && e.stack) || e)));
+  main.replaceChildren(h('div', { class: 'empty' }, h('b', { text: '起動できませんでした / Could not start / Impossible de démarrer' }), String((e && e.stack) || e), h('div', null, h('a', { class: 'btn', href: './', text: '再読み込み / Reload / Recharger' }))));
   document.body.classList.remove('starting');
 }

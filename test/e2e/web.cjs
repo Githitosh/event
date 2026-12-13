@@ -431,6 +431,35 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await page.evaluate(() => sessionStorage.removeItem('__firsts'));
   });
 
+  await step('a browser that lets the page keep nothing: the page starts all the same, with its favourite, and says so; a page that cannot start says so, with a way to load it again', async () => {
+    /* (reaching the storage throws, as it may where a browser blocks what sites keep: the page stood blank before) */
+    const shut = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
+    await shut.route(u => ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'].includes(u.host), r => r.abort());
+    await shut.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } }); });
+    const p = await shut.newPage();
+    const broke = [];
+    p.on('pageerror', e => broke.push(e.message));
+    await p.goto(base); await p.waitForSelector('.welcome .btn.go');
+    await p.locator('.welcome .btn.go').click(); await p.waitForSelector('.tabs a.on');
+    assert.equal(await p.locator('#status').innerText(), 'このブラウザでは、この端末に保存できません。閉じると、入れた内容は消えます。');
+    await p.evaluate(() => { location.hash = '#/favs'; }); await p.waitForSelector('.idol');
+    assert.equal(await p.locator('.idol').count(), 1);
+    assert.deepEqual(broke, []);
+    /* a file of the page that cannot be had: the page cannot start, and after a while it says so, with a way to load it again */
+    await shut.close();
+    /* (a browser of its own, with no copy of the page kept: the file is asked of the site) */
+    const lost = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, serviceWorkers: 'block' });
+    const q = await lost.newPage();
+    await q.route(/\/lib\/holidays\.mjs$/, r => r.abort());
+    await q.goto(base); await q.waitForTimeout(500);
+    const shown = () => q.locator('.stuck').evaluate(el => getComputedStyle(el).visibility);
+    assert.equal(await shown(), 'hidden');
+    await q.evaluate(() => { for (const a of document.getAnimations()) a.currentTime = 12000; });
+    assert.equal(await shown(), 'visible');
+    assert.equal(await q.locator('.stuck a.btn').getAttribute('href'), './');
+    await lost.close();
+  });
+
   assert.deepEqual(trouble, []);
   await browser.close();
   server.close();
