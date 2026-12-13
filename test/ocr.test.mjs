@@ -3,7 +3,7 @@
    The groups and events are not real. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tidyOcr, eventsInPicture, mergeReadings, prepare, PREPARATIONS, LARGER, READ_MOST, familiar, labelledTimes, picturesSay, waysFor, enoughFor, CUT_WAYS, cutTitle, cutSays, CUT_LINES, CUT_READS, cutWays, inkLines, together, waveAtEnd, waved } from '../lib/ocr.mjs';
+import { tidyOcr, eventsInPicture, mergeReadings, prepare, PREPARATIONS, LARGER, READ_MOST, familiar, labelledTimes, picturesSay, waysFor, enoughFor, CUT_WAYS, cutTitle, cutSays, CUT_LINES, CUT_READS, cutWays, keptReadings, inkLines, together, waveAtEnd, waved } from '../lib/ocr.mjs';
 import { picturePosts, addEvent, mergeAll, announcements, memoOf, editKey, FIRST_CUT } from '../lib/merge.mjs';
 import { endTime, googleLink } from '../lib/calendar.mjs';
 import { readAccount, picture, wake } from '../lib/readers.mjs';
@@ -308,14 +308,13 @@ test("the first cut's yellow letters with a black edge (the owner, 2026-12-08): 
   ink(30, 100, 60, 130);                        // a second line
   ink(5, 150, 8, 152);                          // a speck
   ink(50, 160, 52, 190);                        // two dots a row: no row of letters
-  assert.deepEqual(inkLines(pic, w, h), [{ x0: 10, y0: 40, x1: 90, y1: 70 }, { x0: 30, y0: 100, x1: 60, y1: 130 }]);
+  assert.deepEqual(inkLines(pic, w, h), [{ x0: 10, y0: 40, x1: 90, y1: 70, widest: 80 }, { x0: 30, y0: 100, x1: 60, y1: 130, widest: 30 }]);
   assert.deepEqual(inkLines(new Uint8ClampedArray(w * h * 4).fill(255), w, h), []);
-  /* How a line is read: one that fills the width of the picture but for a margin was pressed to fit it (the account's
-     「いつも」: 61 to 614 of 675 dots), and is read drawn wider too, more times than at its own width, so that the wider
-     readings are kept when they agree; one that does not (「傘」: 171 to 506) is read at its own width only. */
-  assert.equal(cutWays({ x0: 61, y0: 495, x1: 614, y1: 766 }, 675), CUT_LINES.pressed);
-  assert.equal(cutWays({ x0: 171, y0: 483, x1: 506, y1: 773 }, 675), CUT_LINES.own);
-  assert.ok(CUT_LINES.own.every(x => !x.wide && x.tall >= 28 && x.tall <= 40));
+  /* How a line is read: one of letters narrower than they are high was pressed to fit (the account's 「いつも」, 271 dots
+     high, its widest run of ink 176), and is read drawn wider too, more times than at its own width, so that the wider
+     readings are kept when they agree; one with a letter as wide as it is high (「傘」: 335 by 290) is read in both ways. */
+  assert.equal(cutWays({ x0: 61, y0: 495, x1: 614, y1: 766, widest: 176 }), CUT_LINES.pressed);
+  assert.equal(cutWays({ x0: 171, y0: 483, x1: 506, y1: 773, widest: 335 }), CUT_LINES.square);
   const wider = CUT_LINES.pressed.filter(x => x.wide > 1).length;
   assert.ok(wider > CUT_LINES.pressed.length - wider && CUT_LINES.pressed.every(x => x.tall >= 28 && x.tall <= 40));
   /* So the readings of a line become one, as the account's real cuts were read: the wider ones agree on いつも, the line's
@@ -331,6 +330,41 @@ test("the first cut's yellow letters with a black edge (the owner, 2026-12-08): 
   assert.equal(cutTitle(together(mergeReadings([at('ドバイ', 96, 170, 204)]), null)), 'ドバイ');   // (a cut with no yellow: its white letters as they are)
   /* (a cut read before them that gave nothing is read once more: app/core.mjs keeps how a cut was read) */
   assert.equal(CUT_READS, 2);
+});
+
+test("a line of letters as wide as they are high is read at its own width too, and the surer readings are kept (the owner, 2026-12-13: 「今日ではなく今白になっている。きちんと読み込んで」)", () => {
+  /* The widest run of ink in a line, against its height: in a line of pressed letters it is at most 0.72 of it (the
+     account's real cuts: 早起き 189 of 262), in a line of letters of their own width 0.93 at least (今日 286 of 263, パン
+     234 of 247, 12月 230 of 248). A short line of narrow letters is pressed too (おはよう beside a ribbon: 320 by 137 dots,
+     76), wherever it stands in the width. */
+  const line = (wide, high, widest) => ({ x0: 60, y0: 475, x1: 60 + wide, y1: 475 + high, widest });
+  const kyou = line(552, 263, 286), pan = line(551, 247, 234), hayaoki = line(554, 262, 189), ohayo = line(320, 137, 76);
+  assert.equal(cutWays(kyou), CUT_LINES.square);
+  assert.equal(cutWays(pan), CUT_LINES.square);
+  assert.equal(cutWays(line(553, 248, 230)), CUT_LINES.square);
+  assert.equal(cutWays(hayaoki), CUT_LINES.pressed);
+  assert.equal(cutWays(ohayo), CUT_LINES.pressed);
+  assert.ok(CUT_LINES.square.some(x => x.wide > 1) && CUT_LINES.square.some(x => !x.wide));
+  assert.ok(CUT_LINES.square.every(x => x.tall >= 28 && x.tall <= 40));
+  /* What the engine really gave for 今日 (the cut of 2026-12-13 10:42), drawn smaller with a lower quality: at its own
+     width 今日 three times, how sure 96 each; drawn wider 今白 (49), 今白 (9), 今御 (18). Kept are the ones of its own
+     width, and the name is 今日 (CUT_LINES.square: its own width 32, 36, 40 dots high; wider 28, 32, 36). */
+  const at = (text, confidence) => ({ text, confidence, y0: kyou.y0, y1: kyou.y1 });
+  const ways = CUT_LINES.square, name = said => cutTitle(mergeReadings(keptReadings(kyou, ways, said).map(r => (r ? [r] : []))));
+  assert.deepEqual(ways.map(w => w.wide || 1), [1, 1, 1, 1.4, 1.4, 1.4]);
+  const kyouSaid = [at('今日', 96), at('今日', 96), at('今日', 96), at('今 白', 49), at('今 白', 9), at('今 御', 18)];
+  assert.deepEqual(keptReadings(kyou, ways, kyouSaid).map(r => r && r.text), ['今日', '今日', '今日', null, null, null]);
+  assert.equal(name(kyouSaid), '今日');
+  /* パン: drawn wider, 7パン three times; at its own width パン, surer. Letters made up wide by nature (へへへ) are surer
+     drawn wider, and kept so. A line nobody read is no line. */
+  const said = (own, wide) => ways.map(w => (w.wide ? wide : own));
+  assert.equal(name(said(at('パン', 96), at('7 パン', 85))), 'パン');
+  assert.equal(name(said(at('へへ ヘ へ ヘ へ', 64), at('へへ へ', 82))), 'へへへ');
+  assert.equal(name(ways.map(() => null)), '');
+  /* A pressed line keeps all its readings: the wider ones agree, as before. */
+  const p = CUT_LINES.pressed, itsumo = p.map(w => ({ text: w.wide ? 'いつ も' : 'いう も', confidence: w.wide ? 96 : 93, y0: 495, y1: 766 }));
+  assert.equal(keptReadings(line(553, 271, 176), p, itsumo), itsumo);
+  assert.equal(cutTitle(mergeReadings(itsumo.map(r => [r]))), 'いつも');
 });
 
 test("a cut's wave dash and its smaller second line (the owner, 2026-12-09: 「文字間違って読み込んでいる。精度上げて」, with 「ぎゅ〜」 read as ぎゅへ and 「大阪 ⏎ イルミネーション」 as 大阪)", () => {

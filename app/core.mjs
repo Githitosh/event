@@ -13,7 +13,7 @@
    Everything is kept on the device (lib/store.mjs, app/native.mjs) and nowhere else: there is no server. */
 import { readAccount, ReadFailed, picture, portrait, cut as stillOf } from '../lib/readers.mjs';
 import { announcements, mergeAll, memoOf, carryOver, showDay, picturePosts, cutPosts, editKey, trimPast, groupsOf, amended, noticesOf, RULES, PAST_DAYS } from '../lib/merge.mjs';
-import { PREPARATIONS, LARGER, prepare, mergeReadings, picturesSay, waysFor, enoughFor, CUT_WAYS, CUT_LINES, CUT_READS, cutWays, inkLines, waveAtEnd, waved, together, cutSays, cutPlan } from '../lib/ocr.mjs';
+import { PREPARATIONS, LARGER, prepare, mergeReadings, picturesSay, waysFor, enoughFor, CUT_WAYS, CUT_LINES, CUT_READS, cutWays, keptReadings, inkLines, waveAtEnd, waved, together, cutSays, cutPlan } from '../lib/ocr.mjs';
 import { CUTS_FILE, cutsFrom, givenCut } from '../lib/cuts.mjs';
 import { words, langOf, kindWord, prefWord } from '../lib/i18n.mjs';
 import { writer, regionOf, weekStartOf } from '../lib/dates.mjs';
@@ -741,11 +741,11 @@ async function byLines(shot, lined) {
   const mask = document.createElement('canvas');
   mask.width = w; mask.height = h;
   mask.getContext('2d').putImageData(im, 0, 0);
-  const readings = [];
+  const lines = [], unsure = [];
   await pic.engine.setParameters({ tessedit_pageseg_mode: '7' });
   try {
     for (const line of found) {
-      const ways = cutWays(line, w);
+      const ways = cutWays(line), said = ways.map(() => null);
       for (let i = 0; i < ways.length; i++) {
         const way = ways[i], k = way.tall / (line.y1 - line.y0), wide = Math.max(1, Math.round((line.x1 - line.x0) * k * (way.wide || 1))), m = Math.round(way.tall * 0.3);
         const c = document.createElement('canvas');
@@ -758,13 +758,16 @@ async function byLines(shot, lined) {
         prepare(drawn.data, 'ink');
         x.putImageData(drawn, 0, 0);
         const { data } = await pic.engine.recognize(c, {}, { blocks: true });
-        const said = linesOf(data).filter(l => String(l.text || '').trim());
         /* (one line, where the line stands in the picture; read as two, the less sure of them says how sure) */
-        if (said.length) (readings[i] = readings[i] || []).push({ text: said.map(l => l.text.trim()).join(' '), confidence: Math.min(...said.map(l => l.confidence)), y0: line.y0, y1: line.y1 });
+        const got = linesOf(data).filter(l => String(l.text || '').trim());
+        if (got.length) said[i] = { text: got.map(l => l.text.trim()).join(' '), confidence: Math.min(...got.map(l => l.confidence)), y0: line.y0, y1: line.y1 };
       }
+      /* (of a line of letters as wide as they are high, the readings the engine was the surer of: lib/ocr.mjs keptReadings) */
+      const one = mergeReadings(keptReadings(line, ways, said).map(r => (r ? [r] : [])));
+      lines.push(...one.lines); unsure.push(...one.unsure);
     }
   } finally { await pic.engine.setParameters({ tessedit_pageseg_mode: '6' }); }
-  const read = mergeReadings(readings.filter(Boolean));
+  const read = { lines, unsure };
   /* (a wave dash at a line's end is told by its shape, whatever the engine made of it: lib/ocr.mjs waveAtEnd) */
   const waves = found.filter(line => waveAtEnd(im.data, w, line)).map(line => line.y0);
   for (const l of read.lines) {

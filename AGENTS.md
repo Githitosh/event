@@ -170,7 +170,8 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   together to fit the picture's width, and so pressed the engine misreads them (いつも as いうも, ブンモジャ as
   アルモメキャ): a line that fills more than seven tenths of the width is read drawn wider by four tenths too, three
   times beside its own width's two, and kept as most of the readings agree (`CUT_LINES`, `cutWays`,
-  `mergeReadings`); a line that does not is read at its own width only (傘 drawn wider came out as ビビ). The white
+  `mergeReadings`); a line that does not was read at its own width only (傘 drawn wider came out as ビビ), until its
+  letters told it (2026-12-13: below). The white
   and the yellow readings are one (`together`), and the name is the largest letters, as before. Seen on the
   account's five real yellow cuts, read in the page itself: いつも, 傘, 大好き, ブンモジャ, 日曜日, all right; its
   seventeen white cuts have no yellow and are read as before (the same day's white ones: five right, おはよー read as
@@ -206,8 +207,29 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   「全更新」). A cut the list does not name is read off its still as before. The list was begun with the day's three cuts
   (おはよう☼, 12月, パン: パン was read as 7パン). The terms' risk about misreading a cut's words names the list. The
   reading of the stills was not mended for that cut (the white ways read the yellow おはよう through its edge as おははう,
-  and the sun as ※; the yellow way read おははう too): it is as it was. `test/e2e/web.cjs` serves a list made up for the
-  test in its last step.
+  and the sun as ※; the yellow way read おははう too): it is as it was (since 2026-12-13 the yellow way reads おはよう; the
+  white ways still read おははう ※, and the list stands). `test/e2e/web.cjs` serves a list made up for the test in its last
+  step.
+- A line of letters as wide as they are high (the owner, 2026-12-13, with a picture of today's screen, where the cut of
+  10:42, 「今日」 in yellow, stood as 今白: 「今日ではなく今白になっている。きちんと読み込んで」). Two letters as large as 今日
+  fill the width as pressed ones do, and were read drawn wider too: there they came out as 今御, 今邊, 今白, and drawn
+  smaller with the canvas's lower quality (a phone's browser draws a picture smaller in its own way) two of the three
+  said 今白, as many as the two of its own width that said 今日, and the surer of them won. Which line is pressed is now
+  told by its letters, not by how much of the width it fills: `inkLines` tells each line's `widest`, the most columns
+  with ink one after another (a letter, or a part of one). Pressed letters are narrower than they are high (in the
+  account's real cuts the widest run is at most 0.72 of the line's height); letters of their own width are not (0.93 at
+  least: 今日, パン, 大阪, 12月, 傘). A line whose widest run is 0.85 of its height or more is read at its own width (32,
+  36 and 40 dots high) and drawn wider (28, 32 and 36), and the readings the engine was the surer of, on the whole, are
+  kept, the one way's or the other's (`CUT_LINES.square`, `squareLine`, `keptReadings` in `lib/ocr.mjs`; `byLines` in
+  `app/core.mjs` merges each line's readings by themselves): 今日 is 91 to 96 at its own width, 0 to 49 drawn wider;
+  letters made up wide by nature (へへへ, うへ) are surer drawn wider, and are kept so. Any other line is pressed, as
+  before, also one that does not fill the width (the cut of 06:19, 「おはよう」 beside a ribbon, came out as 8はょう at its
+  own width, and is read right drawn wider). Seen on the account's forty-three real cuts (kept outside the repository;
+  the day's four among them), read in the page as Chrome draws and with the lower quality: all as before but for three
+  now right (パン for 7パン, the morning's おはよう for 8はょう, and the yellow おはよう of 2026-12-12 07:00, which the list
+  names anyway); 今日 was read right here before too (the iPhone's 今白 could not be made here), and now its wider
+  readings are let go. The cuts made up for the checks are read as before. What an iPhone makes of it was not seen. A
+  cut read before stays as it was read: 「表示のみ全更新」 and 「全更新」 read it again.
 
 ## How X is read: the owner's decision
 
