@@ -1369,6 +1369,39 @@ test('the morning post of @reply_news123 lasts until midnight; nothing else does
   assert.equal(merged({ '700:2026-12-04': { end: '09:00', at: 1 } })[0].end, '09:00');
 });
 
+test("@reply_news123's news: 「〇〇ニュース速報」 in the first line is one plan named 〇〇, its memo that line alone", () => {
+  /* (the owner asked for it, 2026-12-17, with a post of the account's: 「タイトルに〇〇ニュース速報と書くので、イベント予定の題目は○○と
+     書くだけでいい 添付の場合は、おはようだけでいい。メモには、おはようニュース速報だけにして。」; posts written for the test) */
+  const NOW = Date.parse('2026-12-17T04:10:00Z');
+  const post = (id, at, text, more = {}) => ({ id, h: 'reply_news123', at, text, urls: [], sensitive: false, pics: [], ...more });
+  const hello = post('801', '2026-12-17T03:58:01.000Z', 'おはようニュース速報\n@sample_idol さんから、うさぎさん🐰といっしょに元気な「おはようございます」が届きました☀️ みなさんも今日一日、笑顔でいきましょう！ x.com/sample_idol/status/1');
+  const told = (posts, h = 'reply_news123') => announcements(posts, h, NOW).map(it => [it.found.date, it.found.start, it.found.title, !!it.found.plan, !!it.found.guess, it.found.end || '', it.src.text]);
+  assert.deepEqual(told([hello]), [['2026-12-17', '12:58', 'おはよう', true, false, '', 'おはようニュース速報']]);
+  /* The name as written, marks and emoji too, with no emoji of the post after it; one event a post; a video's post too
+     (its video is not read: FIRST_CUT is empty). */
+  const many = [post('802', '2026-12-17T03:54:07.000Z', '繋がる瞬間初めて見た‼️‼️‼️ニュース速報\n@sample_b さんが「電車の連結？？」と興奮ぎみに報告🚃'),
+    post('803', '2026-12-17T03:53:56.000Z', 'こたつで食べるアイス ニュース速報\nお昼のコール🍨 明日も19時から配信します'),
+    post('804', '2026-12-17T04:00:01.000Z', 'まーらーたんニュース速報', { cut: 'https://pbs.twimg.com/amplify_video_thumb/804/img/Sample.jpg' })];
+  assert.deepEqual(told(many).map(x => [x[1], x[2], x[6]]), [['12:53', 'こたつで食べるアイス', 'こたつで食べるアイス ニュース速報'], ['12:54', '繋がる瞬間初めて見た‼️‼️‼️', '繋がる瞬間初めて見た‼️‼️‼️ニュース速報'], ['13:00', 'まーらーたん', 'まーらーたんニュース速報']]);
+  /* A line of 「ニュース速報」 alone under the day (its videos of the days before) tells nothing; the morning post is as before. */
+  assert.deepEqual(told([post('805', '2026-12-16T22:00:00.000Z', '2026年12月17日（木）\nニュース速報', { cut: 'https://pbs.twimg.com/amplify_video_thumb/805/img/Sample.jpg' }), post('806', '2026-12-17T03:00:00.000Z', 'ニュース速報')]), []);
+  assert.deepEqual(told([post('807', '2026-12-16T21:06:42.000Z', 'おはよう！かわいい！☀️')]).map(x => [x[1], x[2], x[5]]), [['06:06', 'おはよう！かわいい！☀️', '00:00']]);
+  /* As events: each news post its own, two of the same name too; the memo is the first line alone; an hour long. */
+  const again = post('808', '2026-12-17T00:30:00.000Z', 'おはようニュース速報\n@sample_c さんの「おはよう」');
+  const events = mergeAll([announcements([hello, again, ...many], 'reply_news123', NOW)], '2026-12-17', {}, null);
+  assert.deepEqual(events.map(e => [e.start, e.title, memoOf(e)]), [['09:30', 'おはよう', 'おはようニュース速報'], ['12:53', 'こたつで食べるアイス', 'こたつで食べるアイス ニュース速報'],
+    ['12:54', '繋がる瞬間初めて見た‼️‼️‼️', '繋がる瞬間初めて見た‼️‼️‼️ニュース速報'], ['12:58', 'おはよう', 'おはようニュース速報'], ['13:00', 'まーらーたん', 'まーらーたんニュース速報']]);
+  assert.equal(new Set(events.map(e => e.id)).size, 5);
+  assert.deepEqual([endTime(events[3]), describe(events[3], h => '@' + h, memoOf(events[3])).split('\n').find(l => /終了/.test(l))], ['13:58', '開始 12:58 ／ 終了 13:58']);
+  /* No picture of such a post is read, and it tells no change of anything. */
+  const flyer = post('809', '2026-12-17T03:40:00.000Z', 'ライブ中止ニュース速報\n12月20日のライブが延期に', { pics: [{ url: 'https://pbs.twimg.com/media/GabcDEF123?format=jpg&name=small', alt: '' }] });
+  assert.deepEqual(picturePosts([flyer, hello], 'reply_news123', NOW).ask, []);
+  assert.deepEqual(noticesOf([flyer]), []);
+  assert.deepEqual(told([flyer]).map(x => x[2]), ['ライブ中止']);
+  /* Another account's 「…ニュース速報」 is read as before. */
+  assert.deepEqual(told([{ ...hello, h: 'sample_idol' }], 'sample_idol').map(x => x[2]), ['おはようニュース速報🐰☀️']);
+});
+
 test('small things', () => {
   assert.deepEqual(tagsOf('#サンプルフェス ＃アイドル #a'), ['サンプルフェス', 'アイドル']);
   assert.equal(tidy('１２／５（土）ＯＰＥＮ １８：００'), '12/5(土)OPEN 18:00');

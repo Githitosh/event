@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる; 48 with why before not sleeping; 49 with hairstyles and what is worn; 50 with a long sentence named by its last part, attending, and the first sentence of a long post.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる; 48 with why before not sleeping; 49 with hairstyles and what is worn; 50 with a long sentence named by its last part, attending, and the first sentence of a long post; 51 with @reply_news123's news, named by their first line.)
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -144,7 +144,31 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   しておかないと、例として機能を示せない」): the field holds it as 00:00 (a phone's time field has no 24:00, and
   shows 0:00). `test/e2e/web.cjs` changes it to 21:00 (its last step): an end the reader wrote is said on the row.
   The terms' risk about the length of events says so (`WEB_WORDS`). Another such post is the owner's word.
-- The first cut of its videos is an event (the owner asked for it, 2026-12-07, with a picture of its post of 19:34:
+- Its news posts are an event each, named by their first line (the owner asked for it, 2026-12-17, with a picture of a post of
+  the account's whose first line is 「おはようニュース速報」, and under it whose post it tells of: 「@reply_news123は、リプライにした。
+  動画読み込んでイベント予定にしなくていい。タイトルに〇〇ニュース速報と書くので、イベント予定の題目は○○と書くだけでいい 添付の場合は、
+  おはようだけでいい。メモには、おはようニュース速報だけにして。書きすぎるとXの意味がなくなる。」; `NEWS`, `newsOf` in `lib/merge.mjs`).
+  A post of that account whose first line ends in 「ニュース速報」 is one plan: its name is what stands before 「ニュース速報」, as written
+  (おはよう; 繋がる瞬間初めて見た‼️‼️‼️, marks and emoji as in the line; none of the post's emoji is put after it), at the minute of the
+  post, on its day, as long as the length chosen in the settings; its memo is that first line alone (おはようニュース速報). Its row says
+  its time alone, as any plan's; a calendar's description says 「開始 12:58 ／ 終了 13:58」. Nothing else is read from such a post: not the
+  greeting its first word may be (おはよう is no greeting there), no plan in the lines after the first (19時から配信します), no picture,
+  no notice of a change (`picturePosts`, `noticesOf`). Each is an event of its own, two of the same name on one day too (`news` on the
+  plan and on the event: `addEvent`; the same name of one account's plans of a day is the same plan told twice, but not here). A post
+  with a line of 「ニュース速報」 alone (its videos of the days before, under the day) tells nothing. Its videos are not looked at any
+  more (`FIRST_CUT` is empty): no still is fetched, `cuts.json` is not asked for, a still left waiting to be read is let go (`pictures`
+  in `app/core.mjs`), and what was read off a cut before is gone when the account is read again (`RULES` 51). The code that read the
+  cuts stays, unused (`cutSays`, `CUT_WAYS`, `CUT_LINES` and the rest in `lib/ocr.mjs`, `lib/cuts.mjs`, `cuts.json`, `cut` in
+  `lib/readers.mjs`; the made-up stills `test/e2e/cut*.jpg` are gone with the step that read them): reading the videos again is the
+  owner's word. The morning post 「おはよう！かわいい！」 lasts until midnight as before. Only that account: another account's
+  「…ニュース速報」 is read as any post is; another account here is the owner's word. The news is a post of the account's own, quoting
+  the post it tells of: the readers leave out a reply to somebody else, as ever, so news written as replies would not be read. Seen on
+  the account's twenty latest posts as vxTwitter gave them that day (FxTwitter answered nothing; kept outside the repository): thirteen
+  events, the morning post and twelve news from 12:00 サーモン to 13:00 まーらーたん, two of them 12:54 まーらーたん！ and 13:00 まーらーたん;
+  its videos of the days before, nothing. What an iPhone shows was not seen. The terms' risk (9) names it (`WEB_WORDS`): a plan
+  written after the first line is not read, and the name may be words that are no plan. `test/e2e/web.cjs` reads made-up news posts in
+  its last step, and lets go a cut kept from before and a still left waiting.
+- (From 2026-12-07 until 2026-12-17, as was done then: no longer, see above.) The first cut of its videos is an event (the owner asked for it, 2026-12-07, with a picture of its post of 19:34:
   「@reply_news123の投稿のショート動画の1カット目を、イベントに入れて。時間は設定のデフォルト通りで、変更してないなら1時間。
   例えばこの投稿なら、19:34 ドバイチョコもち と表示される。題目だけでいい メモなど書かなくていい 開始時間は19:34で、終わりは
   デフォルトで1時間後。挨拶と同じく、タブには開始時刻のみ表示」). Its news posts are a short video each, whose words say only the
@@ -171,7 +195,7 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   not looked at, and another account here is the owner's word. The terms' risk about misreading pictures, the
   terms' and the privacy policy's lines about X's picture host and the page "アプリ" say so (`WEB_WORDS`).
   `test/e2e/web.cjs` reads a made-up cut (`test/e2e/cut.jpg`) in its last step.
-- A cut's yellow letters are read too (the owner asked for it, 2026-12-08, with a picture of a post of its, whose
+- (Until 2026-12-17.) A cut's yellow letters are read too (the owner asked for it, 2026-12-08, with a picture of a post of its, whose
   cut says 「いつも」 in yellow with a thick black edge: 「この文字も読み込んでイベントに入れて。」). The white letters' ways
   read none of them (white is what the first two keep, and the other two cannot tell the letters from their edge), so
   a cut is made ready in one way more, that keeps the yellow alone (`'yellow'` in `prepare`, `lib/ocr.mjs`: red and
@@ -190,7 +214,7 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   おはェー). A cut read before this that gave nothing is read once more (`cut` on what was read of a post,
   `CUT_READS`; `again` in `read`). The terms' risk about misreading a cut's words covers them. `test/e2e/web.cjs`
   reads a made-up yellow cut (`test/e2e/cut-yellow.jpg`) in its last step, as a cut read before that gave nothing.
-- A cut's wave dash and its smaller lines (the owner, 2026-12-09, with three pictures of today's screen: 「文字間違って
+- (Until 2026-12-17.) A cut's wave dash and its smaller lines (the owner, 2026-12-09, with three pictures of today's screen: 「文字間違って
   読み込んでいる。精度上げて」: 「ぎゅ〜」 was read as ぎゅへ, 「大阪 ⏎ イルミネーション」 as 大阪, 「1kgの ⏎ うどん」 as 「1kg のうどん」).
   Drawn that large, the engine reads a wave dash as へ, as ー, as dots or not at all, so it is told by its shape
   (`waveAtEnd` in `lib/ocr.mjs`): the last letter of a yellow line (inkLines), wider than high by four tenths at least,
@@ -204,7 +228,7 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   ヘヘ, うへ, カレー, あつー) and end in 〜 when drawn so (ぎゅ〜, おはよ〜, ねむ～, ん〜, わ〜, まって〜). A cut read before
   stays as it was read (a picture is read once): 「表示のみ全更新」 and 「全更新」 read it again. `test/e2e/web.cjs` reads a made-up cut of
   two lines (`test/e2e/cut-two.jpg`, 「きら〜 ⏎ イルミネーション」: the engine reads its 〜 as ー) in its last step.
-- What a cut says may be told by the owner's list instead (the owner, 2026-12-12, with a picture of the morning's post, whose
+- (Until 2026-12-17.) What a cut says may be told by the owner's list instead (the owner, 2026-12-12, with a picture of the morning's post, whose
   cut says 「おはよう」 in yellow with a white sun beside it, and of today's screen, where it was 「おはよう ※※。おはょう」:
   「正しく、表示されていない。おはよう☼ になる。」, then: 「動画の日付・速報テロップ削除のチャットで動画作るから、そこから読み込んで」).
   The videos are made in a chat of the owner's that this page cannot see; no repository here has what their cuts say. So
@@ -222,7 +246,7 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   and the sun as ※; the yellow way read おははう too): it is as it was (since 2026-12-13 the yellow way reads おはよう; the
   white ways still read おははう ※, and the list stands). `test/e2e/web.cjs` serves a list made up for the test in its last
   step.
-- A line of letters as wide as they are high (the owner, 2026-12-13, with a picture of today's screen, where the cut of
+- (Until 2026-12-17.) A line of letters as wide as they are high (the owner, 2026-12-13, with a picture of today's screen, where the cut of
   10:42, 「今日」 in yellow, stood as 今白: 「今日ではなく今白になっている。きちんと読み込んで」). Two letters as large as 今日
   fill the width as pressed ones do, and were read drawn wider too: there they came out as 今御, 今邊, 今白, and drawn
   smaller with the canvas's lower quality (a phone's browser draws a picture smaller in its own way) two of the three
@@ -255,12 +279,12 @@ vxTwitter when FxTwitter does not answer: for a named account they answer what X
   their letters read on the device: many announcements have their day and place only in the picture.
   They are never shown. A favourite's own picture on X is fetched from the same host too (the owner asked
   for it, 2026-12-02; before, never): once, to keep a small copy of it on the device as the favourite's
-  round picture (see "An event on the screen"). The first cut of a video of @reply_news123's, a still, is
-  fetched from the same host too, to have its letters read on the device (the owner asked for it, 2026-12-07: see
-  "A favourite from the start" above); never the video. Nothing else is fetched there: pictures of posts
-  (`https://pbs.twimg.com/media/…`), accounts' own pictures (`https://pbs.twimg.com/profile_images/…`) and the
-  stills of videos (`https://pbs.twimg.com/amplify_video_thumb/…`, `…/ext_tw_video_thumb/…`), as `lib/readers.mjs`
-  tells them (`picture`, `portrait`, `cut`).
+  round picture (see "An event on the screen"). The first cut of a video of @reply_news123's, a still, was
+  fetched from the same host too, to have its letters read on the device (from 2026-12-07 until 2026-12-17: see
+  "A favourite from the start" above); it is not any more, and the video never was. Nothing else is fetched there:
+  pictures of posts (`https://pbs.twimg.com/media/…`) and accounts' own pictures (`https://pbs.twimg.com/profile_images/…`),
+  as `lib/readers.mjs` tells them (`picture`, `portrait`; `cut`, the stills of videos, `…/amplify_video_thumb/…` and
+  `…/ext_tw_video_thumb/…`, is told and not used).
 - Only accounts somebody named are read (@reply_news123, a favourite from the start, was named by the
   owner: see "A favourite from the start" above). Nothing is searched outside the device; there are no search
   suggestions from anybody. (A word typed where an account is added is looked for among what the device
@@ -279,7 +303,8 @@ vxTwitter when FxTwitter does not answer: for a named account they answer what X
 ## The page asks nobody else
 
 - Everything the page runs is on its own site: `index.html`, `app/`, `lib/`, `vendor/tesseract`, `sw.js` (and the
-  owner's list of what @reply_news123's first cuts say, `cuts.json`: see "A favourite from the start").
+  owner's list of what @reply_news123's first cuts say, `cuts.json`, not asked for since 2026-12-17: see "A favourite from the
+  start").
   No script, font, style or data comes from another site. The Content-Security-Policy in `index.html`
   allows the page's own site, the two readers and the picture host only (the picture host for fetching,
   not for showing: nothing is shown from another site's address), and no script written in the page itself:

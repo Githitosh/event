@@ -784,6 +784,8 @@ export function pictures(hdl, posts, sink) {
   for (const post of posts || []) {
     /* A post whose pictures are waiting or being read is not asked for twice. */
     if (pic.asked >= PICTURES || pic.ids.has(post.id)) continue;
+    /* (a video's first cut left waiting is not read when its account's videos are not read any more: lib/merge.mjs FIRST_CUT) */
+    if (post.cut && !cutPosts([post], hdl).length) continue;
     pic.ids.add(post.id); pic.jobs.push({ h: hdl, post, sink }); pic.total++; pic.asked++;
   }
   if (pic.busy || !pic.jobs.length) return;

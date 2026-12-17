@@ -254,7 +254,7 @@ test('the readers tell a post\'s pictures by their addresses on X\'s picture hos
   assert.deepEqual((await readAccount('b_idol', { fetch: vx })).posts[0].pics, [{ url: 'https://pbs.twimg.com/media/BBBBBBBB?format=png&name=small', alt: '' }]);
 });
 
-test("@reply_news123's short videos: the first cut's large letters are the name of a plan at the minute of the post, with nothing else", () => {
+test("@reply_news123's short videos: the first cut's large letters are the name of a plan at the minute of the post, with nothing else (not read since 2026-12-17)", () => {
   /* (lines as the engine gives them, made up for the test the way the account's real cuts were read: two lines
      of large letters, a mark under them it was not sure of; mergeReadings keeps how sure and how tall) */
   const line = (text, confidence, y0, y1) => ({ text, confidence, y0, y1 });
@@ -280,14 +280,14 @@ test("@reply_news123's short videos: the first cut's large letters are the name 
   assert.deepEqual([e.title, e.start, memoOf(e), endTime(e)], ['ドバイチョコもち', '19:34', 'ドバイチョコもち', '20:34']);
   const told = decodeURIComponent(googleLink(e, h => h, memoOf(e)));
   assert.ok(/開始 19:34 ／ 終了 20:34/.test(told.replace(/\+/g, ' ')) && !/推測/.test(told), told);
-  /* Which posts: that account's posts with a video, the newest first, before the pictures; its other posts as before. */
-  assert.deepEqual(FIRST_CUT, ['reply_news123']);
+  /* Which posts: none since 2026-12-17 (the owner: 「動画読み込んでイベント予定にしなくていい」): no account's videos are looked at,
+     and that account's news posts are read by their first line (lib/merge.mjs newsOf); its other posts as before. */
+  assert.deepEqual(FIRST_CUT, []);
   const older = { ...post, id: '2100000000000000001', at: '2026-12-07T03:00:00.000Z' }, hello = { id: '2100000000000000002', at: '2026-12-06T21:03:00.000Z', text: 'おはよう！かわいい！☀️', pics: [] };
   const flyer = { id: '2100000000000000004', at: '2026-12-07T09:00:00.000Z', text: 'お知らせ', pics: [{ url: 'https://pbs.twimg.com/media/GabcDEF123?format=jpg&name=small', alt: '' }] };
   const now = Date.parse('2026-12-07T11:00:00Z');
-  assert.deepEqual(picturePosts([older, hello, post, flyer], 'reply_news123', now).ask.map(p => p.id), [post.id, older.id, flyer.id]);
-  assert.deepEqual(picturePosts([older, hello, post, { ...post, id: '2100000000000000005', sensitive: true }], 'Reply_News123', now).ask.map(p => p.id), [post.id, older.id]);
-  /* Another account's videos are not looked at. */
+  assert.deepEqual(picturePosts([older, hello, post, flyer], 'reply_news123', now).ask.map(p => p.id), [flyer.id]);
+  assert.deepEqual(picturePosts([older, hello, post, { ...post, id: '2100000000000000005', sensitive: true }], 'Reply_News123', now).ask, []);
   assert.deepEqual(picturePosts([older, post], 'sample_idol', now).ask, []);
   /* (they are read small, as a flyer's white letters are not: lib/ocr.mjs says why) */
   assert.ok(CUT_WAYS.length === 4 && CUT_WAYS.every(w => PREPARATIONS.includes(w.how) && w.tall > 0 && w.tall <= 420));
