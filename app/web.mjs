@@ -8,7 +8,7 @@
    3. The page notices that it was published anew, and loads itself again at a quiet moment.
    4. The page opens with no connection, as the app does: the browser keeps a copy of its files (sw.js).
    5. A favourite is there from the start (the owner's: FIRST). */
-import { PAGES } from './legal.mjs';
+import { PAGES, updatedOn } from './legal.mjs';
 
 /* ---------- 1. what the page kept before ----------
    event.accounts.v1 / event.cache.v1 / event.pictures.v1 / event.edits.v1 (one piece each) become the
@@ -138,6 +138,11 @@ export const WEB_WORDS = [
 ];
 /* The pages with the page's words in them. → the entries that were not found exactly once (none, if the
    app's text has not moved from under them: test/web.test.mjs holds that). */
+/* The day the page's own words in the terms and the privacy policy last changed (the news of @reply_news123,
+   2026-12-17): the settings say it, as the day the terms were last updated, when it is later than the app's
+   (UPDATED in app/legal.mjs). test/web.test.mjs holds the day to the words. */
+export const WEB_DATED = '2026-12-17';
+
 export function webWords(pages = PAGES, table = WEB_WORDS) {
   const missed = [];
   for (const entry of table) {
@@ -224,6 +229,7 @@ function sharedList() {
 if (typeof document === 'object') {
   sharedList();
   webWords();
+  updatedOn(WEB_DATED);
   if (document.readyState === 'complete') keepForLater(); else window.addEventListener('load', keepForLater);
   window.addEventListener('hashchange', () => { if (site.newer) setTimeout(renew, 50); });
   /* (pulled down from the top: the mark turns while the favourites are read) */

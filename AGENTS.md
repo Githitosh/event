@@ -267,6 +267,35 @@ after `carryOver`). The app has no such favourite: it is the page's own.
   readings are let go. The cuts made up for the checks are read as before. What an iPhone makes of it was not seen. A
   cut read before stays as it was read: 「表示のみ全更新」 and 「全更新」 read it again.
 
+### What is handed to Google Play: the owner's word (2026-12-20)
+
+After 「アプリにした方がいいな」, the owner asked for it (2026-12-20: 「Androidアプリ登録申請用のデータ出しておいて」).
+`store/google-play/` holds what goes into Play Console beside the app, made from the page as it is now
+(its `README.md` says where each goes, in Japanese, with the answers to the store's questions):
+
+- The listing's words in Japanese, English and French (`ja-JP/`, `en-US/`, `fr-FR/`: the app's name, 30 characters at
+  most; the short description, 80; the full one, 4000), in the owner's wording (「この端末に保存されます」, nothing said of
+  sending; « conservés sur cet appareil »; not affiliated with X Corp. or Google). `test/listing.test.mjs` holds them.
+- The icon (512 × 512, the mark of `tools/make-icon.js`), the wide picture (1024 × 500, a language each) and eight
+  phone screens a language (1080 × 1920, 9:16), made by `tools/store-listing.cjs` from the page's own files as they
+  lie here: the readers stood in for with made-up accounts and posts (no real account's post or picture), the page's
+  favourite from the start told it was put in already, the clock at noon of Tuesday 22 December 2026 in Japan. When a
+  screen or a feature changes, they are made again.
+- The privacy policy and the terms as web pages (`privacy.html`, `terms.html`), the app's own text from `app/legal.mjs`
+  in the three languages (not the page's own words, `WEB_WORDS`), written by `tools/legal-pages.mjs`:
+  https://githitosh.github.io/event/store/google-play/privacy.html is the address given to the store. The test fails
+  until they are written again after the text changes.
+- The day the terms say they were last updated (`UPDATED` in `app/legal.mjs`) is the day the app's terms or privacy
+  policy last changed (2026-12-13; 2026-12-02 was said until 2026-12-20). The page's own words of them changed later
+  (`WEB_DATED` in `app/web.mjs`, 2026-12-17), and the page says the later day (`updatedOn`). `test/web.test.mjs` holds
+  each day to its words: a change of the text comes with its day.
+- The notes for the reviewers (`review-notes-ja.txt`, `-en.txt`).
+
+The file handed to the store (`.aab`) is made in Githitosh/app_event, with the owner's own key. That repository was left
+as it was (2026-12-08: see above) and is some fifty changes behind the page: bringing it up to date, and building
+from it, is the owner's word, and was not done. The store's notes say so, and say that reading X through FxTwitter
+and vxTwitter may be questioned in the store's review (its policy on using a service against its terms).
+
 ## How X is read: the owner's decision
 
 The owner decided (2026-11-29) that an account somebody named is read through FxTwitter, and through

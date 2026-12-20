@@ -127,3 +127,20 @@ test('a favourite from the start: put in once, after what was kept, and not put 
   const pages = structuredClone(PAGES); webWords(pages);
   for (const n of ['terms', 'privacy', 'how']) for (const l of ['ja', 'en', 'fr']) assert.match(words(pages[n][l]), /@reply_news123/, n + '/' + l);
 });
+
+/* The day the terms say they were last updated follows their words. When the Terms of Use or the Privacy Policy
+   change (app/legal.mjs, or the page's own words of them in app/web.mjs), the day changes with them: UPDATED or
+   WEB_DATED is set to the day of the change, and its words' mark here with it (the test says the new mark). */
+test('the day the terms were last updated is the day their words last changed', async () => {
+  const { createHash } = await import('node:crypto');
+  const legal = await import('../app/legal.mjs');
+  const web = await import('../app/web.mjs');
+  const mark = x => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
+  assert.deepEqual([legal.UPDATED, mark([legal.PAGES.terms, legal.PAGES.privacy])], ['2026-12-13', '53a4186286ffd2ea']);
+  assert.deepEqual([web.WEB_DATED, mark(web.WEB_WORDS.filter(w => w[0] === 'terms' || w[0] === 'privacy'))], ['2026-12-17', '9b7287b1ae68766b']);
+  /* the page says the later of the two; an earlier day moves nothing */
+  legal.updatedOn('2026-12-01');
+  assert.equal(legal.UPDATED, '2026-12-13');
+  legal.updatedOn(web.WEB_DATED);
+  assert.equal(legal.UPDATED, '2026-12-17');
+});

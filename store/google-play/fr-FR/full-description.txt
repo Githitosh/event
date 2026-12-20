@@ -1,0 +1,45 @@
+Indiquez les comptes X que vous aimez : Event Book lit les concerts, pièces et événements qu’ils annoncent, et les projets du quotidien qu’ils publient, et les range dans un agenda conservé sur votre appareil. Chanteurs, acteurs, humoristes, idoles, écrivains : n’importe quel compte.
+
+• Affichage immédiat
+Saisissez @nom pour voir les événements à venir lus dans ses derniers posts : le jour, le lieu, l’heure de début et de fin. Ouvert, un événement montre en haut le texte du post comme mémo, prêt à être corrigé. Le lien à côté du jour mène au post d’origine.
+
+• Les projets du quotidien aussi
+Un post qui donne seulement une heure et une chose à faire, ou dit ce que son auteur va faire, devient un événement : salutations, repas et boutiques, directs, cours, météo… (posts en japonais). Sans heure écrite, l’heure du post sert de début.
+
+• La journée d’un coup d’œil
+L’écran du jour montre en grand les icônes des comptes du jour, et le nombre d’événements par lieu : touchez un lieu pour aller à son premier événement. Dans le calendrier, chaque jour montre son nombre d’événements et de petites icônes ; choisissez un jour pour voir ses comptes en grand et ses régions avec leur nombre.
+
+• Favoris et groupes
+Voyez ensemble les événements de vos favoris : aujourd’hui, le calendrier, la liste de tous les événements à venir. Un même événement n’apparaît qu’une fois, et celui d’un groupe annoncé par ses membres n’en fait qu’un. Les groupes sont reconnus d’après les noms et les profils, et vous pouvez les modifier. Gardez autant de favoris que vous voulez, dans votre ordre.
+
+• Noms et icônes à votre goût
+L’icône d’un favori est d’abord sa propre icône sur X. Donnez-lui un nom à vous, émojis compris, choisissez la couleur de son icône ou faites-la d’une photo de votre appareil. Mettez un favori en sourdine, ou masquez une région ou un événement, d’un seul bouton.
+
+• Vos propres événements
+Ajoutez vos événements depuis l’écran du jour et le calendrier, pour l’un de vos favoris ou un nouveau nom.
+
+• Les événements passés quittent l’écran du jour
+Un événement sans heure de fin dure une heure (de 15 minutes à 24 heures, au choix dans les réglages). Une fois passé, il quitte l’écran du jour et reste dans le calendrier.
+
+• Changements, reports, annulations
+Un post qui annonce qu’un événement change, est reporté ou annulé modifie cet événement et le signale.
+
+• Lit aussi les images
+Les annonces dont le jour ou l’heure ne figurent que sur une image sont lues sur votre appareil. Les images ne sont pas affichées.
+
+• Corriger à la main
+Corrigez un titre, un jour, une heure, un lieu ou le mémo. Réunissez deux entrées d’un même événement, ou séparez ce qui a été réuni. Toute correction peut être annulée.
+
+• Fonctionne hors ligne
+Ce qui a été lu est conservé sur votre appareil, et peut être consulté et corrigé en mode avion.
+
+• Calendrier et rappels
+Ajout à Google Agenda, un événement à la fois ou plusieurs d’un coup avec un fichier de calendrier (.ics). Choisissez le jour (du jour même à une semaine avant) et l’heure de chaque rappel, le premier jour de la semaine et les jours fériés affichés (Japon, États-Unis).
+
+• 日本語 / English / Français
+Changez de langue dans les réglages.
+
+• Vos données restent sur votre appareil
+Pas de compte, pas de connexion, pas de publicité. Vos favoris et vos événements sont conservés sur cet appareil. Une sauvegarde est un fichier que vous gardez où vous voulez.
+
+Remarque : les événements sont des estimations lues automatiquement dans les posts, pour la plupart écrits en japonais. Vérifiez toujours le post d’origine avant de vous déplacer ou d’acheter un billet. Cette application n’est pas affiliée à X Corp. ni à Google. Consultez les conditions d’utilisation et la politique de confidentialité dans l’application.

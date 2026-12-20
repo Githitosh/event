@@ -1,0 +1,39 @@
+This app reads, on the device, the events and everyday plans (day, place, times) in the
+public posts of the X (formerly Twitter) accounts the user names, and keeps them as a
+date book.
+
+NOT A WEB SITE IN A WRAPPER
+Every screen, all the code and the engine that reads the words in pictures (tesseract.js)
+are bundled inside the app. The app loads no remote web page. It starts in airplane mode,
+where browsing, the calendar, the list of events to come, editing, notes, adding events,
+calendar-file (.ics) export and backup all work on what is stored on the device.
+
+HOW TO TRY IT (no sign-in)
+1. Open the app and press "Start".
+2. The quickest look: Settings > About this app > "See a sample (made-up data)" shows
+   the screens with made-up data, with no connection.
+3. A real reading: press "@ Add" at the top, enter @ and a public account's name,
+   press "Show events", then "Add to favorites".
+   For example: (when submitting, name 2 or 3 public accounts that announce events now)
+4. Open an event: its memo (the post's words) and its fields are shown. Change the title
+   or a time and press "Save": the same words in the memo are corrected too.
+5. In "Calendar", choose a day and press "+ Add an event" to write in an event of your own.
+6. Turn on airplane mode and start the app again: the same events are shown.
+7. Settings > "Language（言語）" switches to Japanese or French.
+
+DATA AND PRIVACY
+No account, no sign-in, no ads, no analytics, no tracking. The data is kept on the device.
+The app connects to three hosts only: api.fxtwitter.com / api.vxtwitter.com to read the
+posts, and pbs.twimg.com to read the words in the posts' pictures and to fetch the icons
+of the accounts kept as favorites (a small copy is kept on the device and shown).
+(Stated in the app: Settings > About this app > "App" and "Privacy Policy".)
+
+NOTIFICATIONS
+Reminders are local notifications. Permission is asked only when the user turns them on in
+Settings > Reminders. No push notifications.
+
+THE POSTS THE USER SEES
+Only the posts of accounts the user named are shown (there is no search and no
+recommendation). An event can be hidden ("Hide"), a favorite muted ("Mute") or removed.
+Posts marked as sensitive are not read.
+Contact: https://github.com/Githitosh/app_event/issues

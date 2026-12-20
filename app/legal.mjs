@@ -1,11 +1,16 @@
 /* legal.mjs: the Terms of Use, the Privacy Policy, how the app works and the licences, in Japanese, English and French.
 
-   Shown inside the app (Settings) with no connection, and written out as web pages for the stores'
-   "privacy policy URL" by scripts/legal-pages.mjs (docs/*.html): one text, two places.
+   Shown inside the app (Settings) with no connection, and written out as web pages for Google Play's
+   "privacy policy URL" by tools/legal-pages.mjs (store/google-play/*.html): one text, two places.
 
    A section is { h, p: [paragraph | [list items]] }. Plain text only: it is shown with textContent. */
 
-export const UPDATED = '2026-12-02';
+/* The day the Terms of Use or the Privacy Policy last changed, as the app says them (the risks and the French of
+   2026-12-12 and 12-13; 2026-12-02 was said until 2026-12-20). The page says some of their words in its own way,
+   later changed (app/web.mjs, WEB_DATED): it moves the day on with `updatedOn`, so that the settings say the day of
+   the text they show. test/web.test.mjs holds the day to the text. */
+export let UPDATED = '2026-12-13';
+export const updatedOn = day => { if (day > UPDATED) UPDATED = day; };
 export const CONTACT = 'https://github.com/Githitosh/app_event/issues';
 export const HOSTS = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
 

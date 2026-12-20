@@ -1,0 +1,45 @@
+Enter the X accounts you like, and Event Book reads the concerts, plays and events they announce, and the everyday plans they post, into a date book kept on your device. Singers, actors, comedians, idols, writers: any account.
+
+• Shows at once
+Enter @name to see the coming events read from its latest posts: the day, the place, the start and end times. Open an event and the post's words are its memo, at the top, ready to be corrected. The link beside the day goes to the original post.
+
+• Everyday plans too
+A post that only gives a time and something to do, or says what its writer is about to do ("Lesson now!", "Streaming for a bit"), becomes an event too: greetings, food and shops, streams, lessons, the weather and more (posts in Japanese). With no time written, the time of the post is its start.
+
+• The day at a glance
+Today's screen shows the round icons of the day's accounts, large, and how many events each place has: press a place to go to its first event. In the calendar, each day shows its number of events and small icons; choose a day to see its accounts large and its areas with their numbers.
+
+• Favorites and groups
+See your favorites' events together: today, the calendar, the list of every event to come. The same event is shown once, and a group's event announced by its members is one event. Groups are set from the accounts' names and profiles, and you can change them. Keep as many favorites as you like, in your own order.
+
+• Names and icons of your own
+A favorite's icon is at first its own icon on X. Give a favorite a name of your own, emoji and all, and choose the color of its icon or make it from a photo on your device. Mute a favorite, or hide an area or an event, with one button.
+
+• Events of your own
+Add your own events from today's screen and the calendar, for one of your favorites or a new name.
+
+• Events that are over leave today's screen
+An event with no end time lasts an hour (choose from 15 minutes to 24 hours in Settings). Once over, it leaves today's screen and stays in the calendar.
+
+• Changes, postponements, cancellations
+A post that says an event has changed, is put off or called off changes that event, and marks it.
+
+• Reads pictures too
+Announcements whose day or time is only in a picture are read on your device. Pictures are not shown.
+
+• Correct it by hand
+Fix a title, a day, a time, a place or the memo. Join two entries of the same event, or part what was joined. Any correction can be undone.
+
+• Works offline
+What was read is kept on your device, and can be seen and corrected in airplane mode.
+
+• Calendar and reminders
+Add to Google Calendar, one event at a time or many at once with a calendar file (.ics). Choose the day (from the day itself to a week before) and the time of each reminder, the day a week begins on, and whose public holidays the calendar marks (Japan, the United States).
+
+• 日本語 / English / Français
+Switch the language in Settings.
+
+• Your data is kept on your device
+No account, no sign-in, no ads. Your favorites and events are kept on this device. A backup is a file you keep wherever you like.
+
+Note: events are estimates read automatically from posts, most of which are written in Japanese. Always check the original post before you go or buy a ticket. This app is not affiliated with X Corp. or Google. See the Terms of Use and the Privacy Policy in the app.
