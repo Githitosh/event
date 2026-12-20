@@ -280,7 +280,11 @@ After 「アプリにした方がいいな」, the owner asked for it (2026-12-2
   phone screens a language (1080 × 1920, 9:16), made by `tools/store-listing.cjs` from the page's own files as they
   lie here: the readers stood in for with made-up accounts and posts (no real account's post or picture), the page's
   favourite from the start told it was put in already, the clock at noon of Tuesday 22 December 2026 in Japan. When a
-  screen or a feature changes, they are made again.
+  screen or a feature changes, they are made again. Their Japanese letters are a Japanese Gothic face, Noto Sans CJK JP
+  (the owner, the same day: 「jpgの画像の日本語の文字が特殊文字の書体になっている。ゴシック体か明朝体にして」; they were drawn in a
+  Chinese face, WenQuanYi Zen Hei, the only one the machine that made them had): the machine that makes them again has
+  that face and draws no Japanese letter in a Chinese one, in every language's pictures (the names of the made-up accounts
+  are Japanese there too). Nothing in the tool or the page was changed for it.
 - The privacy policy and the terms as web pages (`privacy.html`, `terms.html`), the app's own text from `app/legal.mjs`
   in the three languages (not the page's own words, `WEB_WORDS`), written by `tools/legal-pages.mjs`:
   https://githitosh.github.io/event/store/google-play/privacy.html is the address given to the store. The test fails
