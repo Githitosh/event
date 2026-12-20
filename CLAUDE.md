@@ -525,12 +525,17 @@ cut in two) is the one shown everywhere: whatever shows a favourite's name asks 
 the posts, never written over the reader's), an event is still found by it, and it is had back with
 「Xから取得」 (below) or by leaving the name empty.
 
-An event can be written in by hand (the owner asked for it, 2026-12-01): under the calendar is a button
+An event can be written in by hand (the owner asked for it, 2026-12-01): on the calendar's screen is a button
 that adds one for the day chosen (pressed, it opens a box with the fields; the bar at the top of that
 box closes it again, as the button 「戻る」 under the fields does: the owner asked for it, 2026-12-02,
 「1番上のタブのところを押すと閉じるように」), and in its fields whose it is, is chosen among the favourites (or
-left open). Today's screen has the same button and fields under the last of the day's events, for the
-day chosen in its strip (the owner asked for it there the same day). Such an event is the reader's own (`lib/own.mjs`, `S.own`): no post is behind it, it is
+left open). It stands above the day's events, under the day at a glance, whose accounts' names are its last
+line (the owner, 2026-12-20, with a picture of the calendar's screen: 「カレンダーの予定を追加のタブは、イベントの上に
+移動して（アカウント名一覧表示の下）」; under the calendar and its line about the holidays before); a day with no
+event has it under its line of the day and 「0件」. Today's screen has the same button and fields under the last of
+the day's events, for the day chosen in its strip (the owner asked for it there the same day). The box, open,
+follows the day chosen on its screen: its day becomes the new one while the reader has not changed it, and
+what else was typed stays (`follow` in `ownAdder`, `app/views.mjs`). Such an event is the reader's own (`lib/own.mjs`, `S.own`): no post is behind it, it is
 not merged with the events read, it is marked 「自分で追加」, and changed by rewriting. It is put away as
 any event is, and deleted for good only in the list of events changed by hand (see above; the owner,
 2026-12-01). It is with the others everywhere
@@ -619,7 +624,7 @@ Under the month's calendar stand the round pictures of the day chosen, large (th
 見えるようにして」): every account in that day's events, once, in the order of the favourites, six times
 the size of the small ones in the days (72 dots), side by side, each with its name under it; more than
 fit are reached by moving the row sideways (`faces` in `calendar`, `app/views.mjs`; `.dayfaces`). They
-stand right under the calendar, above the line about the holidays and the button that adds an event: do
+stand right under the calendar, above the line about the holidays: do
 not put anything between the calendar and them. A day pressed, the page moves up just enough when they
 would stand below the bar at the foot (a small phone, a browser with its bars). A day with no event has
 none; a day gone by has them faint. They are made from the events as they are shown, like the small ones.

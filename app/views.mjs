@@ -482,14 +482,20 @@ function bulkBox() {
     h('summary', null, h('span', { text: t('bulk.title') }), icon(CHEV, 'chev')), body);
 }
 
-/* The button under the calendar, and the fields it opens: a new event for the day chosen. Today's
+/* The button above the calendar's events, and the fields it opens: a new event for the day chosen. Today's
    screen has the same button under the day's events (the owner asked for it there, 2026-12-01): `day`
    answers the day chosen on the screen the button stands on, when it is pressed. */
 function ownAdder(day = () => S.calDay) {
   const box = h('div', { class: 'adder' });
+  /* The open box's day follows the day chosen on its screen, while the reader has not changed it (it stands
+     under that day's heading on the calendar: the owner, 2026-12-20). What else was typed stays. */
+  let now = null;
+  const dayOf = () => (day() >= S.today ? day() : S.today);
+  box.follow = () => { if (now && now.date.value === now.set) now.date.value = now.set = dayOf(); };
   const closed = () => box.replaceChildren(h('div', { class: 'rowbtns' }, h('button', { class: 'btn ghost add-own', type: 'button', text: t('own.add'), onclick: open })));
   const open = () => {
-    const f = ownFields({ date: day() >= S.today ? day() : S.today });
+    const f = ownFields({ date: dayOf() });
+    now = { date: f.form.querySelector('input[name="date"]'), set: dayOf() };
     f.form.append(h('div', { class: 'links' },
       h('button', { class: 'btn small save', type: 'button', text: t('own.save'), onclick: () => {
         const v = f.value();
@@ -499,12 +505,12 @@ function ownAdder(day = () => S.calDay) {
         if (!o) return toast(t('own.needDate'));
         followOwn(o); hooks.route(true); hooks.status();
       } }),
-      h('button', { class: 'btn small ghost', type: 'button', text: t('edit.cancel'), onclick: closed })));
+      h('button', { class: 'btn small ghost', type: 'button', text: t('edit.cancel'), onclick: () => { now = null; closed(); } })));
     /* The bar at the top of the open box closes it again, as the bar of any box that is opened to be
        used does (the owner asked for it, 2026-12-02: 「タブを開いた後、1番上のタブのところを押すと閉じる
        ように」): the way back is not only the button under all the fields. What was typed is let go, as
        with that button. */
-    const shut = () => { closed(); const again = box.querySelector('.add-own'); if (again) again.focus({ preventScroll: true }); };
+    const shut = () => { now = null; closed(); const again = box.querySelector('.add-own'); if (again) again.focus({ preventScroll: true }); };
     box.replaceChildren(h('div', { class: 'box ownbox' },
       h('div', { class: 'dayhead' }, h('h3', null, h('button', { class: 'shut', type: 'button', 'aria-expanded': 'true', onclick: shut }, h('span', { text: t('own.new') }), icon(CHEV, 'chev')))),
       h('div', { class: 'edit' }, f.form)));
@@ -694,12 +700,14 @@ export function home() {
      「今日の項目の、この部分削除。そこには、カレンダーのように、選択された日の予定に入っているアイコンを表示
      させて」): an account is added with 「@追加」 at the top, or on the favourites' screen. */
   const day = dayFaces(list);
+  const adder = DEMO ? null : ownAdder(() => S.day);
   const show = () => {
     const on = all.filter(e => onDay(e, S.day));
     day.fill(on);
     date.textContent = W.long(S.day) + (holidayName(S.day) ? ' ・ ' + holidayName(S.day) : '');
     title.replaceChildren(t(['home.title', 'home.title.tomorrow', 'home.title.after'][[0, 1, 2].findIndex(n => addDays(S.today, n) === S.day)] || 'home.title.later'), counter(on.length));
     dayEvents(head, list, S.day, on, () => nothingYet() || empty(t('home.dayNone'), t('home.dayNone.text')));
+    if (adder) adder.follow();
     for (const b of days.children) { const sel = b.dataset.day === S.day; b.classList.toggle('on', sel); b.setAttribute('aria-selected', String(sel)); }
   };
   for (let i = 0; i < 30; i++) {
@@ -719,7 +727,7 @@ export function home() {
     days, head, list,
     /* Under the last of the day's events: an event written in by hand, for the day chosen in the strip
        (the same button and fields as under the calendar). */
-    DEMO ? null : ownAdder(() => S.day),
+    adder,
     all.length ? h('a', { class: 'more', href: '#/weekend', text: t('home.weekend', weekend) }) : null,
     all.length ? h('a', { class: 'more', href: '#/search', text: t('home.all', all.length) }) : null,
     areas.size || away.length ? [h('div', { class: 'sec' }, h('h2', { text: t('home.areas') }), h('span', { class: 'n', text: t('home.areas.note') })),
@@ -909,6 +917,7 @@ export function calendar(params) {
      more), and nothing of today is faint: a day is faint from the day after on (the owner, 2026-12-03:
      「カレンダーのところでは、時間関係なく今日の日では、文字は薄くせず全て記載しておいて。日を跨いだら、
      昨日は薄くしておいて」). */
+  const adder = DEMO ? null : ownAdder();
   const byTime = (a, b) => (a.start || a.open || '99').localeCompare(b.start || b.open || '99') || a.title.localeCompare(b.title, 'ja');
   const eventsOn = day => (day > S.today ? S.events.filter(e => onDay(e, day)) : [...pastEvents(), ...S.events].filter(e => onDay(e, day)).sort(byTime));
   const draw = () => {
@@ -929,6 +938,7 @@ export function calendar(params) {
     /* (a day gone by has them faint) */
     day.fill(on, sel < S.today);
     dayEvents(head, list, sel, on, () => (sel < S.today ? empty(t('cal.none')) : nothingYet() || empty(t('cal.none'), t('cal.none.text'))), 'area');
+    if (adder) adder.follow();
     for (const part of [head, list]) part.classList.toggle('gone', sel < S.today);
   };
   /* A day pressed: when the pictures under the calendar stand below the foot of the screen (a small
@@ -951,8 +961,12 @@ export function calendar(params) {
     grid,
     faces,
     t('cal.holidays.' + region()) ? h('p', { class: 'note cal-note', text: t('cal.holidays.' + region()) }) : null,
-    DEMO ? null : ownAdder(),
-    head, list,
+    /* The button that adds an event stands above the day's events, under the day at a glance (its
+       accounts' names last), not under the calendar (the owner asked for it, 2026-12-20: 「カレンダーの予定を
+       追加のタブは、イベントの上に移動して（アカウント名一覧表示の下）」). */
+    head,
+    adder,
+    list,
     /* The last thing on the screen: many events handed to Google Calendar at once. */
     DEMO ? null : bulkBox(),
   ];

@@ -767,6 +767,11 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await go('#/calendar?d=2026-12-26');
     assert.equal(await page.locator('.cal-day[data-day="2026-12-26"] .c').count(), 0);
     assert.equal(await text('.adder .add-own'), '＋ 予定を追加');
+    /* It stands above the day's events, under the day at a glance (the owner asked for it, 2026-12-20:
+       「カレンダーの予定を追加のタブは、イベントの上に移動して（アカウント名一覧表示の下）」), and no more under the
+       calendar and its line about the holidays. */
+    assert.deepEqual(await page.evaluate(() => { const m = document.getElementById('main'), a = m.querySelector('.adder');
+      return [m.querySelectorAll('.adder').length, a.previousElementSibling.matches('.sec, .daysum'), a.previousElementSibling.previousElementSibling.matches('.cal-note'), !!a.nextElementSibling.querySelector('.empty')]; }), [1, true, true, true]);
     await page.click('.adder .add-own');
     assert.equal(await text('.ownbox .dayhead h3'), '予定を追加');
     /* The bar at the top of the open box closes it again (the owner asked for it, 2026-12-02): the whole
@@ -779,6 +784,16 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.click('.adder .add-own');
     assert.equal(await page.inputValue('.ownbox input[name="title"]'), '');
     assert.equal(await page.inputValue('.ownbox input[name="date"]'), '2026-12-26');             // the day chosen on the calendar
+    /* It stands under the day's heading: another day chosen, the open box's day follows, while it was not changed by hand. */
+    await page.fill('.ownbox input[name="title"]', '書きかけ');
+    await page.click('.cal-day[data-day="2026-12-25"]');
+    assert.deepEqual([await page.locator('.ownbox').count(), await page.inputValue('.ownbox input[name="date"]'), await page.inputValue('.ownbox input[name="title"]')], [1, '2026-12-25', '書きかけ']);
+    await page.fill('.ownbox input[name="date"]', '2026-12-28');
+    await page.click('.cal-day[data-day="2026-12-26"]');
+    assert.deepEqual([await page.inputValue('.ownbox input[name="date"]'), await page.inputValue('.ownbox input[name="title"]')], ['2026-12-28', '書きかけ']);
+    await page.click('.ownbox .dayhead .shut');
+    await page.click('.adder .add-own');
+    assert.deepEqual([await page.inputValue('.ownbox input[name="date"]'), await page.inputValue('.ownbox input[name="title"]')], ['2026-12-26', '']);
     assert.equal(await page.locator('.ownbox .note').count(), 0);                                 // the fields, and no explaining line above them
     /* Whose it is: one of the favourites, or a name typed (the next step); nothing typed, nobody's. */
     assert.deepEqual(await page.locator('.ownbox select[name="account"] option').allInnerTexts(), ['新しく入力', 'ほしぞらパレット（@sample_idol）', '森野さんぷる（@sample_actor）']);
