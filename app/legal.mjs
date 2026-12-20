@@ -623,7 +623,7 @@ const how = {
     intro: 'このアプリは、アプリ本体に画面とプログラムをすべて入れてあります。ウェブサイトを表示しているのではないので、機内モードでも起動し、保存済みの予定を見たり、直したりできます。',
     sections: [
       { h: '通信しなくてもできること', p: [[
-        '保存済みの予定を見る（今日・カレンダー・さがす）',
+        '保存済みの予定を見る（今日・カレンダー・今後のイベント一覧）',
         '予定を手で直す、メモを書き直す、表示しないようにする（どれも元に戻せます）',
         'カレンダーファイル（.ics）やバックアップを書き出す・読み込む',
         'リマインダーの通知を受け取る（お知らせする日と時刻は、設定で選べます）',
@@ -655,7 +655,7 @@ const how = {
     intro: 'Every screen and all the code of this app are inside the app itself. It is not showing a website, so it starts in flight mode, and what is kept can be seen and corrected there.',
     sections: [
       { h: 'What works without a connection', p: [[
-        'Seeing the events that are kept (Today, Calendar, Search)',
+        'Seeing the events that are kept (Today, Calendar, All coming events)',
         'Correcting an event by hand, rewriting its memo, hiding it (each can be undone)',
         'Writing and reading calendar files (.ics) and backups',
         'Getting reminders (you choose the day and the time in Settings)',
@@ -687,7 +687,7 @@ const how = {
     intro: "Tous les écrans et tout le code de cette application se trouvent dans l'application elle-même. Elle n'affiche pas un site web : elle démarre donc en mode avion, et ce qui est conservé peut y être consulté et corrigé.",
     sections: [
       { h: "Ce qui fonctionne sans connexion", p: [[
-        "Voir les événements conservés (Aujourd'hui, Calendrier, Rechercher)",
+        "Voir les événements conservés (Aujourd'hui, Calendrier, Tous les événements à venir)",
         "Corriger un événement à la main, réécrire son mémo, le masquer (chaque action peut être annulée)",
         "Exporter et importer des fichiers d'agenda (.ics) et des sauvegardes",
         "Recevoir des rappels (vous choisissez le jour et l'heure dans les Réglages)",

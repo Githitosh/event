@@ -98,6 +98,8 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.evaluate(v => { sessionStorage.setItem('__off', v ? '0' : '1'); window.__off = !v; window.dispatchEvent(new Event(v ? 'online' : 'offline')); }, on);
   };
   const text = sel => page.locator(sel).first().innerText();
+  /* The day at a glance's places (today's screen) or areas (the calendar's), each with its number of events. */
+  const where = () => page.locator('.daysum .places .chip').evaluateAll(l => l.map(b => b.querySelector('.at').textContent + ' ' + b.querySelector('.n').textContent).join('・'));
   /* An opened event is its editing (the owner, 2026-12-04): its memo is the field at its top. */
   const memo = (sel = 'details.ev[open]') => page.locator(sel + ' .edit textarea[name="memo"]').first().inputValue();
   /* What an event's time column shows, from the top: its time, the word under it, its end (what is said to a screen
@@ -417,7 +419,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await go('#/settings');
     await page.click('#set-lang button[data-value="en"]');
     assert.equal(await text('.hero h1'), 'Settings');
-    assert.deepEqual(await page.locator('.tabs a span').allInnerTexts(), ['Today', 'Calendar', 'Search', 'Favorites', 'Settings']);
+    assert.deepEqual(await page.locator('.tabs a span').allInnerTexts(), ['Today', 'Calendar', 'Favorites', 'Settings']);
     await go('#/calendar?d=2026-12-05');
     assert.equal(await text('.cal-title'), 'December 2026');
     /* The language does not choose the calendar (the owner, 2026-12-01): weeks from Monday, Japan's holidays. */
@@ -486,7 +488,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.deepEqual(await page.locator('#set-lang .seg button').allInnerTexts(), ['日本語', 'English', 'Français']);
     await page.click('#set-lang button[data-value="fr"]');
     assert.deepEqual([await text('.hero h1'), await page.getAttribute('html', 'lang')], ['Réglages', 'fr']);
-    assert.deepEqual(await page.locator('.tabs a span').allInnerTexts(), ["Aujourd'hui", 'Calendrier', 'Rechercher', 'Favoris', 'Réglages']);
+    assert.deepEqual(await page.locator('.tabs a span').allInnerTexts(), ["Aujourd'hui", 'Calendrier', 'Favoris', 'Réglages']);
     assert.deepEqual([await said(1), await said(2)], [['Lundi', 'Dimanche*'], ['Japon', 'États-Unis*', 'Aucun']]);
     assert.deepEqual([await lines(1), await lines(2)], [1, 1]);
     await go('#/calendar?d=2026-12-05');
@@ -599,20 +601,21 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
   await step("today's screen: the chosen day at a glance follows a correction; a favourite's events are put out of sight and brought back", async () => {
     await go('#/');
     await page.click('.days .day[data-day="2026-12-05"]');
-    /* Under the strip of days: how many events, where (the place by its name, no prefecture), whose. */
-    const glance = async () => [await text('.daysum .count'), await text('.daysum .places'), await text('.daysum .names')];
-    assert.deepEqual(await glance(), ['1件', '新宿BLAZE 2F', 'ほしぞらパレット・森野さんぷる']);
+    /* Under the strip of days: how many events, where (the place by its name, no prefecture, with how many
+       events are there), whose. */
+    const glance = async () => [await text('.daysum .count'), await where(), await text('.daysum .names')];
+    assert.deepEqual(await glance(), ['1件', '新宿BLAZE 2F 1', 'ほしぞらパレット・森野さんぷる']);
     /* A place corrected by hand is corrected there too, at once. */
     await page.click('#main details.ev summary');
     await page.fill('.edit input[name="venue"]', '東京ドーム');
     await saved();
-    await page.waitForFunction(() => document.querySelector('.daysum .places').textContent === '東京ドーム');
-    assert.deepEqual(await glance(), ['1件', '東京ドーム', 'ほしぞらパレット・森野さんぷる']);
+    await page.waitForFunction(() => document.querySelector('.daysum .places .at').textContent === '東京ドーム');
+    assert.deepEqual(await glance(), ['1件', '東京ドーム 1', 'ほしぞらパレット・森野さんぷる']);
     await page.evaluate(() => document.querySelector('.days').scrollIntoView());
     await shot('10-day-at-a-glance');
     await page.fill('.edit input[name="venue"]', '新宿BLAZE 2F');
     await saved();
-    await page.waitForFunction(() => document.querySelector('.daysum .places').textContent === '新宿BLAZE 2F');
+    await page.waitForFunction(() => document.querySelector('.daysum .places .at').textContent === '新宿BLAZE 2F');
     /* Every favourite is at the bottom, each with a button that puts its events out of sight. */
     const chips = () => page.locator('.homefoot .chip.fav').evaluateAll(l => l.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
     assert.deepEqual(await chips(), ['ほしぞらパレット 2 ミュート', '森野さんぷる 2 ミュート']);
@@ -624,7 +627,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.equal(await page.locator('.homefoot .note').count(), 0);                               // no explaining line under the favourites (the owner, 2026-12-01)
     await page.evaluate(() => document.querySelector('.homefoot').scrollIntoView({ block: 'end' }));
     await shot('10-favourite-hidden');
-    assert.deepEqual(await glance(), ['1件', '新宿BLAZE 2F', 'ほしぞらパレット']);            // what two announced stays, under the other's name
+    assert.deepEqual(await glance(), ['1件', '新宿BLAZE 2F 1', 'ほしぞらパレット']);            // what two announced stays, under the other's name
     await go('#/calendar');
     assert.equal(await page.locator('.cal-day[data-day="2026-12-15"] .c').count(), 0);          // the play's run is out of sight
     await go('#/favs');
@@ -797,7 +800,8 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.waitForSelector('details.ev[open] .tags .own');
     assert.equal(await page.locator('.ownbox').count(), 0);
     assert.equal(await text('.cal-day[data-day="2026-12-26"] .c'), '1');
-    assert.deepEqual([await text('.daysum .count'), await text('.daysum .places'), await text('.daysum .names')], ['1件', '東京ドーム', 'ほしぞらパレット']);
+    /* (the calendar's glance names the area, the prefecture, with its number of events) */
+    assert.deepEqual([await text('.daysum .count'), await where(), await text('.daysum .names')], ['1件', '東京 1', 'ほしぞらパレット']);
     assert.deepEqual([await text('details.ev[open] .tags .own'), await text('details.ev[open] h3'), await text('details.ev[open] .time b'), await text('details.ev[open] .place'), await text('details.ev[open] .who span:not(.av)')],
       ['自分で追加', '友だちとライブ', '18:30', '東京ドーム・東京', 'ほしぞらパレット']);
     assert.equal(await memo(), '19時に入口\nB列 12番');
@@ -2264,12 +2268,14 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     /* To the left: the tab on the right, in the order of the tabs; the new screen comes in from the right. */
     await flickAt(x, y, -150);
     assert.deepEqual([await tab(), await page.evaluate(() => location.hash)], ['calendar', '#/calendar']);
-    for (const want of ['search', 'favs', 'settings']) { [x, y] = await blank('#main h1, #main h2'); await flickAt(x, y, -150); assert.equal(await tab(), want); }
+    /* (four tabs since 2026-12-20: 「さがす」 was taken away) */
+    assert.deepEqual(await page.locator('.tabs a').evaluateAll(l => l.map(a => a.dataset.tab)), ['home', 'calendar', 'favs', 'settings']);
+    for (const want of ['favs', 'settings']) { [x, y] = await blank('#main h1, #main h2'); await flickAt(x, y, -150); assert.equal(await tab(), want); }
     /* At the end nothing; to the right, back the other way; back to 今日, today is chosen again. */
     [x, y] = await blank('#main h1, #main h2');
     await flickAt(x, y, -150);
     assert.equal(await tab(), 'settings');
-    for (const want of ['favs', 'search', 'calendar', 'home']) { [x, y] = await blank('#main h1, #main h2'); await flickAt(x, y, 150); assert.equal(await tab(), want); }
+    for (const want of ['favs', 'calendar', 'home']) { [x, y] = await blank('#main h1, #main h2'); await flickAt(x, y, 150); assert.equal(await tab(), want); }
     assert.equal(await page.locator('.days .day.on').getAttribute('data-day'), await page.evaluate(() => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)));
     [x, y] = await blank('.hero h1');
     await flickAt(x, y, 150);
@@ -2338,6 +2344,54 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.equal(placed.focused, true);
     await shot('24-face-pressed');
     await cdp.detach();
+  });
+
+  await step("where at a glance: today's places and the calendar's areas, each with its number of events, take the page to the first of the day's events there", async () => {
+    /* The owner asked for it (2026-12-20), when the tab 「さがす」 was taken away: on today's screen the
+       places, on the calendar's the areas (prefectures); pressed, the first of the day's events there
+       stands at the top of the screen, under the bar at the top. */
+    const settle = async () => { let last = -1; for (let i = 0; i < 40; i++) { const now = await page.evaluate(() => window.scrollY); if (now === last) break; last = now; await page.waitForTimeout(100); } };
+    /* The chip pressed: the event at the top of the screen, whether it is there, the first such in the list, and focused. */
+    const pressed = async (chip, part) => {
+      const name = await chip.locator('.at').innerText(), n = Number(await chip.locator('.n').innerText());
+      assert.equal(await chip.getAttribute('aria-label'), `${name}の予定へ（${n}件）`);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await chip.click();
+      await settle();
+      return page.evaluate(([name, part]) => {
+        const bar = document.querySelector('.top').getBoundingClientRect().bottom;
+        const cards = [...document.querySelectorAll('#main details.ev')];
+        const at = c => { const p = c.querySelector('.place span'); if (!p) return ''; const [venue, pref = ''] = p.textContent.split('・'); return part === 'area' ? pref : venue; };
+        const there = cards.filter(c => at(c) === name);
+        const top = cards.find(c => Math.abs((c.closest('.swipe') || c.closest('.box')).getBoundingClientRect().top - bar - 12) < 2);
+        return { n: there.length, first: !!top && top === there[0], focused: !!top && document.activeElement === top.querySelector('summary') };
+      }, [name, part]).then(r => ({ ...r, said: n }));
+    };
+    const dayWith = async (days, press) => {
+      for (const d of days) { await press(d); if (await page.locator('.daysum .places .chip').count()) return d; }
+      return '';
+    };
+    await go('#/calendar');
+    const coming = await page.evaluate(() => [...document.querySelectorAll('.cal-day')].filter(b => b.querySelector('.c') && !b.classList.contains('past')).map(b => b.dataset.day));
+    const calDay = await dayWith(coming, d => page.click(`.cal-day[data-day="${d}"]`));
+    assert.ok(calDay, 'a day of the month with an event at a place');
+    /* The calendar names the areas, not the places. */
+    assert.equal(await page.locator('.daysum .places').getAttribute('aria-label'), '地域');
+    const areas = await page.locator('.daysum .places .chip .at').allInnerTexts();
+    assert.ok(areas.every(a => !a.includes('・') && /^[^\s]+$/.test(a)), JSON.stringify(areas));
+    let r = await pressed(page.locator('.daysum .places .chip').last(), 'area');
+    assert.deepEqual(r, { n: r.said, first: true, focused: true, said: r.said });
+    await shot('26-area-pressed');
+    /* Today's screen names the places. */
+    await go('#/');
+    const strip = await page.evaluate(() => [...document.querySelectorAll('.days .day')].filter(b => b.querySelector('.c.has')).map(b => b.dataset.day));
+    const homeDay = await dayWith(strip, d => page.click(`.days .day[data-day="${d}"]`));
+    assert.ok(homeDay, 'a day of the strip with an event at a place');
+    assert.equal(await page.locator('.daysum .places').getAttribute('aria-label'), '場所');
+    r = await pressed(page.locator('.daysum .places .chip').last(), 'place');
+    assert.deepEqual(r, { n: r.said, first: true, focused: true, said: r.said });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await shot('27-places');
   });
 
   await step("where an account is added: a word is looked for among what the device knows, and a favourite is chosen to see who goes with it, each with a button that adds it", async () => {

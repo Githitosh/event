@@ -593,22 +593,39 @@ function slideAway(box, e) {
 /* The events of one chosen day (today's strip of days, the calendar). The day is said once (the owner's
    choice, 2026-12-01): by each event's own box, beside the link to its post. Only a day with no event
    has a line of its own, above what is said about it. */
-function dayEvents(head, list, day, on, none) {
+function dayEvents(head, list, day, on, none, by = 'place') {
   head.className = on.length ? 'daysum' : 'sec';
   /* (a day whose events name no place, or no favourite, has no line for it: nothing is written in its stead) */
-  head.replaceChildren(...(on.length ? daySummary(on).filter(Boolean) : [h('h2', { class: 'dayline ' + wdClass(day) }, h('span', null, dayWords(day)), dayTags(day)), h('span', { class: 'n num', text: t('n.events', 0) })]));
+  head.replaceChildren(...(on.length ? daySummary(on, list, by).filter(Boolean) : [h('h2', { class: 'dayline ' + wdClass(day) }, h('span', null, dayWords(day)), dayTags(day)), h('span', { class: 'n num', text: t('n.events', 0) })]));
   list.replaceChildren(...(on.length ? on.map(e => eventBox(e, day)) : [none()]));
 }
 /* The chosen day at a glance, above its events (the owner asked for it, 2026-12-01): how many events,
    where (the places by their names, without the prefecture) and whose (the favourites that announced
    them). It is made from the events as they are shown, so a place corrected by hand, an event put away
-   or a favourite put out of sight is followed here at once. */
+   or a favourite put out of sight is followed here at once.
+   Where is a row of buttons, each with how many of the day's events are there (the owner asked for it,
+   2026-12-20, when the tab 「さがす」 was taken away: 「今日のところで、探すのところの場所がタッチするとその場所の
+   最初の予定のところに移動するようにして。場所の横の件数もつける事。カレンダーのところでもそのようにして」, and
+   then 「カレンダーは地域、今日は場所を表示にして」): today's screen names the places (`by` 'place', as before),
+   the calendar the areas, the prefectures as the search named them (`by` 'area'); in the order the day's
+   events stand in. Pressed, the page moves down to the first of the day's events there, as a round picture
+   above takes it to an account's (toCard). An event with no place, or no prefecture, is in no button. */
 const unique = list => [...new Map(list.filter(Boolean).map(x => [fold(x), x])).values()];
-function daySummary(on) {
-  const places = unique(on.map(e => e.venue)), names = unique(inOrder(on.flatMap(e => e.acts)).map(a => nameOf(a.h)));
+function daySummary(on, list, by = 'place') {
+  const names = unique(inOrder(on.flatMap(e => e.acts)).map(a => nameOf(a.h)));
+  const where = new Map();
+  for (const e of on) {
+    const at = by === 'area' ? e.pref : e.venue;
+    if (!at) continue;
+    const k = by === 'area' ? at : fold(at), was = where.get(k);
+    if (was) was.n++; else where.set(k, { name: by === 'area' ? prefShown(at) : at, n: 1, id: e.id });
+  }
+  const go = id => toCard(list, [...list.querySelectorAll('details.ev')].find(d => d.dataset.id === id));
   return [
     h('p', { class: 'count num', text: t('n.events', on.length) }),
-    places.length ? h('p', { class: 'places', 'aria-label': t('day.places') }, icon(PIN), h('span', { text: places.join(t('day.sep')) })) : null,
+    where.size ? h('div', { class: 'places', role: 'group', 'aria-label': t(by === 'area' ? 'day.areas' : 'day.places') }, icon(PIN),
+      h('div', { class: 'where' }, [...where.values()].map(x => h('button', { class: 'chip', type: 'button', 'aria-label': t('day.placeGo', x.name, t('n.events', x.n)), onclick: () => go(x.id) },
+        h('span', { class: 'at', text: x.name }), h('span', { class: 'n num', text: String(x.n) }))))) : null,
     names.length ? h('p', { class: 'names', 'aria-label': t('day.names') }, icon(STAR), h('span', { text: names.join(t('day.sep')) })) : null,
   ];
 }
@@ -841,22 +858,26 @@ function flickMonth(grid, turn) {
    of a day), room is made under the last thing on the screen, as much as is wanting, until another day is
    chosen (`fill`). The event's row is then the place of the keys (no ring is drawn for a finger).
    → { faces (the row), fill(on, faint): the round pictures of these events (→ whose they are) } */
+const roomOf = list => { const m = list.closest('main'); return m && m.lastElementChild; };
+/* The page moves down to an event of the day in `list` (`card`, its row), until its box stands at the top
+   of the screen, under the bar at the top; room is made under the last thing on the screen when the page
+   ends too soon for that; the event's row is then the place of the keys. (A round picture of the day's,
+   and a place or an area of the day at a glance: daySummary.) */
+function toCard(list, card) {
+  if (!card) return;
+  const box = card.closest('.swipe') || card.closest('.box') || card, bar = document.querySelector('.top');
+  const y = Math.max(0, Math.round(window.scrollY + box.getBoundingClientRect().top - (bar ? bar.getBoundingClientRect().bottom : 0) - 12));
+  const most = document.documentElement.scrollHeight - window.innerHeight, last = roomOf(list);
+  if (y > most && last) last.style.marginBottom = `calc(${getComputedStyle(last).marginBottom} + ${y - most}px)`;
+  window.scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const row = card.querySelector('summary');
+  if (row) row.focus({ preventScroll: true });
+}
 function dayFaces(list) {
   const faces = h('div', { class: 'dayfaces', role: 'list', 'aria-label': t('cal.faces'), hidden: true });
-  const room = () => { const m = list.closest('main'); return m && m.lastElementChild; };
-  const toEvents = hdl => {
-    const card = [...list.querySelectorAll('details.ev')].find(d => (d.dataset.who || '').split(' ').includes(key(hdl)));
-    if (!card) return;
-    const box = card.closest('.swipe') || card.closest('.box') || card, bar = document.querySelector('.top');
-    const y = Math.max(0, Math.round(window.scrollY + box.getBoundingClientRect().top - (bar ? bar.getBoundingClientRect().bottom : 0) - 12));
-    const most = document.documentElement.scrollHeight - window.innerHeight, last = room();
-    if (y > most && last) last.style.marginBottom = `calc(${getComputedStyle(last).marginBottom} + ${y - most}px)`;
-    window.scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    const row = card.querySelector('summary');
-    if (row) row.focus({ preventScroll: true });
-  };
+  const toEvents = hdl => toCard(list, [...list.querySelectorAll('details.ev')].find(d => (d.dataset.who || '').split(' ').includes(key(hdl))));
   const fill = (on, faint = false) => {
-    const last = room();
+    const last = roomOf(list);
     if (last) last.style.marginBottom = '';
     const who = [];
     for (const e of on) for (const a of e.acts) if (!who.some(x => key(x) === key(a.h))) who.push(a.h);
@@ -907,7 +928,7 @@ export function calendar(params) {
     const on = eventsOn(sel);
     /* (a day gone by has them faint) */
     day.fill(on, sel < S.today);
-    dayEvents(head, list, sel, on, () => (sel < S.today ? empty(t('cal.none')) : nothingYet() || empty(t('cal.none'), t('cal.none.text'))));
+    dayEvents(head, list, sel, on, () => (sel < S.today ? empty(t('cal.none')) : nothingYet() || empty(t('cal.none'), t('cal.none.text'))), 'area');
     for (const part of [head, list]) part.classList.toggle('gone', sel < S.today);
   };
   /* A day pressed: when the pictures under the calendar stand below the foot of the screen (a small

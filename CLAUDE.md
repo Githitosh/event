@@ -442,6 +442,18 @@ whose (the favourites that announced them). It is made from the events as they a
 place corrected by hand, an event put away or a favourite put out of sight is followed there at once:
 keep it so, and keep nothing of it apart.
 
+Where is a row of buttons, each with how many of the day's events are there, and pressed, the page moves
+down to the first of the day's events there (the owner asked for it, 2026-12-20, when the tab 「さがす」 was
+taken away: 「今日のところで、探すのところの場所がタッチするとその場所の最初の予定のところに移動するようにして。
+場所の横の件数もつける事。カレンダーのところでもそのようにして」; asked which, 「カレンダーは地域、今日は場所を
+表示にして」; `daySummary` in `app/views.mjs`, its `by`). Today's screen names the places, by their names
+(新宿BLAZE 2F 1); the calendar names the areas, the prefectures as the search names them (東京 3, 大阪 1); in the
+order the day's events stand in; an event with no place, or no prefecture, is in no button. Pressed, the
+first of the day's events there stands at the top of the screen, under the bar at the top, its row the place
+of the keys, room made under the last thing on the screen when the page ends too soon, as a large round
+picture of the day's does (`toCard`). A screen reader hears 「新宿BLAZE 2F の予定へ（1件）」 and the group
+「場所」 or 「地域」.
+
 On today's screen the events come first (the owner, 2026-12-01): under the heading come the day's round
 pictures (below), the strip of days and the day's events. (Under the heading stood the field where an
 account is named, with 「イベントを見る」, until the owner had it taken away, 2026-12-03: 「今日の項目の、
@@ -462,10 +474,17 @@ the strip it does not say "today". It says 「今日のイベント」, 「明�
 「今日」 at the foot goes back to today (the owner, 2026-12-01): pressed, it chooses today's day again,
 also when today's screen is the one already open.
 
-The five tabs are turned by a flick sideways across the screen too (the owner asked for it, 2026-12-03:
+The tabs at the foot are four (the owner, 2026-12-20, with a picture of the search's screen: 「下の真ん中の
+イベントを探すを無くして。下は四つのコマンドでいい」): 今日, カレンダー, お気に入り, 設定. 「さがす」 is no tab any more;
+its place is the places and the areas of the day at a glance (above). The search's screen itself stays, as the
+list of every event to come with its field and its areas: it is opened by 「今後のイベント一覧（N件）›」 on today's
+screen (and the sample's areas), and is today's tab's (`TABS` in `app/main.mjs`). Do not put the tab back
+without asking.
+
+The tabs are turned by a flick sideways across the screen too (the owner asked for it, 2026-12-03:
 「5項目あるが、添付の白い空白の部分を左右にフリックすると、項目が切り替わるようにして」; `pageFlick` in
 `lib/dates.mjs`, the touch handlers in `app/main.mjs`): to the left for the tab on the right (今日 →
-カレンダー → さがす → お気に入り → 設定), to the right for the tab on the left, as a page is turned; at
+カレンダー → お気に入り → 設定), to the right for the tab on the left, as a page is turned; at
 either end, nothing; the new screen comes in from the side the finger went to. A flick is much more
 sideways than up or down (twice as far: the page scrolls up and down as ever, nothing is held back), and
 far enough (a quarter of the screen's width, 90 dots at most) or quick. It is not taken where a slide

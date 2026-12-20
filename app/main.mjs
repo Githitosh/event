@@ -121,7 +121,9 @@ document.addEventListener('touchcancel', pullEnd);
 
 /* ---------- which screen ---------- */
 const PAGES = ['terms', 'privacy', 'how', 'licenses'];
-const TABS = { weekend: 'home', calendar: 'calendar', search: 'search', favs: 'favs', account: 'favs', add: 'favs', settings: 'settings', edits: 'home', later: 'settings', terms: 'settings', privacy: 'settings', how: 'settings', licenses: 'settings' };
+/* (The tab 「さがす」 was taken away at the owner's word, 2026-12-20: 「下の真ん中のイベントを探すを無くして。下は四つの
+   コマンドでいい」. The search is still the list of every event to come, opened from today's screen: it is today's.) */
+const TABS = { weekend: 'home', calendar: 'calendar', search: 'home', favs: 'favs', account: 'favs', add: 'favs', settings: 'settings', edits: 'home', later: 'settings', terms: 'settings', privacy: 'settings', how: 'settings', licenses: 'settings' };
 function route(keepPlace) {
   const [pathname, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
   const parts = pathname.split('/').filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
@@ -187,9 +189,9 @@ shareBtn.addEventListener('click', async () => {
   if (r === 'copied') toast(t('share.copied')); else if (r === 'failed') toast(t('share.failed'));
 });
 
-/* The five tabs are turned by a flick sideways across the screen too (the owner asked for it, 2026-12-03:
-   「5項目あるが、添付の白い空白の部分を左右にフリックすると、項目が切り替わるようにして」): to the left for the
-   tab on the right (今日 → カレンダー → さがす → お気に入り → 設定), to the right for the tab on the left, as a
+/* The tabs (four since 2026-12-20: 「さがす」 was taken away) are turned by a flick sideways across the screen too
+   (the owner asked for it, 2026-12-03: 「5項目あるが、添付の白い空白の部分を左右にフリックすると、項目が切り替わるようにして」):
+   to the left for the tab on the right (今日 → カレンダー → お気に入り → 設定), to the right for the tab on the left, as a
    page is turned; at either end, nothing. A flick is told by lib/dates.mjs pageFlick (far enough or quick,
    and much more sideways than up or down: the page scrolls up and down as ever, nothing is held back).
    It is not taken where a slide sideways is something else already: an event's box (put away), the
@@ -198,7 +200,7 @@ shareBtn.addEventListener('click', async () => {
    goes back; nor while a field is being written in or an event is being corrected. It is the touch of a
    finger only: with a mouse the tabs are pressed. The tab is pressed for it, so that 今日 chooses today
    again, as when it is pressed; the new screen comes in from the side the finger went to. */
-const TAB_ORDER = ['home', 'calendar', 'search', 'favs', 'settings'];
+const TAB_ORDER = ['home', 'calendar', 'favs', 'settings'];
 const SLID_ELSEWHERE = '.swipe, details.ev, .cal, input, textarea, select, [contenteditable], dialog';
 /* (a row that moves sideways only when it does not fit: a row of one round picture is blank beside it) */
 const ROWS = '.days, .dayfaces';
