@@ -7,6 +7,11 @@
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
 > (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる; 48 with why before not sleeping; 49 with hairstyles and what is worn; 50 with a long sentence named by its last part, attending, and the first sentence of a long post; 51 with @reply_news123's news, named by their first line; 52 with what is eaten and もぐもぐ after it, shrimp, コンパル, a sentence said on into こんにちは, and a mark after が as no end of a sentence; 53 with on the way to a practice, 向かってる and むかう, and the face ^ᴗ.ᴗ^.)
 >
+> **The owner's word (2026-12-21): 「.aab ファイルつくって。出して。androidアプリの内部テスト進める。」**, and, asked, 「今のページに合わせる」
+> and 「ここで作る」: Githitosh/app_event was brought up to the page (its shared files are again the page's, as of commit
+> dd10b65) and the bundle for Google Play was built from it, its upload key made in that session and handed to the owner
+> (see "What is handed to Google Play" below). Changes are still made here first.
+>
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
 > hour-long events put there by mistake on 2026-12-03). What is said below of the app tells where the page's code
@@ -308,10 +313,19 @@ After 「アプリにした方がいいな」, the owner asked for it (2026-12-2
   each day to its words: a change of the text comes with its day.
 - The notes for the reviewers (`review-notes-ja.txt`, `-en.txt`).
 
-The file handed to the store (`.aab`) is made in Githitosh/app_event, with the owner's own key. That repository was left
-as it was (2026-12-08: see above) and is some fifty changes behind the page: bringing it up to date, and building
-from it, is the owner's word, and was not done. The store's notes say so, and say that reading X through FxTwitter
-and vxTwitter may be questioned in the store's review (its policy on using a service against its terms).
+The file handed to the store (`.aab`) is made in Githitosh/app_event. Until 2026-12-21 that repository was left as it
+was (2026-12-08: see above), some fifty changes behind the page. On 2026-12-21 the owner asked for the file for an
+internal test (「.aab ファイルつくって。出して。androidアプリの内部テスト進める。」) and chose, when asked, that app_event be
+brought up to the page first (「今のページに合わせる」) and that the upload key be made where the file was built, in a cloud
+session of Claude Code, and handed over in its chat (「ここで作る」). So app_event's `src/lib` and `src/app` are the page's
+files as of commit dd10b65, its tests the page's (its own `native.mjs`, the head and the colours of its `index.html` and
+its `policy` test stay its own: its `AGENTS.md` says how), and the first bundle (1.0.0, versionCode 1) was built from it
+and handed over with its key and password, which are in no repository. What only the page has (`app/web.mjs`: the
+favourite from the start, a newer page, the words true of a page, the copy for no connection) is not in the app; the
+button that shares and the round one that reads again are. The app is again the page's code: a change to a shared file
+here is brought there when the next bundle is made (until the owner says otherwise, changes are made here first, as
+2026-12-03 said). The store's notes say so, and say that reading X through FxTwitter and vxTwitter may be questioned in
+the store's review (its policy on using a service against its terms).
 
 ## How X is read: the owner's decision
 
