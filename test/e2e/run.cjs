@@ -83,7 +83,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
   });
   /* The page has a favourite from the start (app/web.mjs startWith), which the app has not. This journey
      is the app's: the page is told that it was put in already (test/e2e/web.cjs looks at it). */
-  await context.addInitScript(() => { try { if (localStorage.getItem('eventbook.firsts') == null) localStorage.setItem('eventbook.firsts', '["reply_news123"]'); } catch (e) { /* no storage */ } });
+  await context.addInitScript(() => { try { if (localStorage.getItem('eventx.firsts') == null) localStorage.setItem('eventx.firsts', '["reply_news123"]'); } catch (e) { /* no storage */ } });
   const watch = page => {
     page.on('pageerror', e => trouble.push('error: ' + e.message));
     /* Not trouble: a read that is refused while the test has the connection off, and the picture engine's
@@ -321,7 +321,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.equal(await text('details.ev[open] h3'), '直した題名');
     assert.equal(await text('details.ev[open] .tags .hand'), '編集済み');
     assert.deepEqual(await times(), ['18:30', '19:30']);
-    assert.equal(await page.evaluate(() => /"end"/.test(localStorage.getItem('eventbook.edits') || '')), false);   // the hour is no correction
+    assert.equal(await page.evaluate(() => /"end"/.test(localStorage.getItem('eventx.edits') || '')), false);   // the hour is no correction
     /* What was corrected in the row is corrected in the memo's words too; what the reader wrote stays. */
     const said = await memo();
     assert.match(said, /^B列 12番\n[\s\S]*『直した題名』[\s\S]*OPEN 17:30 \/ START 18:30[\s\S]*『直した題名』/);
@@ -1579,10 +1579,10 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await go('#/settings');
     if (process.env.SHOTS) { await page.screenshot({ path: `${process.env.SHOTS}/13-settings.png`, fullPage: true }); await go('#/'); await shot('14-home'); await go('#/privacy'); await shot('15-privacy'); await go('#/settings'); }
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#backup-out')]);
-    assert.equal(download.suggestedFilename(), 'eventbook-backup-2026-12-01.json');
+    assert.equal(download.suggestedFilename(), 'eventx-backup-2026-12-01.json');
     backup = await download.path();
     const file = JSON.parse(fs.readFileSync(backup, 'utf8'));
-    assert.deepEqual([file.format, file.accounts.map(a => a.h), Object.keys(file.edits).length >= 2], ['eventbook-backup', ['sample_idol', 'sample_actor'], true]);
+    assert.deepEqual([file.format, file.accounts.map(a => a.h), Object.keys(file.edits).length >= 2], ['eventx-backup', ['sample_idol', 'sample_actor'], true]);
     /* The photo chosen for a favourite is in the file: a small picture, as a data: address. */
     assert.deepEqual([Object.keys(file.pics), /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(file.pics.sample_actor), file.pics.sample_actor.length < 40000], [['sample_actor'], true, true]);
     const [all] = await Promise.all([page.waitForEvent('download'), page.click('#ics-all')]);
@@ -1590,7 +1590,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.click('#wipe');
     await Promise.all([page.waitForNavigation(), page.click('dialog.ask-box button[value="yes"]')]);
     await page.waitForSelector('.welcome h1');
-    assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(k => /eventbook/.test(k) && k !== 'eventbook.firsts').length), 0);   // (that one is this journey's own: above)
+    assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(k => /eventx/.test(k) && k !== 'eventx.firsts').length), 0);   // (that one is this journey's own: above)
     net.off = true;                                                 // what comes back comes from the file, not from the readers
     await page.click('#agree');
     await page.waitForSelector('.hero h1');

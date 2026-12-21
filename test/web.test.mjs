@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PAGES } from '../app/legal.mjs';
-import { WEB_WORDS, webWords, carryOver, startWith, FIRST } from '../app/web.mjs';
+import { WEB_WORDS, webWords, renamed, carryOver, startWith, FIRST } from '../app/web.mjs';
 
 const words = pg => [pg.title, pg.intro, ...pg.sections.flatMap(s => [s.h, ...s.p.flat()])].join('\n');
 
@@ -54,7 +54,8 @@ test('what is true of the app only is not said on the page', () => {
 /* A stand-in for the browser's storage. */
 const shelf = (start = {}, full = () => false) => {
   const m = new Map(Object.entries(start));
-  return { m, getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { if (full(k)) throw new Error('no room'); m.set(k, String(v)); }, removeItem: k => { m.delete(k); } };
+  return { m, getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { if (full(k)) throw new Error('no room'); m.set(k, String(v)); }, removeItem: k => { m.delete(k); },
+    key: i => [...m.keys()][i] ?? null, get length() { return m.size; } };
 };
 const item = (title, post) => ({ found: { date: '2026-12-05', title }, src: { h: 'Sample_Idol', post, text: 'words' } });
 const OLD = () => ({
@@ -66,29 +67,54 @@ const OLD = () => ({
   'another.sites.key': 'stays',
 });
 
+/* Every "eventbook" became "eventx" (the owner, 2026-12-21: 「全部eventbookはeventxにして」): what the page kept under
+   eventbook.* is kept under eventx.*, once, nothing of it lost; what is kept under the new name already is the newer. */
+test('what the page kept as eventbook.* is kept as eventx.*, once', () => {
+  const s = shelf({
+    'eventbook.agreed': '"2026-12-01"', 'eventbook.accounts': JSON.stringify([{ h: 'Sample_Idol', name: 'さんぷる', added: '2026-12-01' }]),
+    'eventbook.firsts': '["reply_news123"]', 'eventbook.cache/sample_idol': '{"v":50}', 'eventbook.edits': '{"1:2026-12-05":{"title":"なおした","at":1}}',
+    'eventx.settings': '{"lang":"en"}', 'eventbook.settings': '{"lang":"ja"}', 'another.sites.key': 'stays',
+  });
+  assert.equal(renamed('eventx.', s), 5);
+  assert.deepEqual([...s.m.keys()].sort(), ['another.sites.key', 'eventx.accounts', 'eventx.agreed', 'eventx.cache/sample_idol', 'eventx.edits', 'eventx.firsts', 'eventx.settings']);
+  assert.deepEqual(JSON.parse(s.m.get('eventx.accounts')).map(a => a.h), ['Sample_Idol']);
+  assert.equal(s.m.get('eventx.settings'), '{"lang":"en"}');        // the newer stays
+  /* once: nothing more to move; and then nothing is put in again (the favourite from the start was put in already) */
+  assert.equal(renamed('eventx.', s), 0);
+  assert.equal(carryOver('eventx.', s), false);
+  assert.equal(startWith('eventx.', s, '2026-12-21'), false);
+  assert.deepEqual(JSON.parse(s.m.get('eventx.accounts')).map(a => a.h), ['Sample_Idol']);
+  /* no room for a piece: the old one stays, to be moved another time */
+  const tight = shelf({ 'eventbook.accounts': '[]', 'eventbook.seen': '{}' }, k => k === 'eventx.seen');
+  assert.equal(renamed('eventx.', tight), 1);
+  assert.deepEqual([...tight.m.keys()].sort(), ['eventbook.seen', 'eventx.accounts']);
+  /* storage that cannot be reached: nothing */
+  assert.equal(renamed('eventx.', { get length() { throw new Error('refused'); } }), 0);
+});
+
 test('what the page kept before is taken over, once, under the app\'s names', () => {
   const s = shelf(OLD());
-  assert.equal(carryOver('eventbook.', s, '2026-12-01'), true);
-  assert.deepEqual(JSON.parse(s.m.get('eventbook.accounts')), [{ h: 'Sample_Idol', name: 'さんぷる', added: '2026-12-01' }, { h: 'hn_git', name: '', added: '2026-12-01' }]);
-  assert.equal(JSON.parse(s.m.get('eventbook.cache/sample_idol')).list.items.length, 1);
-  assert.deepEqual(JSON.parse(s.m.get('eventbook.seen')), { 901: { v: 6, at: 7, items: { srcs: [], items: [] } } });
-  assert.deepEqual(JSON.parse(s.m.get('eventbook.edits')), { '901:2026-12-05': { title: 'なおした', at: 8 } });
+  assert.equal(carryOver('eventx.', s, '2026-12-01'), true);
+  assert.deepEqual(JSON.parse(s.m.get('eventx.accounts')), [{ h: 'Sample_Idol', name: 'さんぷる', added: '2026-12-01' }, { h: 'hn_git', name: '', added: '2026-12-01' }]);
+  assert.equal(JSON.parse(s.m.get('eventx.cache/sample_idol')).list.items.length, 1);
+  assert.deepEqual(JSON.parse(s.m.get('eventx.seen')), { 901: { v: 6, at: 7, items: { srcs: [], items: [] } } });
+  assert.deepEqual(JSON.parse(s.m.get('eventx.edits')), { '901:2026-12-05': { title: 'なおした', at: 8 } });
   /* the old pieces are gone, an account no longer a favourite is not carried, another site's piece stays */
-  assert.deepEqual([...s.m.keys()].sort(), ['another.sites.key', 'eventbook.accounts', 'eventbook.cache/sample_idol', 'eventbook.edits', 'eventbook.seen']);
+  assert.deepEqual([...s.m.keys()].sort(), ['another.sites.key', 'eventx.accounts', 'eventx.cache/sample_idol', 'eventx.edits', 'eventx.seen']);
   /* once: a second time changes nothing, nor does it when the page already keeps things the app's way */
-  assert.equal(carryOver('eventbook.', s, '2026-12-02'), false);
-  const mine = shelf({ ...OLD(), 'eventbook.accounts': '[]' });
-  assert.equal(carryOver('eventbook.', mine), false);
+  assert.equal(carryOver('eventx.', s, '2026-12-02'), false);
+  const mine = shelf({ ...OLD(), 'eventx.accounts': '[]' });
+  assert.equal(carryOver('eventx.', mine), false);
   assert.equal(mine.m.has('event.accounts.v1'), true);
 });
 
 test('nothing kept before, or something unreadable: nothing happens; no room for what was read: the favourites and corrections still come over', () => {
-  assert.equal(carryOver('eventbook.', shelf()), false);
-  assert.equal(carryOver('eventbook.', shelf({ 'event.accounts.v1': '{oops' })), false);
-  assert.equal(carryOver('eventbook.', shelf({ 'event.accounts.v1': '{"not":"a list"}' })), false);
-  const tight = shelf(OLD(), k => k.startsWith('eventbook.cache/') || k === 'eventbook.seen');
-  assert.equal(carryOver('eventbook.', tight, '2026-12-01'), true);
-  assert.deepEqual([...tight.m.keys()].sort(), ['another.sites.key', 'eventbook.accounts', 'eventbook.edits']);
+  assert.equal(carryOver('eventx.', shelf()), false);
+  assert.equal(carryOver('eventx.', shelf({ 'event.accounts.v1': '{oops' })), false);
+  assert.equal(carryOver('eventx.', shelf({ 'event.accounts.v1': '{"not":"a list"}' })), false);
+  const tight = shelf(OLD(), k => k.startsWith('eventx.cache/') || k === 'eventx.seen');
+  assert.equal(carryOver('eventx.', tight, '2026-12-01'), true);
+  assert.deepEqual([...tight.m.keys()].sort(), ['another.sites.key', 'eventx.accounts', 'eventx.edits']);
 });
 
 test('a favourite from the start: put in once, after what was kept, and not put back once taken out', () => {
@@ -96,33 +122,33 @@ test('a favourite from the start: put in once, after what was kept, and not put 
   assert.deepEqual(FIRST, ['reply_news123']);
   /* a new reader: it is the favourites */
   const fresh = shelf();
-  assert.equal(startWith('eventbook.', fresh, '2026-12-04'), true);
-  assert.deepEqual(JSON.parse(fresh.m.get('eventbook.accounts')), [{ h: 'reply_news123', name: '', added: '2026-12-04' }]);
-  assert.deepEqual(JSON.parse(fresh.m.get('eventbook.firsts')), ['reply_news123']);
+  assert.equal(startWith('eventx.', fresh, '2026-12-04'), true);
+  assert.deepEqual(JSON.parse(fresh.m.get('eventx.accounts')), [{ h: 'reply_news123', name: '', added: '2026-12-04' }]);
+  assert.deepEqual(JSON.parse(fresh.m.get('eventx.firsts')), ['reply_news123']);
   /* taken out of the favourites, it is not put back */
-  fresh.setItem('eventbook.accounts', '[]');
-  assert.equal(startWith('eventbook.', fresh, '2026-12-05'), false);
-  assert.equal(fresh.m.get('eventbook.accounts'), '[]');
+  fresh.setItem('eventx.accounts', '[]');
+  assert.equal(startWith('eventx.', fresh, '2026-12-05'), false);
+  assert.equal(fresh.m.get('eventx.accounts'), '[]');
   /* a reader with favourites: after them; one who has it already: nothing is changed but the mark */
-  const kept = shelf({ 'eventbook.accounts': JSON.stringify([{ h: 'Sample_Idol', name: 'さんぷる', added: '2026-12-01', label: 'ほし' }]) });
-  assert.equal(startWith('eventbook.', kept, '2026-12-04'), true);
-  assert.deepEqual(JSON.parse(kept.m.get('eventbook.accounts')).map(a => a.h), ['Sample_Idol', 'reply_news123']);
-  assert.equal(JSON.parse(kept.m.get('eventbook.accounts'))[0].label, 'ほし');
-  const has = shelf({ 'eventbook.accounts': JSON.stringify([{ h: 'Reply_News123', name: 'Reply News', added: '2026-12-01' }]) });
-  assert.equal(startWith('eventbook.', has, '2026-12-04'), false);
-  assert.deepEqual(JSON.parse(has.m.get('eventbook.accounts')), [{ h: 'Reply_News123', name: 'Reply News', added: '2026-12-01' }]);
-  assert.deepEqual(JSON.parse(has.m.get('eventbook.firsts')), ['reply_news123']);
+  const kept = shelf({ 'eventx.accounts': JSON.stringify([{ h: 'Sample_Idol', name: 'さんぷる', added: '2026-12-01', label: 'ほし' }]) });
+  assert.equal(startWith('eventx.', kept, '2026-12-04'), true);
+  assert.deepEqual(JSON.parse(kept.m.get('eventx.accounts')).map(a => a.h), ['Sample_Idol', 'reply_news123']);
+  assert.equal(JSON.parse(kept.m.get('eventx.accounts'))[0].label, 'ほし');
+  const has = shelf({ 'eventx.accounts': JSON.stringify([{ h: 'Reply_News123', name: 'Reply News', added: '2026-12-01' }]) });
+  assert.equal(startWith('eventx.', has, '2026-12-04'), false);
+  assert.deepEqual(JSON.parse(has.m.get('eventx.accounts')), [{ h: 'Reply_News123', name: 'Reply News', added: '2026-12-01' }]);
+  assert.deepEqual(JSON.parse(has.m.get('eventx.firsts')), ['reply_news123']);
   /* what the page kept before comes over first, and it comes after */
   const old = shelf(OLD());
-  carryOver('eventbook.', old, '2026-12-04'); startWith('eventbook.', old, '2026-12-04');
-  assert.deepEqual(JSON.parse(old.m.get('eventbook.accounts')).map(a => a.h), ['Sample_Idol', 'hn_git', 'reply_news123']);
+  carryOver('eventx.', old, '2026-12-04'); startWith('eventx.', old, '2026-12-04');
+  assert.deepEqual(JSON.parse(old.m.get('eventx.accounts')).map(a => a.h), ['Sample_Idol', 'hn_git', 'reply_news123']);
   /* no room: nothing is marked, and it is put in another time */
   const full = shelf({}, () => true);
-  assert.equal(startWith('eventbook.', full), false);
+  assert.equal(startWith('eventx.', full), false);
   assert.equal(full.m.size, 0);
   /* something unreadable kept: taken as nothing */
-  const odd = shelf({ 'eventbook.firsts': '{oops' });
-  assert.equal(startWith('eventbook.', odd, '2026-12-04'), true);
+  const odd = shelf({ 'eventx.firsts': '{oops' });
+  assert.equal(startWith('eventx.', odd, '2026-12-04'), true);
   /* the terms, the privacy policy and the page "App" say that it is read */
   const pages = structuredClone(PAGES); webWords(pages);
   for (const n of ['terms', 'privacy', 'how']) for (const l of ['ja', 'en', 'fr']) assert.match(words(pages[n][l]), /@reply_news123/, n + '/' + l);

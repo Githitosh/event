@@ -7,7 +7,8 @@
       as they are true of the page. Every one is listed below, so that the owner can see what differs.
    3. The page notices that it was published anew, and loads itself again at a quiet moment.
    4. The page opens with no connection, as the app does: the browser keeps a copy of its files (sw.js).
-   5. A favourite is there from the start (the owner's: FIRST). */
+   5. A favourite is there from the start (the owner's: FIRST).
+   6. What the page kept under its former name (eventbook.) is kept under its name (eventx.), once. */
 import { PAGES, updatedOn } from './legal.mjs';
 
 /* ---------- 1. what the page kept before ----------
@@ -35,9 +36,32 @@ export function carryOver(PREFIX, store = localStorage, today = new Date(Date.no
   } catch (e) { return false; }
 }
 
+/* ---------- 6. the page's former name ----------
+   What the page keeps was written under names that begin with "eventbook." until 2026-12-21, when the owner had every
+   such name become "eventx" (「全部eventbookはeventxにして」, the app's ID being io.github.githitosh.eventx). So that
+   nothing of a reader's is lost (the favourites, the corrections, the reader's own events), each piece is moved once
+   to its new name: one at a time, the old one taken away before the new one is written, so that the two never fill
+   the browser's room together; a piece already kept under the new name is the newer, and the old one is let go.
+   Run before carryOver and startWith. → how many pieces were moved */
+export const FORMER = 'eventbook.';
+export function renamed(PREFIX, store = localStorage, former = FORMER) {
+  let moved = 0;
+  try {
+    const old = [];
+    for (let i = 0; i < store.length; i++) { const k = store.key(i); if (k && k.startsWith(former)) old.push(k); }
+    for (const k of old) {
+      const to = PREFIX + k.slice(former.length), v = store.getItem(k);
+      store.removeItem(k);
+      if (v == null || store.getItem(to) != null) continue;
+      try { store.setItem(to, v); moved++; } catch (e) { try { store.setItem(k, v); } catch (e2) { /* no room even for the old one */ } }
+    }
+  } catch (e) { /* nothing could be reached */ }
+  return moved;
+}
+
 /* ---------- 5. a favourite from the start ----------
    The owner asked for it (2026-12-04: 「@reply_news123のアカウントはお気に入り、デフォルトに入れておいて」):
-   the page opens with @reply_news123 among the favourites. It is put in once (eventbook.firsts says
+   the page opens with @reply_news123 among the favourites. It is put in once (eventx.firsts says
    which were): a reader who takes it out of the favourites does not have it put back, and a reader who
    kept favourites already finds it after them. It is a favourite like any other, and is read only after
    the reader has agreed to the terms, as every favourite is. The sample keeps nothing and has none
@@ -181,14 +205,14 @@ const quiet = () => !document.querySelector('details[open], dialog[open]') && !/
 async function renew() {
   if (!site.newer || site.going || !quiet()) return;
   /* Once for one publishing: were the page still the old one after loading again, it would not go round. */
-  try { if (sessionStorage.getItem('eventbook.renewed') === String(site.newer)) return; sessionStorage.setItem('eventbook.renewed', String(site.newer)); } catch (e) { return; }
+  try { if (sessionStorage.getItem('eventx.renewed') === String(site.newer)) return; sessionStorage.setItem('eventx.renewed', String(site.newer)); } catch (e) { return; }
   site.going = true;
   /* The page's own files, as the browser lists what it loaded from this site. */
   const own = new Set([HERE]);
   try { for (const r of performance.getEntriesByType('resource')) if (r.name.startsWith(location.origin + '/') && !r.name.includes('/vendor/')) own.add(r.name); } catch (e) { /* the page itself, then */ }
   await Promise.all([...own].map(u => fetch(u, { cache: 'reload' }).catch(() => null)));
   /* (the page loads itself again: that is no reader asking for the latest, 6) */
-  try { sessionStorage.setItem('eventbook.renewing', '1'); } catch (e) { /* then it may read the favourites, as asked */ }
+  try { sessionStorage.setItem('eventx.renewing', '1'); } catch (e) { /* then it may read the favourites, as asked */ }
   location.reload();
 }
 export async function checkNewer(asked) {
@@ -243,7 +267,7 @@ export function reloadedByReader(win = typeof window === 'object' ? window : nul
   try {
     if (!win) return false;
     let renewing = false;
-    try { renewing = win.sessionStorage.getItem('eventbook.renewing') === '1'; win.sessionStorage.removeItem('eventbook.renewing'); } catch (e) { /* none kept */ }
+    try { renewing = win.sessionStorage.getItem('eventx.renewing') === '1'; win.sessionStorage.removeItem('eventx.renewing'); } catch (e) { /* none kept */ }
     const nav = win.performance.getEntriesByType('navigation')[0];
     if (!nav || nav.type !== 'reload' || renewing || win.document.wasDiscarded) return false;
     return win.matchMedia('(hover: hover) and (pointer: fine)').matches;

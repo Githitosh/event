@@ -1,7 +1,7 @@
 /* The reader's own copy of everything, as a file, and back. Accounts and events are made up. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pack, unpack, join, settingsFrom, FORMAT, VERSION } from '../lib/backup.mjs';
+import { pack, unpack, join, settingsFrom, FORMAT, FORMER, VERSION } from '../lib/backup.mjs';
 
 test('the areas put out of sight are kept with the settings: prefectures only, each once', () => {
   assert.deepEqual(settingsFrom({ lang: 'ja', areasOut: ['東京都', '神奈川県'] }), { lang: 'ja', areasOut: ['東京都', '神奈川県'] });
@@ -45,6 +45,18 @@ test('a file that is not a backup is not read', () => {
   assert.deepEqual(unpack('[1,2]'), { ok: false, why: 'format' });
   assert.deepEqual(unpack(JSON.stringify({ format: FORMAT, version: VERSION + 1 })), { ok: false, why: 'newer' });
   assert.deepEqual(unpack(JSON.stringify({ format: FORMAT })), { ok: false, why: 'newer' });
+});
+
+/* Every "eventbook" became "eventx" (the owner, 2026-12-21: 「全部eventbookはeventxにして」): a backup is written under
+   the new name, and one written under the old name is read back in as before. */
+test('a backup is eventx-backup, and one written as eventbook-backup is read back in', () => {
+  assert.equal(FORMAT, 'eventx-backup');
+  assert.equal(FORMER, 'eventbook-backup');
+  assert.equal(pack({ accounts: [] }, Date.UTC(2026, 11, 21)).format, 'eventx-backup');
+  const old = unpack(JSON.stringify({ format: 'eventbook-backup', version: 1, accounts: [{ h: 'sample_idol', name: 'さんぷる' }] }));
+  assert.equal(old.ok, true);
+  assert.deepEqual(old.data.accounts.map(a => a.h), ['sample_idol']);
+  assert.deepEqual(unpack(JSON.stringify({ format: 'eventbook', version: 1 })), { ok: false, why: 'format' });
 });
 
 test('a file from outside may hold anything: only what has the right shape comes in', () => {

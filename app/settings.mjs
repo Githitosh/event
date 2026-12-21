@@ -90,7 +90,7 @@ function remindCard() {
 /* The reader's own copy of everything: written here, put wherever the reader chooses; and read back. */
 async function writeBackup() {
   const text = JSON.stringify(pack(S, Date.now(), VERSION));
-  const r = await native.shareFile({ name: `eventbook-backup-${S.today}.json`, mime: 'application/json', text, title: t('backup.name') });
+  const r = await native.shareFile({ name: `eventx-backup-${S.today}.json`, mime: 'application/json', text, title: t('backup.name') });
   if (r === 'failed') toast(t('share.failed'));
 }
 async function readBackup(file) {

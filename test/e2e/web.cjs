@@ -75,7 +75,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
   });
   /* The favourite the page has from the start (app/web.mjs startWith) is put out of the way of the steps
      that look at other things, as though it was put in already; the last step looks at it. */
-  await context.addInitScript(() => { try { if (sessionStorage.getItem('__firsts') !== 'on' && localStorage.getItem('eventbook.firsts') == null) localStorage.setItem('eventbook.firsts', '["reply_news123"]'); } catch (e) { /* no storage */ } });
+  await context.addInitScript(() => { try { if (sessionStorage.getItem('__firsts') !== 'on' && localStorage.getItem('eventx.firsts') == null) localStorage.setItem('eventx.firsts', '["reply_news123"]'); } catch (e) { /* no storage */ } });
   const page = await context.newPage();
   page.on('pageerror', e => trouble.push('error: ' + e.message));
   /* (the engine that reads pictures says which of its settings it has not: as in the app's journey, run.cjs, that is no trouble) */
@@ -130,7 +130,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* a reader who used the page before agrees to the terms once, like anybody: nothing is read until then */
     assert.equal(await page.locator('.tabs').isVisible(), false);
     assert.deepEqual(net.asked, []);
-    assert.deepEqual((await kept()).filter(k => k !== 'eventbook.settings' && k !== 'eventbook.firsts'), ['eventbook.accounts', 'eventbook.cache/sample_idol', 'eventbook.edits', 'eventbook.seen']);   // the old pieces are gone
+    assert.deepEqual((await kept()).filter(k => k !== 'eventx.settings' && k !== 'eventx.firsts'), ['eventx.accounts', 'eventx.cache/sample_idol', 'eventx.edits', 'eventx.seen']);   // the old pieces are gone
     await page.click('#agree'); await page.waitForSelector('.tabs');
     await go('#/favs');
     assert.deepEqual(await page.locator('.idol .name').allInnerTexts(), ['ほしぞらパレット']);
@@ -243,9 +243,9 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* the browser has taken the page's files into its keeping */
     await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller || navigator.serviceWorker.ready.then(() => true), null, { timeout: 15000 });
     await page.reload(); await page.waitForSelector('.tabs');
-    await page.waitForFunction(async () => { const c = await caches.open('eventbook-page-v1'); const k = (await c.keys()).map(r => new URL(r.url).pathname); return ['/', '/app/main.mjs', '/app/core.mjs', '/app/native.mjs', '/app/web.mjs', '/lib/merge.mjs', '/lib/i18n.mjs'].every(p => k.includes(p)); }, null, { timeout: 15000 });
+    await page.waitForFunction(async () => { const c = await caches.open('eventx-page-v1'); const k = (await c.keys()).map(r => new URL(r.url).pathname); return ['/', '/app/main.mjs', '/app/core.mjs', '/app/native.mjs', '/app/web.mjs', '/lib/merge.mjs', '/lib/i18n.mjs'].every(p => k.includes(p)); }, null, { timeout: 15000 });
     /* nothing of anybody else's is in it, nor the engine's Japanese data */
-    const keptFiles = await page.evaluate(async () => (await (await caches.open('eventbook-page-v1')).keys()).map(r => r.url));
+    const keptFiles = await page.evaluate(async () => (await (await caches.open('eventx-page-v1')).keys()).map(r => r.url));
     assert.ok(keptFiles.every(u => u.startsWith(base) && !u.includes('traineddata')), keptFiles.join(' '));
     net.asked.length = 0;
     await connection(false);
@@ -290,7 +290,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     assert.ok(site.asked.filter(a => a === 'HEAD /').length > heads, 'the pull asked the site');
     assert.equal(loads(), n);
     /* (the page that loaded itself again told the next opening so, and that opening let it go: it was no reader asking) */
-    assert.equal(await page.evaluate(() => sessionStorage.getItem('eventbook.renewing')), null);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('eventx.renewing')), null);
   });
 
   await step('a new reader finds @reply_news123 among the favourites; it is read after the terms, its greeting stays until midnight with no word under its time, a news post is a plan named by its first line\'s 〇〇 with that line alone as its memo, no video is looked at, and taken out it stays out', async () => {
@@ -299,13 +299,13 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
       localStorage.clear(); sessionStorage.setItem('__firsts', 'on');
       const src = { h: 'reply_news123', post: 'https://x.com/reply_news123/status/2000', at: '2026-12-01T02:40:00.000Z', text: 'むかしのカット', read: '', ticket: '', link: '', pics: [] };
       const found = { date: '2026-12-01', until: '', open: '', start: '11:40', turn: '', title: 'むかしのカット', auto: false, venue: '', pref: '', price: '', kind: '', plan: true, n: 'cut' };
-      localStorage.setItem('eventbook.cache/reply_news123', JSON.stringify({ v: 50, at: 0, tried: 0, name: 'さんぷるニュース', list: { srcs: [src], items: [{ found, s: 0 }] }, state: '', notes: [],
+      localStorage.setItem('eventx.cache/reply_news123', JSON.stringify({ v: 50, at: 0, tried: 0, name: 'さんぷるニュース', list: { srcs: [src], items: [{ found, s: 0 }] }, state: '', notes: [],
         pending: [{ id: '2008', at: '2026-12-01T02:56:40.000Z', text: '2026年12月1日（火）\nニュース速報', pics: [], cut: 'https://' + OLD_CUT }, { id: '2004', at: '2026-12-01T02:53:00.000Z', text: 'きょうのカレーニュース速報', pics: [], cut: 'https://' + CUT }] }));
     }, [CUT, OLD_CUT]);
     net.asked.length = 0;
     await page.goto(base); await page.waitForSelector('.welcome h1');
     assert.deepEqual(net.asked, [], 'nothing is read before the terms are agreed to');
-    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('eventbook.accounts')).map(a => a.h)), ['reply_news123']);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('eventx.accounts')).map(a => a.h)), ['reply_news123']);
     await page.click('#agree'); await page.waitForSelector('.tabs');
     await page.waitForFunction(() => document.querySelectorAll('details.ev').length > 0 || /12\/6|12月6日/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
     assert.ok(net.asked.includes('api.fxtwitter.com/2/profile/reply_news123/statuses'), JSON.stringify(net.asked));
@@ -356,7 +356,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await page.click(goodnight + ' summary');
     assert.equal(await page.inputValue(goodnight + ' input[name="end"]'), '12:22');
     await page.click(goodnight + ' .leave');
-    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('eventbook.settings')).length), 30);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('eventx.settings')).length), 30);
     /* (18 and 24 hours too, the last of the choices: the owner, 2026-12-07; 24 hours on is the time of the start) */
     await go('#/settings');
     assert.deepEqual((await page.locator('#set-length select[name="length"] option').allInnerTexts()).slice(-3), ['12時間', '18時間', '24時間']);
@@ -415,11 +415,11 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await page.waitForFunction(() => !document.querySelector('.idol'));
     await page.reload(); await page.waitForSelector('.tabs'); await go('#/favs');
     assert.equal(await page.locator('.idol').count(), 0);
-    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('eventbook.accounts'))), []);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('eventx.accounts'))), []);
     /* the sample keeps nothing, and has no such favourite */
     await page.evaluate(() => localStorage.clear());
     await page.goto(base + '?demo=1'); await page.waitForSelector('.tabs');
-    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k !== 'eventbook.settings')), []);
+    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k !== 'eventx.settings')), []);
     /* (the sample shares the page itself, not the sample) */
     await sheet(true); await page.click('#share'); await page.waitForFunction(() => window.__shared.length === 1);
     assert.deepEqual((await handed())[0].map(d => d.url), [base]);
@@ -465,9 +465,9 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
       await p.goto(base + '?demo=1');            // (any page of the site, to reach its storage: the sample keeps nothing)
       await p.evaluate(() => {
         localStorage.clear();
-        localStorage.setItem('eventbook.agreed', JSON.stringify('2026-12-01'));
-        localStorage.setItem('eventbook.firsts', JSON.stringify(['reply_news123']));
-        localStorage.setItem('eventbook.accounts', JSON.stringify([{ h: 'sample_idol', name: 'ほしぞらパレット', added: '2026-12-01' }]));
+        localStorage.setItem('eventx.agreed', JSON.stringify('2026-12-01'));
+        localStorage.setItem('eventx.firsts', JSON.stringify(['reply_news123']));
+        localStorage.setItem('eventx.accounts', JSON.stringify([{ h: 'sample_idol', name: 'ほしぞらパレット', added: '2026-12-01' }]));
       });
       return p;
     };
@@ -488,8 +488,8 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* opened again (not loaded again), it was read within half an hour: nothing */
     assert.deepEqual(await asked(d, () => d.goto(base)), []);
     /* the page loading itself again for a newer page: nothing */
-    assert.deepEqual(await asked(d, async () => { await d.evaluate(() => sessionStorage.setItem('eventbook.renewing', '1')); await d.reload(); }), []);
-    assert.equal(await d.evaluate(() => sessionStorage.getItem('eventbook.renewing')), null);
+    assert.deepEqual(await asked(d, async () => { await d.evaluate(() => sessionStorage.setItem('eventx.renewing', '1')); await d.reload(); }), []);
+    assert.equal(await d.evaluate(() => sessionStorage.getItem('eventx.renewing')), null);
     /* a phone's browser loading it again (it may do so by itself, for a tab it had put to sleep): nothing; it is pulled down */
     assert.deepEqual(await asked(f, () => f.reload()), []);
     /* the reader's own button on the computer: every favourite, now, and the page as the site has it */
@@ -499,6 +499,31 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* (the browser's own button is there; the page has none of its own) */
     assert.equal(await d.locator('#reload').count(), 0);
     await desk.close(); await phone.close();
+  });
+
+  await step('what the page kept as eventbook.* is there as eventx.*, nothing lost and nothing put in again', async () => {
+    /* the owner, 2026-12-21: 「全部eventbookはeventxにして」 (app/web.mjs renamed) */
+    const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, hasTouch: true });
+    await ctx.route(isReader, readers);
+    const p = await ctx.newPage();
+    p.on('pageerror', e => trouble.push('error: ' + e.message));
+    await p.goto(base + '?demo=1');            // (any page of the site, to reach its storage: the sample keeps nothing)
+    await p.evaluate(() => {
+      localStorage.clear();
+      localStorage.setItem('eventbook.agreed', JSON.stringify('2026-12-01'));
+      localStorage.setItem('eventbook.firsts', JSON.stringify(['reply_news123']));
+      localStorage.setItem('eventbook.accounts', JSON.stringify([{ h: 'sample_idol', name: 'ほしぞらパレット', added: '2026-12-01', label: 'ほしパレ🌟' }]));
+      localStorage.setItem('eventbook.edits', JSON.stringify({ '1:2026-12-05': { hidden: true, at: 1 } }));
+    });
+    await p.goto(base + '#/favs');
+    await p.waitForSelector('.tabs');           // agreed before: no first screen again
+    await p.waitForSelector('#main .idol');
+    assert.deepEqual(await p.locator('#main .idol').evaluateAll(rows => rows.map(r => r.textContent.includes('ほしパレ🌟'))), [true]);   // no @reply_news123 put in again
+    const keys = await p.evaluate(() => Object.keys(localStorage).sort());
+    assert.deepEqual(keys.filter(k => k.startsWith('eventbook.')), []);
+    for (const k of ['eventx.agreed', 'eventx.firsts', 'eventx.accounts', 'eventx.edits']) assert.ok(keys.includes(k), k);
+    assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('eventx.edits'))), { '1:2026-12-05': { hidden: true, at: 1 } });
+    await ctx.close();
   });
 
   assert.deepEqual(trouble, []);

@@ -109,7 +109,7 @@ const W = 405, H = 720, SCALE = 1080 / W;            // 1080 × 1920
       return route.fulfill({ json: { code: 200, results, cursor: { bottom: 'older' } }, headers: cors });
     });
     /* The page's favourite from the start is a real account: it is told that it was put in already. */
-    await context.addInitScript(() => { try { if (localStorage.getItem('eventbook.firsts') == null) localStorage.setItem('eventbook.firsts', '["reply_news123"]'); } catch (e) { /* no storage */ } });
+    await context.addInitScript(() => { try { if (localStorage.getItem('eventx.firsts') == null) localStorage.setItem('eventx.firsts', '["reply_news123"]'); } catch (e) { /* no storage */ } });
     const page = await context.newPage();
     page.on('pageerror', e => { console.error('error in the page: ' + e.message); process.exitCode = 1; });
     await page.clock.install({ time: new Date(NOW) });

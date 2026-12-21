@@ -14,7 +14,13 @@
 > made the same day, with the same key, after the round button at the top that read again was taken away (「やっぱり更新マーク
 > いらないけして。」, with 「変えたら、またaabもだして。gitの方も更新しておいて」). The app's ID is `io.github.githitosh.eventx`
 > (the owner, the same day: 「eventxにしてeventbookではなく」; nothing was uploaded yet), and 1.0.1 was built again under it as
-> `eventx-1.0.1-2.aab`: see app_event's `AGENTS.md`.
+> `eventx-1.0.1-2.aab`: see app_event's `AGENTS.md`. Then every other name "eventbook" became "eventx" (the owner, the same day:
+> 「全部eventbookはeventxにして」): what the page keeps is under `eventx.` (what it kept under `eventbook.` is moved there once:
+> `renamed` in `app/web.mjs`), its copy of its files is `eventx-page-v1` (sw.js lets the `eventbook-page-` one go), a backup is
+> `eventx-backup` (one written as `eventbook-backup` is read back in: `FORMER` in `lib/backup.mjs`), a calendar file's events are
+> `…@eventx.githitosh.github.io` (a calendar that imported a file before may take the same events again as new), and in the app its
+> folder, its key's file and alias and `EVENTX_*`; the bundle was built again, signed with the same key under the alias `eventx`.
+> What the reader reads (イベント予定帳, Event Book) was not changed.
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -43,7 +49,7 @@ So the page is the app's own screens and code, opened in a browser, and no longe
 
 - **Where things are kept.** The app writes to the phone's own storage. The page has only the browser's
   storage for this site (localStorage, through `lib/store.mjs` and `app/native.mjs`, under names that
-  begin with `eventbook.`). It is on the device and nowhere else, but a browser may clear it (an
+  begin with `eventx.`; `eventbook.` until 2026-12-21, moved once by `renamed` in `app/web.mjs`). It is on the device and nowhere else, but a browser may clear it (an
   iPhone's Safari after seven days without a visit, unless the page is on the home screen). The terms
   and the page "アプリ" say so; a backup file is the way to keep things. Do not add a server to mend
   this: there is none, and that is a rule.
@@ -125,7 +131,7 @@ and every favourite is read now, as pulling the screen down does (`refresh(true)
 left alone, and reads stay two at a time, so pressing again and again asks nothing more). Only where the reader points with a mouse or a
 pad (`(hover: hover) and (pointer: fine)`): a phone's browser may load a page again by itself, for a tab it had put to sleep, and an
 account read within half an hour is not read again by itself; on a phone the screen is pulled down. Not when the page loaded itself
-again for a newer page (`eventbook.renewing` in the tab's session, set by `renew`), nor for a tab the browser had put away
+again for a newer page (`eventx.renewing` in the tab's session, set by `renew`), nor for a tab the browser had put away
 (`document.wasDiscarded`). The page opened anew (its address, a link, a bookmark) reads what is due, as before. `test/e2e/web.cjs` looks at
 it on a computer's browser and a phone's (its last step). Whether a computer's browser that opens its tabs again when it starts again
 says that they were loaded again was not seen.
@@ -151,7 +157,7 @@ after `carryOver`). The app has no such favourite: it is the page's own (the own
 初めから@reply_news123入れないで。デフォルトではお気に入りなしで」: the app opens with no favourite; `test/e2e/run.cjs`, the
 app's journey, looks at it after the terms are agreed to).
 
-- It is put in once: `eventbook.firsts` says which were. Taken out of the favourites, it is not put back; a
+- It is put in once: `eventx.firsts` says which were. Taken out of the favourites, it is not put back; a
   reader who kept favourites already finds it after them; a reader who has it already is not changed.
   Erasing everything on the device (as on the first day) puts it in again.
 - It is a favourite like any other: read only after the reader has agreed to the terms, read gently as

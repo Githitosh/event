@@ -15,13 +15,13 @@
 
    What the page itself keeps (the favourites, the events) is not here: that is in the browser's storage
    for this site (app/native.mjs). */
-const KEPT = 'eventbook-page-v1';
+const KEPT = 'eventx-page-v1';
 const HOME = new URL('./', self.location).pathname;
 const mine = url => url.origin === self.location.origin && url.pathname.startsWith(HOME) && !url.pathname.includes('/vendor/tesseract/lang/');
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', ev => ev.waitUntil((async () => {
-  for (const name of await caches.keys()) if (name.startsWith('eventbook-page-') && name !== KEPT) await caches.delete(name);
+  for (const name of await caches.keys()) if (/^(?:eventx|eventbook)-page-/.test(name) && name !== KEPT) await caches.delete(name);   // (eventbook-: its name before 2026-12-21)
   await self.clients.claim();
 })()));
 

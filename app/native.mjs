@@ -6,10 +6,11 @@
    same names, answered by the browser.
 
      backend     where the page's data is written (lib/store.mjs): the browser's storage for this site
-                 (localStorage), under names that begin with "eventbook.". It is on this device and
-                 nowhere else. A browser may clear it (an iPhone's Safari does after seven days without
-                 a visit, unless the page was added to the home screen): the terms and the page "アプリ"
-                 say so (app/web.mjs), and a backup file is the way to keep things for good.
+                 (localStorage), under names that begin with "eventx." ("eventbook." until 2026-12-21: app/web.mjs
+                 renamed moves them). It is on this device and nowhere else. A browser may clear it (an
+                 iPhone's Safari does after seven days without a visit, unless the page was added to the home
+                 screen): the terms and the page "アプリ" say so (app/web.mjs), and a backup file is the way
+                 to keep things for good.
      shareText / shareLink / shareFile   the browser's own share sheet where it has one, else the clipboard /
                  a download; pageAddress: the page's own address (what the button at the top shares)
      reminders   not here: a web page cannot ask the phone for a notice at a later time by itself, and
@@ -19,7 +20,7 @@
 
    No address of any outside service appears in this file. */
 import { routed } from '../lib/store.mjs';
-import { carryOver, startWith, checkNewer, reloadedByReader } from './web.mjs';
+import { renamed, carryOver, startWith, checkNewer, reloadedByReader } from './web.mjs';
 
 export const isNative = false;
 export const platform = 'web';
@@ -36,7 +37,7 @@ export const reloaded = reloadedByReader();
 export const engine = { gzip: true, cacheMethod: 'write' };
 
 /* ---------- storage ---------- */
-const PREFIX = 'eventbook.';
+const PREFIX = 'eventx.';
 /* The browser's storage for this site. A browser may refuse it to a page (reaching it throws, as it may where
    a browser blocks what sites keep): the page then keeps what it has in memory, as long as it is open, starts
    all the same with the favourite it has from the start, and the line under the top bar says that nothing
@@ -52,8 +53,10 @@ const shelf = canKeep ? localStorage : {
   key: i => [...memory.keys()][i] ?? null,
   get length() { return memory.size; },
 };
-/* What the page kept before it shared its code with the app (event.*.v1) is taken over, once; then the
-   favourite the page has from the start is put in, once (not in the sample, which keeps nothing). */
+/* What the page kept under its former name (eventbook.*) is kept under its name, once; what it kept before it
+   shared its code with the app (event.*.v1) is taken over, once; then the favourite the page has from the start
+   is put in, once (not in the sample, which keeps nothing). */
+renamed(PREFIX, shelf);
 carryOver(PREFIX, shelf);
 if (!new URLSearchParams(location.search).has('demo')) startWith(PREFIX, shelf);
 const local = {
@@ -68,7 +71,7 @@ export const backend = routed(() => 'local', { local });
 export async function wipe() {
   try {
     const mine = [];
-    for (let i = 0; i < shelf.length; i++) { const k = shelf.key(i); if (k && (k.startsWith(PREFIX) || /^event\.[a-z.]+\.(?:v1|on)$/.test(k))) mine.push(k); }
+    for (let i = 0; i < shelf.length; i++) { const k = shelf.key(i); if (k && (k.startsWith(PREFIX) || k.startsWith('eventbook.') || /^event\.[a-z.]+\.(?:v1|on)$/.test(k))) mine.push(k); }
     for (const k of mine) shelf.removeItem(k);
   } catch (e) { /* nothing was kept */ }
 }

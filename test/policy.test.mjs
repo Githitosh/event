@@ -70,7 +70,7 @@ test('the only addresses that are asked are in lib/readers.mjs; the picture host
   const hosts = new Set(all.flatMap(([, code]) => [...code.matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)].map(m => m[1].toLowerCase())));
   /* Addresses that are only written or opened as links (the post on X, Google's page for a new event,
      the contact page), or stand in the sample and in the standards' names. */
-  const known = [...READERS, PICTURES, 'x.com', 'calendar.google.com', 'github.com', 'example.com', 'www.w3.org', 'eventbook.githitosh.github.io'];
+  const known = [...READERS, PICTURES, 'x.com', 'calendar.google.com', 'github.com', 'example.com', 'www.w3.org', 'eventx.githitosh.github.io'];
   for (const h of hosts) assert.ok(known.includes(h), 'an address nobody decided on: ' + h);
   /* No picture element is put on a screen at all, and nothing is shown from another site's address. An
      account's round picture is drawn from its name, or is a photo the reader chose on the device (the

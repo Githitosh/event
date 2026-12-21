@@ -13,7 +13,7 @@ test('one event with a time: a moment, an hour long, with its place and where it
   assert.ok(text.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:'));
   assert.ok(text.endsWith('END:VEVENT\r\nEND:VCALENDAR\r\n'));
   const lines = unfold(text).split('\r\n');
-  assert.ok(lines.includes('UID:ab12cd34-20261205@eventbook.githitosh.github.io'));
+  assert.ok(lines.includes('UID:ab12cd34-20261205@eventx.githitosh.github.io'));
   assert.ok(lines.includes('DTSTAMP:20261130T000000Z'));
   assert.ok(lines.includes('DTSTART:20261205T090000Z') && lines.includes('DTEND:20261205T100000Z'));   // 18:00 in Japan
   assert.ok(lines.includes('SUMMARY:サンプルフェス\\; 冬\\, 2026'));
