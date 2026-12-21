@@ -6,8 +6,9 @@
    The two readers of X are stood in for here, so the test asks nobody; the clock is set to noon of
    1 December 2026 in Japan. What this shows: what the page kept before it shared its code with the app
    is there after the first screen; the terms say what is true of a page; reminders say that they are
-   not here; pulling the page down reads the favourites again; the page opens with no connection once it
-   has been opened; and it loads itself again when the site was published anew. */
+   not here; pulling the page down reads the favourites again, and so does the browser's own button that
+   loads the page again on a computer; the page opens with no connection once it has been opened; and it
+   loads itself again when the site was published anew. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -37,7 +38,8 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
   const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, hasTouch: true });
   const net = { asked: [] }, trouble = [];
   const CUT = 'pbs.twimg.com/amplify_video_thumb/2100000000000002004/img/SampleCut1.jpg', OLD_CUT = 'pbs.twimg.com/amplify_video_thumb/2100000000000002008/img/SampleCut2.jpg';
-  await context.route(u => ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'].includes(u.host), route => {
+  const isReader = u => ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'].includes(u.host);
+  const readers = route => {
     const url = new URL(route.request().url());
     net.asked.push(url.host + url.pathname);
     const m = /^\/2\/profile\/([^/]+)\/statuses$/.exec(url.pathname);
@@ -62,7 +64,8 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
       return route.fulfill({ json: { code: 200, results, cursor: { bottom: 'older' } }, headers: { 'access-control-allow-origin': '*' } });
     }
     return route.fulfill({ status: 404, json: { code: 404 }, headers: { 'access-control-allow-origin': '*' } });
-  });
+  };
+  await context.route(isReader, readers);
   /* The connection as the test says it is. The network is really cut (setOffline); what the browser says
      of it (navigator.onLine and its events), which this browser leaves unchanged when the network is cut
      this way, is said here, as in the journey the page shares with its app. */
@@ -126,7 +129,6 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await page.goto(base); await page.waitForSelector('.welcome h1');
     /* a reader who used the page before agrees to the terms once, like anybody: nothing is read until then */
     assert.equal(await page.locator('.tabs').isVisible(), false);
-    assert.equal(await page.locator('#reload').isVisible(), false);   // (nothing to read again before the terms)
     assert.deepEqual(net.asked, []);
     assert.deepEqual((await kept()).filter(k => k !== 'eventbook.settings' && k !== 'eventbook.firsts'), ['eventbook.accounts', 'eventbook.cache/sample_idol', 'eventbook.edits', 'eventbook.seen']);   // the old pieces are gone
     await page.click('#agree'); await page.waitForSelector('.tabs');
@@ -190,38 +192,13 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     assert.deepEqual(net.asked.filter(a => a.includes('/statuses')), ['api.fxtwitter.com/2/profile/sample_idol/statuses']);
   });
 
-  await step('the round button left of the one that shares reads the favourites again, and turns meanwhile', async () => {
-    /* the owner, 2026-12-21, with a picture of a round button: 「更新ボタンを共有ボタン（↑マーク）の左につけておいて。添付のような感じで」
-       (it stood where the button that shares stands until 2026-12-04); the picture's purple on its lavender, light and dark */
-    await go('#/');
-    const look = () => page.evaluate(() => { const r = document.getElementById('reload'), s = getComputedStyle(r), g = r.querySelector('svg');
-      return [r.nextElementSibling.id, r.getAttribute('aria-label'), r.title, !r.hidden && r.getBoundingClientRect().width, r.getBoundingClientRect().height, s.borderRadius, s.backgroundColor, s.color, getComputedStyle(g).stroke, r.textContent]; });
-    const drawn = ['share', '最新の情報に更新', '最新の情報に更新', 38, 38, '50%', 'rgb(210, 205, 227)', 'rgb(117, 102, 159)', 'rgb(117, 102, 159)', ''];
-    assert.deepEqual(await look(), drawn);
-    await page.emulateMedia({ colorScheme: 'dark' });
-    assert.deepEqual(await look(), drawn);
-    await page.emulateMedia({ colorScheme: 'light' });
-    /* pressed: every favourite is read again, as when the screen is pulled down, and the arrow turns meanwhile */
-    await page.clock.fastForward(20e3);            // (an account tried in the last quarter of a minute is left alone)
-    await page.evaluate(() => { const r = document.getElementById('reload'); window.__turned = false;
-      new MutationObserver(() => { if (r.classList.contains('spin')) window.__turned = true; }).observe(r, { attributes: true }); });
-    net.asked.length = 0;
-    await page.click('#reload');
-    await page.waitForFunction(() => window.__turned && !document.querySelector('#status[aria-busy="true"]'), null, { timeout: 15000 });
-    assert.deepEqual(net.asked.filter(a => a.includes('/statuses')), ['api.fxtwitter.com/2/profile/sample_idol/statuses']);
-    assert.equal(await page.evaluate(() => document.getElementById('reload').classList.contains('spin')), false);
-    /* pressed again at once, it asks nothing more */
-    net.asked.length = 0;
-    await page.click('#reload'); await page.waitForTimeout(800);
-    assert.deepEqual(net.asked.filter(a => a.includes('/statuses')), []);
-  });
-
-  await step('the button at the top shares the page: its address and its name go to the share sheet (LINE, mail, …), else they are copied', async () => {
+  await step('the button at the top shares the page: its address and its name go to the share sheet (LINE, mail, …), else they are copied; the button that read everything again is gone', async () => {
     /* where the button to read again stood, before 「@追加」 (the owner, 2026-12-04: 「1番上の更新ボタンのところに、アプリ共有の
-       ボタン（⬆️）つくり、urlリンクをラインなどで送れるようにして。更新ボタンは、下にフリックできるので削除し、そこに⬆️をつけて」) */
+       ボタン（⬆️）つくり、urlリンクをラインなどで送れるようにして。更新ボタンは、下にフリックできるので削除し、そこに⬆️をつけて」);
+       put back to its left on 2026-12-21 and taken away the same day (「やっぱり更新マークいらないけして。」) */
     await go('#/settings');
-    assert.deepEqual(await page.evaluate(() => { const b = document.getElementById('share'); return [b.previousElementSibling.id, b.getAttribute('aria-label'), b.title, !b.hidden && b.getBoundingClientRect().width > 0, b.nextElementSibling.id, b.textContent]; }),
-      ['reload', 'アプリを共有', 'アプリを共有', true, 'add-pill', '']);
+    assert.deepEqual(await page.evaluate(() => { const b = document.getElementById('share'); return [!!document.getElementById('reload'), b.getAttribute('aria-label'), b.title, !b.hidden && b.getBoundingClientRect().width > 0, b.nextElementSibling.id, b.textContent]; }),
+      [false, 'アプリを共有', 'アプリを共有', true, 'add-pill', '']);
     /* drawn as an arrow up out of an open box (the owner, the same day: 「上マークは、添付のような感じで、アイコンの水色と同じ色
        にして」), in the green of the owner's picture (then: 「みどり色にして」, 「この色にして」, 「これにして」), light and dark */
     const mark = () => page.evaluate(() => { const b = document.getElementById('share'), g = b.querySelector('svg');
@@ -255,11 +232,9 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     assert.deepEqual([net.asked, site.asked.slice(asked)], [[], []]);
     /* its name in English */
     await page.click('#set-lang button[data-value="en"]');
-    assert.deepEqual(await page.evaluate(() => [document.getElementById('share').getAttribute('aria-label'), document.getElementById('share').title, document.getElementById('reload').getAttribute('aria-label'), document.getElementById('reload').title]),
-      ['Share this app', 'Share this app', 'Read the latest posts', 'Read the latest posts']);
+    assert.deepEqual(await page.evaluate(() => [document.getElementById('share').getAttribute('aria-label'), document.getElementById('share').title]), ['Share this app', 'Share this app']);
     await page.click('#set-lang button[data-value="fr"]');
-    assert.deepEqual(await page.evaluate(() => [document.getElementById('share').getAttribute('aria-label'), document.getElementById('add-pill').textContent, document.getElementById('reload').getAttribute('aria-label')]),
-      ["Partager l'application", '@ Ajouter', 'Lire les dernières publications']);
+    assert.deepEqual(await page.evaluate(() => [document.getElementById('share').getAttribute('aria-label'), document.getElementById('add-pill').textContent]), ["Partager l'application", '@ Ajouter']);
     await page.click('#set-lang button[data-value="ja"]');
     await page.reload(); await page.waitForSelector('.tabs');
   });
@@ -314,12 +289,8 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     assert.ok(await pullDown()); await page.waitForTimeout(800);
     assert.ok(site.asked.filter(a => a === 'HEAD /').length > heads, 'the pull asked the site');
     assert.equal(loads(), n);
-    /* the round button at the top asks the site too */
-    heads = site.asked.filter(a => a === 'HEAD /').length;
-    await page.clock.fastForward(20e3);
-    await page.click('#reload'); await page.waitForTimeout(800);
-    assert.ok(site.asked.filter(a => a === 'HEAD /').length > heads, 'the button asked the site');
-    assert.equal(loads(), n);
+    /* (the page that loaded itself again told the next opening so, and that opening let it go: it was no reader asking) */
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('eventbook.renewing')), null);
   });
 
   await step('a new reader finds @reply_news123 among the favourites; it is read after the terms, its greeting stays until midnight with no word under its time, a news post is a plan named by its first line\'s 〇〇 with that line alone as its memo, no video is looked at, and taken out it stays out', async () => {
@@ -449,8 +420,6 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await page.evaluate(() => localStorage.clear());
     await page.goto(base + '?demo=1'); await page.waitForSelector('.tabs');
     assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k !== 'eventbook.settings')), []);
-    /* (the sample reads nothing: it has no button that reads again) */
-    assert.equal(await page.evaluate(() => document.getElementById('reload').hidden), true);
     /* (the sample shares the page itself, not the sample) */
     await sheet(true); await page.click('#share'); await page.waitForFunction(() => window.__shared.length === 1);
     assert.deepEqual((await handed())[0].map(d => d.url), [base]);
@@ -484,6 +453,52 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     assert.equal(await shown(), 'visible');
     assert.equal(await q.locator('.stuck a.btn').getAttribute('href'), './');
     await lost.close();
+  });
+
+  await step('on a computer, the browser\'s own button that loads the page again reads every favourite now; opening the page, the page loading itself again, and a phone loading it again do not', async () => {
+    /* the owner, 2026-12-21, as the round button at the top was taken away again: 「パソコンで開くとき、パソコンの更新ボタンで、
+       更新されるようにしておいて」. (Real time here: the browser's fake clock hides how the page was opened.) */
+    const opened = async (ctx) => {
+      await ctx.route(isReader, readers);
+      const p = await ctx.newPage();
+      p.on('pageerror', e => trouble.push('error: ' + e.message));
+      await p.goto(base + '?demo=1');            // (any page of the site, to reach its storage: the sample keeps nothing)
+      await p.evaluate(() => {
+        localStorage.clear();
+        localStorage.setItem('eventbook.agreed', JSON.stringify('2026-12-01'));
+        localStorage.setItem('eventbook.firsts', JSON.stringify(['reply_news123']));
+        localStorage.setItem('eventbook.accounts', JSON.stringify([{ h: 'sample_idol', name: 'ほしぞらパレット', added: '2026-12-01' }]));
+      });
+      return p;
+    };
+    const desk = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const phone = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, hasTouch: true });
+    const [d, f] = [await opened(desk), await opened(phone)];
+    const asked = async (p, how) => {
+      net.asked.length = 0;
+      await how(); await p.waitForSelector('.tabs'); await p.waitForTimeout(1500);
+      await p.waitForFunction(() => !document.querySelector('#status[aria-busy="true"]'), null, { timeout: 15000 });
+      return net.asked.filter(a => a.includes('/statuses'));
+    };
+    const read = ['api.fxtwitter.com/2/profile/sample_idol/statuses'];
+    /* opened, an account never read is read, on either (as far back as a first read: asked twice) */
+    assert.deepEqual(await asked(d, () => d.goto(base)), [...read, ...read]);
+    assert.deepEqual(await asked(f, () => f.goto(base)), [...read, ...read]);
+    await d.waitForTimeout(16e3);                 // (past the quarter of a minute in which an account tried is left alone)
+    /* opened again (not loaded again), it was read within half an hour: nothing */
+    assert.deepEqual(await asked(d, () => d.goto(base)), []);
+    /* the page loading itself again for a newer page: nothing */
+    assert.deepEqual(await asked(d, async () => { await d.evaluate(() => sessionStorage.setItem('eventbook.renewing', '1')); await d.reload(); }), []);
+    assert.equal(await d.evaluate(() => sessionStorage.getItem('eventbook.renewing')), null);
+    /* a phone's browser loading it again (it may do so by itself, for a tab it had put to sleep): nothing; it is pulled down */
+    assert.deepEqual(await asked(f, () => f.reload()), []);
+    /* the reader's own button on the computer: every favourite, now, and the page as the site has it */
+    const pages = site.asked.filter(a => a === 'GET /').length;
+    assert.deepEqual(await asked(d, () => d.reload()), read);
+    assert.ok(site.asked.filter(a => a === 'GET /').length > pages, 'the page was asked of the site');
+    /* (the browser's own button is there; the page has none of its own) */
+    assert.equal(await d.locator('#reload').count(), 0);
+    await desk.close(); await phone.close();
   });
 
   assert.deepEqual(trouble, []);

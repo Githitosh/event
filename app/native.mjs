@@ -15,16 +15,21 @@
      reminders   not here: a web page cannot ask the phone for a notice at a later time by itself, and
                  no push service is used. The settings say so ("この環境では通知を使えません").
      online / onNetwork / onResume / onPause
+     reloaded    the page loaded again by the reader with the browser's own button, on a computer (app/web.mjs)
 
    No address of any outside service appears in this file. */
 import { routed } from '../lib/store.mjs';
-import { carryOver, startWith, checkNewer } from './web.mjs';
+import { carryOver, startWith, checkNewer, reloadedByReader } from './web.mjs';
 
 export const isNative = false;
 export const platform = 'web';
 /* What the settings show as the version: the page has no numbered versions (it is published as it is
    changed), so it says which of the two it is. */
 globalThis.__APP_VERSION__ = 'Web';
+
+/* On a computer, the reader loaded the page again with the browser's own button: every favourite is read now (app/main.mjs;
+   app/web.mjs reloadedByReader says when). The app is never loaded again so. */
+export const reloaded = reloadedByReader();
 
 /* The engine that reads pictures finds its Japanese data packed (.gz) on the site, and keeps a copy in
    the browser so that it is fetched once (in the app the data is inside the app, unpacked). */

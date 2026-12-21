@@ -10,7 +10,9 @@
 > **The owner's word (2026-12-21): 「.aab ファイルつくって。出して。androidアプリの内部テスト進める。」**, and, asked, 「今のページに合わせる」
 > and 「ここで作る」: Githitosh/app_event was brought up to the page (its shared files are again the page's, as of commit
 > dd10b65) and the bundle for Google Play was built from it, its upload key made in that session and handed to the owner
-> (see "What is handed to Google Play" below). Changes are still made here first.
+> (see "What is handed to Google Play" below). Changes are still made here first. A second bundle (1.0.1, versionCode 2) was
+> made the same day, with the same key, after the round button at the top that read again was taken away (「やっぱり更新マーク
+> いらないけして。」, with 「変えたら、またaabもだして。gitの方も更新しておいて」).
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -65,6 +67,9 @@ So the page is the app's own screens and code, opened in a browser, and no longe
 - **A newer page.** The page stays open on a phone for days, and pulling it down reads the accounts
   instead of asking the browser for the page. It asks its own site, and only its own site, when it was
   published (Last-Modified of its own address), and loads itself again at a quiet moment (`app/web.mjs`).
+- **The browser's own button that loads the page again, on a computer.** There is no finger to pull the
+  screen down there: that button (F5, Ctrl+R, ⌘R) is the reader asking for the latest, and every favourite
+  is read now, as pulling the screen down does (below: "Sharing the page", the owner's word of 2026-12-21).
 - **What the page kept before** it shared its code with the app (`event.*.v1` in localStorage) is taken
   over once, under the app's names (`app/web.mjs` carryOver). A list shared as a link by the page as it
   was (`?add=name,name`) still opens the adding screen.
@@ -73,8 +78,8 @@ So the page is the app's own screens and code, opened in a browser, and no longe
 ### Sharing the page: the owner's decision (2026-12-04)
 
 The owner asked for it: 「1番上の更新ボタンのところに、アプリ共有のボタン（⬆️）つくり、urlリンクをラインなどで送れるように
-して。更新ボタンは、下にフリックできるので削除し、そこに⬆️をつけて」. The top bar had no button that reads everything again from then
-until 2026-12-21 (see below: it stands to the left of the one that shares since); in its place, before 「@追加」, stands the button that shares the page (`#share` in `index.html`, 「アプリを共有」 /
+して。更新ボタンは、下にフリックできるので削除し、そこに⬆️をつけて」. The top bar has no button that reads everything again since (it
+was put back on 2026-12-21 and taken away the same day: see below); in its place, before 「@追加」, stands the button that shares the page (`#share` in `index.html`, 「アプリを共有」 /
 "Share this app" to a screen reader). It is drawn as the owner's picture of the mark shows it (the same day: 「上マークは、
 添付のような感じで、アイコンの水色と同じ色にして」): a thick arrow with round ends drawn up out of an open box with round
 corners, in the green of the owner's picture of the colour (#42DC5B, the same in the dark: the owner, the same day,
@@ -98,23 +103,30 @@ hands it the address and the name, nothing more). The owner asked for Safari's s
 iPhone's), was told that a page has no official way to open it, to add itself to the home screen, or to set that icon
 (only an image file shared beside the link would show one, and LINE and the like may send the image and lose the link),
 and chose to leave it as it is (「このまま」). Do not add a box of the page's own with directions, or share an image,
-without asking. The favourites are read again by pulling the screen down, and with the round button at the top (below), and
-with 「すべて更新」 on the favourites' screen, 「更新（データ取得）」 and 「全更新」 in the settings' part 「更新」; while they are read, the line
-under the top bar says how far (`aria-busy` on it) and the round button's arrow turns. `test/e2e/web.cjs` looks at it. The app has no
-such button: it is the page's own (`app/main.mjs` and `index.html` differ from the app's here).
+without asking. The favourites are read again by pulling the screen down, by the browser's own button that loads the page again on a
+computer (below), and with 「すべて更新」 on the favourites' screen, 「更新（データ取得）」 and 「全更新」 in the settings' part 「更新」; while
+they are read, the line under the top bar says how far (`aria-busy` on it). `test/e2e/web.cjs` looks at it. The app has the same button
+that shares (since 2026-12-21: see "What is handed to Google Play").
 
-The button that reads the favourites again is back, to the left of the one that shares (the owner, 2026-12-21, with a picture of a
-round button with a circular arrow: 「更新ボタンを共有ボタン（↑マーク）の左につけておいて。添付のような感じで」; `#reload` in `index.html`,
-「最新の情報に更新」 / "Read the latest posts" / « Lire les dernières publications » to a screen reader and as its title). It is drawn as
-the picture shows it: round, with no frame, 38 dots as the others, a circular arrow in the picture's purple (#75669F) on its lavender
-(#D2CDE3), the picture's colours as they stand (it has no colour profile: sRGB), the same in the dark. Pressed, every favourite is read
-now, as pulling the screen down does (`refresh(true)`: an account tried in the last quarter of a minute is left alone, and reads stay two
-at a time, so pressing again and again asks nothing more), and the page asks its own site whether it was published anew (`checkNewer`
-in `app/web.mjs`). Its arrow turns while the favourites are read (`spin`; not where the reader asked for less motion). It is not there
-before the terms are agreed to, in the sample (`?demo`), or with no account of X among the favourites. Pulling the screen down stays.
-With it the bar holds the name and three buttons: they keep their size (`flex: none`), and the name stays on one line, a little smaller
-below 375 dots (15px), and left to the app's mark alone below 340 (at 320 dots it stood on two lines, the buttons pressed). Seen in
-Chrome at 390, 375, 360 and 320 dots, light and dark; what an iPhone shows was not seen.
+A round button that read the favourites again stood to the left of the one that shares for a few hours of 2026-12-21 (the owner, with
+a picture of a round button with a circular arrow: 「更新ボタンを共有ボタン（↑マーク）の左につけておいて。添付のような感じで」; its ground
+then to be the others' light grey, 「更新の〇の色、矢印の外は、@追加などと同じく、薄い灰色にして回転の矢印の色はそのままでいい」), and was
+taken away the same day: 「やっぱり更新マークいらないけして。」. Do not put a button that reads again in the top bar without asking. Of it
+stays only that the bar keeps its buttons' size (`flex: none`) and its name on one line, a little smaller below 375 dots (15px): at 320
+dots it stood on two lines, 「イベント予定 ⏎ 帳」. Seen in Chrome at 390, 375, 360 and 320 dots, light and dark.
+
+On a computer the browser's own button that loads the page again reads every favourite (the owner asked for it, as the round button was
+taken away: 「パソコンで開くとき、パソコンの更新ボタンで、更新されるようにしておいて」; `reloadedByReader` in `app/web.mjs`, `reloaded` in
+`app/native.mjs`, `refresh(!!native.reloaded)` at the start in `app/main.mjs`; the app's `native.mjs` has no such answer, and reads what
+is due, as before). The page is then had from the site as it is (`sw.js` asks the site first; a newer page is loaded once more, as ever),
+and every favourite is read now, as pulling the screen down does (`refresh(true)`: an account tried in the last quarter of a minute is
+left alone, and reads stay two at a time, so pressing again and again asks nothing more). Only where the reader points with a mouse or a
+pad (`(hover: hover) and (pointer: fine)`): a phone's browser may load a page again by itself, for a tab it had put to sleep, and an
+account read within half an hour is not read again by itself; on a phone the screen is pulled down. Not when the page loaded itself
+again for a newer page (`eventbook.renewing` in the tab's session, set by `renew`), nor for a tab the browser had put away
+(`document.wasDiscarded`). The page opened anew (its address, a link, a bookmark) reads what is due, as before. `test/e2e/web.cjs` looks at
+it on a computer's browser and a phone's (its last step). Whether a computer's browser that opens its tabs again when it starts again
+says that they were loaded again was not seen.
 
 ### Comments and doing the same: the owner's decision (2026-12-12)
 
@@ -321,8 +333,9 @@ session of Claude Code, and handed over in its chat (「ここで作る」). So 
 files as of commit dd10b65, its tests the page's (its own `native.mjs`, the head and the colours of its `index.html` and
 its `policy` test stay its own: its `AGENTS.md` says how), and the first bundle (1.0.0, versionCode 1) was built from it
 and handed over with its key and password, which are in no repository. What only the page has (`app/web.mjs`: the
-favourite from the start, a newer page, the words true of a page, the copy for no connection) is not in the app; the
-button that shares and the round one that reads again are. The app is again the page's code: a change to a shared file
+favourite from the start, a newer page, the words true of a page, the copy for no connection, a computer's own button that loads
+the page again) is not in the app; the button that shares is (the round one that read again was there in the first bundle, and taken
+away with the page's: the second bundle, 1.0.1, versionCode 2, of the same day, has it no more). The app is again the page's code: a change to a shared file
 here is brought there when the next bundle is made (until the owner says otherwise, changes are made here first, as
 2026-12-03 said). The store's notes say so, and say that reading X through FxTwitter and vxTwitter may be questioned in
 the store's review (its policy on using a service against its terms).

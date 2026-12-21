@@ -13,7 +13,6 @@ import { pageFlick } from '../lib/dates.mjs';
 
 const main = document.getElementById('main');
 const statusBox = document.getElementById('status'), shareBtn = document.getElementById('share'), pullBox = document.getElementById('pull');
-const reloadBtn = document.getElementById('reload');
 /* A new reader sees the first screen, and nothing is read from outside, until they have agreed. */
 const fresh = () => !S.agreed && !DEMO;
 
@@ -22,7 +21,6 @@ function shell() {
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
   for (const el of document.querySelectorAll('[data-t-label]')) el.setAttribute('aria-label', t(el.dataset.tLabel));
   shareBtn.title = t('top.share');
-  reloadBtn.title = t('top.reload');
   document.body.classList.toggle('fresh', fresh());
 }
 
@@ -41,10 +39,8 @@ setInterval(() => { if (run || pic.busy) redraw(false); }, 2000);
 function showStatus(pending) {
   const box = statusBox.firstElementChild;
   const bar = (key_, done, total) => [h('span', { class: 'num', text: t(key_, done, total) }), h('span', { class: 'bar' }, h('i', { style: `width:${Math.round(100 * done / total)}%` }))];
-  /* (while the favourites are read; the line says how far, and the button at the top that reads them again turns) */
+  /* (while the favourites are read; the line says how far: a button at the top turned meanwhile, until it was taken away) */
   statusBox.setAttribute('aria-busy', String(!!run));
-  reloadBtn.classList.toggle('spin', !!run);
-  reloadBtn.hidden = DEMO || fresh() || !S.accounts.some(a => !a.own);
   statusBox.classList.toggle('warn', !run && (!!S.note || S.unsaved || !native.canKeep));
   if (run) box.replaceChildren(...bar('status.reading', run.done, run.total));
   /* (a group's posts looked at further back, for its members: core.mjs lookFurther) */
@@ -65,7 +61,9 @@ function showStatus(pending) {
 }
 
 /* ---------- pulled down from the top of the screen: all the favourites are read again ----------
-   The way to read them all again from any screen, as the button at the top does (refresh(true)): an account tried in the last quarter of a minute is
+   The way to read them all again from any screen (refresh(true); the button at the top did the same, until it was
+   taken away: for the button that shares the page, 2026-12-04, and again, put back on 2026-12-21, the same day:
+   「やっぱり更新マークいらないけして。」): an account tried in the last quarter of a minute is
    left alone and reads stay two at a time, so pulling again and again asks nothing more. Only a finger
    does it, only from the very top, only straight down; any other touch is the screen's own to scroll. */
 const PULL = 54, PULL_MOST = 90;   // how far the mark comes down before it counts, and at most
@@ -187,12 +185,6 @@ document.querySelector('.tabs a[data-tab="home"]').addEventListener('click', () 
    chooses where it goes (LINE, mail, …); where the browser has none, they are copied (the owner asked for it,
    2026-12-04: 「1番上の更新ボタンのところに、アプリ共有のボタン（⬆️）つくり、urlリンクをラインなどで送れるようにして。
    更新ボタンは、下にフリックできるので削除し、そこに⬆️をつけて」). Nothing else goes with it, and nobody is asked. */
-/* The button to its left reads every favourite again, now, as pulling the screen down does (the owner asked for it,
-   2026-12-21, with a picture of a round button: 「更新ボタンを共有ボタン（↑マーク）の左につけておいて。添付のような感じで」;
-   until 2026-12-04 it stood where the button that shares stands). It is not there before the terms are agreed to, in
-   the sample, or with no account of X among the favourites. Pressed again and again it asks nothing more: an account
-   tried in the last quarter of a minute is left alone, and reads stay two at a time. */
-reloadBtn.addEventListener('click', () => { refresh(true); showStatus(); });
 shareBtn.addEventListener('click', async () => {
   const r = await native.shareLink({ title: t('app.name'), text: t('app.name'), url: native.pageAddress() });
   if (r === 'copied') toast(t('share.copied')); else if (r === 'failed') toast(t('share.failed'));
@@ -268,7 +260,9 @@ try {
   native.onBack();
   /* A reminder was touched: the calendar opens on that day. */
   native.reminders.onOpen(where => { if (/^#\/calendar\?d=\d{4}-\d{2}-\d{2}$/.test(where)) location.hash = where; });
-  refresh(false);
+  /* What is due is read; every favourite when the reader opened the page again with the browser's own button on a computer
+     (native.reloaded: the page's, app/web.mjs; nothing in the app), as pulling the screen down does on a phone. */
+  refresh(!!native.reloaded);
   picturesWaiting();
   remindSoon();
 } catch (e) {

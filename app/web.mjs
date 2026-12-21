@@ -169,8 +169,9 @@ export function webWords(pages = PAGES, table = WEB_WORDS) {
    When it has been, the page's own files are fetched afresh and the page loads itself again: at once
    when nothing is being written and no event is open, else at the next quiet moment. Once for one
    publishing. Asked when the page is opened or comes back to the front (a minute apart at least), and
-   when the reader asks for the latest (pulling the screen down, or the round button at the top: it was taken away for
-   the one that shares the page on 2026-12-04, and put back to its left on 2026-12-21). */
+   when the reader asks for the latest (pulling the screen down; the button at the top too, until it was taken away:
+   for the one that shares the page on 2026-12-04, and again the day it was put back to its left, 2026-12-21). On a
+   computer the browser's own button that loads the page again asks the site for it as it is (below: 6). */
 const site = { loaded: 0, asked: 0, newer: 0, going: false };
 const HERE = typeof location === 'object' ? location.pathname + location.search : '';
 const stampOf = res => (res && res.ok ? Date.parse(res.headers.get('last-modified') || '') || 0 : 0);
@@ -186,6 +187,8 @@ async function renew() {
   const own = new Set([HERE]);
   try { for (const r of performance.getEntriesByType('resource')) if (r.name.startsWith(location.origin + '/') && !r.name.includes('/vendor/')) own.add(r.name); } catch (e) { /* the page itself, then */ }
   await Promise.all([...own].map(u => fetch(u, { cache: 'reload' }).catch(() => null)));
+  /* (the page loads itself again: that is no reader asking for the latest, 6) */
+  try { sessionStorage.setItem('eventbook.renewing', '1'); } catch (e) { /* then it may read the favourites, as asked */ }
   location.reload();
 }
 export async function checkNewer(asked) {
@@ -226,6 +229,27 @@ function sharedList() {
   if (names.length) history.replaceState(null, '', location.pathname + '#/add?q=' + encodeURIComponent(names.map(x => '@' + x).join(' ')));
 }
 
+/* ---------- 6. the browser's own button that loads the page again, on a computer ----------
+   The owner asked for it (2026-12-21, as the round button at the top was taken away again: 「パソコンで開くとき、パソコンの更新
+   ボタンで、更新されるようにしておいて」). On a computer there is no finger to pull the screen down: the browser's own button
+   (or F5, Ctrl+R, ⌘R) that loads the page again is the reader asking for the latest. The page is then fetched from the
+   site as it is (sw.js asks the site first; a newer page is loaded once more: 3), and every favourite is read now, as pulling
+   the screen down does on a phone (refresh(true) in app/main.mjs: an account tried in the last quarter of a minute is left
+   alone, and reads stay two at a time). Only where the reader points with a mouse or a pad (a computer: `hover` and a `fine`
+   pointer); on a phone the browser may load a page again by itself, when it comes back to a tab it had put to sleep, and
+   an account read within half an hour is not read again by itself. Not when the page loaded itself again (3), nor when the
+   browser had put the tab away (`wasDiscarded`). → whether this opening is the reader's loading again */
+export function reloadedByReader(win = typeof window === 'object' ? window : null) {
+  try {
+    if (!win) return false;
+    let renewing = false;
+    try { renewing = win.sessionStorage.getItem('eventbook.renewing') === '1'; win.sessionStorage.removeItem('eventbook.renewing'); } catch (e) { /* none kept */ }
+    const nav = win.performance.getEntriesByType('navigation')[0];
+    if (!nav || nav.type !== 'reload' || renewing || win.document.wasDiscarded) return false;
+    return win.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  } catch (e) { return false; }
+}
+
 if (typeof document === 'object') {
   sharedList();
   webWords();
@@ -234,7 +258,5 @@ if (typeof document === 'object') {
   window.addEventListener('hashchange', () => { if (site.newer) setTimeout(renew, 50); });
   /* (pulled down from the top: the mark turns while the favourites are read) */
   document.addEventListener('touchend', () => setTimeout(() => { if (document.querySelector('#pull.spin')) checkNewer(true); }, 0));
-  /* (the round button at the top, left of the one that shares) */
-  document.addEventListener('click', ev => { if (ev.target && ev.target.closest && ev.target.closest('#reload')) checkNewer(true); });
   checkNewer();
 }
