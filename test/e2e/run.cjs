@@ -163,6 +163,14 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.waitForSelector('.hero h1');
     assert.match(await text('.hero h1'), /今日のイベント/);
     assert.equal(await page.locator('.tabs').isVisible(), true);
+    /* No favourite to begin with (the owner, 2026-12-21: 「アプリの方、初めから@reply_news123入れないで。デフォルトではお気に入りなしで」):
+       the app puts none in by itself, and nothing is read until the reader adds one. (The page's favourite from the start
+       is the page's own, not the app's: this journey is the app's.) */
+    await go('#/favs');
+    assert.equal(await page.locator('#main .idol').count(), 0);
+    assert.deepEqual(net.asked, []);
+    await go('#/');
+    await page.waitForSelector('.hero h1');
   });
 
   await step('an account is named: its events show, read from its posts; it is kept as a favourite', async () => {

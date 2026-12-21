@@ -145,7 +145,9 @@ for both:
 
 The owner asked for it: 「@reply_news123のアカウントはお気に入り、デフォルトに入れておいて」. The page opens
 with @reply_news123 among the favourites (`startWith`, `FIRST` in `app/web.mjs`, called by `app/native.mjs`
-after `carryOver`). The app has no such favourite: it is the page's own.
+after `carryOver`). The app has no such favourite: it is the page's own (the owner, 2026-12-21, of the app: 「アプリの方、
+初めから@reply_news123入れないで。デフォルトではお気に入りなしで」: the app opens with no favourite; `test/e2e/run.cjs`, the
+app's journey, looks at it after the terms are agreed to).
 
 - It is put in once: `eventbook.firsts` says which were. Taken out of the favourites, it is not put back; a
   reader who kept favourites already finds it after them; a reader who has it already is not changed.
