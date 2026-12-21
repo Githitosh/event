@@ -141,7 +141,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.equal(await page.locator('.tabs').isVisible(), false);
     await shot('01-welcome');
     await page.click('.welcome-lang button[data-value="en"]');
-    assert.equal(await text('.welcome h1'), 'Event Book');
+    assert.equal(await text('.welcome h1'), 'EventX');
     assert.equal(await page.getAttribute('html', 'lang'), 'en');
     await page.click('.welcome-lang button[data-value="ja"]');
     await page.click('.welcome a[href="#/terms"]');

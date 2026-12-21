@@ -45,14 +45,14 @@ test('the description in English; the memo comes first, in a file whole', () => 
   const e = ev({ image: true });
   assert.equal(describe(e, () => 'Sample', '', LABELS.en).split('\n').slice(0, 3).join('|'), 'With: Sample (on at 19:20)|Doors 17:30 / Start 18:00 / End 19:00|Price: 前売 ¥3,000');
   assert.deepEqual([describe({ ...e, end: '20:30' }, () => 'Sample', '', LABELS.en).split('\n')[1], describe({ ...e, open: '', end: '20:30' }, () => 'Sample', '').split('\n')[1]], ['Doors 17:30 / Start 18:00 / End 20:30', '開始 18:00 ／ 終了 20:30']);
-  assert.match(describe(e, () => 'Sample', '', LABELS.en), /\(Read from the post's picture by Event Book\./);
+  assert.match(describe(e, () => 'Sample', '', LABELS.en), /\(Read from the post's picture by EventX\./);
   assert.match(describe(e, () => 'Sample', 'B列 12番'), /^B列 12番\n\nアカウント：Sample[\s\S]*（イベント予定帳が投稿の画像から読み取った/);
   assert.match(new URL(googleLink(e, () => 'Sample', 'the post said so', LABELS.en)).searchParams.get('details'), /^the post said so\n\nWith: Sample/);
   assert.deepEqual(Object.keys(LABELS.ja).sort(), Object.keys(LABELS.en).sort());
   assert.deepEqual(Object.keys(LABELS.ja).sort(), Object.keys(LABELS.fr).sort());
   /* in French (the owner, 2026-12-12) */
   assert.equal(describe(e, () => 'Sample', '', LABELS.fr).split('\n').slice(0, 2).join('|'), 'Avec\u00a0: Sample (passage à 19:20)|Ouverture 17:30 / Début 18:00 / Fin 19:00');   // (a no-break space before the colon, as French writes it)
-  assert.match(describe(e, () => 'Sample', '', LABELS.fr), /\(Lu dans l'image de la publication par Event Book\./);
+  assert.match(describe(e, () => 'Sample', '', LABELS.fr), /\(Lu dans l'image de la publication par EventX\./);
   /* a memo too long for a link is cut in the language in use; a calendar file takes it whole */
   const long = 'あ'.repeat(3000);
   assert.ok(new URL(googleLink(e, undefined, long, LABELS.en)).searchParams.get('details').includes('… (the rest is in the original post)'));

@@ -5,11 +5,11 @@
 
    A section is { h, p: [paragraph | [list items]] }. Plain text only: it is shown with textContent. */
 
-/* The day the Terms of Use or the Privacy Policy last changed, as the app says them (the risks and the French of
-   2026-12-12 and 12-13; 2026-12-02 was said until 2026-12-20). The page says some of their words in its own way,
+/* The day the Terms of Use or the Privacy Policy last changed, as the app says them (the app's name in English and
+   French, EventX, 2026-12-21; the risks and the French of 2026-12-12 and 12-13 before; 2026-12-02 was said until 2026-12-20). The page says some of their words in its own way,
    later changed (app/web.mjs, WEB_DATED): it moves the day on with `updatedOn`, so that the settings say the day of
    the text they show. test/web.test.mjs holds the day to the text. */
-export let UPDATED = '2026-12-13';
+export let UPDATED = '2026-12-21';
 export const updatedOn = day => { if (day > UPDATED) UPDATED = day; };
 export const CONTACT = 'https://github.com/Githitosh/app_event/issues';
 export const HOSTS = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
@@ -165,7 +165,7 @@ const terms = {
   },
   en: {
     title: "Terms of Use",
-    intro: "These Terms of Use (\"Terms\") set out the conditions for using the app \"Event Book\" (イベント予定帳; the \"App\"). Please read them before using the App. By using the App you agree to these Terms. If you do not agree, do not use the App.",
+    intro: "These Terms of Use (\"Terms\") set out the conditions for using the app \"EventX\" (イベント予定帳; the \"App\"). Please read them before using the App. By using the App you agree to these Terms. If you do not agree, do not use the App.",
     sections: [
       { h: "1. About the App", p: [
         "The App is for personal use. From the public posts of the X (formerly Twitter) accounts you name, it reads, on your device, the events they announce (the day, the place, the times) and shows them as a date book.",
@@ -305,7 +305,7 @@ const terms = {
   },
   fr: {
     title: "Conditions d'utilisation",
-    intro: "Les présentes conditions d'utilisation (les « Conditions ») fixent les conditions d'utilisation de l'application « Event Book » (イベント予定帳 ; l'« Application »). Veuillez les lire avant d'utiliser l'Application. En utilisant l'Application, vous acceptez les présentes Conditions. Si vous ne les acceptez pas, n'utilisez pas l'Application.",
+    intro: "Les présentes conditions d'utilisation (les « Conditions ») fixent les conditions d'utilisation de l'application « EventX » (イベント予定帳 ; l'« Application »). Veuillez les lire avant d'utiliser l'Application. En utilisant l'Application, vous acceptez les présentes Conditions. Si vous ne les acceptez pas, n'utilisez pas l'Application.",
     sections: [
       { h: "1. À propos de l'Application", p: [
         "L'Application est destinée à un usage personnel. À partir des publications publiques des comptes X (anciennement Twitter) que vous indiquez, elle lit, sur votre appareil, les événements qu'ils annoncent (le jour, le lieu, les horaires) et les présente sous forme d'agenda.",
@@ -506,7 +506,7 @@ const privacy = {
   },
   en: {
     title: 'Privacy Policy',
-    intro: 'This policy says how the app "Event Book" (イベント予定帳; the "App") handles information. What the App handles is kept on this device.',
+    intro: 'This policy says how the app "EventX" (イベント予定帳; the "App") handles information. What the App handles is kept on this device.',
     sections: [
       { h: '1. What is not collected', p: [
         [
@@ -564,7 +564,7 @@ const privacy = {
   },
   fr: {
     title: "Politique de confidentialité",
-    intro: "Cette politique indique comment l'application « Event Book » (イベント予定帳 ; l'« Application ») traite les informations. Ce que l'Application traite est conservé sur cet appareil.",
+    intro: "Cette politique indique comment l'application « EventX » (イベント予定帳 ; l'« Application ») traite les informations. Ce que l'Application traite est conservé sur cet appareil.",
     sections: [
       { h: "1. Ce qui n'est pas collecté", p: [
         [

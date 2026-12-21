@@ -20,7 +20,11 @@
 > `eventx-backup` (one written as `eventbook-backup` is read back in: `FORMER` in `lib/backup.mjs`), a calendar file's events are
 > `…@eventx.githitosh.github.io` (a calendar that imported a file before may take the same events again as new), and in the app its
 > folder, its key's file and alias and `EVENTX_*`; the bundle was built again, signed with the same key under the alias `eventx`.
-> What the reader reads (イベント予定帳, Event Book) was not changed.
+> The app's name in English and French became EventX too (the owner, the same day: 「画面に出る名前「イベント予定帳」「EventX」にして。
+> event bookすべてをeventxにして」): the screens' words (`lib/i18n.mjs`), the terms and the privacy policy (`app/legal.mjs`, their day
+> 2026-12-21, their pages written again), a calendar's description and file (`lib/calendar.mjs`, `lib/ics.mjs`), the page's own words
+> (`app/web.mjs`), the store's listing and its English and French pictures (made again); in Japanese it is イベント予定帳, as before.
+> The key's certificate says `CN=Event Book` inside, as it was made (nobody sees it; a key made anew says `CN=EventX`).
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -330,7 +334,7 @@ After 「アプリにした方がいいな」, the owner asked for it (2026-12-2
   https://githitosh.github.io/event/store/google-play/privacy.html is the address given to the store. The test fails
   until they are written again after the text changes.
 - The day the terms say they were last updated (`UPDATED` in `app/legal.mjs`) is the day the app's terms or privacy
-  policy last changed (2026-12-13; 2026-12-02 was said until 2026-12-20). The page's own words of them changed later
+  policy last changed (2026-12-21, the app's name EventX; 2026-12-13 before; 2026-12-02 was said until 2026-12-20). The page's own words of them changed later
   (`WEB_DATED` in `app/web.mjs`, 2026-12-17), and the page says the later day (`updatedOn`). `test/web.test.mjs` holds
   each day to its words: a change of the text comes with its day.
 - The notes for the reviewers (`review-notes-ja.txt`, `-en.txt`).
@@ -1795,7 +1799,7 @@ French is the same app in French, nothing more and nothing less:
   the three in one line, each named in its own words whatever the language in use (日本語, English, Français).
 - The screens' words (`WORDS.fr`; the singular for none and one, `pluriel`: 0 événement), the kinds of events
   (`KINDS_FR`), and the prefectures by their names in Latin letters, as in English (Tokyo). Google Calendar is
-  called by its French name, « Google Agenda ». The app's name is Event Book, as in English. French writes a
+  called by its French name, « Google Agenda ». The app's name is EventX, as in English (Event Book until 2026-12-21). French writes a
   no-break space before « : ; ? ! » and inside « », in the screens' words and in the terms alike.
 - A date as French writes it (`writer` in `lib/dates.mjs`): sam. 5 déc., samedi 1er décembre 2026, Décembre 2026,
   the days of a week from lun. or dim. as the reader chose; the clock of 24 hours (a Japanese notice's 25:00 is

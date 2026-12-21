@@ -163,7 +163,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     assert.match(await text('#set-about'), /バージョン Web/);
     /* in English too */
     await page.click('#set-lang button[data-value="en"]'); await go('#/how');
-    assert.match(await text('.legal'), /This page is the web version of the app "Event Book"\./);
+    assert.match(await text('.legal'), /This page is the web version of the app "EventX"\./);
     /* and in French (the owner, 2026-12-12): the page's own words, the owner's words on responsibility */
     await go('#/settings'); await page.click('#set-lang button[data-value="fr"]'); await go('#/how');
     assert.match(await text('.legal h1'), /^Application$/);

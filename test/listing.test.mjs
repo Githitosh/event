@@ -24,8 +24,8 @@ test('the listing\'s words, in the three languages, within the store\'s lengths'
     }
   }
   assert.equal(read('ja-JP/title.txt').trim(), 'イベント予定帳');
-  assert.equal(read('en-US/title.txt').trim(), 'Event Book');
-  assert.equal(read('fr-FR/title.txt').trim(), 'Event Book');
+  assert.equal(read('en-US/title.txt').trim(), 'EventX');
+  assert.equal(read('fr-FR/title.txt').trim(), 'EventX');
 });
 
 test('the listing says what the owner says, and no more', () => {
@@ -91,6 +91,6 @@ test('the pages of the privacy policy and the terms are the app\'s own text, wri
     const sites = [...html.matchAll(/href="(https?:[^"]+)"/g)].map(m => m[1]);
     assert.ok(sites.every(u => u.startsWith('https://')), name);
   }
-  assert.match(read('privacy.html'), /最終更新：2026年12月13日/);
+  assert.match(read('privacy.html'), /最終更新：2026年12月21日/);
   assert.ok(statSync(new URL('privacy.html', ROOT)).size < 200e3);
 });

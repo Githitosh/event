@@ -1,4 +1,4 @@
-Indiquez les comptes X que vous aimez : Event Book lit les concerts, pièces et événements qu’ils annoncent, et les projets du quotidien qu’ils publient, et les range dans un agenda conservé sur votre appareil. Chanteurs, acteurs, humoristes, idoles, écrivains : n’importe quel compte.
+Indiquez les comptes X que vous aimez : EventX lit les concerts, pièces et événements qu’ils annoncent, et les projets du quotidien qu’ils publient, et les range dans un agenda conservé sur votre appareil. Chanteurs, acteurs, humoristes, idoles, écrivains : n’importe quel compte.
 
 • Affichage immédiat
 Saisissez @nom pour voir les événements à venir lus dans ses derniers posts : le jour, le lieu, l’heure de début et de fin. Ouvert, un événement montre en haut le texte du post comme mémo, prêt à être corrigé. Le lien à côté du jour mène au post d’origine.

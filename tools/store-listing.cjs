@@ -50,8 +50,8 @@ const LANGS = ['ja', 'en', 'fr'];
 const LOCALE = { ja: 'ja-JP', en: 'en-US', fr: 'fr-FR' };
 const WORDS = {
   ja: { title: 'イベント予定帳', line: ['お気に入りの告知や予定を読み取って、', '端末の中の予定帳に。'], label: '🌟ほしパレ✨' },
-  en: { title: 'Event Book', line: ['The events and plans your favorites post,', 'in a date book on your device.'], label: '🌟HoshiPale✨' },
-  fr: { title: 'Event Book', line: ['Les événements et projets de vos favoris,', 'dans un agenda sur votre appareil.'], label: '🌟HoshiPale✨' },
+  en: { title: 'EventX', line: ['The events and plans your favorites post,', 'in a date book on your device.'], label: '🌟HoshiPale✨' },
+  fr: { title: 'EventX', line: ['Les événements et projets de vos favoris,', 'dans un agenda sur votre appareil.'], label: '🌟HoshiPale✨' },
 };
 /* The mark of the page's icon (tools/make-icon.js). */
 const MARK = fs.readFileSync(path.join(__dirname, 'make-icon.js'), 'utf8').match(/<svg[\s\S]*?<\/svg>/)[0];

@@ -1,4 +1,4 @@
-Enter the X accounts you like, and Event Book reads the concerts, plays and events they announce, and the everyday plans they post, into a date book kept on your device. Singers, actors, comedians, idols, writers: any account.
+Enter the X accounts you like, and EventX reads the concerts, plays and events they announce, and the everyday plans they post, into a date book kept on your device. Singers, actors, comedians, idols, writers: any account.
 
 • Shows at once
 Enter @name to see the coming events read from its latest posts: the day, the place, the start and end times. Open an event and the post's words are its memo, at the top, ready to be corrected. The link beside the day goes to the original post.
