@@ -214,6 +214,22 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await page.emulateMedia({ colorScheme: 'dark' });
     assert.deepEqual(await add(), ['rgb(232, 57, 73)', '14px', '700', '"Hiragino Sans"']);
     await page.emulateMedia({ colorScheme: 'light' });
+    /* the mark at the left as large as the button that shares, and the name as tall as 「@追加」's letters (the owner, 2026-12-21:
+       「一番上のところ、共有の↑のマークと同じサイズになるように、左のEventXのロゴを大きくし、@追加と同じ文字のサイズになるように、
+       EventXの文字サイズも大きくして」), on one line, at 390 dots and at 320 */
+    const brand = () => page.evaluate(() => {
+      const box = el => { const r = el.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.top)]; };
+      const name = document.querySelector('.brand span');
+      return [box(document.querySelector('.brand svg')), box(document.getElementById('share')), getComputedStyle(name).fontSize, name.getClientRects().length,
+        document.querySelector('.top .wrap').scrollWidth <= document.querySelector('.top .wrap').clientWidth];
+    });
+    const [logo, share, ...rest] = await brand();
+    assert.deepEqual([logo, rest], [share, ['19px', 1, true]]);
+    const was = page.viewportSize();
+    await page.setViewportSize({ width: 320, height: was.height });
+    const [logo2, share2, ...rest2] = await brand();
+    assert.deepEqual([logo2, rest2], [share2, ['19px', 1, true]]);
+    await page.setViewportSize(was);
     net.asked.length = 0;
     const asked = site.asked.length;
     await sheet(true);

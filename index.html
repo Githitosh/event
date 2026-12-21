@@ -77,8 +77,8 @@ h1, h2, h3, p { margin: 0; }
 /* The top bar */
 .top { position: sticky; top: 0; z-index: 5; padding-top: var(--top); background: var(--bg); background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; gap: 8px; height: 56px; }
-.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 600; font-size: 17px; }
-.brand svg { width: 30px; height: 30px; display: block; }
+.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 600; font-size: 19px; }
+.brand svg { width: 38px; height: 38px; display: block; flex: none; }
 .top .spacer { flex: 1; }
 /* A button as GitHub draws its plain ones: grey, a thin line around it */
 .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: var(--r-s); border: 1px solid var(--line); color: var(--ink); background: var(--subtle); font-weight: 600; font-size: 14px; text-decoration: none; }
@@ -381,7 +381,7 @@ textarea { display: block; width: 100%; min-height: 84px; margin-top: 12px; bord
    dots; at 320 dots it stood on two lines, 「イベント予定 ⏎ 帳」. Kept from the days of a third button, 2026-12-21) */
 .top .icon-btn { flex: none; }
 .brand span { white-space: nowrap; }
-@media (max-width: 374px) { .top .wrap { gap: 6px; } .brand { gap: 8px; font-size: 15px; } }
+@media (max-width: 374px) { .top .wrap { gap: 6px; } .brand { gap: 8px; } }
 #share { color: #42DC5B; }
 #share svg { width: 21px; height: 21px; }
 /* 「@追加」 beside it: in the red of the owner's picture of the colour, a little bolder, in a Gothic face (the owner,

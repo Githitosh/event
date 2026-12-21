@@ -130,8 +130,15 @@ A round button that read the favourites again stood to the left of the one that 
 a picture of a round button with a circular arrow: 「更新ボタンを共有ボタン（↑マーク）の左につけておいて。添付のような感じで」; its ground
 then to be the others' light grey, 「更新の〇の色、矢印の外は、@追加などと同じく、薄い灰色にして回転の矢印の色はそのままでいい」), and was
 taken away the same day: 「やっぱり更新マークいらないけして。」. Do not put a button that reads again in the top bar without asking. Of it
-stays only that the bar keeps its buttons' size (`flex: none`) and its name on one line, a little smaller below 375 dots (15px): at 320
-dots it stood on two lines, 「イベント予定 ⏎ 帳」. Seen in Chrome at 390, 375, 360 and 320 dots, light and dark.
+stays only that the bar keeps its buttons' size (`flex: none`) and its name on one line (a little smaller below 375 dots, 15px, while
+it was 「イベント予定帳」: at 320 dots it stood on two lines, 「イベント予定 ⏎ 帳」). Seen in Chrome at 390, 375, 360 and 320 dots, light and dark.
+
+The mark at the left of the top bar is as large as the button that shares (38 dots; 30 before), and the name beside it is 19px (17px
+before): the owner, 2026-12-21, 「一番上のところ、共有の↑のマークと同じサイズになるように、左のEventXのロゴを大きくし、@追加と同じ文字の
+サイズになるように、EventXの文字サイズも大きくして」. 「@追加」 is 14px in a Japanese Gothic face, whose letters fill their square; at 19px
+the capitals of EventX stand as tall as they (measured in Chromium: 14 dots against 14; on an iPhone, San Francisco's capitals against
+Hiragino's letters, about the same, not seen). The same size at every width: EventX stands on one line at 320 dots.
+`test/e2e/web.cjs` looks at it.
 
 On a computer the browser's own button that loads the page again reads every favourite (the owner asked for it, as the round button was
 taken away: 「パソコンで開くとき、パソコンの更新ボタンで、更新されるようにしておいて」; `reloadedByReader` in `app/web.mjs`, `reloaded` in
