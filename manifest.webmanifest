@@ -1,6 +1,6 @@
 {
-  "name": "イベント予定帳",
-  "short_name": "イベント予定帳",
+  "name": "EventX",
+  "short_name": "EventX",
   "description": "Xアカウントからイベント情報",
   "start_url": "./",
   "scope": "./",

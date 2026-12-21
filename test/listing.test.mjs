@@ -23,7 +23,7 @@ test('the listing\'s words, in the three languages, within the store\'s lengths'
       if (file !== 'full-description.txt') assert.ok(!text.includes('\n'), `${lang}/${file}: one line`);
     }
   }
-  assert.equal(read('ja-JP/title.txt').trim(), 'イベント予定帳');
+  assert.equal(read('ja-JP/title.txt').trim(), 'EventX');
   assert.equal(read('en-US/title.txt').trim(), 'EventX');
   assert.equal(read('fr-FR/title.txt').trim(), 'EventX');
 });

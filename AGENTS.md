@@ -23,7 +23,13 @@
 > The app's name in English and French became EventX too (the owner, the same day: 「画面に出る名前「イベント予定帳」「EventX」にして。
 > event bookすべてをeventxにして」): the screens' words (`lib/i18n.mjs`), the terms and the privacy policy (`app/legal.mjs`, their day
 > 2026-12-21, their pages written again), a calendar's description and file (`lib/calendar.mjs`, `lib/ics.mjs`), the page's own words
-> (`app/web.mjs`), the store's listing and its English and French pictures (made again); in Japanese it is イベント予定帳, as before.
+> (`app/web.mjs`), the store's listing and its English and French pictures (made again). Then in Japanese too (the owner, the same
+> day, with the English wide picture: 「日本語も表示されるところ、EvnetXにして この書体で統一でいい。フランス語版もEventXで統一させて
+> githubも、上に表示されるところ、EventXにして、ホーム画面登録でもEventXとデフォルトで出るようにして。」): the app's name is EventX in the
+> three languages, イベント予定帳 nowhere on the screens (`lib/i18n.mjs`; the page's `<title>`, `apple-mobile-web-app-title` and
+> `manifest.webmanifest`, so that a home screen is offered EventX; the README's heading), the terms and the privacy policy say
+> 「EventX」 alone, and the wide pictures say EventX in one face and size in the three languages (`tools/store-listing.cjs`). An
+> icon put on a home screen before keeps the name it was given.
 > The key's certificate says `CN=Event Book` inside, as it was made (nobody sees it; a key made anew says `CN=EventX`).
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is

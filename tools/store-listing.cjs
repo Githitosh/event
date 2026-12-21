@@ -49,7 +49,7 @@ const POSTS = {
 const LANGS = ['ja', 'en', 'fr'];
 const LOCALE = { ja: 'ja-JP', en: 'en-US', fr: 'fr-FR' };
 const WORDS = {
-  ja: { title: 'イベント予定帳', line: ['お気に入りの告知や予定を読み取って、', '端末の中の予定帳に。'], label: '🌟ほしパレ✨' },
+  ja: { title: 'EventX', line: ['お気に入りの告知や予定を読み取って、', '端末の中の予定帳に。'], label: '🌟ほしパレ✨' },
   en: { title: 'EventX', line: ['The events and plans your favorites post,', 'in a date book on your device.'], label: '🌟HoshiPale✨' },
   fr: { title: 'EventX', line: ['Les événements et projets de vos favoris,', 'dans un agenda sur votre appareil.'], label: '🌟HoshiPale✨' },
 };
@@ -83,7 +83,7 @@ const W = 405, H = 720, SCALE = 1080 / W;            // 1080 × 1920
     await draw.setContent(`<!doctype html><html lang="${lang}"><body style="margin:0;width:1024px;height:500px;display:flex;align-items:center;gap:44px;padding:0 64px;box-sizing:border-box;
       background:linear-gradient(120deg,#FFFFFF 0%,#E8F5FF 55%,#8FCDF7 130%);color:#1F2328;font-family:-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif">
       <img src="${mark}" width="216" height="216" style="flex:none;border-radius:48px;box-shadow:0 10px 30px rgba(31,130,208,.25)" alt="">
-      <div><div style="font-size:${lang === 'ja' ? 76 : 84}px;font-weight:700;line-height:1.15;letter-spacing:.01em">${w.title}</div>
+      <div><div style="font-size:84px;font-weight:700;line-height:1.15;letter-spacing:.01em">${w.title}</div>
       <div style="font-size:${lang === 'ja' ? 31 : 28}px;line-height:1.5;margin-top:18px;color:#3B4651">${w.line.join('<br>')}</div></div></body></html>`);
     await draw.screenshot({ path: path.join(out, `feature-graphic-${lang}.jpg`), type: 'jpeg', quality: 92 });
     console.log(`feature-graphic-${lang}.jpg 1024×500`);

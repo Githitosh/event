@@ -9,7 +9,7 @@ const ev = (more = {}) => ({ id: 'ab12cd34', date: '2026-12-05', until: '', open
 const unfold = text => text.replace(/\r\n /g, '');
 
 test('one event with a time: a moment, an hour long, with its place and where it was read from', () => {
-  const text = icsOf([ev()], { now: Date.parse('2026-11-30T00:00:00Z'), nameOf: () => 'さんぷる', name: 'イベント予定帳' });
+  const text = icsOf([ev()], { now: Date.parse('2026-11-30T00:00:00Z'), nameOf: () => 'さんぷる', name: 'EventX' });
   assert.ok(text.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:'));
   assert.ok(text.endsWith('END:VEVENT\r\nEND:VCALENDAR\r\n'));
   const lines = unfold(text).split('\r\n');
@@ -46,7 +46,7 @@ test('the description in English; the memo comes first, in a file whole', () => 
   assert.equal(describe(e, () => 'Sample', '', LABELS.en).split('\n').slice(0, 3).join('|'), 'With: Sample (on at 19:20)|Doors 17:30 / Start 18:00 / End 19:00|Price: 前売 ¥3,000');
   assert.deepEqual([describe({ ...e, end: '20:30' }, () => 'Sample', '', LABELS.en).split('\n')[1], describe({ ...e, open: '', end: '20:30' }, () => 'Sample', '').split('\n')[1]], ['Doors 17:30 / Start 18:00 / End 20:30', '開始 18:00 ／ 終了 20:30']);
   assert.match(describe(e, () => 'Sample', '', LABELS.en), /\(Read from the post's picture by EventX\./);
-  assert.match(describe(e, () => 'Sample', 'B列 12番'), /^B列 12番\n\nアカウント：Sample[\s\S]*（イベント予定帳が投稿の画像から読み取った/);
+  assert.match(describe(e, () => 'Sample', 'B列 12番'), /^B列 12番\n\nアカウント：Sample[\s\S]*（EventXが投稿の画像から読み取った/);
   assert.match(new URL(googleLink(e, () => 'Sample', 'the post said so', LABELS.en)).searchParams.get('details'), /^the post said so\n\nWith: Sample/);
   assert.deepEqual(Object.keys(LABELS.ja).sort(), Object.keys(LABELS.en).sort());
   assert.deepEqual(Object.keys(LABELS.ja).sort(), Object.keys(LABELS.fr).sort());

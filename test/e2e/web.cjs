@@ -142,7 +142,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
 
   await step('the terms and the other pages say what is true of a page; reminders say that they are not here', async () => {
     await go('#/how');
-    assert.match(await text('.legal'), /このページは、アプリ「イベント予定帳」の Web版です。/);
+    assert.match(await text('.legal'), /このページは、アプリ「EventX」の Web版です。/);
     assert.match(await text('.legal'), /データは、このブラウザの保存領域（このサイト用）に書き込みます。/);
     assert.match(await text('.legal'), /（通知（リマインダー）は、Web版では使えません）/);
     assert.doesNotMatch(await text('.legal'), /アプリ専用の保存領域|ブラウザの保存領域（一定期間で消えることがあります）は使いません/);
@@ -220,13 +220,13 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await page.click('#share');
     await page.waitForFunction(() => window.__shared.length === 1);
     /* the page's own address, with nothing after it (#/settings), and nothing is said when it went */
-    assert.deepEqual(await handed(), [[{ title: 'イベント予定帳', text: 'イベント予定帳', url: base }], []]);
+    assert.deepEqual(await handed(), [[{ title: 'EventX', text: 'EventX', url: base }], []]);
     assert.ok(!(await page.locator('#toast').count()) || !(await page.locator('#toast').isVisible()));
     /* a browser with no share sheet: they are copied, and that is said */
     await sheet(false);
     await page.click('#share');
     await page.waitForFunction(() => window.__copied.length === 1);
-    assert.deepEqual(await handed(), [[], ['イベント予定帳\n' + base]]);
+    assert.deepEqual(await handed(), [[], ['EventX\n' + base]]);
     await page.waitForFunction(() => (document.getElementById('toast') || {}).textContent === 'コピーしました。');
     /* nobody is asked for it */
     assert.deepEqual([net.asked, site.asked.slice(asked)], [[], []]);

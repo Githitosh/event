@@ -162,7 +162,7 @@ test('the day the terms were last updated is the day their words last changed', 
   const legal = await import('../app/legal.mjs');
   const web = await import('../app/web.mjs');
   const mark = x => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
-  assert.deepEqual([legal.UPDATED, mark([legal.PAGES.terms, legal.PAGES.privacy])], ['2026-12-21', 'bb91aaf93f16b1f8']);
+  assert.deepEqual([legal.UPDATED, mark([legal.PAGES.terms, legal.PAGES.privacy])], ['2026-12-21', 'a5749131511009ba']);
   assert.deepEqual([web.WEB_DATED, mark(web.WEB_WORDS.filter(w => w[0] === 'terms' || w[0] === 'privacy'))], ['2026-12-17', '9b7287b1ae68766b']);
   /* the page says the later of the two; an earlier day moves nothing */
   legal.updatedOn('2026-12-01');

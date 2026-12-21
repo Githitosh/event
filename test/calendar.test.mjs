@@ -46,7 +46,7 @@ test('the link that opens Google Calendar with the event filled in', () => {
   assert.equal(u.origin + u.pathname, 'https://calendar.google.com/calendar/r/eventedit');
   assert.deepEqual([u.searchParams.get('action'), u.searchParams.get('text'), u.searchParams.get('dates'), u.searchParams.get('stz'), u.searchParams.get('location')],
     ['TEMPLATE', 'サンプルフェス', '20261205T090000Z/20261205T100000Z', 'Asia/Tokyo', '新宿BLAZE　東京都']);
-  assert.match(u.searchParams.get('details'), /^アカウント：さんぷる（出番 19:20〜）\n開場 17:30 ／ 開始 18:00 ／ 終了 19:00\n料金：前売 ¥3,000\nチケット：https:\/\/t\.livepocket\.jp\/e\/s\n投稿：https:\/\/x\.com\/sample_idol\/status\/101\n（イベント予定帳が投稿から読み取った/);
+  assert.match(u.searchParams.get('details'), /^アカウント：さんぷる（出番 19:20〜）\n開場 17:30 ／ 開始 18:00 ／ 終了 19:00\n料金：前売 ¥3,000\nチケット：https:\/\/t\.livepocket\.jp\/e\/s\n投稿：https:\/\/x\.com\/sample_idol\/status\/101\n（EventXが投稿から読み取った/);
   const day = new URL(googleLink(ev({ start: '', open: '', acts: [act('a')], venue: '', pref: '' })));
   assert.deepEqual([day.searchParams.get('dates'), day.searchParams.get('stz'), day.searchParams.get('location')], ['20261205/20261206', null, null]);
   assert.equal(place(ev({ venue: '東京都 サンプルホール' })), '東京都 サンプルホール');
@@ -69,7 +69,7 @@ test('the memo goes to Google Calendar with the event', () => {
   assert.ok(cut.length < 3000 && cut.endsWith('…（続きは元の投稿にあります）'));
   const sent = new URL(googleLink(ev(), undefined, long)).searchParams.get('details');
   assert.ok(encodeURIComponent(sent).length <= DETAILS_MOST && encodeURIComponent(sent).length > DETAILS_MOST - 20, String(encodeURIComponent(sent).length));
-  assert.match(sent, /投稿：https:\/\/x\.com\/sample_idol\/status\/101\n（イベント予定帳が/);
+  assert.match(sent, /投稿：https:\/\/x\.com\/sample_idol\/status\/101\n（EventXが/);
   assert.equal(fitMemo(ev(), undefined, 'みじかいメモ'), 'みじかいメモ');
 });
 

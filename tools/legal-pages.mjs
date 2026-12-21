@@ -16,7 +16,7 @@ import { PAGES, UPDATED } from '../app/legal.mjs';
 const out = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'store', 'google-play');
 const LANGS = ['ja', 'en', 'fr'];
 const NAMES = { ja: '日本語', en: 'English', fr: 'Français' };
-const APP = { ja: 'イベント予定帳', en: 'EventX', fr: 'EventX' };
+const APP = { ja: 'EventX', en: 'EventX', fr: 'EventX' };
 const MONTHS = { en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] };
 const [y, m, d] = UPDATED.split('-').map(Number);
@@ -37,7 +37,7 @@ export const page = (name, other) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
-<title>${LANGS.map(l => esc(PAGES[name][l].title)).filter((t, i, all) => all.indexOf(t) === i).join(' / ')} ｜ イベント予定帳 (EventX)</title>
+<title>${LANGS.map(l => esc(PAGES[name][l].title)).filter((t, i, all) => all.indexOf(t) === i).join(' / ')} ｜ EventX</title>
 <style>
 :root { color-scheme: light dark; --ink: #1F2328; --sub: #59636E; --ground: #FFFFFF; --line: #D0D7DE; --link: #0969DA; }
 @media (prefers-color-scheme: dark) { :root { --ink: #E6EDF3; --sub: #9198A1; --ground: #0D1117; --line: #3D444D; --link: #4493F8; } }
