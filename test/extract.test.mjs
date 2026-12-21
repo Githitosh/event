@@ -868,6 +868,38 @@ test('eating now (もぐもぐタイム) is a plan named as it is written, at th
     assert.deepEqual(extractEvents(t, at('12:00')), [], t);
 });
 
+test('what is eaten, and もぐもぐ after it, is a plan named as written, at the minute of the post; shrimp, and コンパル', () => {
+  /* The owner asked for it (2026-12-21), with a real post 「コンパルのエビフライサンドをもぐもぐ🍤」: 「もぐもぐや、食べ物、エビとか
+     イベント予定に入るようにしておいて」. */
+  const named = (t, hm = '15:06') => plans(t, hm).map(p => p[1] + ' ' + p[2] + ' ' + p[3]).join();
+  assert.equal(named('コンパルのエビフライサンドをもぐもぐ🍤 https://t.co/jq41XwmhCr'), '15:06 コンパルのエビフライサンドをもぐもぐ🍤 guess');
+  /* A food, a shop and its food, a shop alone; with を, で or nothing; with 中, してる, タイム; the minute of the post, whatever the part of the day. */
+  assert.deepEqual(['エビフライサンドもぐもぐ', 'ラーメンをもぐもぐ', 'ラーメンもぐもぐ中', 'おにぎりもぐもぐしてる', '友達とラーメンをもぐもぐ', 'スタバでもぐもぐ',
+    'マックでもぐもぐ🍔', 'スタバでケーキもぐもぐ', 'みんな、ラーメンもぐもぐ〜', '夜ごはんもぐもぐ'].map(t => named(t, '09:12')),
+    ['09:12 エビフライサンドもぐもぐ guess', '09:12 ラーメンをもぐもぐ guess', '09:12 ラーメンもぐもぐ中 guess', '09:12 おにぎりもぐもぐしてる guess',
+      '09:12 友達とラーメンをもぐもぐ guess', '09:12 スタバでもぐもぐ guess', '09:12 マックでもぐもぐ🍔 guess', '09:12 スタバでケーキもぐもぐ guess',
+      '09:12 ラーメンもぐもぐ guess', '09:12 夜ごはんもぐもぐ guess']);
+  /* コンパル is a shop (コンパルソリー is none); shrimp as it is eaten, and a dish made of a food, with の too. */
+  assert.deepEqual(['コンパル', 'コンパルなう', 'コンパルのエビフライサンド'].map(t => named(t)), ['15:06 コンパル guess', '15:06 コンパル guess', '15:06 コンパルのエビフライサンド guess']);
+  const foods = ['エビマヨ', 'えびかつ', 'エビグラタン', 'エビピラフ', 'エビドリア', 'エビ餃子', '海老焼売', 'ガーリックシュリンプ', 'かっぱえびせん', 'ロブスター', 'オマール海老',
+    'エビフィレオ', 'エビの天ぷら', 'マグロのお刺身', '鯛の塩焼き'];
+  assert.deepEqual(foods.map(t => named(t)), foods.map(t => '15:06 ' + t + ' guess'));
+  /* None: the same eating told on (the shrimp about to fall out, not reached yet), もぐもぐ not at the end, over, wished, asked,
+     another day, a habit, on a condition, what is no food, a shop eaten, a word that only begins as the shop, and の before what is
+     no dish. */
+  for (const t of ['エビがこぼれ落ちそう〜🍤', 'なお、肝心のエビには辿り着けていない模様', 'もぐもぐ動画を作っていたところに！タイミングいいですね！🍤\n\n#Magi公式LINE',
+    'ラーメンをもぐもぐした', 'ラーメンをもぐもぐしてた', 'ラーメンをもぐもぐしたい', 'ラーメンもぐもぐする？', '何をもぐもぐ', '昨日ラーメンをもぐもぐ', '今度ラーメンもぐもぐ',
+    'いつもラーメンもぐもぐ', '暇ならラーメンもぐもぐ', '仕事をもぐもぐ', 'ラーメンをもぐもぐ。美味しかった', 'スタバをもぐもぐ', 'コンパルソリー', 'うどんの汁', 'エビの殻', 'マグロの日'])
+    assert.deepEqual(extractEvents(t, at('15:06')), [], t);
+  /* Eaten now, said on into a greeting (the account's real post of 15:14): the sentence ends before こんにちは, うましょうゆ says
+     nothing to the reader, and どこかの asks nothing. */
+  assert.equal(named('そういえば、どこかのSAで買ったエアリアル コクうましょうゆマヨ結局今食べていますこんにちは🥴ｳﾏｲ!', '15:14'),
+    '15:14 どこかのSAで買ったエアリアル コクうましょうゆマヨ結局今食べています🥴 guess');
+  assert.deepEqual(['どこかに行きませんか', 'どこか行こうよ？', '一緒に行きましょう'].map(t => extractEvents(t, at('15:06'))), [[], [], []]);
+  /* A mark after が is no end of the sentence (the account's real post): 雪が降ってる, not 雪が. */
+  assert.equal(named('雪が！降ってる！☃️', '00:00'), '00:00 雪が降ってる☃️ guess');
+});
+
 test('a lesson, a practice, a rehearsal: alone, or with going to it or meaning to do it well, at the minute of the post', () => {
   /* The owner asked for it (2026-12-03): 「レッスン、練習、リハーサル、リハ、ボイストレーニング、ボイトレ、ダンスレッスンなども
      予定に入るようにして。レッスンがんばる！、レッスン行ってくるなどの投稿で、その投稿の時刻から1時間予定に入るようにして」. */

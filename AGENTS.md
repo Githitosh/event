@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる; 48 with why before not sleeping; 49 with hairstyles and what is worn; 50 with a long sentence named by its last part, attending, and the first sentence of a long post; 51 with @reply_news123's news, named by their first line.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる; 48 with why before not sleeping; 49 with hairstyles and what is worn; 50 with a long sentence named by its last part, attending, and the first sentence of a long post; 51 with @reply_news123's news, named by their first line; 52 with what is eaten and もぐもぐ after it, shrimp, コンパル, a sentence said on into こんにちは, and a mark after が as no end of a sentence.)
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -1157,7 +1157,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 50: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 52: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -1285,6 +1285,34 @@ It is named as it is written, and is
 at the minute of the post, whatever the part of the day (it is happening now: ランチタイム at 11:47 is
 11:47); 「推測」, an hour long. Not in a post that says it was eaten (美味しかった, でした), not asked, not of
 another day (昨日のもぐもぐタイム), and いただきます only alone (参加させていただきます is none).
+
+What is eaten, and もぐもぐ after it, is a plan too (the owner asked for it, 2026-12-21, with a picture of four real posts of an
+account's, the first 「コンパルのエビフライサンドをもぐもぐ🍤」: 「もぐもぐや、食べ物、エビとか イベント予定に入るようにしておいて」; `MOGU`,
+`eatingNow` in `lib/extract.mjs`). A food (as `eating` reads it: ラーメン, 友達とラーメン, 夜ごはん), a shop and what is eaten there
+(as `courses` reads it: コンパルのエビフライサンド, スタバでケーキ) or a shop alone (スタバ), then を, で or nothing, then もぐもぐ, alone or
+with 中, タイム, してる, します, しよう, なう, is a plan named as written, with the emoji of the post (コンパルのエビフライサンドをもぐもぐ🍤,
+ラーメンもぐもぐ中, スタバでもぐもぐ), at the minute of the post whatever the part of the day, as もぐもぐ alone. None: what is no food
+(仕事をもぐもぐ), over or wished (もぐもぐした, もぐもぐしてた, もぐもぐしたい), asked, unsure, of another day, a habit, a shop eaten
+(スタバをもぐもぐ), in a post that says it was eaten, and もぐもぐ not at the end (もぐもぐ動画を作っていたところに！). With it:
+
+- Shrimp as it is eaten is listed (`FOODS`: エビマヨ, えびかつ, エビフィレオ, ガーリックシュリンプ, かっぱえびせん, えびせん, ロブスター,
+  オマール海老 …; エビ, エビフライ, エビチリ, 甘エビ were there), and so are the dishes a food is made into (`DISH`: グラタン, ドリア,
+  ピラフ, リゾット, パエリア, 餃子, 焼売, 春巻き: エビグラタン, 海老焼売), with の before a dish that says how it is made (`DISH_OF`:
+  エビの天ぷら, マグロのお刺身, 鯛の塩焼き; うどんの汁, エビの殻 are none). コンパル, Nagoya's coffee house, is among the shops (`SHOPS`;
+  コンパルソリー is none).
+- The rest of those posts tell nothing: 「エビがこぼれ落ちそう〜🍤」 and 「なお、肝心のエビには辿り着けていない模様」 are the same eating told
+  on (one event is enough for one sandwich), and 「もぐもぐ動画を作っていたところに！」 is no eating. A food said of (エビが…) is still none.
+  Their making into plans too is the owner's word.
+- The account's post a few minutes later, 「そういえば、どこかのSAで買ったエアリアル コクうましょうゆマヨ結局今食べていますこんにちは🥴ｳﾏｲ!」,
+  is eating now (`goingOn`), named by its sentence after its comma, as written (どこかのSAで買ったエアリアル コクうましょうゆマヨ結局今食べています🥴),
+  at the minute of the post. Three things kept it out: a sentence written on into a greeting of the day ends before it (`SENTENCE_END`:
+  after ます, です, ました, でした, before こんにちは, こんばんは); うましょうゆ (うま and しょうゆ) is no ましょう said to the reader (`TO_YOU`);
+  どこかの asks nothing (`ASKED`; どこか alone still does).
+- A mark after が, は, も, を or に is no end of a sentence (`SENTENCE_END`): the same account's 「雪が！降ってる！☃️」 was named 雪が☃️,
+  and is 雪が降ってる☃️ (`weather` reads 雪が！降ってる as 雪が降ってる).
+- Seen on the account's twenty latest posts as FxTwitter gave them that day (kept outside the repository): those three plans, and the snow
+  named whole; and on the real posts kept for the checks (373 posts): nothing else changed. What an iPhone shows was not seen. The terms'
+  risk (9) already names a food or a shop not listed, and a sentence read as a plan that is none.
 
 A lesson, a practice, a rehearsal is a plan too (the owner asked for it, 2026-12-03: 「レッスン、練習、
 リハーサル、リハ、ボイストレーニング、ボイトレ、ダンスレッスンなども予定に入るようにして。レッスンがんばる！、
