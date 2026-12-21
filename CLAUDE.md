@@ -12,7 +12,9 @@
 > dd10b65) and the bundle for Google Play was built from it, its upload key made in that session and handed to the owner
 > (see "What is handed to Google Play" below). Changes are still made here first. A second bundle (1.0.1, versionCode 2) was
 > made the same day, with the same key, after the round button at the top that read again was taken away (「やっぱり更新マーク
-> いらないけして。」, with 「変えたら、またaabもだして。gitの方も更新しておいて」).
+> いらないけして。」, with 「変えたら、またaabもだして。gitの方も更新しておいて」). The app's ID is `io.github.githitosh.eventx`
+> (the owner, the same day: 「eventxにしてeventbookではなく」; nothing was uploaded yet), and 1.0.1 was built again under it as
+> `eventx-1.0.1-2.aab`: see app_event's `AGENTS.md`.
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
