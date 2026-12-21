@@ -362,7 +362,7 @@ its `policy` test stay its own: its `AGENTS.md` says how), and the first bundle 
 and handed over with its key and password, which are in no repository. What only the page has (`app/web.mjs`: the
 favourite from the start, a newer page, the words true of a page, the copy for no connection, a computer's own button that loads
 the page again) is not in the app; the button that shares is (the round one that read again was there in the first bundle, and taken
-away with the page's: the second bundle, 1.0.1, versionCode 2, of the same day, has it no more). The app is again the page's code: a change to a shared file
+away with the page's: the second bundle, 1.0.1, versionCode 2, of the same day, has it no more). The third, 1.0.2, versionCode 3, of the same day, has the larger mark and name at the top (the owner: 「左のEventXのロゴを大きくし」); it is the one to upload. `store/google-play/README.md` lists what is typed into Play Console, its package name `io.github.githitosh.eventx` first, read from that bundle (the owner, the same day: 「Package nameなども書いてandroid投稿用」), with the upload certificate's fingerprints and the release notes in the three languages. The app is again the page's code: a change to a shared file
 here is brought there when the next bundle is made (until the owner says otherwise, changes are made here first, as
 2026-12-03 said). The store's notes say so, and say that reading X through FxTwitter and vxTwitter may be questioned in
 the store's review (its policy on using a service against its terms).

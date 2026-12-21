@@ -5,10 +5,55 @@ Google Play Console に入れる文・画像・ページ・質問への答えを
 
 ## まず知っておくこと
 
-- **提出するファイル（`.aab`）は、2026年12月21日に作って、持ち主に渡しました**（チャットで、鍵のファイルとパスワードといっしょに）。アプリのプログラムは [Githitosh/app_event](https://github.com/Githitosh/app_event) にあり、その日に、いまのページの中身に合わせてから作りました（持ち主の言葉：「今のページに合わせる」）。版は 1.0.0、番号（versionCode）は 1 です。同じ日に、上の丸い更新ボタンを外した2つめ（版 1.0.1、番号 2、`eventbook-1.0.1-2.aab`、同じ鍵）も作って渡しました。そのあと持ち主の言葉（「eventxにしてeventbookではなく」）で、**アプリの ID（パッケージ名）を `io.github.githitosh.eventx` にして**、同じ中身・同じ鍵で作り直した `eventx-1.0.1-2.aab` を渡しました。続けて持ち主の言葉（「全部eventbookはeventxにして」）で、残りの名前もすべて eventx にし、鍵のファイルを `eventx-upload.jks`（中身の鍵は同じ、別名を `eventx` に）にして、`eventx-1.0.1-2.aab` を作り直して渡しました。**上げるのはこの最後のものです**（`eventbook-` の2つは上げないでください。前に渡した同じ名前の `eventx-1.0.1-2.aab` も同じ鍵の署名なので上げられますが、最後のものと置き換えてください）。Google Play では、最初に上げたときの ID があとから変えられません。
+- **提出するファイル（`.aab`）は、2026年12月21日に作って、持ち主に渡しました**（チャットで、鍵のファイルとパスワードといっしょに）。アプリのプログラムは [Githitosh/app_event](https://github.com/Githitosh/app_event) にあり、その日に、いまのページの中身に合わせてから作りました（持ち主の言葉：「今のページに合わせる」）。同じ日に何度か作り直しました：1.0.0（番号 1）、上の丸い更新ボタンを外した 1.0.1（番号 2）、アプリの ID を `io.github.githitosh.eventx` にし（「eventxにしてeventbookではなく」）、名前をすべて eventx・EventX にした 1.0.1（番号 2、鍵のファイル `eventx-upload.jks`）、上のロゴと「EventX」の文字を大きくした 1.0.2（番号 3）。**上げるのは最後の `eventx-1.0.2-3.aab` です**（`eventbook-` の2つは上げないでください）。どれも同じ鍵で署名しています。Google Play では、最初に上げたときの ID があとから変えられません。
 - **署名の鍵は、持ち主の選んだとおり、ここ（Claude Code のクラウド）で作りました**（「ここで作る」）。鍵とパスワードはどのリポジトリにも入れていません。**次の更新でも同じ鍵が要るので、鍵のファイルとパスワードは別々の安全な場所に控えてください。** Google Play の「アプリ署名」（Play App Signing、新しいアプリでは最初から使われます）では、この鍵はアップロード用で、なくしても Play Console から作り直しを頼めます。
 - アプリには、ページの「はじめから入っているお気に入り（@reply_news123）」は入っていません。プライバシーポリシー（`privacy.html`）もそれを書いていないアプリの文です。入れるかどうかは持ち主が決めることです。
 - 画面写真は、このページの画面を、スマホの幅のブラウザ（Chromium）で撮ったものです。アプリの画面は同じもの（上のバーの共有ボタン ⬆ も、アプリにあります）ですが、文字は端末の書体になります。
+
+## 提出に入れる値（コピー用）
+
+いま上げるファイル `eventx-1.0.2-3.aab` の中身から写しました（2026年12月21日）。
+
+| 項目 | 値 |
+|---|---|
+| パッケージ名（アプリの ID） | `io.github.githitosh.eventx` |
+| アプリ名（3つの言語とも） | `EventX` |
+| 版（versionName） | `1.0.2` |
+| 番号（versionCode） | `3` |
+| 上げるファイル | `eventx-1.0.2-3.aab`（9.7 MB） |
+| 対象の Android（targetSdk） | 36（Android 16） |
+| 動く Android（minSdk） | 24（Android 7.0）以上 |
+| アプリかゲームか／無料か有料か | アプリ／無料 |
+| デフォルトの言語 | 日本語（ja-JP）。翻訳：英語（en-US）、フランス語（fr-FR） |
+| カテゴリ | イベント |
+| ウェブサイト | `https://githitosh.github.io/event/` |
+| メールアドレス | ご自分のもの（ストアに公開されます。ここには書いていません） |
+| プライバシー ポリシー | `https://githitosh.github.io/event/store/google-play/privacy.html` |
+| 利用規約（入れる欄はありません） | `https://githitosh.github.io/event/store/google-play/terms.html` |
+| 広告 | なし |
+| 権限 | `INTERNET`、`ACCESS_NETWORK_STATE`、`POST_NOTIFICATIONS`、`RECEIVE_BOOT_COMPLETED`、`WAKE_LOCK`（と、Android の部品が自分で足す `io.github.githitosh.eventx.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`） |
+| アプリ署名 | Google が管理する鍵（Play アプリ署名）のまま |
+| アップロード鍵の証明書 SHA-256 | `EE:E0:B7:69:C6:34:F9:06:78:DC:D8:0D:27:19:5A:6A:86:BC:D0:56:35:12:8C:AC:35:CD:83:CD:7D:A4:BC:A1` |
+| アップロード鍵の証明書 SHA-1 | `6D:E8:F5:FF:CF:F8:C7:E1:D0:48:1D:8B:39:68:13:D1:B9:A1:A2:AA` |
+| 鍵のファイル・別名 | `eventx-upload.jks`・`eventx`（パスワードはチャットで渡したもの。どこにも書いていません） |
+
+- パッケージ名は、Play Console の「アプリを作成」では聞かれません。**はじめて `.aab` を上げたときに決まり、あとから変えられません。**
+- 証明書の2つの値は、上げたあと Play Console の「アプリの完全性」→「アプリ署名」に出る「アップロード鍵の証明書」（メニューの場所は変わることがあります）と同じになるはずです。証明書の中の名前は `CN=Event Book` のままです（作ったときの名前。だれにも見えません）。
+- リリース名は、空けておくと Play Console が `3 (1.0.2)` と入れます。
+
+リリースノート（「新しいリリースを作成」の欄に、このまま貼ります。1つの言語 500 文字まで）：
+
+```
+<ja-JP>
+はじめての版です。お気に入りのXアカウントの告知や予定を読み取り、この端末の予定帳に入れます。
+</ja-JP>
+<en-US>
+First release. Reads the events your favorite X accounts post into a date book on your device.
+</en-US>
+<fr-FR>
+Première version. Lit les événements de vos comptes X favoris, dans un agenda sur votre appareil.
+</fr-FR>
+```
 
 ## このフォルダにあるもの
 
@@ -37,8 +82,8 @@ Google Play Console に入れる文・画像・ページ・質問への答えを
 2. **アプリを作成**：アプリ名＝`ja-JP/title.txt`、デフォルトの言語＝日本語、アプリ、無料。
 3. **ストアの掲載情報**：上の表のとおりに、文と画像を入れます。カテゴリは「イベント」。連絡先のメールアドレスはご自分のもの（ストアに公開されます。ここには書いていません）。ウェブサイトは `https://githitosh.github.io/event/` でかまいません。
 4. **アプリのコンテンツ**：下の「質問への答え」を見て入れます。
-5. **提出するファイル**：`eventx-1.0.1-2.aab`（アプリの ID は `io.github.githitosh.eventx`）を使います。**まず「テスト → 内部テスト」**：テスターのメールアドレス（Google アカウント）を入れたリストを作り、「新しいリリースを作成」でこの `.aab` をアップロードし、リリース名とリリースノートを入れて公開します。テスターは、表示される参加用のリンクから入れます（内部テストは審査を待たずに配られます。100人まで）。はじめてアップロードするときに「Play アプリ署名」の案内が出たら、Google が管理する鍵のまま進めます。
-   - 次に更新を出すとき：app_event の `android/app/build.gradle` の `versionCode` を1つ増やし（2、3、…）、渡した鍵のファイルを `eventx-keys/eventx-upload.jks`（ホームフォルダ）に置いて、app_event のフォルダで `npm.cmd ci` → `npm.cmd run android:release`（Mac・Linux では `npm`）。パスワードを聞かれたら、渡したものを入れます。できたファイルは `release\eventx-<版>-<番号>.aab` です。
+5. **提出するファイル**：`eventx-1.0.2-3.aab`（アプリの ID は `io.github.githitosh.eventx`）を使います。**まず「テスト → 内部テスト」**：テスターのメールアドレス（Google アカウント）を入れたリストを作り、「新しいリリースを作成」でこの `.aab` をアップロードし、リリース名とリリースノートを入れて公開します。テスターは、表示される参加用のリンクから入れます（内部テストは審査を待たずに配られます。100人まで）。はじめてアップロードするときに「Play アプリ署名」の案内が出たら、Google が管理する鍵のまま進めます。
+   - 次に更新を出すとき：app_event の `android/app/build.gradle` の `versionCode` を1つ増やし（4、5、…。`package.json` の `version` と `versionName` も 1.0.3 などに）、渡した鍵のファイルを `eventx-keys/eventx-upload.jks`（ホームフォルダ）に置いて、app_event のフォルダで `npm.cmd ci` → `npm.cmd run android:release`（Mac・Linux では `npm`）。パスワードを聞かれたら、渡したものを入れます。できたファイルは `release\eventx-<版>-<番号>.aab` です。
 6. **クローズドテスト**：2023年11月13日より後に作った個人のデベロッパーアカウントは、製品版を出す前に、**12人以上のテスターが14日間続けて参加する**クローズドテストが要ります。そのあと「製品版へのアクセスを申請」します（審査はふつう7日以内）。テスターの集め方は Play Console の案内のとおりです。
 7. **製品版として審査に出す。**
 
