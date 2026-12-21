@@ -919,6 +919,21 @@ test('a lesson, a practice, a rehearsal: alone, or with going to it or meaning t
     '次のレッスン', '昨日のリハ', '毎日練習', 'リハ？', '練習しないと', 'レッスン生募集', '体験レッスン受付中']) assert.deepEqual(extractEvents(t, at('15:20')), [], t);
 });
 
+test('on the way to a practice, in kanji or in kana, is the practice; ^ᴗ.ᴗ^ is a face', () => {
+  /* The owner, 2026-12-21, with a real post: 「これもイベントにはいるようにして。ボイトレなど予定に入るように」. It told nothing:
+     むかっています was not read, nor its face. */
+  assert.deepEqual(plans('ボイトレへむかっています^ᴗ.ᴗ^', '16:33'), [['12-02', '16:33', 'ボイトレ^ᴗ.ᴗ^', 'guess']]);
+  const named = (t, hm = '16:33') => plans(t, hm).map(p => p[2]).join();
+  /* 向かっています in kanji was a plan of going on, named as written; it is the practice now, as レッスン行ってきます is レッスン. */
+  assert.deepEqual(['ボイトレへむかっています', 'ボイトレへ向かっています', 'ボイトレ向かってる', 'レッスンに向かってます', 'レッスンへ向かい中', 'リハにむかってます！', 'ダンスレッスンにむかいます^o^',
+    'ボイトレへむかっています^^', 'ボイトレへむかってます^ω^', 'おはよう！レッスンむかってる^_^'].map(t => named(t)),
+    ['ボイトレ', 'ボイトレ', 'ボイトレ', 'レッスン', 'レッスン', 'リハ', 'ダンスレッスン^o^', 'ボイトレ^^', 'ボイトレ^ω^', 'おはよう！レッスン^_^']);
+  /* Somewhere else on the way is going on, as before. */
+  assert.equal(named('会場向かってる'), '会場向かってる');
+  /* Was, asked, or hung on more: no plan; ^ between numbers is no face. */
+  for (const t of ['ボイトレむかってた', 'ボイトレへむかってる？', 'ボイトレむかってたけど', 'レッスンに向かってました', '2^3^4']) assert.deepEqual(extractEvents(t, at('16:33')), [], t);
+});
+
 test('replying to the replies is a plan named as it is written, at the minute of the post', () => {
   /* The owner asked for it (2026-12-03): 「リプ返信 / リプへん、りぷへん、リプ返 なども予定に入るようにして」. */
   assert.deepEqual([plans('リプ返信', '21:10'), plans('リプへん', '21:11'), plans('りぷへん', '21:12'), plans('リプ返', '21:13')],

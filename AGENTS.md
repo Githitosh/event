@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる; 48 with why before not sleeping; 49 with hairstyles and what is worn; 50 with a long sentence named by its last part, attending, and the first sentence of a long post; 51 with @reply_news123's news, named by their first line; 52 with what is eaten and もぐもぐ after it, shrimp, コンパル, a sentence said on into こんにちは, and a mark after が as no end of a sentence.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる; 48 with why before not sleeping; 49 with hairstyles and what is worn; 50 with a long sentence named by its last part, attending, and the first sentence of a long post; 51 with @reply_news123's news, named by their first line; 52 with what is eaten and もぐもぐ after it, shrimp, コンパル, a sentence said on into こんにちは, and a mark after が as no end of a sentence; 53 with on the way to a practice, 向かってる and むかう, and the face ^ᴗ.ᴗ^.)
 >
 > **The owner's decision (2026-12-08): 「app_event作らなくていい。アプリにしない」.** There will be no app: the page is
 > the only thing made. Githitosh/app_event is not worked on and is left as it is (its commit 4d74009 too, the
@@ -68,8 +68,8 @@ So the page is the app's own screens and code, opened in a browser, and no longe
 ### Sharing the page: the owner's decision (2026-12-04)
 
 The owner asked for it: 「1番上の更新ボタンのところに、アプリ共有のボタン（⬆️）つくり、urlリンクをラインなどで送れるように
-して。更新ボタンは、下にフリックできるので削除し、そこに⬆️をつけて」. The top bar has no button that reads everything again any
-more; in its place, before 「@追加」, stands the button that shares the page (`#share` in `index.html`, 「アプリを共有」 /
+して。更新ボタンは、下にフリックできるので削除し、そこに⬆️をつけて」. The top bar had no button that reads everything again from then
+until 2026-12-21 (see below: it stands to the left of the one that shares since); in its place, before 「@追加」, stands the button that shares the page (`#share` in `index.html`, 「アプリを共有」 /
 "Share this app" to a screen reader). It is drawn as the owner's picture of the mark shows it (the same day: 「上マークは、
 添付のような感じで、アイコンの水色と同じ色にして」): a thick arrow with round ends drawn up out of an open box with round
 corners, in the green of the owner's picture of the colour (#42DC5B, the same in the dark: the owner, the same day,
@@ -93,10 +93,23 @@ hands it the address and the name, nothing more). The owner asked for Safari's s
 iPhone's), was told that a page has no official way to open it, to add itself to the home screen, or to set that icon
 (only an image file shared beside the link would show one, and LINE and the like may send the image and lose the link),
 and chose to leave it as it is (「このまま」). Do not add a box of the page's own with directions, or share an image,
-without asking. The favourites are read again by pulling the screen down (and with 「すべて更新」 on the
-favourites' screen, 「更新（データ取得）」 and 「全更新」 in the settings' part 「更新」); while they are read, the line under the top bar says how far
-(`aria-busy` on it: the button at the top turned meanwhile, before). `test/e2e/web.cjs` looks at it. The app has no such
-button: it is the page's own (`app/main.mjs` and `index.html` differ from the app's here).
+without asking. The favourites are read again by pulling the screen down, and with the round button at the top (below), and
+with 「すべて更新」 on the favourites' screen, 「更新（データ取得）」 and 「全更新」 in the settings' part 「更新」; while they are read, the line
+under the top bar says how far (`aria-busy` on it) and the round button's arrow turns. `test/e2e/web.cjs` looks at it. The app has no
+such button: it is the page's own (`app/main.mjs` and `index.html` differ from the app's here).
+
+The button that reads the favourites again is back, to the left of the one that shares (the owner, 2026-12-21, with a picture of a
+round button with a circular arrow: 「更新ボタンを共有ボタン（↑マーク）の左につけておいて。添付のような感じで」; `#reload` in `index.html`,
+「最新の情報に更新」 / "Read the latest posts" / « Lire les dernières publications » to a screen reader and as its title). It is drawn as
+the picture shows it: round, with no frame, 38 dots as the others, a circular arrow in the picture's purple (#75669F) on its lavender
+(#D2CDE3), the picture's colours as they stand (it has no colour profile: sRGB), the same in the dark. Pressed, every favourite is read
+now, as pulling the screen down does (`refresh(true)`: an account tried in the last quarter of a minute is left alone, and reads stay two
+at a time, so pressing again and again asks nothing more), and the page asks its own site whether it was published anew (`checkNewer`
+in `app/web.mjs`). Its arrow turns while the favourites are read (`spin`; not where the reader asked for less motion). It is not there
+before the terms are agreed to, in the sample (`?demo`), or with no account of X among the favourites. Pulling the screen down stays.
+With it the bar holds the name and three buttons: they keep their size (`flex: none`), and the name stays on one line, a little smaller
+below 375 dots (15px), and left to the app's mark alone below 340 (at 320 dots it stood on two lines, the buttons pressed). Seen in
+Chrome at 390, 375, 360 and 320 dots, light and dark; what an iPhone shows was not seen.
 
 ### Comments and doing the same: the owner's decision (2026-12-12)
 
@@ -1157,7 +1170,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 52: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 53: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -1328,6 +1341,17 @@ event (ライブのリハがんばる). A part of the day before it says when (�
 レッスン, 昨日のリハ), a habit (毎日練習), asked (リハ？), or offered (レッスン生募集): the sentence must be the
 practice and one of the words listed.
 
+On the way to it is going to it, in kanji or in kana (the owner, 2026-12-21, with a real post of an account's,
+「ボイトレへむかっています^ᴗ.ᴗ^」: 「これもイベントにはいるようにして。ボイトレなど予定に入るように」; `PRACTICE_AT`): 向かってる,
+向かってます, 向かっています, 向かい中 beside 向かう and 向かいます, which were read, and むかう, むかいます, むかってる, むかってます,
+むかっています, むかい中 in kana. That post told nothing, and is ボイトレ^ᴗ.ᴗ^ at 16:33, the minute of the post. A practice on the way
+written in kanji was a plan of going on, named as written (ボイトレへ向かっています: `goingOn`), and is the practice now, as
+レッスン行ってきます is レッスン; somewhere else on the way is going on, as before (会場向かってる). None: what was (むかってた,
+向かってました), asked, hung on more. むかう is not among the verbs of doing (`WHAT_FIVE`): only a practice is read with it. Seen
+on the account's twenty latest posts as vxTwitter gave them that day (FxTwitter answered nothing; kept outside the repository) and
+on the real posts kept for the checks (391 posts): that post, and nothing else changed (the greeting おはよ> ̫ <♪♪レッスン向かってる
+stays as it was named). What an iPhone shows was not seen.
+
 Replying to the replies is a plan too (the owner asked for it, 2026-12-03: 「リプ返信 / リプへん、りぷへん、
 リプ返 なども予定に入るようにして」; `replying`, `REPLIES`, `REPLYING` in `lib/extract.mjs`). A sentence that names
 it (リプ返信, リプ返, リプ返し, リプ返事, リプへん, りぷへん, りぷ返), alone or with doing it (する, します, していく,
@@ -1476,6 +1500,8 @@ among them (´ ・ ω ∀ ^ _ ; • ˘ …), its arms outside them (٩ ۶, ヽ �
 it: (笑), (テスト9), (土), (OPEN 18:00), (VIP), (※) are none. A face ends a sentence as an emoji does
 (おはよう(^^)レッスン行ってくる is おはよう レッスン(^^)). The memo finds a name without its faces as without its emoji
 (`unmarked`). The terms' risk (9) names the faces with the emoji.
+A face between two ^ with no brackets has a mouth and eyes between them too (the owner, 2026-12-21, with 「ボイトレへむかっています^ᴗ.ᴗ^」;
+^^ and ^_^ alone before): ^ᴗ.ᴗ^, ^ω^, ^o^, ^▽^, five marks at most between them, no letter but o (2^3^4 is none).
 
 A post of faces alone is a plan too (the owner asked for it, 2026-12-03, with a real post 「(ˆ.  ̫ . ˆ)」:
 「顔文字だけでも予定にいれて」; `facesOnly`, `atPost` in `lib/extract.mjs`). It is named by its faces as written

@@ -377,6 +377,21 @@ textarea { display: block; width: 100%; min-height: 84px; margin-top: 12px; bord
    an iPhone's, in Display P3: its colour is #42DC5B once turned into the page's colours (#77E270, its numbers as they
    stand, was paler than the picture; #16A34A, and the light blue of the app's own icon, before). The button painted in
    it with the mark white was tried and taken back (「元に戻して。前のままでいい」): the button's ground is the others'. */
+/* The button that reads the favourites again, to the left of the one that shares (the owner, 2026-12-21, with a picture of
+   such a button: 「更新ボタンを共有ボタン（↑マーク）の左につけておいて。添付のような感じで」; it stood where the button that
+   shares stands until 2026-12-04, and was taken away for it): round and with no frame, a circular arrow in the purple of
+   the picture on its lavender, the picture's colours as they stand (it has no colour profile: sRGB), the same in the dark.
+   It turns while the favourites are read. */
+#reload { border-radius: 50%; border-color: transparent; background: #D2CDE3; color: #75669F; }
+#reload svg { width: 20px; height: 20px; }
+#reload.spin svg { animation: spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { #reload.spin svg { animation: none; } }
+/* (with it the bar holds the name and three buttons: they keep their size, and the name stays on one line, a little smaller
+   below 375 dots, and left to the app's mark alone below 340; at 320 dots it stood on two lines, and the buttons were pressed) */
+.top .icon-btn { flex: none; }
+.brand span { white-space: nowrap; }
+@media (max-width: 374px) { .top .wrap { gap: 6px; } .brand { gap: 8px; font-size: 15px; } }
+@media (max-width: 339px) { .brand span { display: none; } }
 #share { color: #42DC5B; }
 #share svg { width: 21px; height: 21px; }
 /* 「@追加」 beside it: in the red of the owner's picture of the colour, a little bolder, in a Gothic face (the owner,
@@ -616,6 +631,7 @@ main.in-left { animation: in-left .2s ease-out; }
     <span data-t="app.name">イベント予定帳</span>
   </a>
   <span class="spacer"></span>
+  <button class="icon-btn" id="reload" type="button" aria-label="最新の情報に更新" data-t-label="top.reload" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
   <button class="icon-btn" id="share" type="button" aria-label="アプリを共有" data-t-label="top.share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.4V3.2M7.9 7.3L12 3.2l4.1 4.1" stroke-linecap="round"/><path d="M8.9 9.6H7.4A2.4 2.4 0 0 0 5 12v7.4a2.4 2.4 0 0 0 2.4 2.4h9.2a2.4 2.4 0 0 0 2.4-2.4V12a2.4 2.4 0 0 0-2.4-2.4h-1.5"/></svg></button>
   <a class="pill" id="add-pill" href="#/add" data-t="top.add">@追加</a>
 </div></header>

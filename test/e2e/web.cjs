@@ -126,6 +126,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await page.goto(base); await page.waitForSelector('.welcome h1');
     /* a reader who used the page before agrees to the terms once, like anybody: nothing is read until then */
     assert.equal(await page.locator('.tabs').isVisible(), false);
+    assert.equal(await page.locator('#reload').isVisible(), false);   // (nothing to read again before the terms)
     assert.deepEqual(net.asked, []);
     assert.deepEqual((await kept()).filter(k => k !== 'eventbook.settings' && k !== 'eventbook.firsts'), ['eventbook.accounts', 'eventbook.cache/sample_idol', 'eventbook.edits', 'eventbook.seen']);   // the old pieces are gone
     await page.click('#agree'); await page.waitForSelector('.tabs');
@@ -189,12 +190,38 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     assert.deepEqual(net.asked.filter(a => a.includes('/statuses')), ['api.fxtwitter.com/2/profile/sample_idol/statuses']);
   });
 
-  await step('the button at the top shares the page: its address and its name go to the share sheet (LINE, mail, …), else they are copied; the button that read everything again is gone', async () => {
+  await step('the round button left of the one that shares reads the favourites again, and turns meanwhile', async () => {
+    /* the owner, 2026-12-21, with a picture of a round button: 「更新ボタンを共有ボタン（↑マーク）の左につけておいて。添付のような感じで」
+       (it stood where the button that shares stands until 2026-12-04); the picture's purple on its lavender, light and dark */
+    await go('#/');
+    const look = () => page.evaluate(() => { const r = document.getElementById('reload'), s = getComputedStyle(r), g = r.querySelector('svg');
+      return [r.nextElementSibling.id, r.getAttribute('aria-label'), r.title, !r.hidden && r.getBoundingClientRect().width, r.getBoundingClientRect().height, s.borderRadius, s.backgroundColor, s.color, getComputedStyle(g).stroke, r.textContent]; });
+    const drawn = ['share', '最新の情報に更新', '最新の情報に更新', 38, 38, '50%', 'rgb(210, 205, 227)', 'rgb(117, 102, 159)', 'rgb(117, 102, 159)', ''];
+    assert.deepEqual(await look(), drawn);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    assert.deepEqual(await look(), drawn);
+    await page.emulateMedia({ colorScheme: 'light' });
+    /* pressed: every favourite is read again, as when the screen is pulled down, and the arrow turns meanwhile */
+    await page.clock.fastForward(20e3);            // (an account tried in the last quarter of a minute is left alone)
+    await page.evaluate(() => { const r = document.getElementById('reload'); window.__turned = false;
+      new MutationObserver(() => { if (r.classList.contains('spin')) window.__turned = true; }).observe(r, { attributes: true }); });
+    net.asked.length = 0;
+    await page.click('#reload');
+    await page.waitForFunction(() => window.__turned && !document.querySelector('#status[aria-busy="true"]'), null, { timeout: 15000 });
+    assert.deepEqual(net.asked.filter(a => a.includes('/statuses')), ['api.fxtwitter.com/2/profile/sample_idol/statuses']);
+    assert.equal(await page.evaluate(() => document.getElementById('reload').classList.contains('spin')), false);
+    /* pressed again at once, it asks nothing more */
+    net.asked.length = 0;
+    await page.click('#reload'); await page.waitForTimeout(800);
+    assert.deepEqual(net.asked.filter(a => a.includes('/statuses')), []);
+  });
+
+  await step('the button at the top shares the page: its address and its name go to the share sheet (LINE, mail, …), else they are copied', async () => {
     /* where the button to read again stood, before 「@追加」 (the owner, 2026-12-04: 「1番上の更新ボタンのところに、アプリ共有の
        ボタン（⬆️）つくり、urlリンクをラインなどで送れるようにして。更新ボタンは、下にフリックできるので削除し、そこに⬆️をつけて」) */
     await go('#/settings');
-    assert.deepEqual(await page.evaluate(() => { const b = document.getElementById('share'); return [!!document.getElementById('reload'), b.getAttribute('aria-label'), b.title, !b.hidden && b.getBoundingClientRect().width > 0, b.nextElementSibling.id, b.textContent]; }),
-      [false, 'アプリを共有', 'アプリを共有', true, 'add-pill', '']);
+    assert.deepEqual(await page.evaluate(() => { const b = document.getElementById('share'); return [b.previousElementSibling.id, b.getAttribute('aria-label'), b.title, !b.hidden && b.getBoundingClientRect().width > 0, b.nextElementSibling.id, b.textContent]; }),
+      ['reload', 'アプリを共有', 'アプリを共有', true, 'add-pill', '']);
     /* drawn as an arrow up out of an open box (the owner, the same day: 「上マークは、添付のような感じで、アイコンの水色と同じ色
        にして」), in the green of the owner's picture (then: 「みどり色にして」, 「この色にして」, 「これにして」), light and dark */
     const mark = () => page.evaluate(() => { const b = document.getElementById('share'), g = b.querySelector('svg');
@@ -228,9 +255,11 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     assert.deepEqual([net.asked, site.asked.slice(asked)], [[], []]);
     /* its name in English */
     await page.click('#set-lang button[data-value="en"]');
-    assert.deepEqual(await page.evaluate(() => [document.getElementById('share').getAttribute('aria-label'), document.getElementById('share').title]), ['Share this app', 'Share this app']);
+    assert.deepEqual(await page.evaluate(() => [document.getElementById('share').getAttribute('aria-label'), document.getElementById('share').title, document.getElementById('reload').getAttribute('aria-label'), document.getElementById('reload').title]),
+      ['Share this app', 'Share this app', 'Read the latest posts', 'Read the latest posts']);
     await page.click('#set-lang button[data-value="fr"]');
-    assert.deepEqual(await page.evaluate(() => [document.getElementById('share').getAttribute('aria-label'), document.getElementById('add-pill').textContent]), ["Partager l'application", '@ Ajouter']);
+    assert.deepEqual(await page.evaluate(() => [document.getElementById('share').getAttribute('aria-label'), document.getElementById('add-pill').textContent, document.getElementById('reload').getAttribute('aria-label')]),
+      ["Partager l'application", '@ Ajouter', 'Lire les dernières publications']);
     await page.click('#set-lang button[data-value="ja"]');
     await page.reload(); await page.waitForSelector('.tabs');
   });
@@ -284,6 +313,12 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await page.clock.fastForward(20e3);
     assert.ok(await pullDown()); await page.waitForTimeout(800);
     assert.ok(site.asked.filter(a => a === 'HEAD /').length > heads, 'the pull asked the site');
+    assert.equal(loads(), n);
+    /* the round button at the top asks the site too */
+    heads = site.asked.filter(a => a === 'HEAD /').length;
+    await page.clock.fastForward(20e3);
+    await page.click('#reload'); await page.waitForTimeout(800);
+    assert.ok(site.asked.filter(a => a === 'HEAD /').length > heads, 'the button asked the site');
     assert.equal(loads(), n);
   });
 
@@ -414,6 +449,8 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await page.evaluate(() => localStorage.clear());
     await page.goto(base + '?demo=1'); await page.waitForSelector('.tabs');
     assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k !== 'eventbook.settings')), []);
+    /* (the sample reads nothing: it has no button that reads again) */
+    assert.equal(await page.evaluate(() => document.getElementById('reload').hidden), true);
     /* (the sample shares the page itself, not the sample) */
     await sheet(true); await page.click('#share'); await page.waitForFunction(() => window.__shared.length === 1);
     assert.deepEqual((await handed())[0].map(d => d.url), [base]);

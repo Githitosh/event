@@ -169,8 +169,8 @@ export function webWords(pages = PAGES, table = WEB_WORDS) {
    When it has been, the page's own files are fetched afresh and the page loads itself again: at once
    when nothing is being written and no event is open, else at the next quiet moment. Once for one
    publishing. Asked when the page is opened or comes back to the front (a minute apart at least), and
-   when the reader asks for the latest (pulling the screen down; the button at the top too, until it was
-   taken away for the one that shares the page, 2026-12-04). */
+   when the reader asks for the latest (pulling the screen down, or the round button at the top: it was taken away for
+   the one that shares the page on 2026-12-04, and put back to its left on 2026-12-21). */
 const site = { loaded: 0, asked: 0, newer: 0, going: false };
 const HERE = typeof location === 'object' ? location.pathname + location.search : '';
 const stampOf = res => (res && res.ok ? Date.parse(res.headers.get('last-modified') || '') || 0 : 0);
@@ -234,5 +234,7 @@ if (typeof document === 'object') {
   window.addEventListener('hashchange', () => { if (site.newer) setTimeout(renew, 50); });
   /* (pulled down from the top: the mark turns while the favourites are read) */
   document.addEventListener('touchend', () => setTimeout(() => { if (document.querySelector('#pull.spin')) checkNewer(true); }, 0));
+  /* (the round button at the top, left of the one that shares) */
+  document.addEventListener('click', ev => { if (ev.target && ev.target.closest && ev.target.closest('#reload')) checkNewer(true); });
   checkNewer();
 }
