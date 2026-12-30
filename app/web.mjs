@@ -201,7 +201,8 @@ const HERE = typeof location === 'object' ? location.pathname + location.search 
 const stampOf = res => (res && res.ok ? Date.parse(res.headers.get('last-modified') || '') || 0 : 0);
 /* When the page that is running was published: the copy of it the browser keeps says so. */
 const loadedAt = typeof fetch === 'function' && HERE ? fetch(HERE, { cache: 'force-cache' }).then(stampOf, () => 0) : Promise.resolve(0);
-const quiet = () => !document.querySelector('details[open], dialog[open]') && !/^(?:INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+/* (a sheet over the screen is somebody writing or reading too: an event of the reader's own being written in, 2026-12-30) */
+const quiet = () => !document.querySelector('details[open], dialog[open], .esheet:not([hidden])') && !/^(?:INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
 async function renew() {
   if (!site.newer || site.going || !quiet()) return;
   /* Once for one publishing: were the page still the old one after loading again, it would not go round. */

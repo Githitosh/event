@@ -24,12 +24,17 @@ function shell() {
   document.body.classList.toggle('fresh', fresh());
 }
 
+/* Somebody is reading an event or writing: something open on the screen (an event, a part of the settings), a sheet over it
+   (an event opened on a day's time table, an event of the reader's own being written in), a box with a question, or a
+   field being written in. Then the screen is not drawn again by itself. (The owner, 2026-12-30: 「最初に時間を入力すると、
+   落ちる」. The box that writes an event in was not counted: a time chosen first on an iPhone, whose wheel leaves the field,
+   let the screen be drawn again under it while favourites were read, and the box and what was typed in it were gone.) */
+const busy = () => !!(main.querySelector('details[open], .esheet:not([hidden])') || document.querySelector('dialog[open]') || /^(?:INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || ''));
 /* While accounts are being read the list fills in, unless somebody is reading an event or typing. */
 function redraw(last) {
   if (!dirty.now) return;
-  const busy = main.querySelector('details[open]') || /^(?:INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
-  if (busy && !last) return;
-  if (busy) return showStatus(true);
+  if (busy() && !last) return;
+  if (busy()) return showStatus(true);
   dirty.now = false;
   route(true);
 }
@@ -86,7 +91,7 @@ const scrolledInside = el => { for (; el && el !== document.body; el = el.parent
 document.addEventListener('touchstart', ev => {
   pull = null;
   if (DEMO || fresh() || pullHeld || !S.accounts.some(a => !a.own) || ev.touches.length !== 1 || window.scrollY > 0) return;
-  if (/^(?:INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName || '') || scrolledInside(ev.target) || (ev.target.closest && ev.target.closest('dialog'))) return;
+  if (/^(?:INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName || '') || scrolledInside(ev.target) || (ev.target.closest && ev.target.closest('dialog, .esheet'))) return;
   pull = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, ours: false, by: 0 };
 }, { passive: true });
 document.addEventListener('touchmove', ev => {
@@ -165,10 +170,7 @@ main.addEventListener('animationend', ev => { if (ev.target === main) main.class
 let turnTimer = 0;
 function watchTurn() {
   clearTimeout(turnTimer);
-  const turn = () => {
-    const busy = main.querySelector('details[open]') || document.querySelector('dialog[open]') || /^(?:INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
-    if (busy) turnTimer = setTimeout(turn, 30e3); else route(true);
-  };
+  const turn = () => { if (busy()) turnTimer = setTimeout(turn, 30e3); else route(true); };
   /* (a wait of days is cut short: a timer does not count that far, and the phone may have slept) */
   turnTimer = setTimeout(turn, Math.min(Math.max(nextTurn() - Date.now(), 0) + 1000, 6 * 3600e3));
 }
@@ -202,7 +204,7 @@ shareBtn.addEventListener('click', async () => {
    finger only: with a mouse the tabs are pressed. The tab is pressed for it, so that 今日 chooses today
    again, as when it is pressed; the new screen comes in from the side the finger went to. */
 const TAB_ORDER = ['home', 'calendar', 'favs', 'settings'];
-const SLID_ELSEWHERE = '.swipe, details.ev, .cal, input, textarea, select, [contenteditable], dialog';
+const SLID_ELSEWHERE = '.swipe, details.ev, .cal, input, textarea, select, [contenteditable], dialog, .esheet';
 /* (a row that moves sideways only when it does not fit: a row of one round picture is blank beside it) */
 const ROWS = '.days, .dayfaces';
 const slides = el => { const row = el.closest(ROWS); return !!row && row.scrollWidth > row.clientWidth + 1; };
@@ -223,7 +225,7 @@ document.addEventListener('touchend', ev => {
   if (!f || ev.touches.length) return;
   const p = [...ev.changedTouches].find(x => x.identifier === f.id);
   const on = p ? pageFlick(p.clientX - f.x, p.clientY - f.y, ev.timeStamp - f.at, window.innerWidth) : 0;
-  if (!on || /^(?:INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || main.querySelector('details[open] .edit[data-typed], .ownbox:not(.addbox) input')) return;
+  if (!on || /^(?:INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || main.querySelector('details[open] .edit[data-typed], .esheet:not([hidden])')) return;
   const at = TAB_ORDER.indexOf(((document.querySelector('.tabs a.on') || {}).dataset || {}).tab), to = at < 0 ? '' : TAB_ORDER[at + on];
   if (!to) return;
   turnIn = on;
@@ -246,7 +248,7 @@ try {
     if (on === was) return;
     if (on) { S.note = ''; refresh(false); picturesWaiting(); }
     showStatus();
-    if (!main.querySelector('details[open]') && !/^(?:INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) route(true);
+    if (!busy()) route(true);
   });
   /* Back in front: the day may have changed, and the favourites may be due. Going to the back: what
      changed is on the device before the phone may put the app to sleep. */

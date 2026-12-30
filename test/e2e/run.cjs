@@ -115,6 +115,12 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
   /* Saved, an opened event closes (the owner, 2026-12-07: 「イベントのタブを開き、保存を押すとタブが閉じるようにして」), and its
      row is on the screen, under the bar at the top, with the keys on it. The journey opens it again to look at what
      was kept. */
+  /* An event opened on a day's time table stands on a sheet over the screen (2026-12-30): × puts it back, closed. */
+  const shutSheet = async () => {
+    /* (an event just opened on a day's time table is on its sheet a moment later) */
+    await page.waitForFunction(() => !document.querySelector('#main .tslot details.ev[open]'));
+    if (await page.locator('.evsheet:not([hidden])').count()) { await page.click('.evsheet:not([hidden]) .shut'); await page.waitForFunction(() => !document.querySelector('.evsheet:not([hidden])') && !document.querySelector('#main details.ev[open]')); }
+  };
   const saved = async () => {
     const k = await page.locator('details.ev[open] .edit .save').first().evaluate(b => b.closest('details').dataset.keys.split(' ')[0]);
     await page.click('details.ev[open] .edit .save');
@@ -624,6 +630,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.fill('.edit input[name="venue"]', '新宿BLAZE 2F');
     await saved();
     await page.waitForFunction(() => document.querySelector('.daysum .places .at').textContent === '新宿BLAZE 2F');
+    await shutSheet();
     /* Every favourite is at the bottom, each with a button that puts its events out of sight. */
     const chips = () => page.locator('.homefoot .chip.fav').evaluateAll(l => l.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
     assert.deepEqual(await chips(), ['ほしぞらパレット 2 ミュート', '森野さんぷる 2 ミュート']);
@@ -779,50 +786,76 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
        「カレンダーの予定を追加のタブは、イベントの上に移動して（アカウント名一覧表示の下）」), and no more under the
        calendar and its line about the holidays. */
     assert.deepEqual(await page.evaluate(() => { const m = document.getElementById('main'), a = m.querySelector('.adder');
-      return [m.querySelectorAll('.adder').length, a.previousElementSibling.matches('.sec, .daysum'), a.previousElementSibling.previousElementSibling.matches('.cal-note'), !!a.nextElementSibling.querySelector('.empty')]; }), [1, true, true, true]);
+      return [m.querySelectorAll('.adder').length, a.previousElementSibling.matches('.sec, .daysum'), a.previousElementSibling.previousElementSibling.matches('.cal-note'), !!a.nextElementSibling.querySelector('.tday .tgrid'), a.nextElementSibling.querySelectorAll('.empty').length]; }), [1, true, true, true, 0]);   // (under it the day's time table, empty: no box says that nothing was found, 2026-12-30)
+    /* It opens on a sheet over the whole screen, as Google Calendar's new event does (the owner, 2026-12-30: 「自分で予定追加する
+       時、Googleカレンダーのようにして」): × at the left of its bar leaves it with nothing kept, 「保存」 at the right keeps it. No field
+       is typed in by itself (a phone's keys would stand over it): the × has the focus. */
     await page.click('.adder .add-own');
-    assert.equal(await text('.ownbox .dayhead h3'), '予定を追加');
-    /* The bar at the top of the open box closes it again (the owner asked for it, 2026-12-02): the whole
-       bar is pressed, and the button that opens the box is back. Nothing was kept. */
-    const bar = await page.locator('.ownbox .dayhead').boundingBox(), press = await page.locator('.ownbox .dayhead .shut').boundingBox();
-    assert.deepEqual([await page.getAttribute('.ownbox .dayhead .shut', 'aria-expanded'), Math.round(press.width) >= Math.round(bar.width) - 1, press.height >= 44, await page.locator('.ownbox .dayhead .shut .chev').count()], ['true', true, true, 1]);
-    await page.fill('.ownbox input[name="title"]', '書きかけ');
-    await page.click('.ownbox .dayhead .shut');
-    assert.deepEqual([await page.locator('.ownbox').count(), await text('.adder .add-own'), await page.evaluate(() => document.activeElement.className), await page.locator('.cal-day[data-day="2026-12-26"] .c').count()], [0, '＋ 予定を追加', 'btn ghost add-own', 0]);
+    const sheetIs = () => page.evaluate(() => { const s = document.querySelector('.addsheet'), r = s.getBoundingClientRect();
+      return [s.getAttribute('role'), s.getAttribute('aria-modal'), s.getAttribute('aria-label'), getComputedStyle(s).position, r.top, r.left, r.width === innerWidth, r.height === innerHeight,
+        [...s.querySelector('.sbar').children].filter(x => !x.matches('.sr')).map(x => x.getAttribute('aria-label') || x.textContent), document.activeElement.matches('.addsheet .sbar .shut')]; });
+    assert.deepEqual(await sheetIs(), ['dialog', 'true', '予定を追加', 'fixed', 0, 0, true, true, ['戻る', '保存'], true]);
+    /* Its fields, as Google Calendar lays them out: the title, large, then a row each for when (the start's day and time, the end's
+       day and time), where, whose, and the memo, each with its mark. */
+    assert.deepEqual(await page.evaluate(() => { const f = document.querySelector('.addsheet .gform');
+      return [[...f.children].map(c => c.matches('input') ? 'input:' + c.name + ':' + c.placeholder : c.className + ':' + [...c.querySelectorAll('input, select, textarea')].map(x => x.name).join(',')),
+        [...f.querySelectorAll('.gword')].map(w => w.textContent), getComputedStyle(f.querySelector('input.gtitle')).fontSize]; }),
+      [['input:title:タイトルを追加', 'grow:date,start,until,end', 'grow:venue,pref', 'grow:account,who', 'grow:memo'], ['開始', '終了', 'アカウント'], '22px']);
+    assert.deepEqual([await page.getAttribute('.addsheet input[name="venue"]', 'placeholder'), await page.getAttribute('.addsheet textarea[name="memo"]', 'placeholder')], ['場所を追加', 'メモを追加']);
+    await page.fill('.addsheet input[name="title"]', '書きかけ');
+    await page.click('.addsheet .shut');
+    assert.deepEqual([await page.locator('.addsheet').count(), await text('.adder .add-own'), await page.evaluate(() => document.activeElement.className), await page.locator('.cal-day[data-day="2026-12-26"] .c').count()], [0, '＋ 予定を追加', 'btn ghost add-own', 0]);
     await page.click('.adder .add-own');
-    assert.equal(await page.inputValue('.ownbox input[name="title"]'), '');
-    assert.equal(await page.inputValue('.ownbox input[name="date"]'), '2026-12-26');             // the day chosen on the calendar
-    /* It stands under the day's heading: another day chosen, the open box's day follows, while it was not changed by hand. */
-    await page.fill('.ownbox input[name="title"]', '書きかけ');
-    await page.click('.cal-day[data-day="2026-12-25"]');
-    assert.deepEqual([await page.locator('.ownbox').count(), await page.inputValue('.ownbox input[name="date"]'), await page.inputValue('.ownbox input[name="title"]')], [1, '2026-12-25', '書きかけ']);
-    await page.fill('.ownbox input[name="date"]', '2026-12-28');
-    await page.click('.cal-day[data-day="2026-12-26"]');
-    assert.deepEqual([await page.inputValue('.ownbox input[name="date"]'), await page.inputValue('.ownbox input[name="title"]')], ['2026-12-28', '書きかけ']);
-    await page.click('.ownbox .dayhead .shut');
+    await page.keyboard.press('Escape');                                                          // the key Escape leaves it too
+    assert.equal(await page.locator('.addsheet').count(), 0);
     await page.click('.adder .add-own');
-    assert.deepEqual([await page.inputValue('.ownbox input[name="date"]'), await page.inputValue('.ownbox input[name="title"]')], ['2026-12-26', '']);
-    assert.equal(await page.locator('.ownbox .note').count(), 0);                                 // the fields, and no explaining line above them
+    assert.deepEqual([await page.inputValue('.addsheet input[name="title"]'), await page.inputValue('.addsheet input[name="date"]'), await page.inputValue('.addsheet input[name="until"]'), await page.inputValue('.addsheet input[name="start"]'), await page.inputValue('.addsheet input[name="end"]')],
+      ['', '2026-12-26', '2026-12-26', '', '']);                                                  // the day chosen on the calendar; no time until one is put in
+    /* A time put in first, before anything else, and the screen drawn again meanwhile (the favourites read, the connection back):
+       the sheet and what was typed in it stay (the owner, 2026-12-30: 「最初に時間を入力すると、落ちる」: an iPhone's time wheel
+       leaves the field, and the open box was not counted as somebody writing; the screen was drawn again under it, and it was gone). */
+    await page.fill('.addsheet input[name="start"]', '18:30');
+    await page.evaluate(() => document.activeElement.blur());
+    await page.evaluate(() => { window.dispatchEvent(new Event('offline')); window.dispatchEvent(new Event('online')); });
+    await page.waitForTimeout(300);
+    /* The end follows the start, the length chosen in the settings after it (an hour until chosen: the owner, 2026-12-30,
+       「終了時刻はデフォルトで1hにして、開始を入れると自動で1時間後になるようにして」); moved, the start takes the end with it, the event
+       as long as it was; an end at or before the start is in the night after, on the next day. */
+    assert.deepEqual([await page.locator('.addsheet').count(), await page.inputValue('.addsheet input[name="start"]'), await page.inputValue('.addsheet input[name="end"]')], [1, '18:30', '19:30']);
+    const ends = async () => [await page.inputValue('.addsheet input[name="end"]'), await page.inputValue('.addsheet input[name="until"]')];
+    await page.fill('.addsheet input[name="end"]', '21:00');
+    await page.fill('.addsheet input[name="start"]', '19:00');
+    assert.deepEqual(await ends(), ['21:30', '2026-12-26']);
+    await page.fill('.addsheet input[name="start"]', '23:00');
+    assert.deepEqual(await ends(), ['01:30', '2026-12-27']);
+    await page.fill('.addsheet input[name="start"]', '18:30');
+    assert.deepEqual(await ends(), ['21:00', '2026-12-26']);
+    await page.fill('.addsheet input[name="end"]', '19:30');
+    await page.fill('.addsheet input[name="title"]', '');
+    assert.equal(await page.locator('.addsheet .note').count(), 0);                               // the fields, and no explaining line above them
     /* Whose it is: one of the favourites, or a name typed (the next step); nothing typed, nobody's. */
-    assert.deepEqual(await page.locator('.ownbox select[name="account"] option').allInnerTexts(), ['新しく入力', 'ほしぞらパレット（@sample_idol）', '森野さんぷる（@sample_actor）']);
+    assert.deepEqual(await page.locator('.addsheet select[name="account"] option').allInnerTexts(), ['新しく入力', 'ほしぞらパレット（@sample_idol）', '森野さんぷる（@sample_actor）']);
     /* Nothing is added without a name. */
-    await page.click('.ownbox .save');
+    await page.click('.addsheet .save');
     assert.match(await text('.toast'), /題名を入れてください/);
-    /* A passing message stands on grey, in the page's own ink: nothing here has a black ground (the owner, 2026-12-01). */
-    assert.deepEqual(await page.locator('.toast').evaluate(b => { const s = getComputedStyle(b); return [s.backgroundColor, s.color]; }), ['rgb(216, 222, 228)', 'rgb(31, 35, 40)']);
-    assert.equal(await page.locator('.ownbox').count(), 1);
-    await page.fill('.ownbox input[name="title"]', '友だちとライブ');
-    await page.fill('.ownbox input[name="start"]', '18:30');
-    await page.fill('.ownbox input[name="venue"]', '東京ドーム');
-    assert.equal(await page.inputValue('.ownbox select[name="pref"]'), '東京都');                 // the prefecture follows the place
-    await page.selectOption('.ownbox select[name="account"]', 'sample_idol');
-    await page.fill('.ownbox textarea[name="memo"]', '19時に入口\nB列 12番');
-    await page.evaluate(() => document.querySelector('.ownbox').scrollIntoView());
+    /* A passing message stands on grey, in the page's own ink: nothing here has a black ground (the owner, 2026-12-01); it is seen over the sheet. */
+    assert.deepEqual(await page.locator('.toast').evaluate(b => { const s = getComputedStyle(b); return [s.backgroundColor, s.color, Number(s.zIndex) > Number(getComputedStyle(document.querySelector('.addsheet')).zIndex)]; }), ['rgb(216, 222, 228)', 'rgb(31, 35, 40)', true]);
+    assert.equal(await page.locator('.addsheet').count(), 1);
+    await page.fill('.addsheet input[name="title"]', '友だちとライブ');
+    await page.fill('.addsheet input[name="venue"]', '東京ドーム');
+    assert.equal(await page.inputValue('.addsheet select[name="pref"]'), '東京都');               // the prefecture follows the place
+    await page.selectOption('.addsheet select[name="account"]', 'sample_idol');
+    await page.fill('.addsheet textarea[name="memo"]', '19時に入口\nB列 12番');
     await shot('10-own-form');
-    await page.click('.ownbox .save');
-    await page.waitForSelector('details.ev[open] .tags .own');
-    assert.equal(await page.locator('.ownbox').count(), 0);
+    await page.click('.addsheet .save');
+    /* Kept, it stands on the day's time table, at its time, in sight and not opened, as Google Calendar comes back to the day. */
+    await page.waitForSelector('.addsheet', { state: 'detached' });
+    const mine = '#main .tslot details.ev:has(.tags .own)';
+    assert.deepEqual(await page.locator(mine).evaluate(d => { const g = d.closest('.tgrid').getBoundingClientRect(), r = d.getBoundingClientRect(); return [d.open, r.top >= g.top && r.bottom <= g.bottom, document.activeElement === d.querySelector('summary')]; }), [false, true, true]);
     assert.equal(await text('.cal-day[data-day="2026-12-26"] .c'), '1');
+    /* Pressed, it opens on a sheet over the screen, as an event of the day's time table does. */
+    await page.click(mine + ' summary');
+    await page.waitForSelector('.evsheet:not([hidden]) details.ev[open] .tags .own');
     /* (the calendar's glance names the area, the prefecture, with its number of events) */
     assert.deepEqual([await text('.daysum .count'), await where(), await text('.daysum .names')], ['1件', '東京 1', 'ほしぞらパレット']);
     assert.deepEqual([await text('details.ev[open] .tags .own'), await text('details.ev[open] h3'), await text('details.ev[open] .time b'), await text('details.ev[open] .place'), await text('details.ev[open] .who span:not(.av)')],
@@ -865,23 +898,28 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.equal(await page.locator('details.ev[open] .who').count(), 0);
     assert.equal(await page.locator('.daysum .names').count(), 0);
     /* An event that ended before today is not written in. */
+    await shutSheet();
     await page.click('.adder .add-own');
-    await page.fill('.ownbox input[name="title"]', 'きのうの予定');
-    await page.fill('.ownbox input[name="date"]', '2026-11-30');
-    await page.click('.ownbox .save');
+    await page.fill('.addsheet input[name="title"]', 'きのうの予定');
+    await page.fill('.addsheet input[name="date"]', '2026-11-30');
+    await page.click('.addsheet .save');
     assert.match(await text('.toast'), /今日より前に終わる予定は追加できません/);
-    await page.click('.ownbox .links .ghost');
-    assert.equal(await page.locator('.ownbox').count(), 0);
+    await page.click('.addsheet .shut');
+    assert.equal(await page.locator('.addsheet').count(), 0);
+    await page.click('#main .tslot details.ev summary');
+    await page.waitForSelector('.evsheet:not([hidden]) details.ev[open] .edit .form');
     /* Put away by sliding its box sideways (the owner asked for it, 2026-12-01: quickly, and as putting
        away, not as deleting): no question is asked. A short slide comes back, and is not a press (the
        event stays open); a long one puts the event away at once, either way sideways. No button on the
        event deletes it, among the fields or beside "edit". */
     assert.deepEqual(await page.locator('.edit .form .links > *').allInnerTexts(), ['保存', '戻る']);
     const slide = async (by, of = '#main .swipe') => {
-      await page.locator(of + ' .box .dayhead').first().evaluate(el => el.scrollIntoView({ block: 'center' }));   // clear of the bars at the top and the foot
+      /* (by its day's heading; on a day's time table, where its box is drawn small and has none, by the box) */
+      const head = page.locator(of + ' .box .dayhead').first(), grip = (await head.isVisible()) ? head : page.locator(of + ' .box').first();
+      await grip.evaluate(el => el.scrollIntoView({ block: 'center' }));   // clear of the bars at the top and the foot
       /* The box is back in its place before it is slid again (it comes back in a moment, not at once). */
       await page.waitForFunction(sel => { const b = document.querySelector(sel + ' .box'); return Math.abs(b.getBoundingClientRect().left - b.parentNode.getBoundingClientRect().left) < 1; }, of);
-      const r = await page.locator(of + ' .box .dayhead').first().boundingBox();
+      const r = await grip.boundingBox();
       /* From the box's far edge, so that the pointer stays on the screen the whole way. */
       const x = by < 0 ? r.x + r.width - 24 : r.x + 24, y = r.y + r.height / 2;
       await page.mouse.move(x, y);
@@ -922,12 +960,14 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.deepEqual(await page.evaluate(() => { const m = document.getElementById('main'), a = m.querySelector('.adder'), F = Node.DOCUMENT_POSITION_FOLLOWING;
       return [m.querySelectorAll('.adder').length, a.previousElementSibling === m.querySelector('.days').nextElementSibling.nextElementSibling, !!(a.compareDocumentPosition(m.querySelector('.more')) & F), a.textContent]; }), [1, true, true, '＋ 予定を追加']);
     await page.click('#main .adder .add-own');
-    assert.equal(await page.inputValue('.ownbox input[name="date"]'), '2026-12-06');
-    assert.deepEqual(await page.locator('.ownbox .f > span').allInnerTexts(), ['題名', '日付', '終了日（期間のとき）', '開始時刻', '終了時刻', '場所', '都道府県', 'アカウント', 'メモ']);
-    await page.fill('.ownbox input[name="title"]', '今日の画面から');
-    await page.click('.ownbox .save');
+    assert.equal(await page.inputValue('.addsheet input[name="date"]'), '2026-12-06');
+    /* (each field has its name for a screen reader) */
+    assert.deepEqual(await page.locator('.addsheet .gform :is(input, select, textarea)').evaluateAll(l => l.map(x => x.getAttribute('aria-label'))),
+      ['題名', '開始日', '開始時刻', '終了日', '終了時刻', '場所', '都道府県', 'アカウント', 'アカウント名', 'メモ']);
+    await page.fill('.addsheet input[name="title"]', '今日の画面から');
+    await page.click('.addsheet .save');
     await page.waitForFunction(() => (document.querySelector('.days .day[data-day="2026-12-06"] .c') || {}).textContent === '1件');
-    assert.deepEqual([await page.locator('.days .day.on').getAttribute('data-day'), await page.locator('#main details.ev h3').allInnerTexts(), await page.locator('#main .ownbox').count()], ['2026-12-06', ['今日の画面から'], 0]);
+    assert.deepEqual([await page.locator('.days .day.on').getAttribute('data-day'), await page.locator('#main details.ev h3').allInnerTexts(), await page.locator('#main .addsheet').count()], ['2026-12-06', ['今日の画面から'], 0]);
     await shot('10e-today-add');
     /* (taken away again: put away with the Delete key, then deleted for good in the list of events changed by hand) */
     await page.focus('#main details.ev summary');
@@ -946,15 +986,15 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await go('#/');
     await page.click('.days .day[data-day="2026-12-06"]');
     await page.click('#main .adder .add-own');
-    assert.deepEqual([await page.inputValue('.ownbox select[name="account"]'), await page.locator('.ownbox input[name="who"]').isVisible(), await page.getAttribute('.ownbox input[name="who"]', 'placeholder')], ['', true, 'アカウント名']);
-    await page.selectOption('.ownbox select[name="account"]', 'sample_idol');
-    assert.equal(await page.locator('.ownbox input[name="who"]').isVisible(), false);            // a favourite chosen: nothing to type
-    await page.selectOption('.ownbox select[name="account"]', '');
-    await page.fill('.ownbox input[name="title"]', '友だちのバンド');
-    await page.fill('.ownbox input[name="who"]', '  友だちバンド🎸 ');
-    await page.evaluate(() => document.querySelector('.ownbox select[name="pref"]').scrollIntoView());
+    assert.deepEqual([await page.inputValue('.addsheet select[name="account"]'), await page.locator('.addsheet input[name="who"]').isVisible(), await page.getAttribute('.addsheet input[name="who"]', 'placeholder')], ['', true, 'アカウント名']);
+    await page.selectOption('.addsheet select[name="account"]', 'sample_idol');
+    assert.equal(await page.locator('.addsheet input[name="who"]').isVisible(), false);            // a favourite chosen: nothing to type
+    await page.selectOption('.addsheet select[name="account"]', '');
+    await page.fill('.addsheet input[name="title"]', '友だちのバンド');
+    await page.fill('.addsheet input[name="who"]', '  友だちバンド🎸 ');
+    await page.evaluate(() => document.querySelector('.addsheet select[name="pref"]').scrollIntoView());
     await shot('10f-own-account');
-    await page.click('.ownbox .save');
+    await page.click('.addsheet .save');
     await page.waitForFunction(() => (document.querySelector('.days .day[data-day="2026-12-06"] .c') || {}).textContent === '1件');
     assert.deepEqual([await text('#main details.ev .who span:not(.av)'), await text('.daysum .names')], ['友だちバンド🎸', '友だちバンド🎸']);
     /* It is among the favourites now, as the reader's own: no @name, and nothing about reading. */
@@ -979,13 +1019,14 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     /* Chosen from then on, on the calendar too. The same name typed again is the same account, not another. */
     await go('#/calendar?d=2026-12-06');
     await page.click('.adder .add-own');
-    assert.deepEqual(await page.locator('.ownbox select[name="account"] option').allInnerTexts(), ['新しく入力', 'ほしぞらパレット（@sample_idol）', '森野さんぷる（@sample_actor）', '友だちバンド🎸']);
-    await page.fill('.ownbox input[name="title"]', 'もうひとつ');
-    await page.fill('.ownbox input[name="who"]', '友だちバンド🎸');
-    await page.click('.ownbox .save');
+    assert.deepEqual(await page.locator('.addsheet select[name="account"] option').allInnerTexts(), ['新しく入力', 'ほしぞらパレット（@sample_idol）', '森野さんぷる（@sample_actor）', '友だちバンド🎸']);
+    await page.fill('.addsheet input[name="title"]', 'もうひとつ');
+    await page.fill('.addsheet input[name="who"]', '友だちバンド🎸');
+    await page.click('.addsheet .save');
     await page.waitForFunction(() => (document.querySelector('.cal-day[data-day="2026-12-06"] .c') || {}).textContent === '2');
-    assert.deepEqual([await page.inputValue('.edit select[name="account"]'), await page.locator('.edit input[name="who"]').isVisible()], [hdl, false]);
-    await page.click('.edit .links .ghost');
+    await page.click('#main .tslot details.ev:has-text("もうひとつ") summary');
+    assert.deepEqual([await page.inputValue('.evsheet details[open] .edit select[name="account"]'), await page.locator('.evsheet details[open] .edit input[name="who"]').isVisible()], [hdl, false]);
+    await page.click('.evsheet details[open] .edit .links .ghost');
     await go('#/favs');
     assert.deepEqual([(await text('.hero .count')).replace(/\s+/g, ''), (await text(row + ' .cnt')).replace(/\s+/g, '')], ['3', '2件']);
     /* The colour of its round picture is the reader's to choose, with its name (the pen): a few
@@ -1025,8 +1066,8 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await go('#/calendar?d=2026-12-06');
     assert.deepEqual([(await page.locator('#main details.ev h3').allInnerTexts()).sort(), await page.locator('#main details.ev .who').count()], [['もうひとつ', '友だちのバンド'].sort(), 0]);
     await page.click('.adder .add-own');
-    assert.deepEqual(await page.locator('.ownbox select[name="account"] option').allInnerTexts(), ['新しく入力', 'ほしぞらパレット（@sample_idol）', '森野さんぷる（@sample_actor）']);
-    await page.click('.ownbox .links .ghost');
+    assert.deepEqual(await page.locator('.addsheet select[name="account"] option').allInnerTexts(), ['新しく入力', 'ほしぞらパレット（@sample_idol）', '森野さんぷる（@sample_actor）']);
+    await page.click('.addsheet .shut');
     /* (the two events taken away again: put away, then deleted for good in the list of events changed by hand) */
     for (const left of [1, 0]) {
       await page.focus('#main details.ev summary');
@@ -1215,9 +1256,9 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
        day, each under a name typed there.) */
     for (const [name, who] of [['よていA', '甲'], ['よていB', '乙']]) {
       await page.click('.adder .add-own');
-      await page.fill('.ownbox input[name="title"]', name);
-      await page.fill('.ownbox input[name="who"]', who);
-      await page.click('.ownbox .save');
+      await page.fill('.addsheet input[name="title"]', name);
+      await page.fill('.addsheet input[name="who"]', who);
+      await page.click('.addsheet .save');
       await page.waitForFunction(t => [...document.querySelectorAll('#main details.ev h3')].some(x => x.textContent === t), name);
     }
     assert.deepEqual(await marks('.cal-day[data-day="2026-12-05"]'), ['3', ['photo', '森', '甲'], 'true']);
@@ -1626,8 +1667,8 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     /* An event of the reader's own for tomorrow, beside the favourites' events. */
     await go('#/calendar?d=2026-12-02');
     await page.click('.adder .add-own');
-    await page.fill('.ownbox input[name="title"]', 'あしたの予定');
-    await page.click('.ownbox .save');
+    await page.fill('.addsheet input[name="title"]', 'あしたの予定');
+    await page.click('.addsheet .save');
     await page.waitForFunction(() => (document.querySelector('.cal-day[data-day="2026-12-02"] .c') || {}).textContent === '1');
     assert.deepEqual(await page.locator('.cal-day.past .c').count(), 0);                           // nothing is over yet
     /* A week later the app is opened again: the favourites are read again, and what is over is not let go. */
@@ -1668,9 +1709,11 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.deepEqual(await page.locator('details.ev[open] .edit > .links .btn').allInnerTexts(), ['Googleカレンダーにもう一度追加 ↗', '非表示', '元に戻す']);
     await page.locator('#main .daysum').evaluate(el => el.scrollIntoView());
     await shot('16-past-day');
-    /* A day with none says so, and no more; today and the days to come are not faint. */
+    await shutSheet();
+    /* A day with none says so in its line (0件), its time table empty, faint, and with no hour that writes an event in (none is
+       written in for a day gone by); today and the days to come are not faint. */
     await page.click('.cal-day[data-day="2026-12-03"]');
-    assert.deepEqual([await text('#main .empty'), await page.locator('#main .gone').count()], ['この日のイベントは見つかっていません', 2]);
+    assert.deepEqual([await page.locator('#main .empty').count(), await text('#main .sec .n'), await page.locator('#main .gone').count(), await page.locator('#main .gone .tgrid').count(), await page.locator('#main .tgrid button.thour').count()], [0, '0件', 2, 1, 0]);
     await page.click('.cal-day[data-day="2026-12-10"]');
     assert.deepEqual([await page.locator('#main details.ev h3').allInnerTexts(), await page.locator('#main .gone').count()], [['さんぷるの森'], 0]);
     /* An event of the reader's own that is over is there too, and can still be rewritten: it stays under its day. */
@@ -1725,6 +1768,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.click('#main details.ev summary');
     await page.waitForSelector('details.ev[open] .edit .form');
     assert.deepEqual(await page.locator('details.ev[open] .edit').evaluate(b => [[...b.childNodes].map(c => c.nodeName + '.' + (c.className || '')), b.textContent.includes('null')]), [['DIV.form', 'DIV.links'], false]);
+    await shutSheet();
     await page.click('.cal-day[data-day="2026-12-23"]');
     const picks = () => page.locator('details.ev[open] .edit .joins .pick').evaluateAll(l => l.map(p => [p.textContent, p.querySelector('input').checked]));
     await open('ほしぞらの夜');
@@ -1840,6 +1884,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.click('#main details.ev summary');
     assert.match(await memo(), /ほしぞらの夜[\s\S]*クリスマス朗読会/);
     await shot('18-group-event');
+    await shutSheet();
     /* What the member does alone stands by itself: its play, on days on which the group has nothing. */
     await page.click('.cal-day[data-day="2026-12-12"]');
     assert.deepEqual(await day(), [['さんぷるの森', 1, '森野さんぷる']]);
@@ -2018,9 +2063,10 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     /* An event written in for the group has its members in it. */
     await page.click('.cal-day[data-day="2026-12-24"]');
     await page.click('.adder .add-own');
-    await page.fill('.ownbox input[name="title"]', 'ほしもり座の集まり');
-    await page.selectOption('.ownbox select[name="account"]', hdl);
-    await page.click('.ownbox .save');
+    await page.fill('.addsheet input[name="title"]', 'ほしもり座の集まり');
+    await page.selectOption('.addsheet select[name="account"]', hdl);
+    await page.click('.addsheet .save');
+    await page.click('#main .tslot details.ev:has(.tags .own) summary');
     await page.waitForSelector('details.ev[open] .tags .own');
     assert.deepEqual([await page.locator('details.ev[open] .who .av').count(), await text('.daysum .names')], [3, 'ほしもり座・ほしぞらパレット・森野さんぷる']);
     /* The group's own screen: its members' round pictures side by side, and under them the list of them (the
@@ -2344,13 +2390,15 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
       const end = window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 1;
       return { gap: Math.round(top - bar), end, focused: document.activeElement === card.querySelector('summary') };
     }, who);
-    /* (the day's only event is the last thing on a short page: room is made under the foot for it) */
+    /* (the event stands in the day's time table, which is scrolled to it, and the page under it: the table is about as high as
+       the screen, so the page has room for that, and none is made under the foot; the box of the calendar file stays the last
+       thing on the screen) */
     assert.equal(placed.gap, 12, JSON.stringify(placed));
-    const under = () => page.evaluate(() => [document.getElementById('main').lastElementChild.id, parseFloat(getComputedStyle(document.getElementById('bulk')).marginBottom)]);
-    const [lastBox, made] = await under();
-    assert.ok(lastBox === 'bulk' && made > 100, JSON.stringify([lastBox, made]));
+    const under = () => page.evaluate(() => [[...document.getElementById('main').children].filter(c => !c.matches('.esheet')).pop().id, parseFloat(getComputedStyle(document.getElementById('bulk')).marginBottom)]);
+    assert.deepEqual(await under(), ['bulk', 12]);
+    assert.ok(await page.evaluate(h => { const card = [...document.querySelectorAll('#main details.ev')].find(d => d.dataset.who.split(' ').includes(h)), grid = card.closest('.tgrid'); if (!grid) return !!card.closest('.tallday'); const g = grid.getBoundingClientRect(), r = card.getBoundingClientRect(); return r.top >= g.top && r.bottom <= g.bottom + 1; }, who));   // (in the table, in sight; or above it, with no time: 「終日」)
     await page.click('.cal-day.today');
-    assert.ok((await under())[1] < made);
+    assert.equal((await under())[1], 12);
     /* Today's screen has the same row under its heading, where the field that named an account stood (the
        owner, 2026-12-03), for the day chosen in its strip; pressed, the page moves down to the events. */
     await go('#/');
@@ -2590,6 +2638,75 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.click('dialog.ask-box button[value="yes"]');
     await page.waitForFunction(() => document.querySelectorAll('.idol.fav').length === 2);
     assert.deepEqual([await page.locator('.idol.fav .name').allInnerTexts(), await page.locator('.grouplist').count()], [['ほしぞらパレット', '森野さんぷる'], 0]);
+  });
+
+  await step("a day's events on a time table from 0:00 to 24:00, as Google Calendar shows a day; an event opened on a sheet; an hour pressed writes one in from it", async () => {
+    /* The owner asked for it (2026-12-30, with a picture of Google Calendar's day: 「タブではなく、Googleカレンダーのように時間テーブル
+       にして」, and, asked, 「予定の並びを時間の表に」): on today's screen and the calendar's, the chosen day's events stand on a table of
+       the day's hours, each where its time is, as long as it lasts; what has no time stands above it, 「終日」. A day well ahead, with
+       three events of the reader's own written in for it. */
+    const jst = ms => new Date(ms + 9 * 3600e3).toISOString();
+    const now = await page.evaluate(() => Date.now()), today = jst(now).slice(0, 10), ahead = jst(Date.parse(today + 'T00:00:00+09:00') + 20 * 86400e3).slice(0, 10);
+    await go('#/calendar?d=' + ahead);
+    for (const [title, start, end] of [['あさの予定', '10:00', ''], ['ながい予定', '10:30', '12:30'], ['いちにちの予定', '', '']]) {
+      await page.click('.adder .add-own');
+      await page.fill('.addsheet input[name="title"]', title);
+      if (start) await page.fill('.addsheet input[name="start"]', start);
+      if (end) await page.fill('.addsheet input[name="end"]', end);
+      await page.click('.addsheet .save');
+      await page.waitForSelector('.addsheet', { state: 'detached' });
+    }
+    const HOUR = 52, PAD = 10;
+    /* The hours, each a line with its time beside it, an hour 52 dots high. */
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#main .tgrid .thour')].map(x => x.querySelector('.tl').textContent + '@' + parseFloat(x.style.top))),
+      Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0') + ':00@' + (PAD + i * HOUR)));
+    assert.equal(await page.getAttribute('#main .tgrid', 'aria-label'), '時間の表');
+    /* Each event where its time is and as long as it lasts (with no end, the length chosen in the settings: an hour); two at the
+       same time side by side; what has no time above the table, 「終日」. */
+    const slots = () => page.evaluate(() => [...document.querySelectorAll('#main .tslot')].map(x => [x.querySelector('.ev h3').textContent, x.closest('.tallday') ? 'allday' : [parseFloat(x.style.top), parseFloat(x.style.height), x.style.left, x.className]]));
+    assert.deepEqual(await slots(), [['いちにちの予定', 'allday'],
+      ['あさの予定', [PAD + 10 * HOUR, HOUR - 2, 'calc(0%)', 'tslot']], ['ながい予定', [PAD + 10.5 * HOUR, 2 * HOUR - 2, 'calc(50%)', 'tslot long']]]);   // (2 dots short: blocks one after another stand apart)
+    assert.equal(await text('#main .tallday > .tl'), '終日');
+    /* Drawn small: the name, then the time, from the start to the end. */
+    assert.deepEqual(await page.locator('#main .tslot:has(h3:text-is("ながい予定")) summary').evaluate(s => { const n = s.querySelector('h3').getBoundingClientRect(), b = s.querySelector('.time b'), to = s.querySelector('.time .to');
+      return [n.bottom <= b.getBoundingClientRect().top + 1, b.textContent, getComputedStyle(to, '::before').content, to.textContent.replace(/\s+/g, ''), b.getBoundingClientRect().top === to.getBoundingClientRect().top]; }), [true, '10:30', '"–"', '〜12:30', true]);
+    /* Today's line of the time now is on today's table only. */
+    assert.equal(await page.locator('#main .tnow').count(), 0);
+    await shot('26-time-table');
+    /* Pressed, an event opens on a sheet over the whole screen, as Google Calendar opens one: its day, its link to the post, the
+       editing, as before. × or the key Escape puts it back on the table, closed, its row focused. */
+    await page.click('#main .tslot details.ev:has(h3:text-is("あさの予定")) summary');
+    await page.waitForSelector('.evsheet:not([hidden]) details.ev[open] .edit .form');
+    assert.deepEqual(await page.evaluate(() => { const s = document.querySelector('.evsheet:not([hidden])'), r = s.getBoundingClientRect();
+      return [s.getAttribute('role'), s.getAttribute('aria-label'), r.top, r.height === innerHeight, r.width === innerWidth, getComputedStyle(s.querySelector('.dayhead')).display !== 'none', s.parentElement.id]; }),
+      ['dialog', 'あさの予定', 0, true, true, true, 'main']);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('.evsheet:not([hidden])'));
+    assert.deepEqual(await page.evaluate(() => { const d = [...document.querySelectorAll('#main details.ev')].find(x => x.querySelector('.ev h3, h3').textContent === 'あさの予定'); return [d.open, !!d.closest('.tslot'), document.activeElement === d.querySelector('summary')]; }), [false, true, true]);
+    /* An hour pressed (one not gone by) writes an event in from it, the length chosen after it. */
+    await page.click('#main .tgrid button.thour[aria-label="15:00 から予定を追加"]');
+    assert.deepEqual([await page.inputValue('.addsheet input[name="date"]'), await page.inputValue('.addsheet input[name="start"]'), await page.inputValue('.addsheet input[name="end"]')], [ahead, '15:00', '16:00']);
+    await page.click('.addsheet .shut');
+    /* Another length chosen in the settings: the events with no end and the end that follows the start are as long. */
+    await go('#/settings');
+    if (!await page.locator('#set-length[open]').count()) await page.click('#set-length > summary');
+    await page.selectOption('#set-length select[name="length"]', '30');
+    await go('#/calendar?d=' + ahead);
+    assert.deepEqual((await slots())[1], ['あさの予定', [PAD + 10 * HOUR, HOUR / 2 - 2, 'calc(0%)', 'tslot short']]);
+    await page.click('#main .tgrid button.thour[aria-label="15:00 から予定を追加"]');
+    assert.equal(await page.inputValue('.addsheet input[name="end"]'), '15:30');
+    await page.fill('.addsheet input[name="start"]', '16:10');
+    assert.equal(await page.inputValue('.addsheet input[name="end"]'), '16:40');
+    await page.click('.addsheet .shut');
+    await go('#/settings');
+    if (!await page.locator('#set-length[open]').count()) await page.click('#set-length > summary');
+    await page.selectOption('#set-length select[name="length"]', '60');
+    /* Today's table: the line of the time now where it is, in sight when the day is chosen. */
+    await go('#/');
+    await page.click(`.days .day[data-day="${today}"]`);
+    const line = await page.evaluate(() => { const l = document.querySelector('#main .tnow'), g = document.querySelector('#main .tgrid').getBoundingClientRect(), r = l.getBoundingClientRect(); return [parseFloat(l.style.top), r.top >= g.top && r.bottom <= g.bottom]; });
+    const mins = (Date.parse(jst(await page.evaluate(() => Date.now())).slice(0, 19) + 'Z') - Date.parse(today + 'T00:00:00Z')) / 60e3;
+    assert.ok(Math.abs(line[0] - (PAD + mins / 60 * HOUR)) < 2 && line[1], JSON.stringify([line, mins]));
   });
 
   await step('the engine that reads pictures starts from the page\'s own files and reads', async () => {

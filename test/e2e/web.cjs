@@ -397,13 +397,15 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     const tillMidnight = decodeURIComponent(await page.locator(morning + ' .gcal').getAttribute('href'));
     assert.ok(/11:51[ +]／[ +]終了[ +]24:00/.test(tillMidnight) && /dates=20261201T025100Z\/20261201T150000Z/.test(tillMidnight), tillMidnight);
     await page.fill(morning + ' input[name="end"]', '21:00');
-    /* 「保存」 closes the event (the owner, 2026-12-07: 「イベントのタブを開き、保存を押すとタブが閉じるようにして」): pressed at
-       the foot of the screen, with the row gone above it, the event's box comes down under the bar at the top, closed. */
-    await page.locator(morning + ' .save').evaluate(b => window.scrollBy(0, b.getBoundingClientRect().bottom + 8 - innerHeight));
-    assert.ok(await page.locator(morning + ' summary').evaluate(s => s.getBoundingClientRect().bottom < document.querySelector('.top').getBoundingClientRect().bottom), 'the row stood above the screen');
+    /* 「保存」 closes the event (the owner, 2026-12-07: 「イベントのタブを開き、保存を押すとタブが閉じるようにして」). Opened on its
+       sheet over today's time table (2026-12-30), the sheet scrolled down to 「保存」 and the row gone above its bar: saved, the event
+       is back on the table, closed, in sight (a box of many hours, by its part in the table), its row focused, and no sheet stands. */
+    await page.locator('.evsheet:not([hidden])').evaluate(s => { s.scrollTop = s.scrollHeight; });
+    assert.ok(await page.locator(morning + ' summary').evaluate(s => s.getBoundingClientRect().bottom <= document.querySelector('.evsheet:not([hidden]) .sbar').getBoundingClientRect().bottom), 'the row stood above the sheet\'s bar');
     await page.click(morning + ' .save');
     await page.waitForSelector(morning + ':not([open])');
-    assert.deepEqual(await page.locator(morning).evaluate(d => { const box = d.closest('.swipe').getBoundingClientRect(), bar = document.querySelector('.top').getBoundingClientRect(); return [Math.round(box.top - bar.bottom), document.activeElement === d.querySelector('summary'), document.querySelectorAll('#main details.ev[open]').length]; }), [12, true, 0]);
+    assert.deepEqual(await page.locator(morning).evaluate(d => { const box = d.closest('.swipe').getBoundingClientRect(), g = d.closest('.tgrid').getBoundingClientRect(), bar = document.querySelector('.top').getBoundingClientRect().bottom, foot = document.querySelector('.tabs').getBoundingClientRect().top;
+      const top = Math.max(box.top, g.top); return [!!d.closest('.tslot'), top >= bar && top + 24 <= foot && box.bottom > g.top, document.activeElement === d.querySelector('summary'), document.querySelectorAll('#main details.ev[open]').length, !document.querySelector('.esheet:not([hidden])')]; }), [true, true, true, 0, true]);
     /* (an end the reader wrote is said on a greeting's row too, under its bar) */
     await page.waitForFunction(() => [...document.querySelectorAll('#main details.ev .time')].some(x => x.textContent.replace(/\s+/g, '') === '11:51〜21:00'));
     assert.deepEqual(await under('おはよう！かわいい！☀️'), ['11:51', '21:00']);
