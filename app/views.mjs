@@ -702,14 +702,18 @@ function dayEvents(head, list, day, on, none, by = 'place') {
 /* (the time an event's row says: its start, else the doors, else its only act's own time; and the word under it when it is
    no start, as on any event's row) */
 const shownTime = e => { const turn = !e.start && !e.open && e.acts.length === 1 ? e.acts[0].turn : ''; return { time: e.start || e.open || turn, said: !(e.start || e.open || turn) || e.start ? '' : e.open ? 'ev.doors' : 'ev.turn' }; };
+/* Under the time, the round picture of the event's first account, large (the owner, 2026-12-31: 「タイムラインのところ、時刻の下に
+   大きいアイコンつけて」): each event's, also where its time is not written again; none for an event that is nobody's. It says nothing to
+   a screen reader (the row names the accounts), and is no button. */
 function timeLine(on) {
   let before = null;
   return h('div', { class: 'tline' }, on.map(e => {
-    const { time, said } = shownTime(e), mark = time + '|' + said, same = mark === before;
+    const { time, said } = shownTime(e), mark = time + '|' + said, same = mark === before, who = inOrder(e.acts)[0];
     before = mark;
     return h('div', { class: 'tl-row' + (same ? ' same' : '') },
       h('div', { class: 'tl-at num' + (time ? '' : ' none'), 'aria-hidden': 'true' },
-        same ? null : [h('b', { text: time ? W.clock(time) : t('ev.noTime') }), said ? h('span', { text: t(said) }) : null]),
+        same ? null : [h('b', { text: time ? W.clock(time) : t('ev.noTime') }), said ? h('span', { text: t(said) }) : null],
+        who ? avatar(who.h, nameOf(who.h), 'tl') : null),
       dayBox(e));
   }));
 }

@@ -343,7 +343,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* (what the column of start times shows beside an event of the day (the owner, 2026-12-30: 「開始時刻だけ並べる」), from the
        top; and what an event's row says of its time where it has its own column, in the other lists: what is said to a screen
        reader only is not seen) */
-    const under = name => page.locator(`#main .tl-row:has(h3:text-is("${name}")) .tl-at`).evaluate(t => [...t.children].map(x => x.textContent));
+    const under = name => page.locator(`#main .tl-row:has(h3:text-is("${name}")) .tl-at`).evaluate(t => [...t.children].filter(x => !x.matches('.av')).map(x => x.textContent));
     const rowTime = name => page.locator(`#main details.ev:has(h3:text-is("${name}")) .time`).evaluate(t => [...t.children].map(x => { const c = x.cloneNode(true); for (const s of c.querySelectorAll('.sr')) s.remove(); return c.textContent; }));
     /* (a greeting's hour is not said under its time (the owner, the same day: 「食べ物や挨拶のイベントについては、開始時刻の
        下の終了時刻は記載なしでいい」); nor is the morning post's midnight, a greeting's too (the same day: 「「おはよう！かわいい！」は

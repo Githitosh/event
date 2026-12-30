@@ -206,7 +206,10 @@ html:lang(en) { --tl: 82px; }
 .tl-at { position: relative; padding: 13px 10px 0 0; text-align: right; border-right: 2px solid var(--line); }
 .tl-at b { display: block; font-size: 17px; line-height: 1.25; font-weight: 600; white-space: nowrap; }
 .tl-at b::after { content: ''; position: absolute; right: -6px; top: 19px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent-text); }
-.tl-at span { display: block; font-size: 11px; color: var(--sub); }
+.tl-at > span:not(.av) { display: block; font-size: 11px; color: var(--sub); }
+/* (under the time, the first account's round picture, large: the owner, 2026-12-31) */
+.tl-at .av.tl { display: flex; width: 48px; height: 48px; margin: 8px 0 0 auto; font-size: 21px; }
+.tl-row.same .tl-at .av.tl { margin-top: 0; }
 .tl-at.none b { font-size: 13px; line-height: 1.5; color: var(--sub); white-space: pre-line; }
 html:lang(en) .tl-at b { font-size: 14px; line-height: 1.5; }
 .tl-row > .swipe, .tl-row > .box { margin: 0 0 12px; }

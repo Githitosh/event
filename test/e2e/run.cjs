@@ -324,7 +324,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.waitForSelector('details.ev[open] .tags .hand');
     assert.equal(await text('details.ev[open] h3'), '直した題名');
     assert.equal(await text('details.ev[open] .tags .hand'), '編集済み');
-    assert.deepEqual([await times(), await text('#main .tl-row:has(details.ev[open]) .tl-at')], [['18:30'], '18:30']);   // (its start alone, beside it: no end on its row among its day's events)
+    assert.deepEqual([await times(), await text('#main .tl-row:has(details.ev[open]) .tl-at b')], [['18:30'], '18:30']);   // (its start alone, beside it: no end on its row among its day's events)
     assert.equal(await page.evaluate(() => /"end"/.test(localStorage.getItem('eventx.edits') || '')), false);   // the hour is no correction
     /* What was corrected in the row is corrected in the memo's words too; what the reader wrote stays. */
     const said = await memo();
@@ -441,7 +441,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.equal(await text('.cal-note'), 'Showing the public holidays of Japan');
     assert.equal(await text('#main details.ev .time b'), '7:00 PM');
     assert.equal(await text('#main details.ev .tags .hand'), 'Edited');
-    assert.equal(await text('#main .tl-at'), '7:00 PM');
+    assert.equal(await text('#main .tl-at b'), '7:00 PM');
     assert.equal(await text('#main details.ev .xlink'), 'See the post on X ↗');
     assert.equal(await text('#main details.ev .place'), '新宿BLAZE 2F・Tokyo');
     assert.equal(await text('#main details.ev .tags .cal'), 'Changed since added');
@@ -509,7 +509,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.equal(await text('.cal-day[data-day="2026-12-25"].hol .hn'), 'Noël');
     assert.equal(await text('.cal-note'), 'Jours fériés fédéraux des États-Unis affichés');
     assert.equal(await text('#main details.ev .time b'), '19:00');
-    assert.equal(await text('#main .tl-at'), '19:00');
+    assert.equal(await text('#main .tl-at b'), '19:00');
     assert.equal(await text('#main details.ev .place'), '新宿BLAZE 2F・Tokyo');
     await page.click('#main details.ev summary');
     assert.match(new URL(await page.locator('details.ev[open] .gcal').getAttribute('href')).searchParams.get('details'), /\n\nAvec\u00a0: ほしぞらパレット \(passage à 19:20\), 森野さんぷる \(passage à 20:00\)\nOuverture 17:30 \/ Début 19:00 \/ Fin 20:00\n/);
@@ -582,7 +582,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.deepEqual(await heading(), ['2026年12月1日(火)', '今日のイベント0件']);
     await page.click('.days .day[data-day="2026-12-05"]');
     assert.equal(await page.locator('#main .dayline').count(), 0);
-    assert.deepEqual([await page.locator('#main .dayhead').count(), await text('#main .tl-at')], [0, '19:00']);
+    assert.deepEqual([await page.locator('#main .dayhead').count(), await text('#main .tl-at b')], [0, '19:00']);
     assert.deepEqual(await heading(), ['2026年12月5日(土)', 'イベント予定1件']);
     await page.click('.days .day[data-day="2026-12-02"]');
     assert.deepEqual(await heading(), ['2026年12月2日(水)', '明日のイベント0件']);
@@ -856,7 +856,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.waitForSelector('.addsheet', { state: 'detached' });
     const mine = '#main details.ev:has(.tags .own)';
     assert.deepEqual(await page.locator(mine).evaluate(d => { const r = d.getBoundingClientRect(), bar = document.querySelector('.top').getBoundingClientRect().bottom, foot = document.querySelector('.tabs').getBoundingClientRect().top;
-      return [d.open, r.top >= bar, r.top + 24 <= foot, document.activeElement === d.querySelector('summary'), d.closest('.tl-row').querySelector('.tl-at').textContent]; }), [false, true, true, true, '18:30']);
+      return [d.open, r.top >= bar, r.top + 24 <= foot, document.activeElement === d.querySelector('summary'), d.closest('.tl-row').querySelector('.tl-at b').textContent]; }), [false, true, true, true, '18:30']);
     assert.equal(await text('.cal-day[data-day="2026-12-26"] .c'), '1');
     await page.click(mine + ' summary');
     await page.waitForSelector('details.ev[open] .tags .own');
@@ -898,7 +898,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.deepEqual([await times(), ended.searchParams.get('dates'), ended.searchParams.get('details').split('\n').pop()],
       [['18:30'], '20261227T093000Z/20261227T120000Z', '開始 18:30 ／ 終了 21:00']);
     assert.equal(await page.locator('.cal-day[data-day="2026-12-26"] .c').count(), 0);
-    assert.equal(await text('#main .tl-at'), '18:30');
+    assert.equal(await text('#main .tl-at b'), '18:30');
     assert.equal(await page.locator('details.ev[open] .who').count(), 0);
     assert.equal(await page.locator('.daysum .names').count(), 0);
     /* An event that ended before today is not written in. */
@@ -1700,7 +1700,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await shot('16-calendar-past');
     /* A day gone by, chosen: its events are listed, faint, with what was corrected by hand still in them. */
     await page.click('.cal-day[data-day="2026-12-05"]');
-    assert.deepEqual([await page.locator('#main details.ev h3').allInnerTexts(), await text('#main .tl-at'), await text('.daysum .count'), await page.locator('#main details.ev .tags .hand').count()],
+    assert.deepEqual([await page.locator('#main details.ev h3').allInnerTexts(), await text('#main .tl-at b'), await text('.daysum .count'), await page.locator('#main details.ev .tags .hand').count()],
       [['直した題名'], '19:00', '1件', 1]);
     /* (faint too: the large round pictures under the calendar, of whose events were on that day) */
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#main .gone')].map(x => x.className.split(' ')[0] + ' ' + getComputedStyle(x).opacity)), ['dayfaces 0.6', 'daysum 0.6', 'gone 0.6']);
@@ -2253,8 +2253,12 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.deepEqual(await seen(), ['19:00', []]);
     /* (in the column of the day's start times a time is written once: an event at the same time as the one above it has none
        beside it, the owner, 2026-12-30: 「同じものはなしにして、開始時刻だけ並べる」) */
+    /* (under the time, the first account's round picture, large, the owner, 2026-12-31: 「タイムラインのところ、時刻の下に大きいアイコン
+       つけて」: each event's, also where its time is not written again; the same as the first in its row; none for one that is nobody's) */
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#main .tl-row')].every(r => { const big = r.querySelectorAll('.tl-at .av.tl'), first = r.querySelector('details.ev .who .av');
+      return first ? big.length === 1 && big[0].textContent === first.textContent && big[0].style.background === first.style.background && big[0].getBoundingClientRect().width === 48 && big[0].getBoundingClientRect().top > (r.querySelector('.tl-at b') || r).getBoundingClientRect().top : big.length === 0; })), true);
     assert.deepEqual(await page.evaluate(() => { let before = null; const rows = [...document.querySelectorAll('#main .tl-row')];
-      return [rows.filter(r => r.classList.contains('same')).length > 0, rows.every(r => { const at = r.querySelector('.tl-at').textContent, t = r.querySelector('details.ev .time b').textContent, ok = t === before ? at === '' && r.classList.contains('same') : at === t; before = t; return ok; })]; }), [true, true]);
+      return [rows.filter(r => r.classList.contains('same')).length > 0, rows.every(r => { const at = (r.querySelector('.tl-at b') || {}).textContent || '', t = r.querySelector('details.ev .time b').textContent, ok = t === before ? at === '' && r.classList.contains('same') : at === t; before = t; return ok; })]; }), [true, true]);
     /* The account says, quoting its announcement of the concert, that it begins later (the owner asked
        for such notices to be followed, 2026-12-02): the event has the new times, is marked, and has
        the notice's words under the announcement's in its memo. */
