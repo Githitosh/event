@@ -536,7 +536,11 @@ event in from it; an event pressed opens as before), and the end's length 「設
   foot). The day and the link to the post, the marks and whose are not drawn in a block: they are on its sheet. On today's table
   a red line is the time now, moved each minute. Where the table stands at first: at an event just written in; where the reader
   left it, for the same screen and day, while the page is open; on today's, an hour before now (at the next event, when that is
-  more than five hours on); else at the day's first event; else at 8:00. A day with no event has the table empty: the box that
+  more than five hours on); else at the day's first event; else at 8:00. Drawn again (every two seconds while the favourites are
+  read), it stands where it stood: the scroll of a table taken off the screen is no scroll of the reader's (off the screen it says
+  0, and taken for one, every table drawn after it stood at 0:00: seen in the store's pictures; `test/e2e/run.cjs` draws the screen
+  again twice in a moment). The hours' column is 46 dots wide, 62 in English (2:00 PM), 58 in French, so that « Toute la journée »
+  stands on two lines. A day with no event has the table empty: the box that
   said 「この日のイベントは見つかっていません」 is gone, with its lines 「別の日を選ぶか、「さがす」から今後の予定を見られます。」 and
   「日付を選ぶと、その日の予定が出ます。」 (the day's line says 0件). A day gone by, on the calendar, is faint as before, and its hours
   write nothing in.
@@ -554,8 +558,8 @@ event in from it; an event pressed opens as before), and the end's length 「設
 - The search, the weekend, an account's own screen and the list of events changed by hand keep their lists of boxes, opened where
   they stand, as before.
 - `test/e2e/run.cjs` looks at all of it (its step 「a day's events on a time table …」, and the steps of events of the reader's own);
-  `test/e2e/web.cjs` saves the morning post from its sheet. What an iPhone shows (its time wheel, the sheet scrolled, the keys) was
-  not seen.
+  `test/e2e/web.cjs` saves the morning post from its sheet. The store's pictures were made again (`tools/store-listing.cjs`: today's
+  events on the table, an event on its sheet). What an iPhone shows (its time wheel, the sheet scrolled, the keys) was not seen.
 
 ## An event on the screen: the owner's choices (2026-11-30)
 

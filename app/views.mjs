@@ -787,16 +787,26 @@ function timeGrid(on, day, { add = null, where = 'home' } = {}) {
   };
   /* (placed once the table is on the screen: it is made before it is put there. Only where the reader scrolled it is
      remembered.) */
-  let stood = -1;
+  let stood = -1, set = false;
   const stand = () => {
-    if (!grid.isConnected) return false;
+    if (!grid.isConnected || !grid.clientHeight) return false;
     grid.scrollTop = Math.max(0, top());
     stood = grid.scrollTop;
-    if (fresh) { const row = slots.querySelector(`details.ev[data-id="${CSS.escape(fresh.e.id)}"] summary`); if (row) row.focus({ preventScroll: true }); }
+    if (fresh && !set) { const row = slots.querySelector(`details.ev[data-id="${CSS.escape(fresh.e.id)}"] summary`); if (row) row.focus({ preventScroll: true }); }
+    set = true;
     return true;
   };
   queueMicrotask(() => { if (!stand()) requestAnimationFrame(stand); });
-  grid.addEventListener('scroll', () => { if (stood < 0 || Math.abs(grid.scrollTop - stood) > 2) { gridAt.set(k, grid.scrollTop); stood = -1; } }, { passive: true });
+  /* (and when it is laid out, as the screen is drawn: a table not laid out yet then, or that lost where it stood before the
+     reader scrolled it, stands where it should) */
+  if (typeof ResizeObserver === 'function') new ResizeObserver((_, seen) => {
+    if (!grid.isConnected) return seen.disconnect();
+    if (!set || (stood > 0 && grid.scrollTop < 1)) stand();
+  }).observe(grid);
+  /* (a table drawn again is taken off the screen, and the scroll of its placing may come after: off the screen it says 0,
+     which is no scroll of the reader's. Taken for one, every table drawn after it stood at 0:00: seen while the favourites
+     were read, the screen drawn again every two seconds.) */
+  grid.addEventListener('scroll', () => { if (!grid.isConnected) return; if (stood < 0 || Math.abs(grid.scrollTop - stood) > 2) { gridAt.set(k, grid.scrollTop); stood = -1; } }, { passive: true });
   return h('div', { class: 'tday' },
     whole.length ? h('div', { class: 'tallday' }, h('span', { class: 'tl', text: t('grid.allDay') }), h('div', { class: 'list' }, whole.map(e => placed(e, { cls: ' whole' })))) : null,
     grid, sheet);

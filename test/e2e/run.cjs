@@ -2673,6 +2673,16 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     /* Today's line of the time now is on today's table only. */
     assert.equal(await page.locator('#main .tnow').count(), 0);
     await shot('26-time-table');
+    /* The table stands at the day's first event, half an hour before it (9:30), and stays there when the screen is drawn again
+       twice in a moment, as while the favourites are read: the table taken off the screen says 0 as its scroll comes, which is no
+       scroll of the reader's (every table after it stood at 0:00). */
+    const standsAt = () => page.evaluate(() => document.querySelector('#main .tgrid').scrollTop);
+    assert.equal(await standsAt(), PAD + 9.5 * HOUR);
+    await page.evaluate(async () => { dispatchEvent(new HashChangeEvent('hashchange')); await Promise.resolve(); await Promise.resolve(); dispatchEvent(new HashChangeEvent('hashchange')); });
+    await page.waitForTimeout(200);
+    await page.evaluate(() => dispatchEvent(new HashChangeEvent('hashchange')));
+    await page.waitForTimeout(200);
+    assert.equal(await standsAt(), PAD + 9.5 * HOUR);
     /* Pressed, an event opens on a sheet over the whole screen, as Google Calendar opens one: its day, its link to the post, the
        editing, as before. × or the key Escape puts it back on the table, closed, its row focused. */
     await page.click('#main .tslot details.ev:has(h3:text-is("あさの予定")) summary');
