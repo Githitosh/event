@@ -145,10 +145,10 @@ const W = 405, H = 720, SCALE = 1080 / W;            // 1080 × 1920
     await page.waitForSelector('#main details.ev');
     await page.evaluate(() => window.scrollTo(0, 0));
     await shot('today');
-    /* 2. today's events on the day's time table, the plans told in passing among them (おはよう！レッスン, うどん) */
-    await under('#main .tday');
+    /* 2. today's events beside the column of their start times, the plans told in passing among them (おはよう！レッスン, うどん) */
+    await under('#main .box', true);
     await shot('today-events');
-    /* 3. an event opened, on its sheet over the screen: its editing at once, the memo (the post's words) at its top */
+    /* 3. an event opened: its editing at once, the memo (the post's words) at its top */
     await page.click('#main details.ev[data-who~="sample_singer"] summary');
     await page.waitForSelector('#main details.ev[open] .edit .form');
     await under('#main details.ev[open]', true);

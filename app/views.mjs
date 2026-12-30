@@ -14,7 +14,7 @@ import {
   addDays, dow, fold, httpsOnly, xPost,
 } from './core.mjs';
 import { mergeAll, memoOf, onDay, showDay, editKey } from '../lib/merge.mjs';
-import { googleLink, LABELS, signature, endShown, endTime, when, lengthNow } from '../lib/calendar.mjs';
+import { googleLink, LABELS, signature, endShown, endTime, lengthNow } from '../lib/calendar.mjs';
 import { syncMemo } from '../lib/memo.mjs';
 import { PREFS, prefOfPlace } from '../lib/places.mjs';
 import { icsOf } from '../lib/ics.mjs';
@@ -111,10 +111,9 @@ const linked = text => String(text).split(/(https:\/\/[\w\-.~:/?#@!$&()*+,;=%]+)
 /* An event: a row that says what, when, where and who; opened, its memo (the post's words, or the
    reader's own), the link to Google Calendar and the editing. What the row already says is not said
    again below it (the owner's choice). The link to its post on X is beside its day (eventBox). */
-export function eventCard(e, opened) {
+export function eventCard(e, opened, line = null) {
   /* With no doors or start written, a single act's own time is the time to show. */
-  const turn = !e.start && !e.open && e.acts.length === 1 ? e.acts[0].turn : '';
-  const time = e.start || e.open || turn;
+  const { time, said } = shownTime(e);
   /* Who: in the order of the favourites, the reader's first favourite first (the owner asked for it, 2026-12-02). */
   const acts = inOrder(e.acts), names = acts.map(a => nameOf(a.h));
   /* The app's own: was it handed to a calendar, has it changed since, is it waiting to be handed over. */
@@ -147,9 +146,10 @@ export function eventCard(e, opened) {
      情報量多いとわかりづらくなる」; 推測 for a time told from the time of the post, 2026-12-03, but a greeting's, and 開始
      when no end was said, before): only 開場 and 出番, when the time is the doors' or the act's own and not a start.) */
   const written = v => (/^\d\d:\d\d$/.test(v || '') ? v : '');
-  const to = !time ? '' : e.greet ? keysOf(e).map(k => written((S.edits[k] || {}).end)).find(Boolean) || ''
+  /* (Among its day's events (`line`: timeLine), its start alone, beside its box; its time is said to a screen reader only, and
+     no end: the owner, 2026-12-30, 「開始時刻だけで」.) */
+  const to = !time || line ? '' : e.greet ? keysOf(e).map(k => written((S.edits[k] || {}).end)).find(Boolean) || ''
     : e.plan ? written(e.end) : endTime(e);
-  const said = !time || e.start ? '' : e.open ? 'ev.doors' : 'ev.turn';
   /* Opened, an event is its editing at once (below): drawn when it is opened (pressed, or opened by the screen), so that
      a long list stays light. */
   const edit = editor(e, google, note);
@@ -157,13 +157,15 @@ export function eventCard(e, opened) {
   return h('details', { class: 'ev', 'data-id': e.id, 'data-keys': keysOf(e).join(' '), 'data-who': acts.map(a => key(a.h)).join(' '), open: opened || null,
     ontoggle: ev => { if (edit && ev.currentTarget.open) edit.fill(); } },
     h('summary', { onclick: () => { if (edit) edit.fill(); } },
-      h('div', { class: 'time num' + (time ? '' : ' none') }, h('b', { text: time ? W.clock(time) : t('ev.noTime') }),
+      h('div', { class: 'time num' + (time ? '' : ' none') + (line ? ' sr' : '') }, h('b', { text: time ? W.clock(time) : t('ev.noTime') }),
         said ? h('span', { text: t(said) }) : null, to ? h('span', { class: 'to' }, h('span', { class: 'sr', text: t('ev.to') }), W.clock(endShown(to))) : null),
       h('div', null,
         tags.length ? h('div', { class: 'tags' }, tags) : null,
         h('h3', { text: titleOf(e) }),
         e.venue ? h('p', { class: 'place' }, icon(PIN), h('span', { text: e.venue + (e.pref ? '・' + prefShown(e.pref) : '') })) : null,
-        acts.length ? h('p', { class: 'who' }, acts.slice(0, 4).map(a => avatar(a.h, nameOf(a.h))), h('span', { text: names.slice(0, 2).join(t('ev.names')) + (names.length > 2 ? t('ev.others', names.length - 2) : '') })) : null),
+        acts.length ? h('p', { class: 'who' }, acts.slice(0, 4).map(a => avatar(a.h, nameOf(a.h))), h('span', { text: names.slice(0, 2).join(t('ev.names')) + (names.length > 2 ? t('ev.others', names.length - 2) : '') })) : null,
+        /* (its link to the post, in its row where no bar of its day stands over it: a link is followed, and does not open the event) */
+        line && line.post ? h('a', { class: 'xlink', href: line.post, target: '_blank', rel: 'noopener', text: t('ev.seePost'), onclick: ev => ev.stopPropagation() }) : null),
       icon(CHEV, 'chev')),
     h('div', { class: 'body' }, edit || [
       note ? h('div', { class: 'memo' }, h('div', { class: 'label' }, t('edit.memo'), e.noted ? h('span', { class: 'hand', text: t('ev.edited') }) : null), h('div', { class: 'text' }, linked(note))) : null,
@@ -336,24 +338,24 @@ function opening(box, draw) {
 const cardOf = k => [...document.querySelectorAll('#main details.ev')].find(d => (d.dataset.keys || '').split(' ').includes(k));
 const frameOf = d => d.closest('.swipe') || d.closest('.box') || d;
 function shut(box, k, keep) {
-  const d = box.closest('details'), lifted = !!(d && d.closest('.esheet')), was = d && !lifted ? frameOf(d).getBoundingClientRect().top : null;
+  const d = box.closest('details'), was = d ? frameOf(d).getBoundingClientRect().top : null;
   if (d) d.open = false;
   keep();
   const now = k && cardOf(k);
-  if (!now || (was == null && !lifted)) return;
-  if (lifted) {
-    /* (opened on the sheet over a day's time table: back on the table, which is scrolled to it when it moved out of sight) */
-    const g = now.closest('.tgrid'), f = frameOf(now);
-    if (g) { const r = f.getBoundingClientRect(), in_ = g.getBoundingClientRect(); if (r.bottom < in_.top + 24 || r.top > in_.bottom - 24) g.scrollTop += r.top - in_.top - 12; }
-    /* (and the page, when what is seen of its box is not on the screen: under the bar at the top, above the tabs at the foot. A
-       box taller than the table, an event of many hours, by its part in sight.) */
-    const bar = document.querySelector('.top'), tabs = document.querySelector('.tabs'), r = f.getBoundingClientRect(), in_ = g ? g.getBoundingClientRect() : r;
-    const top = Math.max(r.top, in_.top), under = (bar ? bar.getBoundingClientRect().bottom : 0) + 12, over = (tabs ? tabs.getBoundingClientRect().top : innerHeight) - 12;
-    if (top < under || top + 24 > over) window.scrollBy(0, Math.round(top - under));
-  } else {
-    const bar = document.querySelector('.top'), under = (bar ? bar.getBoundingClientRect().bottom : 0) + 12;
-    window.scrollBy(0, Math.round(frameOf(now).getBoundingClientRect().top - Math.max(was, under)));
-  }
+  if (!now || was == null) return;
+  const bar = document.querySelector('.top'), under = (bar ? bar.getBoundingClientRect().bottom : 0) + 12;
+  window.scrollBy(0, Math.round(frameOf(now).getBoundingClientRect().top - Math.max(was, under)));
+  const row = now.querySelector('summary');
+  if (row) row.focus({ preventScroll: true });
+}
+/* An event just written in, among its day's events: the page is moved when its box is not in sight (under the bar at the top,
+   above the tabs at the foot), and the keys are on its row. */
+function inSight(k) {
+  const now = k && cardOf(k);
+  if (!now) return;
+  const bar = document.querySelector('.top'), tabs = document.querySelector('.tabs'), r = frameOf(now).getBoundingClientRect();
+  const under = (bar ? bar.getBoundingClientRect().bottom : 0) + 12, over = (tabs ? tabs.getBoundingClientRect().top : innerHeight) - 12;
+  if (r.top < under || r.top + 24 > over) window.scrollBy(0, Math.round(r.top - under));
   const row = now.querySelector('summary');
   if (row) row.focus({ preventScroll: true });
 }
@@ -541,13 +543,12 @@ function bulkBox() {
    answers the day chosen on the screen the button stands on, when it is pressed.
    The fields stand on a sheet over the whole screen, as Google Calendar's new event does (the owner, 2026-12-30: 「自分で予定
    追加する時、Googleカレンダーのようにして」): × at the top on the left goes back with nothing kept (「戻る」 to a screen reader),
-   「保存」 at the top on the right keeps it; the fields under them (ownFields). An hour of the day's time table pressed opens it
-   too, with that hour as the start (`open(start)`: timeGrid). Kept, the sheet is gone and the event stands on its day's time
-   table, which is scrolled to it, its row the place of the keys (as Google Calendar shows it; it was opened before).
+   「保存」 at the top on the right keeps it; the fields under them (ownFields). Kept, the sheet is gone and the event stands
+   among its day's events, closed, in sight (the page is moved when it is not), its row the place of the keys, as Google
+   Calendar comes back to the day (it was opened before).
    (Open, the sheet is counted as somebody writing: the screen is not drawn again under it. Before, a time chosen first on an
    iPhone, whose wheel leaves the field, let the screen be drawn again while favourites were read, and the box was gone: the
    owner, 2026-12-30, 「最初に時間を入力すると、落ちる」.) */
-const look = { reveal: '' };          // an event just written in: its day's time table is scrolled to it (timeGrid)
 function ownAdder(day = () => S.calDay) {
   const box = h('div', { class: 'adder' });
   /* (It stands over the whole screen: no other day is chosen while it is open. Before, an open box followed the day chosen on its
@@ -560,9 +561,9 @@ function ownAdder(day = () => S.calDay) {
     const again = box.querySelector('.add-own');
     if (again) again.focus({ preventScroll: true });
   };
-  const open = (start = '') => {
+  const open = () => {
     if (now) return;
-    const f = ownFields({ date: dayOf(), start });
+    const f = ownFields({ date: dayOf() });
     const keep = () => {
       const v = f.value();
       if (!v) return;
@@ -570,8 +571,9 @@ function ownAdder(day = () => S.calDay) {
       if (o === 'full') return toast(t('own.full', OWN_MOST));
       if (!o) return toast(t('own.needDate'));
       now = null;
-      followOwn(o, false); look.reveal = ownKey(o);
+      followOwn(o, false);
       hooks.route(true); hooks.status();
+      inSight(ownKey(o));
     };
     const sheet = h('div', { class: 'esheet addsheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('own.new'), onkeydown: ev => { if (ev.key === 'Escape') { ev.preventDefault(); shut(); } } },
       h('div', { class: 'spage' },
@@ -586,8 +588,7 @@ function ownAdder(day = () => S.calDay) {
        keys and a screen reader.) */
     sheet.querySelector('.sbar .shut').focus({ preventScroll: true });
   };
-  box.open = open;
-  box.append(h('div', { class: 'rowbtns' }, h('button', { class: 'btn ghost add-own', type: 'button', text: t('own.add'), onclick: () => open() })));
+  box.append(h('div', { class: 'rowbtns' }, h('button', { class: 'btn ghost add-own', type: 'button', text: t('own.add'), onclick: open })));
   return box;
 }
 
@@ -604,6 +605,12 @@ export function eventBox(e, d) {
       post ? h('a', { class: 'xlink', href: post, target: '_blank', rel: 'noopener', text: t('ev.seePost') }) : null),
     eventCard(e));
   return slideAway(box, e);
+}
+/* An event among its day's events (today's strip of days, the calendar: timeLine): its box with no bar of its day over it, its
+   start time beside it, and the link to its post in its row. */
+function dayBox(e) {
+  const post = e.acts.map(a => xPost(a.post)).find(Boolean);
+  return slideAway(h('div', { class: 'box' }, eventCard(e, false, { post })), e);
 }
 /* An event is put away by sliding its box sideways (the owner asked for it, 2026-12-01: quickly, one
    after another, and as putting away, not as deleting). The box follows the finger, or the mouse. Let
@@ -668,148 +675,33 @@ function slideAway(box, e) {
   return wrap;
 }
 /* The events of one chosen day (today's strip of days, the calendar). The day is said once (the owner's
-   choice, 2026-12-01): by each event's own box, beside the link to its post, when it is opened. Only a day with no event
-   has a line of its own, above what is said about it. The events stand on the day's time table (timeGrid); a day with
-   none has its table too, empty, to be pressed where an event is to be written in. */
-function dayEvents(head, list, day, on, none, by = 'place', add = null, where = 'home') {
+   choice, 2026-12-01): by the day chosen above them. Only a day with no event has a line of its own, above what is said
+   about it. The events stand one under another, in the order of their times, beside a column of their start times, as a
+   time table (the owner, 2026-12-30, after the day's table of hours had been tried the same day: 「開始時刻だけ並べた、前と同じ
+   ような形にして、かつ、左横には、やっぱタイムテーブル…つけとく」, 「文字大きくなってる状態がいい」): each box as large as
+   before, with no bar of its day over it and no end time on its row (「全部終了時刻まで全部書くと細かくなっちゃう」), the
+   accounts' round pictures and the link to its post in its row (dayBox). A time is written once: an event at the same time as
+   the one above it has none beside it (「同じものはなしにして、開始時刻だけ並べる」). Nothing stands side by side and nothing is
+   scrolled inside the screen (「横に並べるのも全部なし」, 「埋め込みのこうタイムテーブルで回転するみたいな、そういうのもなし」). */
+function dayEvents(head, list, day, on, none, by = 'place') {
   head.className = on.length ? 'daysum' : 'sec';
   /* (a day whose events name no place, or no favourite, has no line for it: nothing is written in its stead) */
   head.replaceChildren(...(on.length ? daySummary(on, list, by).filter(Boolean) : [h('h2', { class: 'dayline ' + wdClass(day) }, h('span', null, dayWords(day)), dayTags(day)), h('span', { class: 'n num', text: t('n.events', 0) })]));
-  list.replaceChildren(...[on.length ? null : none(), timeGrid(on, day, { add, where })].filter(Boolean));
+  list.replaceChildren(...(on.length ? [timeLine(on)] : [none()]));
 }
-/* ---------- a day's events on a time table ----------
-   The events of the day chosen stand on a table of its hours, 0:00 to 24:00, as Google Calendar shows a day (the owner
-   asked for it, 2026-12-30, of today's screen and the calendar: 「タブではなく、Googleカレンダーのように時間テーブルにして」,
-   and, asked, 「予定の並びを時間の表に」). An hour is 52 dots high; the table is about as high as the screen and is scrolled
-   by itself, so that the hours of the day's events are seen without the page moving: opened, it stands at the first of
-   them (on today's, at the hour now, or at the next event when that is far), and stays where the reader scrolled it while
-   the screen is drawn again for the same day (`gridAt`). Each event is its box (eventBox), drawn small where it is on the
-   table: from its start to its end (with no end written, the length chosen in the settings: lib/calendar.mjs `when`),
-   side by side with what it meets, in the colour of its first account; its name, its time and its place, as far as it has
-   room. Its box is slid sideways to put it away, as before. Pressed, its box comes onto a sheet over the whole screen
-   (`.esheet`) and is opened there as any event is, its day and its link to the post at its top: × at the top, 「戻る」 and
-   「保存」 put it back on the table, closed. An event with no time, or of several days, stands above the table, 「終日」.
-   On today's table a red line is the time now. An hour pressed (one not gone by) writes an event in at it, from that
-   hour, as long as the length chosen (ownAdder `open`). Nothing is read for it: it is made from the events as they are
-   shown, as the day at a glance is. */
-const HOUR = 52, PAD = 10;
-const gridAt = new Map();            // where each screen's table was scrolled to, for its day, while the app is open
-const minuteOf = (ms, day) => Math.round((ms - Date.parse(day + 'T00:00:00+09:00')) / 60e3);
-function spanOf(e, day) {
-  const w = when(e);
-  if (w.allDay) return null;
-  const from = Math.min(Math.max(minuteOf(w.start, day), 0), 1440 - 15);
-  return { from, to: Math.min(Math.max(minuteOf(w.end, day), from + 15), 1440) };
-}
-/* Events that meet stand side by side: each in the first column free at its start (`col`), as many columns as the
-   events that meet one another need (`n`). A short event is given room for its name (half an hour, at least). */
-function sideBySide(items) {
-  let group = [], ends = [], last = -1;
-  const done = () => { for (const x of group) x.n = ends.length; group = []; ends = []; last = -1; };
-  for (const x of [...items].sort((a, b) => a.from - b.from || b.to - a.to)) {
-    if (group.length && x.from >= last) done();
-    const reach = Math.max(x.to, x.from + 30);
-    let c = ends.findIndex(t => t <= x.from);
-    if (c < 0) { c = ends.length; ends.push(0); }
-    ends[c] = reach; x.col = c; group.push(x); last = Math.max(last, reach);
-  }
-  done();
-}
-function timeGrid(on, day, { add = null, where = 'home' } = {}) {
-  const k = where + ':' + day, past = day < S.today;
-  const canvas = h('div', { class: 'tcanvas', style: `height:${PAD * 2 + 24 * HOUR}px` });
-  const grid = h('div', { class: 'tgrid', role: 'group', 'aria-label': t('grid.label') }, canvas);
-  /* The sheet an opened event stands on. */
-  const inner = h('div', { class: 'sin' });
-  const close = () => { const d = inner.querySelector('details.ev[open]'); if (!d) return; const ed = d.querySelector('.edit'); if (ed && ed.back) ed.back(); else d.open = false; };
-  const sheet = h('div', { class: 'esheet evsheet', role: 'dialog', 'aria-modal': 'true', hidden: true, onkeydown: ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(); } } },
-    h('div', { class: 'spage' }, h('div', { class: 'sbar' }, h('button', { class: 'icon-btn shut', type: 'button', 'aria-label': t('edit.cancel'), title: t('edit.cancel'), onclick: close }, icon(CROSS))), inner));
-  const hold = (frame, d, e) => d.addEventListener('toggle', () => {
-    if (d.open && !inner.contains(frame)) {
-      for (const other of inner.querySelectorAll('details.ev[open]')) other.open = false;
-      frame.home = frame.parentElement;
-      inner.append(frame);
-      /* (the sheet stands in the screen itself, outside the day's part: a day gone by is drawn faint, and a part drawn so would
-         hold the sheet under the bar at the top, faint too) */
-      const screen = grid.closest('#main') || document.getElementById('main');
-      if (screen && sheet.parentElement !== screen) screen.append(sheet);
-      sheet.hidden = false; sheet.setAttribute('aria-label', titleOf(e));
-      const row = d.querySelector('summary');
-      if (row) row.focus({ preventScroll: true });
-    } else if (!d.open && inner.contains(frame)) {
-      frame.home.append(frame);
-      sheet.hidden = !inner.firstElementChild;
-      const row = d.querySelector('summary');
-      if (row && frame.isConnected && sheet.hidden) row.focus({ preventScroll: true });
-    }
-  });
-  const colour = e => { const a = inOrder(e.acts)[0]; if (!a) return 210; const hue = hueFor(a.h); return hue != null ? hue : tint(a.h); };
-  const placed = (e, more) => {
-    const frame = eventBox(e, day), d = frame.querySelector('details.ev');
-    if (d) hold(frame, d, e);
-    return h('div', { class: 'tslot' + (more.cls || ''), style: `--hue:${colour(e)};` + (more.style || '') }, frame);
-  };
-  /* The hours: each a line, its time beside it, pressed to write an event in at it. */
-  for (let i = 0; i < 24; i++) {
-    const at = String(i).padStart(2, '0') + ':00', props = { class: 'thour', style: `top:${PAD + i * HOUR}px;height:${HOUR}px` };
-    const label = h('span', { class: 'tl num', text: W.clock(at) });
-    canvas.append(add && !past ? h('button', { ...props, type: 'button', tabindex: '-1', 'aria-label': t('grid.add', W.clock(at)), onclick: () => add(at) }, label) : h('div', props, label));
-  }
-  const timed = [], whole = [];
-  for (const e of on) { const s = spanOf(e, day); if (s) timed.push({ e, ...s }); else whole.push(e); }
-  sideBySide(timed);
-  const slots = h('div', { class: 'tevents' }, timed.map(x => placed(x.e, {
-    cls: (x.to - x.from < 45 ? ' short' : '') + (x.to - x.from >= 120 ? ' long' : ''),
-    style: `top:${PAD + x.from * HOUR / 60}px;height:${Math.max(22, (x.to - x.from) * HOUR / 60 - 2)}px;left:calc(${x.col} * 100% / ${x.n});width:calc(100% / ${x.n} - 3px)`,
-  })));
-  canvas.append(slots);
-  /* The time now, on today's table: a red line, moved each minute. */
-  if (day === S.today) {
-    const line = h('div', { class: 'tnow', 'aria-hidden': 'true' });
-    const place = () => { line.style.top = `${PAD + Math.min(Math.max(minuteOf(Date.now(), day), 0), 1440) * HOUR / 60 - 1}px`; };
-    place();
-    const timer = setInterval(() => { if (!line.isConnected) clearInterval(timer); else place(); }, 60e3);
-    canvas.append(line);
-  }
-  /* Where the table stands: at an event just written in; where the reader left it, for the same day; else at the day's
-     first event (on today's, at the hour now, or at the next event when it is far from it); else at 8:00. */
-  const fresh = look.reveal && timed.find(x => keysOf(x.e).includes(look.reveal));
-  look.reveal = '';
-  const top = () => {
-    if (fresh) return PAD + fresh.from * HOUR / 60 - 12;
-    if (gridAt.has(k)) return gridAt.get(k);
-    let first = timed.length ? Math.min(...timed.map(x => x.from)) - 30 : 8 * 60;
-    if (day === S.today) {
-      const now = minuteOf(Date.now(), day) - 60, next = timed.filter(x => x.to > now + 60).map(x => x.from);
-      first = next.length && Math.min(...next) - 30 > now + 300 ? Math.min(...next) - 30 : now;
-    }
-    return PAD + Math.max(0, first) * HOUR / 60;
-  };
-  /* (placed once the table is on the screen: it is made before it is put there. Only where the reader scrolled it is
-     remembered.) */
-  let stood = -1, set = false;
-  const stand = () => {
-    if (!grid.isConnected || !grid.clientHeight) return false;
-    grid.scrollTop = Math.max(0, top());
-    stood = grid.scrollTop;
-    if (fresh && !set) { const row = slots.querySelector(`details.ev[data-id="${CSS.escape(fresh.e.id)}"] summary`); if (row) row.focus({ preventScroll: true }); }
-    set = true;
-    return true;
-  };
-  queueMicrotask(() => { if (!stand()) requestAnimationFrame(stand); });
-  /* (and when it is laid out, as the screen is drawn: a table not laid out yet then, or that lost where it stood before the
-     reader scrolled it, stands where it should) */
-  if (typeof ResizeObserver === 'function') new ResizeObserver((_, seen) => {
-    if (!grid.isConnected) return seen.disconnect();
-    if (!set || (stood > 0 && grid.scrollTop < 1)) stand();
-  }).observe(grid);
-  /* (a table drawn again is taken off the screen, and the scroll of its placing may come after: off the screen it says 0,
-     which is no scroll of the reader's. Taken for one, every table drawn after it stood at 0:00: seen while the favourites
-     were read, the screen drawn again every two seconds.) */
-  grid.addEventListener('scroll', () => { if (!grid.isConnected) return; if (stood < 0 || Math.abs(grid.scrollTop - stood) > 2) { gridAt.set(k, grid.scrollTop); stood = -1; } }, { passive: true });
-  return h('div', { class: 'tday' },
-    whole.length ? h('div', { class: 'tallday' }, h('span', { class: 'tl', text: t('grid.allDay') }), h('div', { class: 'list' }, whole.map(e => placed(e, { cls: ' whole' })))) : null,
-    grid, sheet);
+/* (the time an event's row says: its start, else the doors, else its only act's own time; and the word under it when it is
+   no start, as on any event's row) */
+const shownTime = e => { const turn = !e.start && !e.open && e.acts.length === 1 ? e.acts[0].turn : ''; return { time: e.start || e.open || turn, said: !(e.start || e.open || turn) || e.start ? '' : e.open ? 'ev.doors' : 'ev.turn' }; };
+function timeLine(on) {
+  let before = null;
+  return h('div', { class: 'tline' }, on.map(e => {
+    const { time, said } = shownTime(e), mark = time + '|' + said, same = mark === before;
+    before = mark;
+    return h('div', { class: 'tl-row' + (same ? ' same' : '') },
+      h('div', { class: 'tl-at num' + (time ? '' : ' none'), 'aria-hidden': 'true' },
+        same ? null : [h('b', { text: time ? W.clock(time) : t('ev.noTime') }), said ? h('span', { text: t(said) }) : null]),
+      dayBox(e));
+  }));
 }
 /* The chosen day at a glance, above its events (the owner asked for it, 2026-12-01): how many events,
    where (the places by their names, without the prefecture) and whose (the favourites that announced
@@ -912,7 +804,7 @@ export function home() {
     day.fill(on);
     date.textContent = W.long(S.day) + (holidayName(S.day) ? ' ・ ' + holidayName(S.day) : '');
     title.replaceChildren(t(['home.title', 'home.title.tomorrow', 'home.title.after'][[0, 1, 2].findIndex(n => addDays(S.today, n) === S.day)] || 'home.title.later'), counter(on.length));
-    dayEvents(head, list, S.day, on, () => nothingYet(), 'place', adder && adder.open, 'home');
+    dayEvents(head, list, S.day, on, () => nothingYet() || empty(t('home.dayNone'), t('home.dayNone.text')));
     for (const b of days.children) { const sel = b.dataset.day === S.day; b.classList.toggle('on', sel); b.setAttribute('aria-selected', String(sel)); }
   };
   for (let i = 0; i < 30; i++) {
@@ -1078,19 +970,11 @@ const roomOf = list => { const m = list.closest('main'); return m && m.lastEleme
    and a place or an area of the day at a glance: daySummary.) */
 function toCard(list, card) {
   if (!card) return;
-  const box = card.closest('.swipe') || card.closest('.box') || card, bar = document.querySelector('.top'), grid = card.closest('.tgrid');
-  const under = bar ? bar.getBoundingClientRect().bottom : 0, how = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  let y;
-  /* (on a day's time table: the table is scrolled until the event stands at its top, and the page until the table stands
-     under the bar; what the table cannot scroll, the page does) */
-  if (grid) {
-    const want = Math.round(grid.scrollTop + box.getBoundingClientRect().top - grid.getBoundingClientRect().top - 12), inside = Math.max(0, Math.min(want, grid.scrollHeight - grid.clientHeight));
-    grid.scrollTo({ top: inside, behavior: how });
-    y = Math.max(0, Math.round(window.scrollY + grid.getBoundingClientRect().top - under + (want - inside)));
-  } else y = Math.max(0, Math.round(window.scrollY + box.getBoundingClientRect().top - under - 12));
+  const box = card.closest('.swipe') || card.closest('.box') || card, bar = document.querySelector('.top');
+  const y = Math.max(0, Math.round(window.scrollY + box.getBoundingClientRect().top - (bar ? bar.getBoundingClientRect().bottom : 0) - 12));
   const most = document.documentElement.scrollHeight - window.innerHeight, last = roomOf(list);
   if (y > most && last) last.style.marginBottom = `calc(${getComputedStyle(last).marginBottom} + ${y - most}px)`;
-  window.scrollTo({ top: y, behavior: how });
+  window.scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   const row = card.querySelector('summary');
   if (row) row.focus({ preventScroll: true });
 }
@@ -1150,7 +1034,7 @@ export function calendar(params) {
     const on = eventsOn(sel);
     /* (a day gone by has them faint) */
     day.fill(on, sel < S.today);
-    dayEvents(head, list, sel, on, () => (sel < S.today ? null : nothingYet()), 'area', adder && adder.open, 'calendar');
+    dayEvents(head, list, sel, on, () => (sel < S.today ? empty(t('cal.none')) : nothingYet() || empty(t('cal.none'), t('cal.none.text'))), 'area');
     for (const part of [head, list]) part.classList.toggle('gone', sel < S.today);
   };
   /* A day pressed: when the pictures under the calendar stand below the foot of the screen (a small

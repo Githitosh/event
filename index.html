@@ -196,58 +196,25 @@ h1, h2, h3, p { margin: 0; }
 .ownbox .dayhead h3 { flex: 1; min-width: 0; }
 .ownbox .dayhead .shut { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ownbox .dayhead .shut .chev { flex: none; width: 20px; height: 20px; color: var(--sub); transform: rotate(180deg); }
-/* A day's events on a time table, as Google Calendar shows a day (the owner, 2026-12-30): 0:00 to 24:00, an hour 52 dots
-   high, its time beside its line; the table about as high as the screen, scrolled by itself. Each event is its box drawn
-   small where it is, in its account's colour: its name, its time, its place as far as there is room. A red line is the time
-   now. What has no time stands above the table, 「終日」. */
-:root { --tl: 46px; }
-html:lang(en) { --tl: 62px; }
-html:lang(fr) { --tl: 58px; }   /* (« Toute la journée » on two lines, as Apple's calendar writes it) */
-.tday { margin: 0 0 12px; }
-.tallday { display: grid; grid-template-columns: var(--tl) 1fr; align-items: start; margin: 0 0 8px; }
-.tallday > .tl { font-size: 11px; color: var(--sub); padding: 6px 8px 0 0; text-align: right; }
-.tallday > .list { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.tgrid { position: relative; height: 480px; height: max(320px, calc(100vh - 170px - var(--top) - var(--foot))); height: max(320px, calc(100dvh - 170px - var(--top) - var(--foot))); max-height: 1268px; overflow-y: auto; overscroll-behavior-y: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
-.tcanvas { position: relative; }
-.thour { position: absolute; left: 0; right: 0; display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: default; }
-.thour::before { content: ''; position: absolute; left: var(--tl); right: 0; top: 0; border-top: 1px solid var(--line); }
-button.thour { cursor: pointer; }
-button.thour:active, button.thour:focus-visible { background: var(--soft); outline: none; }
-.thour .tl { position: absolute; left: 0; top: 0; width: calc(var(--tl) - 8px); transform: translateY(-50%); font-size: 11px; line-height: 1; color: var(--sub); text-align: right; white-space: nowrap; }
-.tevents { position: absolute; top: 0; bottom: 0; left: var(--tl); right: 6px; pointer-events: none; }
-.tslot { position: absolute; z-index: 1; pointer-events: auto; padding: 0 0 0 2px; }
-.tslot.whole { position: static; padding: 0; }
-.tnow { position: absolute; left: calc(var(--tl) - 5px); right: 0; height: 2px; background: var(--sun); z-index: 2; pointer-events: none; }
-.tnow::before { content: ''; position: absolute; left: 0; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--sun); }
-.tday .tslot > .swipe, .tday .tslot > .box { height: 100%; margin: 0; border-radius: 6px; }
-.tday .tslot .box { border: 0; border-left: 3px solid hsl(var(--hue) 62% 46%); border-radius: 6px; background: hsl(var(--hue) 70% 93%); }
-.tday .tslot .swipe > .under { border-radius: 6px; padding: 0 8px; font-size: 12px; }
-.tday .tslot .dayhead { display: none; }
-.tday .tslot .box > .ev { height: 100%; margin: 0; border: 0; border-radius: 0; background: transparent; }
-.tday .tslot .ev summary { display: flex; flex-direction: column; gap: 0; height: 100%; padding: 3px 6px; overflow: hidden; }
-.tday .tslot .ev summary > div:not(.time) { display: contents; }
-.tday .tslot .ev h3 { order: 1; min-width: 0; }
-.tday .tslot .ev .place { order: 3; }
-.tday .tslot .ev .who { order: 4; }
-.tday .tslot .ev .time { order: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; padding: 0; text-align: left; }
-.tday .tslot .ev .time b, .tday .tslot .ev .time .to { display: inline; margin: 0; font-size: 12px; line-height: 1.35; font-weight: 500; color: var(--sub); white-space: nowrap; }
-.tday .tslot .ev .time .to::before { content: '–'; display: inline; width: auto; height: auto; margin: 0 4px 0 0; border-radius: 0; background: none; }
-.tday .tslot .ev .time > span:not(.to) { font-size: 11px; line-height: 1.35; }
-.tday .tslot .ev .time.none { display: none; }
-.tday .tslot .ev h3 { font-size: 13px; line-height: 1.35; font-weight: 600; }
-.tday .tslot .ev .place { margin-top: 0; font-size: 12px; line-height: 1.35; }
-.tday .tslot .ev .place svg { display: none; }
-.tday .tslot .ev .tags, .tday .tslot .ev .chev, .tday .tslot:not(.long) .ev .who { display: none; }
-.tday .tslot .ev .who { margin-top: 4px; font-size: 12px; }
-.tday .tslot.short .ev summary, .tday .tslot.whole .ev summary { flex-direction: row; align-items: baseline; gap: 6px; padding-top: 2px; padding-bottom: 2px; }
-.tday .tslot.short .ev h3, .tday .tslot.whole .ev h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tday .tslot.short .ev h3 { flex: 0 1 auto; min-width: 0; }
-.tday .tslot.short .ev .place, .tday .tslot.short .ev .time .to, .tday .tslot.short .ev .time > span:not(.to) { display: none; }
-.tday .tslot.whole .ev .place { display: none; }
-@media (prefers-color-scheme: dark) { .tday .tslot .box { background: hsl(var(--hue) 30% 22%); } }
-/* A sheet over the whole screen, as Google Calendar opens an event and a new one: an event pressed on a day's time table,
-   and an event of the reader's own being written in. Its bar: × on the left (and 「保存」 on the right, for a new one). On
-   a wide screen, a box in the middle. */
+/* A day's events beside a column of their start times, as a time table (the owner, 2026-12-30): each box as large as
+   before, its start time at its left on the column's line, with a dot; an event at the same time as the one above it has
+   none. Nothing beside it is said of its end. */
+:root { --tl: 60px; }
+html:lang(en) { --tl: 82px; }
+.tline { margin: 0 0 12px; }
+.tl-row { display: grid; grid-template-columns: var(--tl) minmax(0, 1fr); column-gap: 10px; }
+.tl-at { position: relative; padding: 13px 10px 0 0; text-align: right; border-right: 2px solid var(--line); }
+.tl-at b { display: block; font-size: 17px; line-height: 1.25; font-weight: 600; white-space: nowrap; }
+.tl-at b::after { content: ''; position: absolute; right: -6px; top: 19px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent-text); }
+.tl-at span { display: block; font-size: 11px; color: var(--sub); }
+.tl-at.none b { font-size: 13px; line-height: 1.5; color: var(--sub); white-space: pre-line; }
+html:lang(en) .tl-at b { font-size: 14px; line-height: 1.5; }
+.tl-row > .swipe, .tl-row > .box { margin: 0 0 12px; }
+.tl-row:last-child > .swipe, .tl-row:last-child > .box { margin-bottom: 0; }
+.tline .ev summary, html:lang(en) .tline .ev summary { grid-template-columns: minmax(0, 1fr) 20px; }
+.ev .xlink { display: inline-block; margin: 2px 0 -6px; padding: 6px 0; font-size: 13px; font-weight: 600; text-decoration: none; }
+/* A sheet over the whole screen, as Google Calendar opens a new event (the owner, 2026-12-30): an event of the reader's own
+   being written in. Its bar: × on the left, 「保存」 on the right. On a wide screen, a box in the middle. */
 .esheet { position: fixed; inset: 0; z-index: 10; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); }
 .esheet .spage { max-width: 720px; min-height: 100%; margin: 0 auto; padding: var(--top) 0 calc(var(--foot) + 28px); background: var(--bg); }
 .esheet .sbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--bg); }
@@ -255,7 +222,6 @@ button.thour:active, button.thour:focus-visible { background: var(--soft); outli
 .esheet .sbar .shut svg { width: 22px; height: 22px; }
 .esheet .sbar .save { min-width: 72px; border-radius: 2em; }
 .esheet .sin { padding: 0 16px; }
-.esheet .sin > .swipe, .esheet .sin > .box { margin: 0; }
 .esheet .ownbox { border: 0; border-radius: 0; overflow: visible; background: transparent; }
 .esheet .ownbox .edit { padding: 0; }
 @media (min-width: 760px) {

@@ -25,8 +25,7 @@ function shell() {
 }
 
 /* Somebody is reading an event or writing: something open on the screen (an event, a part of the settings), a sheet over it
-   (an event opened on a day's time table, an event of the reader's own being written in), a box with a question, or a
-   field being written in. Then the screen is not drawn again by itself. (The owner, 2026-12-30: 「最初に時間を入力すると、
+   (an event of the reader's own being written in), a box with a question, or a field being written in. Then the screen is not drawn again by itself. (The owner, 2026-12-30: 「最初に時間を入力すると、
    落ちる」. The box that writes an event in was not counted: a time chosen first on an iPhone, whose wheel leaves the field,
    let the screen be drawn again under it while favourites were read, and the box and what was typed in it were gone.) */
 const busy = () => !!(main.querySelector('details[open], .esheet:not([hidden])') || document.querySelector('dialog[open]') || /^(?:INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || ''));

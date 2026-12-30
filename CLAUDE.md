@@ -199,7 +199,8 @@ app's journey, looks at it after the terms are agreed to).
   stands in the field of the end time and can be changed there, so that the morning post shows a new reader
   how an event is corrected (the owner, the same day: 「この中に24時終了を入れて、時刻は編集可能にして。編集できる形に
   しておかないと、例として機能を示せない」): the field holds it as 00:00 (a phone's time field has no 24:00, and
-  shows 0:00). `test/e2e/web.cjs` changes it to 21:00 (its last step): an end the reader wrote is said on the row.
+  shows 0:00). `test/e2e/web.cjs` changes it to 21:00 (its last step): an end the reader wrote is said on the row (in the list of
+  what is to come; among the day's events a row says its start alone, beside it, since 2026-12-30).
   The terms' risk about the length of events says so (`WEB_WORDS`). Another such post is the owner's word.
 - Its news posts are an event each, named by their first line (the owner asked for it, 2026-12-17, with a picture of a post of
   the account's whose first line is 「おはようニュース速報」, and under it whose post it tells of: 「@reply_news123は、リプライにした。
@@ -493,14 +494,12 @@ still signs in nowhere and asks Google nothing: it does not write into a calenda
 not read one (the owner asked about reading and about a sync the same day, and put them aside when told
 what they need). Either needs Google's API and a sign-in: the owner's decision, as said above.
 
-## A day on a time table, and an event written in as Google Calendar does: the owner's word (2026-12-30)
+## A day's events beside their start times, and an event written in as Google Calendar does: the owner's word (2026-12-30)
 
 The owner asked for it (2026-12-30, with a picture of Google Calendar's new event on an iPhone and one of an event of the
 reader's own opened here, 「印刷」 07:00–07:30): 「自分で予定追加する時、Googleカレンダーのようにして。また終了時刻はデフォルトで
 1hにして、開始を入れると自動で1時間後になるようにして。また最初に時間を入力すると、落ちる。修正しておいて タブではなく、
-Googleカレンダーのように時間テーブルにして」; asked, the time table is 「予定の並びを時間の表に」 (on today's screen and the
-calendar's, the chosen day's events on the hours from 0:00 to 24:00, as Google Calendar's day; an empty hour pressed writes an
-event in from it; an event pressed opens as before), and the end's length 「設定のイベント時間に合わせる」.
+Googleカレンダーのように時間テーブルにして」; asked, the end's length 「設定のイベント時間に合わせる」.
 
 - **What fell.** A time put in first, on an iPhone, leaves its field when its wheel is closed, and the box that wrote an event in
   stood open on the screen outside any opened event: nothing told the page that somebody was writing. The screen is drawn again
@@ -523,43 +522,41 @@ event in from it; an event pressed opens as before), and the end's length 「設
   時間」, an hour until chosen: `lengthNow`); a start moved takes the end with it, the event as long as it was, as Google Calendar
   does; an end at or before the start is in the night after, and the end's day is the next one (it is the start's or the day
   after, unless the reader chose a later one: a run of days). An end that is the length after the start when saved is no end
-  written, as before. Kept, the sheet is gone and the event stands on its day's time table, in sight, its row focused, not
-  opened, as Google Calendar comes back to the day (before, it was opened).
-- **The time table.** On today's screen and the calendar's, the chosen day's events stand on a table of its hours in the place of
-  the list of boxes (`timeGrid` in `app/views.mjs`): 0:00 to 24:00, an hour 52 dots high, each hour a line with its time beside
-  it (2:00 PM in English), the table about as high as the screen and scrolled by itself. Each event is its own box drawn small
-  where its time is and as long as it lasts (with no end, the length chosen: `when` in `lib/calendar.mjs`; a quarter of an hour
-  at least), in its first account's colour (the one the reader chose for its round picture, else the one its name gives):
-  its name, its time from the start to the end (the end after a dash, and only when its row would say it), its place as far as
-  there is room; two at the same time side by side (`sideBySide`). What has no time, or lasts several days, stands above the
-  table, 「終日」. An event of many hours is a block as long (the morning post of @reply_news123, until midnight, runs to the
-  foot). The day and the link to the post, the marks and whose are not drawn in a block: they are on its sheet. On today's table
-  a red line is the time now, moved each minute. Where the table stands at first: at an event just written in; where the reader
-  left it, for the same screen and day, while the page is open; on today's, an hour before now (at the next event, when that is
-  more than five hours on); else at the day's first event; else at 8:00. Drawn again (every two seconds while the favourites are
-  read), it stands where it stood: the scroll of a table taken off the screen is no scroll of the reader's (off the screen it says
-  0, and taken for one, every table drawn after it stood at 0:00: seen in the store's pictures; `test/e2e/run.cjs` draws the screen
-  again twice in a moment). The hours' column is 46 dots wide, 62 in English (2:00 PM), 58 in French, so that « Toute la journée »
-  stands on two lines. A day with no event has the table empty: the box that
-  said 「この日のイベントは見つかっていません」 is gone, with its lines 「別の日を選ぶか、「さがす」から今後の予定を見られます。」 and
-  「日付を選ぶと、その日の予定が出ます。」 (the day's line says 0件). A day gone by, on the calendar, is faint as before, and its hours
-  write nothing in.
-- **An hour pressed** (an empty part of the table, not gone by) opens the sheet with that hour as the start and the end the length
-  after it. A screen reader hears 「15:00 から予定を追加」; the hours are not on the way of the keys (「＋ 予定を追加」 is).
-- **An event pressed** opens on a sheet over the screen, the same as before inside (its day and its link to the post at its top,
-  the memo, the editing, the buttons; `hold`): × at the top left, 「戻る」, 「保存」, the key Escape or its row pressed again close
-  it, and it is back on the table, its row focused; saved, the table and the page are scrolled to it when it went out of sight
-  (`shut`: a box taller than the table by its part in sight). A large round picture or a place pressed scrolls the table to the
-  first such event and the page so that it stands under the bar at the top (`toCard`; room is still made under the foot when the
-  page ends too soon, which a table as high as the screen hardly leaves). A block is slid sideways to put the event away, as any
-  box (on its sheet too). The sheet stands in the screen itself (`#main`), outside the day's part: a day gone by is drawn faint,
-  and the sheet would have been faint and under the bar at the top with it. Another address (the browser's back) takes it away
-  with the screen; the flick that turns the tabs and pulling the screen down leave it alone.
-- The search, the weekend, an account's own screen and the list of events changed by hand keep their lists of boxes, opened where
-  they stand, as before.
-- `test/e2e/run.cjs` looks at all of it (its step 「a day's events on a time table …」, and the steps of events of the reader's own);
-  `test/e2e/web.cjs` saves the morning post from its sheet. The store's pictures were made again (`tools/store-listing.cjs`: today's
-  events on the table, an event on its sheet). What an iPhone shows (its time wheel, the sheet scrolled, the keys) was not seen.
+  written, as before. Kept, the sheet is gone and the event stands among its day's events, closed, in sight (the page is moved
+  when it is not: `inSight`), its row focused, as Google Calendar comes back to the day (before, it was opened).
+- **A day's events beside their start times.** The time table asked for was made first as Google Calendar's day: the chosen day's
+  events drawn small on its hours from 0:00 to 24:00, side by side when they met, in a table scrolled by itself, an hour pressed
+  to write an event in, a red line for the time now, 「終日」 above it, an event opened on a sheet over the screen. The owner had it
+  taken back the same day (「前の方が良かった。元に戻して」, 「新規追加の変更はそのままにして。タイムテーブルは戻して」; then 「タイム
+  テーブルだけど、たくさん増えたときは、えー横にもスライドできるようにして」, and of the table scrolled inside the screen, 「タイム
+  テーブルの一番上行ったときに、ストップしちゃうから、…一番上行ったら、…ちゃんと画面も上に行くようにしといて」), and said what is
+  wanted, with a picture of the list of a day's events to be made one with an opened event (a row each: 00:19 ・ its name ・ its
+  account): 「こんな感じで、時間全部バーっと開始時刻だけでタイムテーブル並べて、で、これに対して、このアイコンとか全部つけて、今まで
+  みたいに。で、リンク飛ぶところもつける。」, 「全部終了時刻まで全部書くと細かくなっちゃうし、えー横に並べたりしなきゃいけないから、横に
+  並べるのも全部なしで、で、なんか埋め込みのこうタイムテーブルで回転するみたいな、そういうのもなし。で、こんな、今まで通りに近い形で、
+  少しシンプル、同じものはなしにして、開始時刻だけ並べるみたいな」, and last 「文字小さいとあんまり面白くないから、文字大きくなってる状態
+  がいいかな。…開始時刻だけ並べた、前と同じような形にして、かつ、左横には、やっぱタイムテーブル、時間の横にタイムテーブルはつけとく。
+  だけど、開始時刻だけこう並べるっていう感じにしといて」. So on today's screen and the calendar's the chosen day's events stand one
+  under another, in the order of their times, as boxes as large as before (`timeLine`, `dayBox` in `app/views.mjs`; `.tline` in
+  `index.html`), beside a column of their start times (60 dots wide, 82 in English for 12:00 PM), its line drawn down the column
+  with a dot at each time: a time as large as a row's time was (17px; 14px in English), and under it 「開場」 or 「出番」 when it is
+  the doors' or the act's own; 「時間未定」 for an event with no time. A time is written once: an event at the same time as the one
+  above it has none beside it. Each box has no bar of its day over it (the day is the one chosen above), no time column of its own
+  (its time is said to a screen reader in its row) and no end: what it says is its marks, its name, its place, the accounts' round
+  pictures and names, and the link to its post (「Xの投稿を見る ↗」, under the names; followed, it does not open the event). Opened, it
+  is its editing in place, as before; saved, it closes where it stood (`shut`). A large round picture or a place pressed moves the
+  page to the first such event, as before (`toCard`). A day with no event has its box 「この日のイベントは見つかっていません」 again.
+  Nothing stands side by side and nothing is scrolled inside the screen, so nothing is slid sideways to be seen and a flick up goes
+  to the top of the screen. Gone with the table: its words (「時間の表」, 「から予定を追加」, 「終日」), the hours pressed, the red line,
+  the event's sheet. The search, the weekend, an account's own screen and the list of events changed by hand keep their boxes as
+  they were (the day's bar with the link to the post, the end under the start).
+- **Slid sideways, a box is still put away.** The owner asked, for the table, that this stop so that a crowded table could be slid
+  sideways to be seen (「各コマンドは、横にスライドして、非表示にするっていう機能あったけど、それは、やめて、そして横にスライドして、
+  こう、見れるように」). With nothing side by side there is nothing to slide to, and it was left as it was; the owner is to be asked.
+- `test/e2e/run.cjs` looks at the column (its steps in Japanese, English and French, a time written once on 23 December) and at
+  the sheet (the steps of events of the reader's own); `test/e2e/web.cjs` reads the morning post's start in the column and its end
+  in the list of what is to come. The store's pictures were made again (`tools/store-listing.cjs`). What an iPhone shows (its time
+  wheel, the sheet scrolled, the keys) was not seen.
 
 ## An event on the screen: the owner's choices (2026-11-30)
 
@@ -573,8 +570,8 @@ closes the event); 「保存」 keeps what was changed and closes the event too 
 保存を押すとタブが閉じるようにして」; it was drawn again open before): its box stays where it stood on the screen, or comes
 down under the bar at the top when it stood above it, and the keys are on its row (`shut` in `app/views.mjs`; an event
 of the reader's own as any event; 「元に戻す」 and what is made one with it keep it open; an event written in with
-「＋ 予定を追加」 was opened when it was kept, and stands on its day's time table since 2026-12-30, not opened; on a day's time
-table an event opens on a sheet over the screen and is back on the table when it closes: see "A day on a time table" above);
+「＋ 予定を追加」 was opened when it was kept, and stands closed among its day's events since 2026-12-30: see "A day's events
+beside their start times" above);
 under them the day's other events to be made one with it (below), the link to Google Calendar,
 「非表示」, and 「元に戻す」 when it was corrected; and nothing else: the post's picture is not shown. The editing is drawn
 when the event is opened (`opening` in `app/views.mjs`), so that a long list stays light; no field is typed in by
@@ -605,8 +602,8 @@ first. Do not put a delete button back on the events without asking.
 
 The day is said once (the owner, 2026-12-01). Where the events of one chosen day are listed (today's
 strip of days, the calendar), there is no line with the day above the boxes: each event's own bar says
-it, in letters as large as a section's heading. (Since 2026-12-30 they stand on the day's time table, drawn small with no
-bar; an event's sheet says its day: see "A day on a time table" above.) Only a day with no event has a line of its own (the day
+it, in letters as large as a section's heading. (Since 2026-12-30 no bar stands over them: the day is the one chosen, and each
+event stands beside its start time: see "A day's events beside their start times" above.) Only a day with no event has a line of its own (the day
 and "0件") above what is said about it. Above a day's events stands the day at a glance instead (the
 owner asked for it): how many events, where (the places by their names, without the prefecture) and
 whose (the favourites that announced them). It is made from the events as they are shown, so that a
@@ -622,7 +619,7 @@ taken away: 「今日のところで、探すのところの場所がタッチ�
 order the day's events stand in; an event with no place, or no prefecture, is in no button. Pressed, the
 first of the day's events there stands at the top of the screen, under the bar at the top, its row the place
 of the keys, room made under the last thing on the screen when the page ends too soon, as a large round
-picture of the day's does (`toCard`; the day's time table scrolled to it, since 2026-12-30). A screen reader hears 「新宿BLAZE 2F の予定へ（1件）」 and the group
+picture of the day's does (`toCard`). A screen reader hears 「新宿BLAZE 2F の予定へ（1件）」 and the group
 「場所」 or 「地域」.
 
 On today's screen the events come first (the owner, 2026-12-01): under the heading come the day's round
@@ -700,7 +697,7 @@ An event can be written in by hand (the owner asked for it, 2026-12-01): on the 
 that adds one for the day chosen (pressed, it opens a box with the fields; the bar at the top of that
 box closed it again, as the button 「戻る」 under the fields did: the owner asked for it, 2026-12-02,
 「1番上のタブのところを押すと閉じるように」; since 2026-12-30 a sheet over the screen as Google Calendar's, with × and 「保存」
-on its bar: see "A day on a time table" above), and in its fields whose it is, is chosen among the favourites (or
+on its bar: see "A day's events beside their start times" above), and in its fields whose it is, is chosen among the favourites (or
 left open). It stands above the day's events, under the day at a glance, whose accounts' names are its last
 line (the owner, 2026-12-20, with a picture of the calendar's screen: 「カレンダーの予定を追加のタブは、イベントの上に
 移動して（アカウント名一覧表示の下）」; under the calendar and its line about the holidays before); a day with no
@@ -807,7 +804,7 @@ both screens). Each is a button (the owner asked for it, 2026-12-03: 「カレ�
 クリックすると、そのアカウントの予定まで、下にスライドして…画面の1番上に予定が見える位置にスライドして来る
 ようにして」; `toEvents` in `calendar`, `app/views.mjs`): pressed, the page moves down to the first of
 that account's events of the day chosen, until its box stands at the top of the screen, under the bar at
-the top, and the keys are on its row (the day's time table scrolled to it, since 2026-12-30). When the page ends too soon for that (the day's last events), room
+the top, and the keys are on its row. When the page ends too soon for that (the day's last events), room
 is made under the last thing on the screen (the calendar-file box at the calendar's foot), as much as is
 wanting, until another day is chosen: that box stays the last thing on the screen. An event's row tells whose it is
 (`data-who`) for it.
@@ -1153,6 +1150,8 @@ The end stands under the start (the owner, 2026-12-04: 「開始時刻 - 終了�
 しておいて。終了時刻は一行あけて下に書き、サイズは同じで、文字の色はもう少し濃くして」; and the same day: 「終了時刻の表示は、
 開始時刻から0.5行あけて」, 「終了時刻の表示は、左に〜ではなく、時刻の上に縦の棒をつけて」, 「-ではなく、縦の棒」):
 
+- (Among the events of the day chosen, on today's screen and the calendar's, a row says its start alone, beside it, and no end, since
+  2026-12-30: see "A day's events beside their start times". What follows is the row of the other lists.)
 - The row's time column is the start, a word under it only when the time is no start (「開場」, 「出番」), then half a line (12 dots) with a short upright bar
   in its middle (2 by 8 dots, `.to::before`), then the end, as large as the start (17px; 14px in English) in the grey
   of the words beside (`--sub`, light and dark; the bar too), a little out of its column when it must (`.to` in
@@ -1171,7 +1170,7 @@ The end stands under the start (the owner, 2026-12-04: 「開始時刻 - 終了�
   changed it (a start moved from 12:01 to 22:15 moves the end to 23:15), and an end that is the hour after the start
   when saved is no end written: no correction (an event's), nothing kept (one of the reader's own). In an event of the
   reader's own the end follows the start by the length chosen, and keeps its distance when the start moves, also after it
-  was changed (2026-12-30: "A day on a time table" above). A calendar's
+  was changed (2026-12-30: "A day's events beside their start times" above). A calendar's
   description says the end (「開始 18:00 ／ 終了 19:00」, 「推測 07:40 ／ 終了 08:40」).
 - An announcement's end is read (`endIn` in `lib/extract.mjs`): a time with its word (終演 21:00, 終了予定 21時, END 5:00,
   21:00終演; not 受付終了, 特典会終了, 終了後), or the range its start was read from (日時：12月4日15:00-17:00, 時間：11:00〜19:00,

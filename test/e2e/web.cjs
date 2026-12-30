@@ -340,8 +340,11 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     /* Its morning greeting lasts until midnight (the owner, 2026-12-04), and a greeting's time has no word under
        it, not 「推測」 (the same day); Google Calendar is told the time alone. */
     await go('#/');
-    /* (what the time column shows, from the top: what is said to a screen reader only is not seen) */
-    const under = name => page.locator(`#main details.ev:has(h3:text-is("${name}")) .time`).evaluate(t => [...t.children].map(x => { const c = x.cloneNode(true); for (const s of c.querySelectorAll('.sr')) s.remove(); return c.textContent; }));
+    /* (what the column of start times shows beside an event of the day (the owner, 2026-12-30: 「開始時刻だけ並べる」), from the
+       top; and what an event's row says of its time where it has its own column, in the other lists: what is said to a screen
+       reader only is not seen) */
+    const under = name => page.locator(`#main .tl-row:has(h3:text-is("${name}")) .tl-at`).evaluate(t => [...t.children].map(x => x.textContent));
+    const rowTime = name => page.locator(`#main details.ev:has(h3:text-is("${name}")) .time`).evaluate(t => [...t.children].map(x => { const c = x.cloneNode(true); for (const s of c.querySelectorAll('.sr')) s.remove(); return c.textContent; }));
     /* (a greeting's hour is not said under its time (the owner, the same day: 「食べ物や挨拶のイベントについては、開始時刻の
        下の終了時刻は記載なしでいい」); nor is the morning post's midnight, a greeting's too (the same day: 「「おはよう！かわいい！」は
        あいさつなので、終了時刻消して」): it is its end still, in its editing and in a calendar) */
@@ -397,18 +400,22 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     const tillMidnight = decodeURIComponent(await page.locator(morning + ' .gcal').getAttribute('href'));
     assert.ok(/11:51[ +]／[ +]終了[ +]24:00/.test(tillMidnight) && /dates=20261201T025100Z\/20261201T150000Z/.test(tillMidnight), tillMidnight);
     await page.fill(morning + ' input[name="end"]', '21:00');
-    /* 「保存」 closes the event (the owner, 2026-12-07: 「イベントのタブを開き、保存を押すとタブが閉じるようにして」). Opened on its
-       sheet over today's time table (2026-12-30), the sheet scrolled down to 「保存」 and the row gone above its bar: saved, the event
-       is back on the table, closed, in sight (a box of many hours, by its part in the table), its row focused, and no sheet stands. */
-    await page.locator('.evsheet:not([hidden])').evaluate(s => { s.scrollTop = s.scrollHeight; });
-    assert.ok(await page.locator(morning + ' summary').evaluate(s => s.getBoundingClientRect().bottom <= document.querySelector('.evsheet:not([hidden]) .sbar').getBoundingClientRect().bottom), 'the row stood above the sheet\'s bar');
+    /* 「保存」 closes the event (the owner, 2026-12-07: 「イベントのタブを開き、保存を押すとタブが閉じるようにして」): pressed at
+       the foot of the screen, with the row gone above it, the event's box comes down under the bar at the top, closed. */
+    await page.locator(morning + ' .save').evaluate(b => window.scrollBy(0, b.getBoundingClientRect().bottom + 8 - innerHeight));
+    assert.ok(await page.locator(morning + ' summary').evaluate(s => s.getBoundingClientRect().bottom < document.querySelector('.top').getBoundingClientRect().bottom), 'the row stood above the screen');
     await page.click(morning + ' .save');
     await page.waitForSelector(morning + ':not([open])');
-    assert.deepEqual(await page.locator(morning).evaluate(d => { const box = d.closest('.swipe').getBoundingClientRect(), g = d.closest('.tgrid').getBoundingClientRect(), bar = document.querySelector('.top').getBoundingClientRect().bottom, foot = document.querySelector('.tabs').getBoundingClientRect().top;
-      const top = Math.max(box.top, g.top); return [!!d.closest('.tslot'), top >= bar && top + 24 <= foot && box.bottom > g.top, document.activeElement === d.querySelector('summary'), document.querySelectorAll('#main details.ev[open]').length, !document.querySelector('.esheet:not([hidden])')]; }), [true, true, true, 0, true]);
-    /* (an end the reader wrote is said on a greeting's row too, under its bar) */
+    assert.deepEqual(await page.locator(morning).evaluate(d => { const box = d.closest('.swipe').getBoundingClientRect(), bar = document.querySelector('.top').getBoundingClientRect(); return [Math.round(box.top - bar.bottom), document.activeElement === d.querySelector('summary'), document.querySelectorAll('#main details.ev[open]').length]; }), [12, true, 0]);
+    /* (among the day's events its start alone, beside it: nothing on its row says when it ends (the owner, 2026-12-30: 「全部
+       終了時刻まで全部書くと細かくなっちゃう」); and the link to its post is in its row) */
+    assert.deepEqual([await under('おはよう！かわいい！☀️'), await page.locator(morning + ' summary .to').count(), /^https:\/\/x\.com\/reply_news123\/status\/\d+$/.test(await page.getAttribute(morning + ' summary .xlink', 'href'))], [['11:51'], 0, true]);
+    /* (an end the reader wrote is said on a greeting's row too, where an event's row has its own time column: the list of what
+       is to come) */
+    await go('#/search');
     await page.waitForFunction(() => [...document.querySelectorAll('#main details.ev .time')].some(x => x.textContent.replace(/\s+/g, '') === '11:51〜21:00'));
-    assert.deepEqual(await under('おはよう！かわいい！☀️'), ['11:51', '21:00']);
+    assert.deepEqual(await rowTime('おはよう！かわいい！☀️'), ['11:51', '21:00']);
+    await go('#/');
     /* 「表示のみ全更新」 in the settings' part 「更新」 (the owner, 2026-12-09: 「更新のタブ作り、そこに、更新（データ取得）、
        表示のみ全更新、全更新の３つ作って」): the posts of what is shown are read again (no still of a video, as ever); an event
        put away is not shown. What the reader wrote stays. */
@@ -426,8 +433,7 @@ const POST = { id: '1001', at: '2026-11-29T03:00:00Z', text: '【出演情報】
     await go('#/search');
     await page.waitForFunction(() => /きら〜イルミネーション/.test(document.body.innerText), null, { timeout: 60000 });
     assert.deepEqual(await page.locator('details.ev h3').allInnerTexts(), ['おはよう！かわいい！☀️', 'おやすみ', 'きょうのカレー', 'きら〜イルミネーション', 'おはよう', 'サンプル朗読会']);
-    await go('#/');
-    assert.deepEqual(await under('おはよう！かわいい！☀️'), ['11:51', '21:00']);
+    assert.deepEqual(await rowTime('おはよう！かわいい！☀️'), ['11:51', '21:00']);
     /* taken out of the favourites, it is not put back when the page is opened again */
     await go('#/favs'); await page.locator('.idol button.rm:not(.rename)').click(); await page.locator('dialog.ask-box button[value="yes"]').click();
     await page.waitForFunction(() => !document.querySelector('.idol'));
