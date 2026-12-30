@@ -240,7 +240,8 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.deepEqual(await page.locator('#main .tl-row').evaluateAll(l => l.map(r => { const at = r.querySelector('.tl-at b'), d = r.querySelector('details.ev');
       return [at.textContent, getComputedStyle(at).fontSize, getComputedStyle(d.querySelector('h3')).fontSize, d.querySelectorAll('.to').length, at.getBoundingClientRect().right <= d.getBoundingClientRect().left]; })), [['18:00', '17px', '16px', 0, true]]);
     await shot('03-calendar-ja');
-    assert.equal(await page.locator('#main details.ev .who .av').count(), 2);
+    /* (no round picture in its box, the first account's large under its time: the owner, 2026-12-31, 「タブの中の小さいアイコン削除して」) */
+    assert.deepEqual([(await page.getAttribute('#main details.ev', 'data-who')).split(' ').length, await page.locator('#main details.ev .who .av').count(), await page.locator('#main .tl-at .av.tl').count()], [2, 0, 1]);
     assert.equal(await text('#main details.ev .time b'), '18:00');
     await page.click('.cal-top .next');
     assert.equal(await text('.cal-title'), '2027年1月');
@@ -1056,7 +1057,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.reload();
     await page.waitForSelector('.hero h1');
     await go('#/calendar?d=2026-12-06');
-    assert.deepEqual(await page.locator('#main details.ev .who').evaluateAll(l => l.map(w => [w.querySelector('.av').getAttribute('style'), w.querySelector('span:not(.av)').textContent])),
+    assert.deepEqual(await page.locator('#main .tl-row').evaluateAll(l => l.map(r => [r.querySelector('.tl-at .av').getAttribute('style'), r.querySelector('details.ev .who span:not(.av)').textContent])),
       [['background:hsl(216 62% 46%)', '友だちバンド'], ['background:hsl(216 62% 46%)', '友だちバンド']]);
     await shot('10i-own-account-events');
     /* Taken out of the favourites as any of them is: its events stay, as nobody's. */
@@ -1238,7 +1239,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     assert.deepEqual([await photoIn('.profile .av'), await photoIn('#main details.ev .who .av.photo')], [kept, kept]);
     await go('#/');
     await page.click('.days .day[data-day="2026-12-05"]');
-    assert.deepEqual(await page.locator('#main details.ev .who .av').evaluateAll(l => l.map(x => x.classList.contains('photo'))), [true, false]);
+    assert.deepEqual([await page.locator('#main .tl-at .av').evaluateAll(l => l.map(x => x.classList.contains('photo'))), await page.locator('#main details.ev').evaluateAll(l => l.map(d => d.dataset.who.split(' ').length))], [[true], [2]]);   // (its first account's, large under its time: the other's stood in its box until 2026-12-31)
     /* Under a day's number of events stand the round pictures of the favourites whose events are on it,
        small (the owner asked for it, 2026-12-01): in today's strip of days, and in the month's calendar.
        Each favourite once; a day with no event has none. */
@@ -1362,7 +1363,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await shot('10o-x-picture');
     /* It is with the account's events, and under their day. */
     await go('#/calendar?d=2026-12-09');
-    assert.deepEqual([await page.locator('#main details.ev h3').allInnerTexts(), await pictureIn('#main details.ev .who .av'), await pictureIn('.cal-day[data-day="2026-12-09"] .marks .av')], [['かおの話'], face, face]);
+    assert.deepEqual([await page.locator('#main details.ev h3').allInnerTexts(), await pictureIn('#main .tl-at .av'), await pictureIn('.cal-day[data-day="2026-12-09"] .marks .av')], [['かおの話'], face, face]);
     /* The box: the picture as it is, and the colours beside it. A colour chosen is the letter on that
        colour; let go again, the account's own picture is back. */
     await go('#/favs');
@@ -1740,7 +1741,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.click('.rowbtns button:not(.rename)');
     await page.waitForFunction(() => [...document.querySelectorAll('#main details.ev h3')].some(x => x.textContent === 'クリスマス朗読会'));
     await go('#/calendar?d=2026-12-23');
-    const day = async () => (await page.locator('#main details.ev').evaluateAll(l => l.map(d => [d.querySelector('h3').textContent, d.querySelectorAll('.who .av').length, (d.querySelector('.who span:not(.av)') || {}).textContent || '']))).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    const day = async () => (await page.locator('#main details.ev').evaluateAll(l => l.map(d => [d.querySelector('h3').textContent, (d.dataset.who ? d.dataset.who.split(' ').length : 0), (d.querySelector('.who span:not(.av)') || {}).textContent || '']))).sort((a, b) => (a[0] < b[0] ? -1 : 1));
     const cell = () => page.locator('.cal-day[data-day="2026-12-23"]').evaluate(d => [d.querySelector('.c').textContent, d.querySelectorAll('.marks .av').length]);
     assert.deepEqual([await day(), await cell(), await text('.daysum .count')], [[['ほしぞらの夜', 1, 'ほしぞらパレット'], ['クリスマス朗読会', 1, '森野さんぷる']], ['2', 2], '2件']);
     /* Whose events are on the day chosen: their round pictures, large (six times the small ones in the
@@ -1836,7 +1837,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
   });
 
   await step("a group is set up among the favourites: what a member announces for the day of the group's event is that event; what it does alone stands by itself", async () => {
-    const day = async () => (await page.locator('#main details.ev').evaluateAll(l => l.map(d => [d.querySelector('h3').textContent, d.querySelectorAll('.who .av').length, (d.querySelector('.who span:not(.av)') || {}).textContent || '']))).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    const day = async () => (await page.locator('#main details.ev').evaluateAll(l => l.map(d => [d.querySelector('h3').textContent, (d.dataset.who ? d.dataset.who.split(' ').length : 0), (d.querySelector('.who span:not(.av)') || {}).textContent || '']))).sort((a, b) => (a[0] < b[0] ? -1 : 1));
     const row = h => `.idol.fav:has(a.main[href="#/account/${h}"])`;
     /* (What was parted by hand in the step before is left to the rules again, in the list of events changed by hand.) */
     await go('#/edits');
@@ -1929,7 +1930,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
 
   await step("a favourite's group is set by itself from what the accounts say of themselves on X; the reader's own choice stays", async () => {
     await page.clock.resume();
-    const day = async () => (await page.locator('#main details.ev').evaluateAll(l => l.map(d => [d.querySelector('h3').textContent, d.querySelectorAll('.who .av').length, (d.querySelector('.who span:not(.av)') || {}).textContent || '']))).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    const day = async () => (await page.locator('#main details.ev').evaluateAll(l => l.map(d => [d.querySelector('h3').textContent, (d.dataset.who ? d.dataset.who.split(' ').length : 0), (d.querySelector('.who span:not(.av)') || {}).textContent || '']))).sort((a, b) => (a[0] < b[0] ? -1 : 1));
     const row = h => `.idol.fav:has(a.main[href="#/account/${h}"])`;
     const says = async h => (await text(row(h) + ' .handle')).replace(/^.*・/, '');
     const readAll = async () => {
@@ -2019,7 +2020,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
   });
 
   await step("a group is made by the reader too: its own account need not be an account of X; it is typed in the box, and kept among the favourites", async () => {
-    const day = async () => (await page.locator('#main details.ev').evaluateAll(l => l.map(d => [d.querySelector('h3').textContent, d.querySelectorAll('.who .av').length, (d.querySelector('.who span:not(.av)') || {}).textContent || '']))).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    const day = async () => (await page.locator('#main details.ev').evaluateAll(l => l.map(d => [d.querySelector('h3').textContent, (d.dataset.who ? d.dataset.who.split(' ').length : 0), (d.querySelector('.who span:not(.av)') || {}).textContent || '']))).sort((a, b) => (a[0] < b[0] ? -1 : 1));
     const row = h => `.idol.fav:has(a.main[href="#/account/${h}"])`;
     const members = () => page.locator('dialog.form-box .members .pick').evaluateAll(l => l.map(p => [p.querySelector('span:last-child').textContent, p.querySelector('input').checked]));
     const before = net.asked.length;
@@ -2065,7 +2066,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.click('.addsheet .save');
     await page.click('#main details.ev:has(.tags .own) summary');
     await page.waitForSelector('details.ev[open] .tags .own');
-    assert.deepEqual([await page.locator('details.ev[open] .who .av').count(), await text('.daysum .names')], [3, 'ほしもり座・ほしぞらパレット・森野さんぷる']);
+    assert.deepEqual([(await page.getAttribute('details.ev[open]', 'data-who')).split(' ').length, await text('.daysum .names')], [3, 'ほしもり座・ほしぞらパレット・森野さんぷる']);
     /* The group's own screen: its members' round pictures side by side, and under them the list of them (the
        owner asked for it, 2026-12-10, with a picture of a group of the reader's own), each a way to its screen. */
     await go('#/account/' + hdl);
@@ -2254,9 +2255,10 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     /* (in the column of the day's start times a time is written once: an event at the same time as the one above it has none
        beside it, the owner, 2026-12-30: 「同じものはなしにして、開始時刻だけ並べる」) */
     /* (under the time, the first account's round picture, large, the owner, 2026-12-31: 「タイムラインのところ、時刻の下に大きいアイコン
-       つけて」: each event's, also where its time is not written again; the same as the first in its row; none for one that is nobody's) */
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#main .tl-row')].every(r => { const big = r.querySelectorAll('.tl-at .av.tl'), first = r.querySelector('details.ev .who .av');
-      return first ? big.length === 1 && big[0].textContent === first.textContent && big[0].style.background === first.style.background && big[0].getBoundingClientRect().width === 48 && big[0].getBoundingClientRect().top > (r.querySelector('.tl-at b') || r).getBoundingClientRect().top : big.length === 0; })), true);
+       つけて」: each event's, also where its time is not written again; none for one that is nobody's; and none in its box, the owner, the same day:
+       「タブの中の小さいアイコン削除して」) */
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#main .tl-row')].every(r => { const big = r.querySelectorAll('.tl-at .av.tl'), d = r.querySelector('details.ev');
+      return d.querySelectorAll('.who .av').length === 0 && (d.dataset.who ? big.length === 1 && big[0].getBoundingClientRect().width === 48 && big[0].getBoundingClientRect().top > (r.querySelector('.tl-at b') || r).getBoundingClientRect().top : big.length === 0); })), true);
     assert.deepEqual(await page.evaluate(() => { let before = null; const rows = [...document.querySelectorAll('#main .tl-row')];
       return [rows.filter(r => r.classList.contains('same')).length > 0, rows.every(r => { const at = (r.querySelector('.tl-at b') || {}).textContent || '', t = r.querySelector('details.ev .time b').textContent, ok = t === before ? at === '' && r.classList.contains('same') : at === t; before = t; return ok; })]; }), [true, true]);
     /* The account says, quoting its announcement of the concert, that it begins later (the owner asked

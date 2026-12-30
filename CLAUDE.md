@@ -548,9 +548,11 @@ Googleカレンダーのように時間テーブルにして」; asked, the end'
   above it has none beside it. Under the time stands the round picture of the event's first account, large (48 dots; the owner, 2026-12-31:
   「タイムラインのところ、時刻の下に大きいアイコンつけて」; `.av.tl`): each event's, also where its time is not written again, the same
   picture as the first in its box (the account's own on X, a photo or a colour the reader chose, else its letter); none for an event that
-  is nobody's. It says nothing to a screen reader (the box names the accounts) and is no button; the round pictures in the box stay. Each box has no bar of its day over it (the day is the one chosen above), no time column of its own
-  (its time is said to a screen reader in its row) and no end: what it says is its marks, its name, its place, the accounts' round
-  pictures and names, and the link to its post (「Xの投稿を見る ↗」, under the names; followed, it does not open the event). Opened, it
+  is nobody's. It says nothing to a screen reader (the box names the accounts) and is no button. The box has no round picture of its own any more,
+  only the accounts' names (the owner, the same day: 「タブの中の小さいアイコン削除して」; up to four small ones beside the names before): an
+  event of several accounts shows the first one's picture alone, under its time. Each box has no bar of its day over it (the day is the one chosen above), no time column of its own
+  (its time is said to a screen reader in its row) and no end: what it says is its marks, its name, its place, the accounts'
+  names (their round pictures until 2026-12-31: below), and the link to its post (「Xの投稿を見る ↗」, under the names; followed, it does not open the event). Opened, it
   is its editing in place, as before; saved, it closes where it stood (`shut`). A large round picture or a place pressed moves the
   page to the first such event, as before (`toCard`). A day with no event has its box 「この日のイベントは見つかっていません」 again.
   Nothing stands side by side and nothing is scrolled inside the screen, so nothing is slid sideways to be seen and a flick up goes

@@ -163,7 +163,9 @@ export function eventCard(e, opened, line = null) {
         tags.length ? h('div', { class: 'tags' }, tags) : null,
         h('h3', { text: titleOf(e) }),
         e.venue ? h('p', { class: 'place' }, icon(PIN), h('span', { text: e.venue + (e.pref ? '・' + prefShown(e.pref) : '') })) : null,
-        acts.length ? h('p', { class: 'who' }, acts.slice(0, 4).map(a => avatar(a.h, nameOf(a.h))), h('span', { text: names.slice(0, 2).join(t('ev.names')) + (names.length > 2 ? t('ev.others', names.length - 2) : '') })) : null,
+        /* (among its day's events no round picture in its box: the first account's stands large under its time, the owner, 2026-12-31:
+           「タブの中の小さいアイコン削除して」) */
+        acts.length ? h('p', { class: 'who' }, line ? null : acts.slice(0, 4).map(a => avatar(a.h, nameOf(a.h))), h('span', { text: names.slice(0, 2).join(t('ev.names')) + (names.length > 2 ? t('ev.others', names.length - 2) : '') })) : null,
         /* (its link to the post, in its row where no bar of its day stands over it: a link is followed, and does not open the event) */
         line && line.post ? h('a', { class: 'xlink', href: line.post, target: '_blank', rel: 'noopener', text: t('ev.seePost'), onclick: ev => ev.stopPropagation() }) : null),
       icon(CHEV, 'chev')),
