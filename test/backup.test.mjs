@@ -117,6 +117,15 @@ test('read back in: nothing here is lost, what is missing is added, the newer wi
   assert.equal(unpack(JSON.stringify({ format: FORMAT, version: 1, accounts: [...many.accounts, ...many.accounts] })).data.accounts.length, 150);
 });
 
+test("the reader's own account comes back from a file, one at most; joined, the one here stays", () => {
+  const file = { format: FORMAT, version: 1, accounts: [{ h: 'a', name: 'A', mine: true }, { h: 'b', name: 'B', mine: true }, { h: 'c', name: 'C', mine: 'yes' }] };
+  const { data } = unpack(JSON.stringify(file));
+  assert.deepEqual(data.accounts.map(a => [a.h, !!a.mine]), [['a', true], ['b', false], ['c', false]]);
+  const here = { accounts: [{ h: 'x', name: 'X', mine: true }] };
+  assert.deepEqual(join(here, data).accounts.map(a => [a.h, !!a.mine]), [['x', true], ['a', false], ['b', false], ['c', false]]);
+  assert.deepEqual(join({ accounts: [] }, data).accounts.map(a => [a.h, !!a.mine]), [['a', true], ['b', false], ['c', false]]);
+});
+
 test('a favourite put out of sight is kept so in a backup', () => {
   const file = { format: FORMAT, version: 1, accounts: [{ h: 'shown', name: 'A' }, { h: 'hidden_one', name: 'B', hidden: true }, { h: 'not_really', name: 'C', hidden: 'yes' }] };
   assert.deepEqual(unpack(JSON.stringify(file)).data.accounts.map(a => [a.h, a.hidden]), [['shown', undefined], ['hidden_one', true], ['not_really', undefined]]);

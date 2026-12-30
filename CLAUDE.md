@@ -518,11 +518,15 @@ Googleカレンダーのように時間テーブルにして」; asked, the end'
   stands over it. Gone with the box: its bar that closed it, its 「保存」 and 「戻る」 under the fields, and its following the day
   chosen on its screen (no other day is chosen while the sheet stands). An event of the reader's own, opened, has the same
   fields, the memo at their top as any event's.
-- **The end follows the start.** A start put in with no end gives the end the length chosen in the settings after it (「イベント
-  時間」, an hour until chosen: `lengthNow`); a start moved takes the end with it, the event as long as it was, as Google Calendar
-  does; an end at or before the start is in the night after, and the end's day is the next one (it is the start's or the day
-  after, unless the reader chose a later one: a run of days). An end that is the length after the start when saved is no end
-  written, as before. Kept, the sheet is gone and the event stands among its day's events, closed, in sight (the page is moved
+- **The end follows the start.** A start put in with no end gives the end an hour after it, whatever the length chosen in the
+  settings (the owner, 2026-12-31, with a picture of an iPhone's sheet, 12/31 10:00 to 1/1 4:00: 「開始時刻入れたら、自動で1時間後終了
+  時刻表示されるようにして」; the length chosen there was eighteen hours, and the end followed it: seen here, the length set so. The
+  day before, asked, the owner had chosen 「設定のイベント時間に合わせる」; `HOUR`, `after` in `ownFields`); a start moved takes the end
+  with it, the event as long as it was, as Google Calendar does (the end follows when the browser tells the time chosen as it is
+  turned, `input`, and when its wheel is closed, `change`); an end at or before the start is in the night after, and the end's day is the next one (it is the start's or the day
+  after, unless the reader chose a later one: a run of days). An end that is the length chosen in the settings after the start
+  when saved is no end written, as before (with that length an hour, the hour put in is none; with another, it is kept as
+  written). Kept, the sheet is gone and the event stands among its day's events, closed, in sight (the page is moved
   when it is not: `inSight`), its row focused, as Google Calendar comes back to the day (before, it was opened).
 - **A day's events beside their start times.** The time table asked for was made first as Google Calendar's day: the chosen day's
   events drawn small on its hours from 0:00 to 24:00, side by side when they met, in a table scrolled by itself, an hour pressed
@@ -714,7 +718,9 @@ the web's file.
 
 Whose such an event is, can be typed too (the owner asked for it, 2026-12-01, in place of 「（選ばない）」,
 on today's screen and on the calendar's). The field 「アカウント」 is the choice among the favourites,
-whose first line is 「新しく入力」, with a field for a name under it; left empty, the event is nobody's.
+whose first line is 「新しく入力」, with a field for a name under it; left empty, the event is nobody's. An event written in is
+the reader's own account's until another is chosen (see "The reader's own account" below), unless that account is muted (the
+event would be out of sight as soon as it is kept); with none set, 「新しく入力」 is chosen, as before.
 A name typed becomes an account of the reader's own (`lib/own.mjs` newAccount, `whose` in
 `app/core.mjs`): it is kept among the favourites, is chosen like them
 from then on, and is put out of sight, renamed and taken out as they are. It is no account of X. It is
@@ -978,6 +984,23 @@ to that account's own screen, and nothing else (no button that mutes, renames or
 screen). Then its events, as before. An account of X that is a group's own account has them too; an account with no
 members has none of it. Nothing is read for it: it is made from the favourites as they are kept.
 
+The reader's own account is one of the favourites (the owner asked for it, 2026-12-31: 「アカウントは、デフォルトは、自分のアカウントに
+して。お気に入りで自分のアカウント設定できるようにしておいて」, of the sheet that writes an event in, whose 「アカウント」 stood at
+「新しく入力」). On the favourites' screen, above the groups, stands the heading 「自分のアカウント」 with the button 「設定」 at the right end
+of its line, as the groups' (「自分のアカウントを設定」 to a screen reader; `.favsec.mine`, `editMine` in `app/views.mjs`); none set,
+the heading stands alone with its button, also before there is a favourite; set, the account's row stands under it in a box of its
+own (`.minelist`), as on the rest of the screen (its round picture, its name, its number of events, 「ミュート」, the pen, ×), and not
+again under the groups or the accounts. The button opens a box: the account is chosen among the favourites, or none
+(「設定しない」), or a name is typed (「新しく入力」, 「アカウント名」), which is a favourite shown under it (or its @name), else an account
+of the reader's own made for it, as a group typed in is (`setMine`, `whose` in `app/core.mjs`); a name left empty is asked for in the
+box, which stays (「アカウント名を入れてください。」). It is kept as a mark on the account (`mine`: one at most; `listed` in
+`lib/groups.mjs` keeps the first, `restore` lets the others go), in a backup too (`lib/backup.mjs`: one at most; read back in, the one
+here stays). It stands first where the favourites stand together (`listed().all`, `inOrder`: an event's round pictures and names, a
+day's, today's list of the favourites), as it stands first on the favourites' screen, and an event written in is its own until another
+is chosen (`ownFields`: not when it is muted). Taken out of the favourites, there is none. Nothing is read for it but what is read for
+any favourite (an account of X is read, one of the reader's own never). The sample has none, and no button. `test/e2e/run.cjs` sets
+one, mutes it, types a name and lets it go (its step of the groups); the store's picture of the favourites shows the heading.
+
 The favourites are in the reader's order, and the groups are listed apart from them (the owner asked for
 it, 2026-12-02: 「グループと分けて表示して、お気に入りは表示順変えられるようにして。その順番が、優先して
 カレンダーやイベントのアイコンの最初に表示されるように紐付けしておいて」). On the favourites' screen the
@@ -1169,8 +1192,8 @@ The end stands under the start (the owner, 2026-12-04: 「開始時刻 - 終了�
 - The editing has the end in its field, the hour too: it follows the start (or the doors) while the reader has not
   changed it (a start moved from 12:01 to 22:15 moves the end to 23:15), and an end that is the hour after the start
   when saved is no end written: no correction (an event's), nothing kept (one of the reader's own). In an event of the
-  reader's own the end follows the start by the length chosen, and keeps its distance when the start moves, also after it
-  was changed (2026-12-30: "A day's events beside their start times" above). A calendar's
+  reader's own a start put in with no end gives the end an hour after it, whatever the length chosen (2026-12-31), and the end
+  keeps its distance when the start moves, also after it was changed (2026-12-30: "A day's events beside their start times" above). A calendar's
   description says the end (「開始 18:00 ／ 終了 19:00」, 「推測 07:40 ／ 終了 08:40」).
 - An announcement's end is read (`endIn` in `lib/extract.mjs`): a time with its word (終演 21:00, 終了予定 21時, END 5:00,
   21:00終演; not 受付終了, 特典会終了, 終了後), or the range its start was read from (日時：12月4日15:00-17:00, 時間：11:00〜19:00,

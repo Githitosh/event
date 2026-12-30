@@ -138,6 +138,7 @@ export async function restore() {
     if (hueOf(a.hue) == null) delete a.hue;
     if (typeof a.group !== 'string' || !/^[A-Za-z0-9_]{1,15}$/.test(a.group) || key(a.group) === key(a.h)) delete a.group; else a.group = key(a.group);
     if (a.nogroup !== true || a.group) delete a.nogroup;
+    if (a.mine !== true || S.accounts.find(x => x.mine === true) !== a) delete a.mine;
   }
   S.pics = photosOf(pics, S.accounts);
   S.faces = {};
@@ -324,6 +325,17 @@ export function inOrder(list, of = x => x.h) {
   const rank = new Map(listed(S.accounts).all.map((a, i) => [key(a.h), i]));
   const at = x => { const r = rank.get(key(of(x))); return r == null ? 1e9 : r; };
   return [...(list || [])].sort((a, b) => at(a) - at(b));
+}
+/* The reader's own account (the owner asked for it, 2026-12-31: 「アカウントは、デフォルトは、自分のアカウントにして。お気に入りで
+   自分のアカウント設定できるようにしておいて」): one of the favourites, marked (`mine`), set on the favourites' screen; it stands
+   above the groups there and first where several favourites stand together (lib/groups.mjs listed), and an event written in is
+   its own until another is chosen (views.mjs ownFields). `hdl`: a favourite, or '' for none; `name`: a name typed in its place,
+   which is a favourite shown under it (or its @name), else an account of the reader's own made for it (`whose`). */
+export const mineNow = () => listed(S.accounts).me[0] || null;
+export function setMine(hdl, name = '') {
+  const h = cleanName(name) ? whose({ who: name }) : hdl || '';
+  for (const a of S.accounts) { if (h && key(a.h) === key(h)) a.mine = true; else delete a.mine; }
+  rebuild(); save();
 }
 export function moveAccount(hdl, how) {
   S.accounts = moved(S.accounts, hdl, how);

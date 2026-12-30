@@ -828,6 +828,12 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.fill('.addsheet input[name="start"]', '18:30');
     assert.deepEqual(await ends(), ['21:00', '2026-12-26']);
     await page.fill('.addsheet input[name="end"]', '19:30');
+    /* An hour after, whatever the length chosen in the settings (the owner, 2026-12-31, with a picture of 10:00 that ended at 4:00
+       the next day, the length chosen being eighteen hours: 「開始時刻入れたら、自動で1時間後終了時刻表示されるようにして」). */
+    assert.deepEqual(await page.evaluate(async () => { const c = await import('./lib/calendar.mjs'), was = c.lengthNow(); c.setLength(18 * 60);
+      const s = document.querySelector('.addsheet input[name="start"]'), e = document.querySelector('.addsheet input[name="end"]'), u = document.querySelector('.addsheet input[name="until"]');
+      const put = v => { s.value = v; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); };
+      put(''); put('10:00'); const got = [e.value, u.value]; put(''); put('18:30'); e.value = '19:30'; c.setLength(was / 60e3); return got; }), ['11:00', '2026-12-26']);
     await page.fill('.addsheet input[name="title"]', '');
     assert.equal(await page.locator('.addsheet .note').count(), 0);                               // the fields, and no explaining line above them
     /* Whose it is: one of the favourites, or a name typed (the next step); nothing typed, nobody's. */
@@ -2161,11 +2167,11 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.check('dialog.form-box .members .pick input');
     await page.click('dialog.form-box .save');
     await page.waitForFunction(() => !document.querySelector('dialog.form-box'));
-    assert.deepEqual([await names('.favlist'), await page.locator('#main .sec h2').allInnerTexts(), await names('.grouplist'), (await text('.hero .count')).replace(/\s+/g, '').replace('/100', '')], [['森野さんぷる'], ['グループ', 'アカウント'], ['ほしぞらパレット'], '2']);
-    assert.deepEqual(await page.locator('#main .sec, #main .box').evaluateAll(l => l.map(x => (x.classList.contains('sec') ? x.querySelector('h2').textContent : x.className.replace('box ', '')))), ['グループ', 'grouplist', 'アカウント', 'favlist']);
+    assert.deepEqual([await names('.favlist'), await page.locator('#main .sec h2').allInnerTexts(), await names('.grouplist'), (await text('.hero .count')).replace(/\s+/g, '').replace('/100', '')], [['森野さんぷる'], ['自分のアカウント', 'グループ', 'アカウント'], ['ほしぞらパレット'], '2']);
+    assert.deepEqual(await page.locator('#main .sec, #main .box').evaluateAll(l => l.map(x => (x.classList.contains('sec') ? x.querySelector('h2').textContent : x.className.replace('box ', '')))), ['自分のアカウント', 'グループ', 'grouplist', 'アカウント', 'favlist']);
     /* The button that sets the groups up stands at the right end of the line of the heading 「グループ」
        (the owner asked for it, 2026-12-02); the buttons at the foot are the two others. */
-    assert.deepEqual(await page.locator('.favsec').evaluate(sec => { const b = sec.querySelector('.groups').getBoundingClientRect(), h2 = sec.querySelector('h2').getBoundingClientRect(), r = sec.getBoundingClientRect();
+    assert.deepEqual(await page.locator('.favsec:not(.mine)').evaluate(sec => { const b = sec.querySelector('.groups').getBoundingClientRect(), h2 = sec.querySelector('h2').getBoundingClientRect(), r = sec.getBoundingClientRect();
       return [sec.querySelector('.groups').textContent, b.top < h2.bottom && b.bottom > h2.top, Math.abs(b.right - r.right) <= 1, b.left > h2.right, [...document.querySelectorAll('.rowbtns .btn')].map(x => x.textContent)]; }), ['グループ設定', true, true, true, ['すべて更新', '一覧を共有']]);
     await shot('21-favourites-and-groups');
     await page.click('.favhead .sort');
@@ -2185,6 +2191,58 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.click(row('sample_idol') + ' .move.top');
     await page.click('.favhead .sort');
     assert.deepEqual([await names('.favlist'), await page.locator('.grouplist').count()], [['ほしぞらパレット', '森野さんぷる'], 0]);
+    /* The reader's own account (the owner asked for it, 2026-12-31: 「アカウントは、デフォルトは、自分のアカウントにして。お気に入りで
+       自分のアカウント設定できるようにしておいて」): set under its own heading, above the groups, with its button at the right end of the
+       line, as the groups'; listed there and not again; first where the favourites stand together; whose an event written in is,
+       until another is chosen. None set, the heading stands alone with its button. */
+    assert.deepEqual(await page.locator('.favsec.mine').evaluate(sec => { const b = sec.querySelector('.mineset').getBoundingClientRect(), h2 = sec.querySelector('h2').getBoundingClientRect(), r = sec.getBoundingClientRect();
+      return [sec.querySelector('h2').textContent, sec.querySelector('.mineset').textContent, sec.querySelector('.mineset').getAttribute('aria-label'), b.top < h2.bottom && b.bottom > h2.top, Math.abs(b.right - r.right) <= 1, !!(sec.compareDocumentPosition(document.querySelector('.favsec:not(.mine)')) & Node.DOCUMENT_POSITION_FOLLOWING), document.querySelectorAll('.minelist').length]; }),
+      ['自分のアカウント', '設定', '自分のアカウントを設定', true, true, true, 0]);
+    await page.click('.favsec .mineset');
+    await page.waitForSelector('dialog.form-box[open]');
+    assert.deepEqual([await text('dialog.form-box h2, dialog.form-box .title'), await page.locator('dialog.form-box select[name="mine"] option').allInnerTexts(), await page.inputValue('dialog.form-box select[name="mine"]'), await page.locator('dialog.form-box input[name="mine"]').isHidden()],
+      ['自分のアカウント', ['設定しない', 'ほしぞらパレット（@sample_idol）', '森野さんぷる（@sample_actor）', '新しく入力'], '', true]);
+    await page.selectOption('dialog.form-box select[name="mine"]', 'sample_actor');
+    await page.click('dialog.form-box .save');
+    await page.waitForFunction(() => !document.querySelector('dialog.form-box'));
+    assert.deepEqual([await names('.minelist'), await names('.favlist'), await page.locator('#main .sec h2').allInnerTexts()], [['森野さんぷる'], ['ほしぞらパレット'], ['自分のアカウント', 'グループ', 'アカウント']]);
+    await go('#/');
+    assert.deepEqual(await page.locator('.homefoot .chips .chip.fav a').evaluateAll(l => l.map(a => a.firstChild.textContent)), ['森野さんぷる', 'ほしぞらパレット']);
+    await page.click('#main .adder .add-own');
+    assert.deepEqual([await page.inputValue('.addsheet select[name="account"]'), await page.locator('.addsheet input[name="who"]').isHidden()], ['sample_actor', true]);
+    await page.click('.addsheet .shut');
+    /* (a muted one is not chosen by itself: the event would be out of sight as soon as it is kept) */
+    await go('#/favs');
+    await page.click(row('sample_actor') + ' .sight');
+    await go('#/');
+    await page.click('#main .adder .add-own');
+    assert.equal(await page.inputValue('.addsheet select[name="account"]'), '');
+    await page.click('.addsheet .shut');
+    await go('#/favs');
+    await page.click(row('sample_actor') + ' .sight');
+    /* A name typed is the reader's own account: a favourite shown under it, else an account of the reader's own made for it; left
+       empty, the box asks for it and stays. */
+    await page.click('.favsec .mineset');
+    await page.waitForSelector('dialog.form-box[open]');
+    assert.equal(await page.inputValue('dialog.form-box select[name="mine"]'), 'sample_actor');
+    await page.selectOption('dialog.form-box select[name="mine"]', '+');
+    await page.click('dialog.form-box .save');
+    assert.deepEqual([await page.locator('dialog.form-box[open]').count(), await page.locator('dialog.form-box .said:not([hidden])').allInnerTexts()], [1, ['アカウント名を入れてください。']]);
+    await page.fill('dialog.form-box input[name="mine"]', 'わたし');
+    await page.click('dialog.form-box .save');
+    await page.waitForFunction(() => !document.querySelector('dialog.form-box'));
+    assert.deepEqual([await names('.minelist'), await names('.favlist'), await text('.minelist .handle'), (await text('.hero .count')).trim()], [['わたし'], ['ほしぞらパレット', '森野さんぷる'], '自分で追加', '3']);
+    /* (none again; and the account made for it taken out, as it was before this) */
+    await page.click('.favsec .mineset');
+    await page.waitForSelector('dialog.form-box[open]');
+    await page.selectOption('dialog.form-box select[name="mine"]', '');
+    await page.click('dialog.form-box .save');
+    await page.waitForFunction(() => !document.querySelector('dialog.form-box'));
+    assert.deepEqual([await page.locator('.minelist').count(), await names('.favlist')], [0, ['ほしぞらパレット', '森野さんぷる', 'わたし']]);
+    await page.click('.idol.fav:has-text("わたし") .rm:not(.rename):not(.move)');
+    await page.click('dialog.ask-box button[value="yes"]');
+    await page.waitForFunction(() => ![...document.querySelectorAll('.idol.fav')].some(x => x.textContent.includes('わたし')));
+    assert.deepEqual(await names('.favlist'), ['ほしぞらパレット', '森野さんぷる']);
   });
 
   await step('a notice that quotes an announcement changes its event; the settings read everything anew', async () => {

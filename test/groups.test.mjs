@@ -74,6 +74,18 @@ test("the favourites as they are listed: the groups' own accounts first, the acc
   assert.deepEqual([listed(null).all, listed([null, {}, { h: 'x' }]).favs.length], [[], 1]);
 });
 
+test("the reader's own account stands above the groups, and in neither list; one at most", () => {
+  const list = [{ h: 'Group_A' }, { h: 'a', group: 'group_a' }, { h: 'solo' }, { h: 'me_i', own: true, mine: true }, { h: 'b', mine: true }];
+  const names = l => l.map(a => a.h), got = listed(list);
+  assert.deepEqual([names(got.me), names(got.groups), names(got.favs), names(got.all)], [['me_i'], ['Group_A'], ['a', 'solo', 'b'], ['me_i', 'Group_A', 'a', 'solo', 'b']]);
+  /* (a group's own account set as the reader's own is listed as the reader's own; its members are still its members) */
+  const lead = listed([{ h: 'Group_A', mine: true }, { h: 'a', group: 'group_a' }]);
+  assert.deepEqual([names(lead.me), names(lead.groups), names(lead.favs)], [['Group_A'], [], ['a']]);
+  assert.deepEqual([listed([{ h: 'a', mine: 'yes' }]).me, listed(null).me], [[], []]);
+  /* (it is not moved among the others, and they move around it) */
+  assert.deepEqual([names(moved(list, 'me_i', 'top')), names(moved(list, 'b', 'top'))], [names(list), ['Group_A', 'b', 'a', 'me_i', 'solo']]);
+});
+
 test('a favourite is moved among its like: up, down, to the top', () => {
   const list = [{ h: 'Group_A' }, { h: 'a', group: 'group_a' }, { h: 'solo' }, { h: 'me_g', own: true }, { h: 'b', group: 'me_g' }, { h: 'c' }];
   const names = l => l.map(a => a.h).join(' '), shown = l => names(listed(l).favs) + ' | ' + names(listed(l).groups);

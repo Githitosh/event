@@ -9,7 +9,7 @@
 import { h, icon, PIN, CHEV, CROSS, PEN, STAR, CAL, LEFT, RIGHT, UP, TOP, LINES, confirmBox, nameBox, formBox, photoOpen, photoDraw, photoCut, toast } from './dom.mjs';
 import {
   S, DEMO, hooks, nav, t, W, lang, weekStart, region, holidayName, wdClass, kindOf, prefShown, titleOf, memoFor,
-  key, has, nameOf, shownName, givenName, rename, isOwn, hueFor, paint, photoFor, setPhoto, faceFor, faceNow, listOf, pastEvents, groupsNow, setGroups, listedNow, inOrder, moveAccount, lookFurther, foundFor, relatedOf, rebuild, save, within, keysOf, read, keep, pictures, refresh, register, unregister, showAccount, showArea, putAwayCount, showPutAway, namesIn, why, stateWord, run,
+  key, has, nameOf, shownName, givenName, rename, isOwn, hueFor, paint, photoFor, setPhoto, faceFor, faceNow, listOf, pastEvents, groupsNow, setGroups, listedNow, mineNow, setMine, inOrder, moveAccount, lookFurther, foundFor, relatedOf, rebuild, save, within, keysOf, read, keep, pictures, refresh, register, unregister, showAccount, showArea, putAwayCount, showPutAway, namesIn, why, stateWord, run,
   ownOf, addOwn, changeOwn, removeOwn,
   addDays, dow, fold, httpsOnly, xPost,
 } from './core.mjs';
@@ -370,8 +370,10 @@ function inSight(k) {
    (「場所を追加」) and its prefecture; whose it is; the memo (「メモを追加」). Where an event of the reader's own is opened, the
    memo stands at the top, as in any event (`memoFirst`), and the rest as here.
    The end follows the start (the owner, the same day: 「終了時刻はデフォルトで1hにして、開始を入れると自動で1時間後になるように
-   して」, and, asked, the length chosen in the settings, an hour until chosen): a start put in with no end before gives the end
-   that length after it; a start moved moves the end with it, the event as long as it was, as Google Calendar does. The end's
+   して」): a start put in with no end before gives the end an hour after it, whatever the length chosen in the settings (the
+   owner, 2026-12-31, with a picture of 10:00 that ended at 4:00 the next day, the length chosen being eighteen hours: 「開始時刻
+   入れたら、自動で1時間後終了時刻表示されるようにして」; the length chosen, the day before); a start moved moves the end with it,
+   the event as long as it was, as Google Calendar does. The end's
    day is the start's, or the day after when the end is at or before the start (the night after); a later day than that makes
    it a run of days (`until`). An end that is the length after the start when it is saved is no end written, as before. */
 const CLOCK = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5V12l3 2';
@@ -383,6 +385,7 @@ function ownFields(o, memoFirst = false) {
   const at = m => { const x = ((m % 1440) + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
   const length = () => Math.round(lengthNow() / 60e3);
   const hourOf = v => (clock(v) ? at(mins(v) + length()) : '');
+  const HOUR = 60, after = v => (clock(v) ? at(mins(v) + HOUR) : '');
   const title = h('input', { class: 'gtitle', type: 'text', name: 'title', value: o.title || '', maxlength: '80', enterkeyhint: 'done', placeholder: t('own.titleAdd'), 'aria-label': t('edit.title') });
   const date = h('input', { type: 'date', name: 'date', value: o.date || S.today, 'aria-label': t('own.startDay') });
   /* (When it starts and when it ends: the owner's words, 2026-12-02. The time the doors open is not asked for here; what was
@@ -397,15 +400,19 @@ function ownFields(o, memoFirst = false) {
   const run = () => chosen && !!date.value && !!until.value && until.value > addDays(date.value, night() ? 1 : 0);
   const settle = () => { if (date.value && !run()) until.value = night() ? addDays(date.value, 1) : date.value; };
   let was = start.value, from = date.value;
-  start.addEventListener('input', () => {
+  /* (`change` too: a browser that tells a time chosen on its wheel only when the wheel is closed; told twice, the start has not
+     moved the second time, and the end stays) */
+  const follow = () => {
     const now = mins(start.value), before = mins(was);
-    if (now == null) { if (end.value === hourOf(was)) end.value = ''; } else {
-      const span = before != null && clock(end.value) ? ((mins(end.value) - before) % 1440 + 1440) % 1440 || 1440 : length();
+    if (now == null) { if (end.value === hourOf(was) || end.value === after(was)) end.value = ''; } else {
+      const span = before != null && clock(end.value) ? ((mins(end.value) - before) % 1440 + 1440) % 1440 || 1440 : HOUR;
       end.value = at(now + span);
     }
     was = start.value;
     settle();
-  });
+  };
+  start.addEventListener('input', follow);
+  start.addEventListener('change', follow);
   end.addEventListener('input', settle);
   /* (the day moved: the end's day moves with it) */
   const moveDay = to => {
@@ -423,11 +430,14 @@ function ownFields(o, memoFirst = false) {
   /* Whose event it is: one of the favourites, or a name typed here (the owner asked for it, 2026-12-01,
      in place of "(none)"). A name typed is kept among the favourites as an account of the reader's own
      (core.mjs addOwn), and is chosen like them from then on; left empty, the event is nobody's. (An
-     account that is a favourite no longer stays chosen under its @name.) */
+     account that is a favourite no longer stays chosen under its @name.) An event written in is the reader's own account's
+     until another is chosen (the owner, 2026-12-31: 「アカウントは、デフォルトは、自分のアカウントにして」; `mineNow`), unless
+     that account is muted: the event would be out of sight as soon as it is kept. */
+  const me = o.id ? null : mineNow(), whom = o.id ? o.h || '' : me && !me.hidden ? me.h : '';
   const typed = h('input', { class: 'who-new', type: 'text', name: 'who', maxlength: '400', placeholder: t('own.account.name'), 'aria-label': t('own.account.name'), autocomplete: 'off', enterkeyhint: 'done' });
   const who = h('select', { name: 'account', 'aria-label': t('own.account'), onchange: () => { typed.hidden = !!who.value; if (!who.value) typed.focus(); } },
     h('option', { value: '', text: t('own.account.new') }),
-    S.accounts.map(a => h('option', { value: a.h, text: a.own ? shownName(a) : shownName(a) + '（@' + a.h + '）', selected: key(a.h) === key(o.h || '') || null })),
+    S.accounts.map(a => h('option', { value: a.h, text: a.own ? shownName(a) : shownName(a) + '（@' + a.h + '）', selected: key(a.h) === key(whom) || null })),
     o.h && !has(o.h) ? h('option', { value: o.h, text: '@' + o.h, selected: true }) : null);
   typed.hidden = !!who.value;
   const memo = h('textarea', { name: 'memo', rows: '4', maxlength: '2000', placeholder: t('own.memoAdd'), 'aria-label': t('edit.memo') });
@@ -1251,6 +1261,28 @@ async function editGroups() {
   hooks.route(true); hooks.status();
 }
 
+/* The box that sets the reader's own account (the owner asked for it, 2026-12-31: 「お気に入りで自分のアカウント設定できるようにしておいて」):
+   one of the favourites is chosen, or none, or a name is typed (「新しく入力」), which is a favourite shown under it or an account of
+   the reader's own made for it, as a group's is (core.mjs setMine). Nothing is kept until the box is saved; a name left empty is
+   asked for in the box, which stays. */
+async function editMine() {
+  const NEW = '+', now = mineNow();
+  const typed = h('input', { class: 'who-new', type: 'text', name: 'mine', maxlength: '400', placeholder: t('own.account.name'), 'aria-label': t('own.account.name'), autocomplete: 'off', enterkeyhint: 'done' });
+  const said = h('p', { class: 'msg bad said', hidden: true, text: t('mine.needName') });
+  const pick = h('select', { name: 'mine', 'aria-label': t('own.account') }, h('option', { value: '', text: t('mine.none') }),
+    inOrder(S.accounts).map(a => h('option', { value: key(a.h), text: a.own ? shownName(a) : shownName(a) + '（@' + a.h + '）', selected: (now && key(now.h) === key(a.h)) || null })),
+    h('option', { value: NEW, text: t('own.account.new'), selected: (!now && !S.accounts.length) || null }));
+  const draw = () => { typed.hidden = pick.value !== NEW; said.hidden = true; };
+  pick.addEventListener('change', () => { draw(); if (pick.value === NEW) typed.focus(); });
+  typed.addEventListener('input', () => { said.hidden = true; });
+  draw();
+  const body = h('div', { class: 'groups' }, h('label', { class: 'main' }, h('span', { text: t('own.account') }), pick, typed), said);
+  const check = () => { if (pick.value !== NEW || typed.value.trim()) return true; said.hidden = false; typed.focus(); return false; };
+  if (!await formBox({ title: t('favs.mineTitle'), body, save: t('edit.save'), cancel: t('edit.cancel'), check })) return;
+  setMine(pick.value === NEW ? '' : pick.value, pick.value === NEW ? typed.value : '');
+  hooks.route(true); hooks.status();
+}
+
 /* The favourites' screen. The groups' own accounts are listed first, under a heading of their own, and
    the accounts under them, under theirs (the owner asked for it, 2026-12-02: 「グループと分けて表示して、
    お気に入りは表示順変えられるように」, and then 「グループを上にして」); with no group there is one list
@@ -1283,7 +1315,7 @@ export function favs(adding = null) {
     const c = S.cache[key(a.h)] || {};
     const bad = stateWord(c.state);
     const name = shownName(a);
-    const among = lists.groups.includes(a) ? lists.groups : lists.favs, at = among.indexOf(a);
+    const among = lists.me.includes(a) ? lists.me : lists.groups.includes(a) ? lists.groups : lists.favs, at = among.indexOf(a);
     return h('div', { class: 'idol fav' + (sorting ? ' sorting' : ''), 'data-h': key(a.h) },
       /* (a row that is being put in order is no way to the account's screen) */
       h(sorting ? 'div' : 'a', { class: 'main', href: sorting ? null : '#/account/' + encodeURIComponent(a.h) }, avatar(a.h, name, 'big'),
@@ -1309,6 +1341,7 @@ export function favs(adding = null) {
     if (r === 'copied') toast(t('share.copied')); else if (r === 'failed') toast(t('share.failed'));
   };
   const setup = S.accounts.length && !DEMO ? h('button', { class: 'btn small ghost groups', type: 'button', onclick: editGroups, text: t('favs.groups') }) : null;
+  const setMe = DEMO ? null : h('button', { class: 'btn small ghost mineset', type: 'button', onclick: editMine, 'aria-label': t('mine.set.label'), text: t('mine.set') });
   return [
     /* The way to add an account, and the button that puts the favourites in order, stand at the top,
        above the groups (the owner asked for it, 2026-12-02: at the foot they went down as the
@@ -1327,6 +1360,11 @@ export function favs(adding = null) {
       h('div', { class: 'dayhead' }, h('h3', null, h('button', { class: 'shut', type: 'button', 'aria-expanded': 'true', onclick: () => { location.hash = '#/favs'; } }, h('span', { text: t('add.title') }), icon(CHEV, 'chev')))),
       h('div', { class: 'addbody' }, adding))
       : h('div', { class: 'favtop' }, h('a', { class: 'btn', href: '#/add', 'aria-expanded': 'false', text: t('favs.add') })),
+    /* The reader's own account, above the groups, under a heading of its own with the button that sets it at the right end of its
+       line, as the groups' (the owner, 2026-12-31: 「お気に入りで自分のアカウント設定できるようにしておいて」); none set, the heading
+       stands alone with its button. It is listed here and not again under the groups or the accounts. */
+    setMe ? h('div', { class: 'sec favsec mine' }, h('h2', { text: t('favs.mineTitle') }), setMe) : null,
+    lists.me.length ? h('div', { class: 'box minelist' }, lists.me.map(row)) : null,
     S.accounts.length || adding ? null : h('div', { style: 'margin-top:16px' }, nothingYet()),
     /* The heading 「グループ」 has the button that sets the groups up at the right end of its line (the
        owner asked for it, 2026-12-02: 「グループ設定ボタンは、グループの文字の行の右端につけて」; before,
