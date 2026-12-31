@@ -119,10 +119,11 @@ export function eventCard(e, opened, line = null) {
   /* The app's own: was it handed to a calendar, has it changed since, is it waiting to be handed over. */
   const sent = sentOf(e), later = !sent && waiting(e);
   /* (What its post on X carries beside its words, the post its link opens: 写真, 動画, リンク, the owner, 2026-12-31: 「xの投稿に写真や
-     動画、リンクあれば、写真 とかタブの中につけて」. Words only: nothing of it is shown or asked for.) */
+     動画、リンクあれば、写真 とかタブの中につけて」. Words only: nothing of it is shown or asked for. Put beside the link to the post and
+     back among the marks the same day: 「「写真」「動画」「リンク」などは、Xの投稿を見るのリンクの横につけて」, 「…位置、初めのままでいい。戻して」.) */
   const told = e.acts.find(a => xPost(a.post)), carries = ((told && told.has) || []).map(k => h('span', { class: 'media', text: t('ev.' + k) }));
+  /* (An event of the reader's own says so no more in its box: the owner, 2026-12-31, 「タブの中に 自分で追加 は書かなくていい。」) */
   const tags = [
-    e.own ? h('span', { class: 'own', text: t('own.tag') }) : null,
     e.kind && e.kind !== 'ライブ' && e.kind !== 'イベント' && !e.title.includes(e.kind) ? h('span', { text: kindOf(e) }) : null,
     e.until ? h('span', { class: 'num', text: W.span(e.date, e.until) }) : null,
     e.price === '入場無料' ? h('span', { class: 'free', text: t('ev.free') }) : null,
@@ -158,7 +159,7 @@ export function eventCard(e, opened, line = null) {
      a long list stays light. */
   const edit = editor(e, google, note);
   if (edit && opened) edit.fill();
-  return h('details', { class: 'ev', 'data-id': e.id, 'data-keys': keysOf(e).join(' '), 'data-who': acts.map(a => key(a.h)).join(' '), open: opened || null,
+  return h('details', { class: 'ev', 'data-id': e.id, 'data-keys': keysOf(e).join(' '), 'data-who': acts.map(a => key(a.h)).join(' '), 'data-own': e.own ? '' : null, open: opened || null,
     ontoggle: ev => { if (edit && ev.currentTarget.open) edit.fill(); } },
     h('summary', { onclick: () => { if (edit) edit.fill(); } },
       h('div', { class: 'time num' + (time ? '' : ' none') + (line ? ' sr' : '') }, h('b', { text: time ? W.clock(time) : t('ev.noTime') }),

@@ -610,7 +610,9 @@ or asked for (the policy is as it was), and the link to the post is the way to t
 reader's own none. An announcement kept before this is told from what was kept of it (its pictures, its link); its video is told when
 the account is read again (`RULES` is as it was: nothing kept is let go for it). A backup carries them (`has` on a post's source,
 `lib/backup.mjs`: only the three words). `test/e2e/run.cjs` looks at a link and a moving picture (its step of Japan's calendar); the
-store's pictures show 「リンク」 on a made-up announcement with a ticket link. What an iPhone shows was not seen.
+store's pictures show 「リンク」 on a made-up announcement with a ticket link. What an iPhone shows was not seen. They were put beside
+the link to the post (「Xの投稿を見る ↗」) the same day and taken back at once (the owner: 「「写真」「動画」「リンク」などは、Xの投稿を見るのリンクの
+横につけて」, then 「「写真」「動画」「リンク」などの位置、初めのままでいい。戻して」): do not move them without asking.
 
 An event is also put away by sliding its box sideways (the owner asked for it, 2026-12-01: quickly, one
 after another, and as putting away, not as deleting; `slideAway` and `putAway` in `app/views.mjs`). Let
@@ -727,7 +729,9 @@ event has it under its line of the day and 「0件」. Today's screen has the sa
 the day's events, for the day chosen in its strip (the owner asked for it there the same day). The box, open,
 followed the day chosen on its screen, until it became a sheet over the screen (2026-12-30): no other day is chosen
 while it stands. Such an event is the reader's own (`lib/own.mjs`, `S.own`): no post is behind it, it is
-not merged with the events read, it is marked 「自分で追加」, and changed by rewriting. It is put away as
+not merged with the events read, and changed by rewriting (its box says nothing of it: the owner, 2026-12-31, 「タブの中に
+自分で追加 は書かなくていい。」; marked 「自分で追加」 before, a word its accounts still say in the favourites; `data-own` on its row
+tells it to the tests). It is put away as
 any event is, and deleted for good only in the list of events changed by hand (see above; the owner,
 2026-12-01). It is with the others everywhere
 (the lists, the day at a glance, the search, Google Calendar, the calendar file, the reminders, the

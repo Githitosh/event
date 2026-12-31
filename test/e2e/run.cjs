@@ -243,12 +243,13 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     /* (no round picture in its box, the first account's large under its time: the owner, 2026-12-31, 「タブの中の小さいアイコン削除して」) */
     assert.deepEqual([(await page.getAttribute('#main details.ev', 'data-who')).split(' ').length, await page.locator('#main details.ev .who .av').count(), await page.locator('#main .tl-at .av.tl').count()], [2, 0, 1]);
     assert.equal(await text('#main details.ev .time b'), '18:00');
-    /* What its post on X carries, in its box (the owner, 2026-12-31: 「xの投稿に写真や動画、リンクあれば、写真 とかタブの中につけて」): the post
-       its link opens has a link (its tickets'), and the play's a moving picture; a post of words alone, nothing. Nothing of them is asked for. */
-    const carries = () => page.locator('#main details.ev').evaluateAll(l => l.map(d => [d.querySelector('h3').textContent, [...d.querySelectorAll('.tags .media')].map(x => x.textContent)]));
-    assert.deepEqual(await carries(), [['サンプルフェス 冬の陣', ['リンク']]]);
+    /* What its post on X carries, among the marks above its name (the owner, 2026-12-31: 「xの投稿に写真や動画、リンクあれば、写真 とかタブの中に
+       つけて」; beside the link for a moment, and back: 「…位置、初めのままでいい。戻して」): the post its link opens has a link (its tickets'), and the
+       play's a moving picture; a post of words alone, nothing. Nothing of them is asked for. */
+    const carries = () => page.locator('#main details.ev').evaluateAll(l => l.map(d => [d.querySelector('h3').textContent, [...d.querySelectorAll('.media')].map(x => [x.textContent, x.parentElement.matches('.tags')])]));
+    assert.deepEqual(await carries(), [['サンプルフェス 冬の陣', [['リンク', true]]]]);
     await page.click('.cal-day[data-day="2026-12-15"]');
-    assert.deepEqual(await carries(), [['さんぷるの森', ['動画']]]);
+    assert.deepEqual(await carries(), [['さんぷるの森', [['動画', true]]]]);
     assert.ok(net.asked.every(a => !a.startsWith('video.twimg.com')));
     await page.click('.cal-top .next');
     assert.equal(await text('.cal-title'), '2027年1月');
@@ -862,16 +863,17 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     /* Kept, it stands among the day's events, beside its start time, in sight and not opened, its row the place of the keys, as
        Google Calendar comes back to the day. */
     await page.waitForSelector('.addsheet', { state: 'detached' });
-    const mine = '#main details.ev:has(.tags .own)';
+    const mine = '#main details.ev[data-own]';
     assert.deepEqual(await page.locator(mine).evaluate(d => { const r = d.getBoundingClientRect(), bar = document.querySelector('.top').getBoundingClientRect().bottom, foot = document.querySelector('.tabs').getBoundingClientRect().top;
       return [d.open, r.top >= bar, r.top + 24 <= foot, document.activeElement === d.querySelector('summary'), d.closest('.tl-row').querySelector('.tl-at b').textContent]; }), [false, true, true, true, '18:30']);
     assert.equal(await text('.cal-day[data-day="2026-12-26"] .c'), '1');
     await page.click(mine + ' summary');
-    await page.waitForSelector('details.ev[open] .tags .own');
+    await page.waitForSelector('details.ev[open][data-own]');
     /* (the calendar's glance names the area, the prefecture, with its number of events) */
     assert.deepEqual([await text('.daysum .count'), await where(), await text('.daysum .names')], ['1件', '東京 1', 'ほしぞらパレット']);
-    assert.deepEqual([await text('details.ev[open] .tags .own'), await text('details.ev[open] h3'), await text('details.ev[open] .time b'), await text('details.ev[open] .place'), await text('details.ev[open] .who span:not(.av)')],
-      ['自分で追加', '友だちとライブ', '18:30', '東京ドーム・東京', 'ほしぞらパレット']);
+    /* (its box says nothing of being the reader's own: the owner, 2026-12-31, 「タブの中に 自分で追加 は書かなくていい。」) */
+    assert.deepEqual([(await text('details.ev[open] summary')).includes('自分で追加'), await text('details.ev[open] h3'), await text('details.ev[open] .time b'), await text('details.ev[open] .place'), await text('details.ev[open] .who span:not(.av)')],
+      [false, '友だちとライブ', '18:30', '東京ドーム・東京', 'ほしぞらパレット']);
     assert.equal(await memo(), '19時に入口\nB列 12番');
     assert.equal(await page.locator('#main details.ev .xlink').count(), 0);                       // no post behind it
     assert.deepEqual(await page.locator('details.ev[open] .edit > .links .btn').allInnerTexts(), ['Googleカレンダーに追加 ↗', '非表示']);   // put away as any event is; no button deletes it
@@ -2071,8 +2073,8 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     await page.fill('.addsheet input[name="title"]', 'ほしもり座の集まり');
     await page.selectOption('.addsheet select[name="account"]', hdl);
     await page.click('.addsheet .save');
-    await page.click('#main details.ev:has(.tags .own) summary');
-    await page.waitForSelector('details.ev[open] .tags .own');
+    await page.click('#main details.ev[data-own] summary');
+    await page.waitForSelector('details.ev[open][data-own]');
     assert.deepEqual([(await page.getAttribute('details.ev[open]', 'data-who')).split(' ').length, await text('.daysum .names')], [3, 'ほしもり座・ほしぞらパレット・森野さんぷる']);
     /* The group's own screen: its members' round pictures side by side, and under them the list of them (the
        owner asked for it, 2026-12-10, with a picture of a group of the reader's own), each a way to its screen. */
