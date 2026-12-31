@@ -118,6 +118,9 @@ export function eventCard(e, opened, line = null) {
   const acts = inOrder(e.acts), names = acts.map(a => nameOf(a.h));
   /* The app's own: was it handed to a calendar, has it changed since, is it waiting to be handed over. */
   const sent = sentOf(e), later = !sent && waiting(e);
+  /* (What its post on X carries beside its words, the post its link opens: 写真, 動画, リンク, the owner, 2026-12-31: 「xの投稿に写真や
+     動画、リンクあれば、写真 とかタブの中につけて」. Words only: nothing of it is shown or asked for.) */
+  const told = e.acts.find(a => xPost(a.post)), carries = ((told && told.has) || []).map(k => h('span', { class: 'media', text: t('ev.' + k) }));
   const tags = [
     e.own ? h('span', { class: 'own', text: t('own.tag') }) : null,
     e.kind && e.kind !== 'ライブ' && e.kind !== 'イベント' && !e.title.includes(e.kind) ? h('span', { text: kindOf(e) }) : null,
@@ -130,6 +133,7 @@ export function eventCard(e, opened, line = null) {
     e.changed ? h('span', { class: 'pic note-' + e.changed, text: t('ev.' + (e.changed === 'cancel' ? 'calledOff' : e.changed === 'postpone' ? 'putOff' : 'changed')) }) : null,
     e.edited ? h('span', { class: 'hand', text: t('ev.edited') }) : null,
     sent ? (sent.sig && sent.sig !== signature(e) ? h('span', { class: 'cal wait', text: t('ev.sentChanged') }) : h('span', { class: 'cal', text: t('ev.sent') })) : later ? h('span', { class: 'cal wait', text: t('ev.later') }) : null,
+    ...carries,
   ].filter(Boolean);
   const note = memoFor(e);
   const google = googleFor(e);

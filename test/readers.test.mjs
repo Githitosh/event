@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readAccount, ReadFailed, wake, resting, portrait, cut } from '../lib/readers.mjs';
-import { announcements, mergeAll, linksOf, addEvent, carryOver, onDay, showDay, editKey, applyEdit, memoOf, trimPast, ownName, groupsOf, PAST_DAYS, KEEP_MOST } from '../lib/merge.mjs';
-import { wholeText, MEMO_MOST } from '../lib/extract.mjs';
+import { announcements, mergeAll, linksOf, addEvent, carryOver, onDay, showDay, editKey, applyEdit, memoOf, trimPast, ownName, groupsOf, hasOf, PAST_DAYS, KEEP_MOST } from '../lib/merge.mjs';
+import { wholeText, MEMO_MOST, carried } from '../lib/extract.mjs';
 
 const json = (status, body) => ({ status, ok: status >= 200 && status < 300, json: async () => body });
 const author = { screen_name: 'Sample_Idol', name: 'さんぷる', protected: false };
@@ -273,6 +273,35 @@ test("the first cut of a post's video comes with it: the still X shows before th
   for (const u of ['https://video.twimg.com/amplify_video/1/vid/a.mp4', 'https://pbs.twimg.com/media/GabcDEF123.jpg', 'http://pbs.twimg.com/amplify_video_thumb/1/img/AbCdEf12.jpg',
     'https://pbs.twimg.com.example.com/amplify_video_thumb/1/img/AbCdEf12.jpg', 'https://pbs.twimg.com/amplify_video_thumb/1/img/../../media/a.jpg', STILL + '?x=https://example.com', '', null]) assert.equal(cut(u), '', String(u));
   assert.equal(cut(STILL.replace('.jpg', '.JPG')), STILL);
+});
+
+/* What a post carries beside its words, for the marks in its event's box (the owner, 2026-12-31: 「xの投稿に写真や動画、リンクあれば、
+   写真 とかタブの中につけて」). */
+test('a post tells whether it has photos, a video and a link; its event says so, from the post its link opens', async () => {
+  wake();
+  const gif = { type: 'gif', url: 'https://video.twimg.com/tweet_video/a.mp4', thumbnail_url: 'https://pbs.twimg.com/tweet_video_thumb/AbCdEf12.jpg' };
+  const film = { type: 'video', url: 'https://video.twimg.com/amplify_video/1/vid/a.mp4', thumbnail_url: 'https://pbs.twimg.com/amplify_video_thumb/2100000000000000001/img/AbCdEf12.jpg' };
+  const photo = { type: 'photo', url: 'https://pbs.twimg.com/media/GabcDEF123.jpg' };
+  const fx = standIn({ 'https://api.fxtwitter.com/2/profile/sample_idol/statuses': json(200, { code: 200, results: [
+    fxPost('9305', '12/5(土) サンプルフェス 新宿BLAZE 18:00 https://t.co/b', { media: { all: [photo, film], photos: [photo], videos: [film] }, raw_text: { text: '… https://t.co/b', facets: [{ type: 'url', original: 'https://t.co/b', replacement: 'https://t.livepocket.jp/e/sample', display: 't.livepocket.jp/e/sample' }] } }),
+    fxPost('9304', 'うごく', { media: { all: [gif], videos: [gif] } }),
+    fxPost('9303', '引用だけ https://t.co/q', { raw_text: { text: '引用だけ https://t.co/q', facets: [{ type: 'url', original: 'https://t.co/q', replacement: 'https://x.com/other/status/1', display: 'x.com/other/status/1' }] } }),
+    fxPost('9302', 'ことばだけ'),
+  ], cursor: {} }) });
+  const a = await readAccount('sample_idol', { fetch: fx });
+  assert.deepEqual(a.posts.map(p => [p.id, !!p.video, carried(p)]), [['9305', true, ['photo', 'video', 'link']], ['9304', true, ['video']], ['9303', false, []], ['9302', false, []]]);
+  /* vxTwitter tells them among the post's media; a link in its words is one, X's own and its short links are none. */
+  const vx = standIn({ 'https://api.vxtwitter.com/hoshi_group': json(200, { screen_name: 'hoshi_group', name: 'ほしぐみ', latest_tweets: [
+    { tweetID: '8102', user_screen_name: 'hoshi_group', user_name: 'ほしぐみ', text: 'みてね https://example.com/info https://t.co/AbC', date_epoch: 1795860000, media_extended: [{ type: 'image', url: 'https://pbs.twimg.com/media/GxyzXYZ456.jpg' }, gif] },
+    { tweetID: '8101', user_screen_name: 'hoshi_group', user_name: 'ほしぐみ', text: '引用 https://x.com/other/status/2', date_epoch: 1795850000, media_extended: [] },
+  ] }) });
+  assert.deepEqual((await readAccount('hoshi_group', { fetch: vx })).posts.map(p => carried(p)), [['photo', 'video', 'link'], []]);
+  /* The event's account keeps what its post carries; an announcement kept before it was told is told from its pictures and its link. */
+  const [it] = announcements([a.posts[0]], 'Sample_Idol', Date.parse('2026-11-29T00:00:00Z'));
+  assert.deepEqual(it.src.has, ['photo', 'video', 'link']);
+  assert.deepEqual(addEvent([], it.found, it.src).acts[0].has, ['photo', 'video', 'link']);
+  assert.deepEqual([hasOf({ pics: ['https://pbs.twimg.com/media/a?format=jpg&name=small'], link: 'https://example.com/' }), hasOf({ pics: [], link: 'https://t.co/a', ticket: '' }), hasOf({ has: ['link', 'nope', 'photo'] })],
+    [['photo', 'link'], [], ['photo', 'link']]);
 });
 
 test("the account's own words about itself come with its posts, or are not told", async () => {

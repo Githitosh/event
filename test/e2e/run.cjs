@@ -25,7 +25,7 @@ const POSTS = {
     { id: '1003', at: '2026-11-27T03:00:00Z', text: '今日はレッスンでした！たのしかった〜' },
   ],
   sample_actor: [
-    { id: '2001', at: '2026-11-29T05:00:00Z', text: '舞台「さんぷるの森」\n12/10(木)〜12/20(日)\n会場：サンプル劇場（東京都）\nチケット発売中' },
+    { id: '2001', at: '2026-11-29T05:00:00Z', text: '舞台「さんぷるの森」\n12/10(木)〜12/20(日)\n会場：サンプル劇場（東京都）\nチケット発売中', media: { all: [{ type: 'gif', url: 'https://video.twimg.com/tweet_video/a.mp4' }], videos: [{ type: 'gif', url: 'https://video.twimg.com/tweet_video/a.mp4' }] } },
     { id: '2002', at: '2026-11-29T06:00:00Z', text: '【出演情報】\n12/5(土)『サンプルフェス 冬の陣』\n📍新宿BLAZE\nOPEN 17:30 / START 18:00\n出番 20:00〜' },
   ],
   sample_face: [
@@ -68,7 +68,7 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     const m = /^\/2\/profile\/([^/]+)\/statuses$/.exec(url.pathname);
     if (url.host === 'api.fxtwitter.com' && m && POSTS[m[1]]) {
       const h = m[1];
-      const results = url.searchParams.get('cursor') ? [] : POSTS[h].map(p => ({ id: p.id, author: { screen_name: h, name: NAMES[h], ...(FACES[h] ? { avatar_url: FACES[h] } : {}), ...(ABOUT[h] != null ? { description: ABOUT[h] } : {}) }, created_timestamp: Date.parse(p.at) / 1000, text: p.text,
+      const results = url.searchParams.get('cursor') ? [] : POSTS[h].map(p => ({ id: p.id, author: { screen_name: h, name: NAMES[h], ...(FACES[h] ? { avatar_url: FACES[h] } : {}), ...(ABOUT[h] != null ? { description: ABOUT[h] } : {}) }, created_timestamp: Date.parse(p.at) / 1000, text: p.text, ...(p.media ? { media: p.media } : {}),
         /* (its own earlier post that it quotes, whole, as FxTwitter tells it) */
         ...(p.quote ? { quote: (q => ({ id: q.id, text: q.text, created_timestamp: Date.parse(q.at) / 1000, author: { screen_name: h, name: NAMES[h] } }))(POSTS[h].find(x => x.id === p.quote)) } : {}) }));
       if (!url.searchParams.get('cursor')) for (const p of REPOSTS[h] || []) results.push({ id: p.id, author: { screen_name: p.who, name: p.name, description: p.about }, reposted_by: { screen_name: h, name: NAMES[h] }, created_timestamp: Date.parse('2026-11-30T03:00:00Z') / 1000, text: p.text });
@@ -243,6 +243,13 @@ const OUTSIDE = ['api.fxtwitter.com', 'api.vxtwitter.com', 'pbs.twimg.com'];
     /* (no round picture in its box, the first account's large under its time: the owner, 2026-12-31, 「タブの中の小さいアイコン削除して」) */
     assert.deepEqual([(await page.getAttribute('#main details.ev', 'data-who')).split(' ').length, await page.locator('#main details.ev .who .av').count(), await page.locator('#main .tl-at .av.tl').count()], [2, 0, 1]);
     assert.equal(await text('#main details.ev .time b'), '18:00');
+    /* What its post on X carries, in its box (the owner, 2026-12-31: 「xの投稿に写真や動画、リンクあれば、写真 とかタブの中につけて」): the post
+       its link opens has a link (its tickets'), and the play's a moving picture; a post of words alone, nothing. Nothing of them is asked for. */
+    const carries = () => page.locator('#main details.ev').evaluateAll(l => l.map(d => [d.querySelector('h3').textContent, [...d.querySelectorAll('.tags .media')].map(x => x.textContent)]));
+    assert.deepEqual(await carries(), [['サンプルフェス 冬の陣', ['リンク']]]);
+    await page.click('.cal-day[data-day="2026-12-15"]');
+    assert.deepEqual(await carries(), [['さんぷるの森', ['動画']]]);
+    assert.ok(net.asked.every(a => !a.startsWith('video.twimg.com')));
     await page.click('.cal-top .next');
     assert.equal(await text('.cal-title'), '2027年1月');
     assert.equal(await text('.cal-day[data-day="2027-01-01"].hol .hn'), '元日');

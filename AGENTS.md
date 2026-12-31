@@ -599,6 +599,19 @@ stays under it. The button that puts an event away stands beside the link to Goo
 not among its fields (the owner asked for it beside the button that opened the editing, 2026-12-01; that button is
 gone since the editing stands open): 「非表示」, with a question first.
 
+A box says what its post on X carries beside its words (the owner asked for it, 2026-12-31: 「xの投稿に写真や動画、リンクあれば、
+写真 とかタブの中につけて」): 「写真」, 「動画」 and 「リンク」 ("Photo", "Video", "Link"; « Photo », « Vidéo », « Lien »), in that order, at the
+end of the marks above its name, quiet (grey letters in a grey frame: `.tags .media` in `index.html`). They are of the post the box's
+link opens (the first of its accounts with a post: `told` in `eventCard`, `app/views.mjs`), as the readers tell it (`carried` in
+`lib/extract.mjs`, `hasOf` and `act.has` in `lib/merge.mjs`): its pictures (`pics`); a video or a moving picture (GIF) (`video` on a
+post, `lib/readers.mjs`: from the same answers, its media, as before; nothing of it is fetched); a link written in it to anywhere but X
+itself (a post it quotes, its own pictures and X's short links t.co are none). They are words only, no button: nothing of them is shown
+or asked for (the policy is as it was), and the link to the post is the way to them. Every list's boxes have them, an event of the
+reader's own none. An announcement kept before this is told from what was kept of it (its pictures, its link); its video is told when
+the account is read again (`RULES` is as it was: nothing kept is let go for it). A backup carries them (`has` on a post's source,
+`lib/backup.mjs`: only the three words). `test/e2e/run.cjs` looks at a link and a moving picture (its step of Japan's calendar); the
+store's pictures show 「リンク」 on a made-up announcement with a ticket link. What an iPhone shows was not seen.
+
 An event is also put away by sliding its box sideways (the owner asked for it, 2026-12-01: quickly, one
 after another, and as putting away, not as deleting; `slideAway` and `putAway` in `app/views.mjs`). Let
 go past a third of its width, the event is put away at once, with no question and no message (it is

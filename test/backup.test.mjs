@@ -67,7 +67,7 @@ test('a file from outside may hold anything: only what has the right shape comes
       ok_name: { at: 'soon', list: [
         item('ok_name', '5', '2026-12-05', { open: '25:99x', start: 'evening', until: '2026-12-01' }),
         { found: { date: 'tomorrow', title: 'x' }, src: { h: 'ok_name' } },
-        { found: { date: '2026-12-05', title: 'x' }, src: { h: 'ok_name', post: 'javascript:alert(1)', ticket: 'http://insecure.example', link: 'https://example.com/a b', pics: ['https://evil.example/x.jpg', 'https://pbs.twimg.com/profile_images/1/a.jpg'] } },
+        { found: { date: '2026-12-05', title: 'x' }, src: { h: 'ok_name', post: 'javascript:alert(1)', ticket: 'http://insecure.example', link: 'https://example.com/a b', pics: ['https://evil.example/x.jpg', 'https://pbs.twimg.com/profile_images/1/a.jpg'], has: ['link', '<b>', 'video'] } },
         'junk',
       ], state: 'weird' },
       stranger: { list: [item('stranger', '1', '2026-12-05')] },
@@ -84,7 +84,7 @@ test('a file from outside may hold anything: only what has the right shape comes
   const [first, second] = data.cache.ok_name.list;
   assert.equal(data.cache.ok_name.list.length, 2);
   assert.deepEqual([first.found.open, first.found.start, first.found.until, data.cache.ok_name.at, data.cache.ok_name.state], ['', '', '', 0, '']);
-  assert.deepEqual([second.src.post, second.src.ticket, second.src.link, second.src.pics], ['', '', '', []]);
+  assert.deepEqual([second.src.post, second.src.ticket, second.src.link, second.src.pics, second.src.has, 'has' in first.src], ['', '', '', [], ['video', 'link'], false]);   // (what its post carries: only the three words)
   assert.deepEqual(Object.keys(data.edits), ['5:2026-12-05', '7:2026-12-07']);
   assert.deepEqual(data.edits['5:2026-12-05'], { at: 1, title: 'ok', open: '' });
   /* (when an event ends, corrected by hand: a time, or none) */
