@@ -5,7 +5,7 @@
 > **The owner's decision (2026-12-03): 「今後はevent/だけ修正して」.** From now on changes are made in this
 > repository only, not in the app's (Githitosh/app_event). The shared files below may therefore differ
 > from the app's; do not try to keep them in step, and do not change the app's repository without asking.
-> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる; 48 with why before not sleeping; 49 with hairstyles and what is worn; 50 with a long sentence named by its last part, attending, and the first sentence of a long post; 51 with @reply_news123's news, named by their first line; 52 with what is eaten and もぐもぐ after it, shrimp, コンパル, a sentence said on into こんにちは, and a mark after が as no end of a sentence; 53 with on the way to a practice, 向かってる and むかう, and the face ^ᴗ.ᴗ^.)
+> (The first such change: a stream about to begin is a plan, `streamIn` in `lib/extract.mjs`, `RULES` 10; 11 with streams going on; 12 with 今から配信ありがとう; 13 with something to eat named alone; 14 with the minute of the post and もぐもぐタイム; 15 with もぐもぐたいむ; 16 with lessons and rehearsals; 17 with greetings; 18 with a greeting and a plan as one; 19 with shops; 20 with replies; 21 with the snacks, dishes and drinks the owner named; 22 with the emoji on plans' names; 23 with the faces drawn in marks; 24 with not sleeping; 25 with faces alone; 26 with coming to eat; 27 with the names of entertainers; 28 with a greeting's line as written; 29 with the morning post of the favourite from the start; 30 with a greeting's time said with no word; 31 with that morning post's end as 00:00, in the field of the end time; 32 with a plan's end written as a range; 33 with an announcement's end, and each time word on the side of its own time; 34 with being full; 35 with being hungry; 36 with what is eaten one after another, and at a shop; 37 with a slip told as it happens; 38 with the weather, and the late night as 23:00; 39 with whatever is eaten, posted: the fish, the meat, the noodles, what a place is known for, and shops well known; 40 with a slip with what was meant before it, and dots at a sentence's end; 41 with 赤から, a shop's food alone, the fillings of a rice ball and the choice said with でいく; 42 with a plan of doing named with what is said after it; 43 with whom it is eaten with, and 麻辣湯; 44 with the faces with ɞ and marks drawn over a letter; 45 with はいしん, TikTokライブ and a stream chosen or said to be going on; 46 with おは and a name; 47 with なう, 〜中 and 〜してる; 48 with why before not sleeping; 49 with hairstyles and what is worn; 50 with a long sentence named by its last part, attending, and the first sentence of a long post; 51 with @reply_news123's news, named by their first line; 52 with what is eaten and もぐもぐ after it, shrimp, コンパル, a sentence said on into こんにちは, and a mark after が as no end of a sentence; 53 with on the way to a practice, 向かってる and むかう, and the face ^ᴗ.ᴗ^; 54 with ます written まｽ, and a stream's name that begins with は, の, も or に.)
 >
 > **The owner's word (2026-12-21): 「.aab ファイルつくって。出して。androidアプリの内部テスト進める。」**, and, asked, 「今のページに合わせる」
 > and 「ここで作る」: Githitosh/app_event was brought up to the page (its shared files are again the page's, as of commit
@@ -1342,7 +1342,7 @@ others: in the lists, the calendar, the search, Google Calendar, the calendar fi
 - The picture of such a post is read as before (a post of few words with a flyer: 「遊びに行く！」), and
   when it gives an event, the plan is let go (`amended`). The words of a picture tell no plan, and a
   picture adds nothing to one (`announcedIn`: the announcements only).
-- `RULES` is 53: what was kept of the accounts' words is read anew (their pictures are not).
+- `RULES` is 54: what was kept of the accounts' words is read anew (their pictures are not).
 - The terms' risk (9) names it: a sentence that is no plan read as one, a plan put on another day, a
   guessed time that is not the real one.
 
@@ -1385,6 +1385,12 @@ or the word alone after a word of now: 今から配信！) is a plan:
   (配信してますか？), said of somebody (配信してる人), thanked for, and はいしんどい (はい、しんどい). Seen on the real posts kept for the
   checks: nothing changed (twenty plans); on the account's posts as FxTwitter gave them that day, those two posts, and nothing else
   changed. The terms' risk (9) names the streams and says that a stream written another way may not be read.
+- A stream's name keeps its first letter (the owner, 2027-01-02, with a picture of a plan named 「ーそろ配信」 read from 「もーそろ配信するー」:
+  「最初の一文字欠けている。直しておいて。」; `LEFT_OVER` in `lib/extract.mjs`). What was left at the head of the name when the words before it
+  were let go (a は, の, も or に, a comma) was taken off whatever followed it, and so the も of もーそろ, the の of のんびり, the は of はりきって.
+  It is taken off now only when it stands alone (…、は 配信: the particle before a space, a comma or nothing): もーそろ配信, のんびり配信,
+  もくもく配信, はりきって配信, にぎやかに配信. 今日も配信する is still 配信, and 暇だから、配信する is 配信. What the words of now take (もうすぐ配信する
+  is すぐ配信, as before: `FILLER`) is as it was. Seen on the real posts kept here (21 posts): nothing changed.
 
 Something to eat, named and nothing more said, is a plan (the owner asked for it, 2026-12-03, with two
 posts of the owner's own, 「朝ラー」 at 7:38 and 「うどん」 at 7:39: 「食べ物を、何も説明せず、言う場合も、
@@ -1691,6 +1697,18 @@ over or under a letter goes with it and is not counted among the fifteen (ɞ̴̶
 face was sixteen signs long; what was left of the sentence was no food, and the post told nothing. Read from the account's posts as the
 readers gave them that day, FxTwitter answering nothing and vxTwitter answering, it is ねるちまと麻辣湯꒰ᐡ⸝ɞ̴̶̷ ·̮ ɞ̴̶̷⸝ᐡ꒱ at 13:34, the
 minute of the post. Seen on the real posts kept for the checks: nothing changed.)
+
+ます written with a katakana ス is ます (the owner, 2027-01-02, with a real post of @TORIKO_yuhi's, 「代わりに唐揚げを食べまｽ！！！！！」, which
+quotes the same account's 「チョコを食べすぎてしまうので、封印しました」: 「urlの唐揚げの投稿が予定に入るようにして」, then 「食べます を 食べまｽ にするのも
+確実に拾うように設定しておいて」; `CUTE_MASU` in `masked`, `lib/extract.mjs`). まｽ and まス (and まーｽ, まっｽ; ー or 〜 after them, and
+a post's marks) are read as ます while plans are read, and a plan's name says it as the post wrote it, each ます of the name that the post
+wrote so (代わりに唐揚げを食べまス at the minute of the post, 22:13, 「推測」, as long as the length chosen; 唐揚げ食べまス🍗, 食べまスー; in a post
+that writes ます too, 唐揚げ食べまｽ！寝ます, each as it was written). Not the head of a katakana word: あまスイーツ, いまスーパー (いま and
+スーパー), クリスマス. With it: まーす and まっす are ます in the verbs' forms (食べまーす, 行きまっす: `forms`), and ♡ and ♥ at a sentence's end
+are let go as ♪ is (`plainly`: 食べます♡ and 食べまｽ♡ were none). None as before: asked (唐揚げ食べまｽ？), over. Seen on that post, read once from
+FxTwitter that day (kept outside the repository), through the readers and `announcements`: 代わりに唐揚げを食べまス at 22:13; the post it quotes,
+read with it, tells nothing (食べすぎてしまう is no plan). On the real posts kept here (21 posts): nothing changed. What an iPhone shows was
+not seen.
 
 Come to eat, and eating to come, are plans too (the owner asked for it, 2026-12-03, with a real post
 「友達と麻辣湯食べきた💜」: 「これも予定入れるようにして。食べに来た。食べきた 食べる 食べるぞ 食べぞ！ などは予定に

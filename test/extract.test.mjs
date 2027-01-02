@@ -521,6 +521,40 @@ test('a plan told in passing: no time written, and the time told from the time o
   assert.deepEqual(plans('ライブ行く！', '16:00'), []);
 });
 
+/* The owner, 2027-01-02, with 「もーそろ配信するー」 named ーそろ配信: 「最初の一文字欠けている。直しておいて。」 */
+test("a stream's name keeps its first letter when a word begins with it; a は, の, も or に left alone is let go", () => {
+  assert.deepEqual(plans('もーそろ配信するー', '19:57'), [['12-02', '20:00', 'もーそろ配信', 'guess']]);
+  assert.deepEqual(plans('のんびり配信します', '21:00'), [['12-02', '21:03', 'のんびり配信', 'guess']]);
+  assert.deepEqual(plans('もくもく配信する', '21:00'), [['12-02', '21:03', 'もくもく配信', 'guess']]);
+  assert.deepEqual(plans('はりきって配信します！', '21:00'), [['12-02', '21:03', 'はりきって配信', 'guess']]);
+  assert.deepEqual(plans('にぎやかに配信する', '21:00'), [['12-02', '21:03', 'にぎやかに配信', 'guess']]);
+  assert.deepEqual(plans('今日も配信する', '21:00'), [['12-02', '21:03', '配信', 'guess']]);
+  assert.deepEqual(plans('暇だから、配信する', '21:00'), [['12-02', '21:03', '配信', 'guess']]);
+});
+
+/* The owner, 2027-01-02, with the real post 「代わりに唐揚げを食べまｽ！！！！！」 (posted at 22:13): 「urlの唐揚げの投稿が予定に入るようにして」. */
+test('ます written with a katakana ス is ます; the name is written as the post wrote it', () => {
+  assert.deepEqual(plans('代わりに唐揚げを食べまｽ！！！！！', '22:13'), [['12-02', '22:13', '代わりに唐揚げを食べまス', 'guess']]);
+  assert.deepEqual(plans('唐揚げ食べまス', '12:00'), [['12-02', '12:00', '唐揚げ食べまス', 'guess']]);
+  assert.deepEqual(plans('配信しまｽ', '21:00'), [['12-02', '21:03', '配信', 'guess']]);
+  assert.deepEqual(plans('レッスン行ってきまｽ', '16:00'), [['12-02', '16:00', 'レッスン', 'guess']]);
+  /* The owner, the same day: 「食べます を 食べまｽ にするのも確実に拾うように設定しておいて」. Each way of writing it. */
+  for (const [post, name] of [['食べまｽ', '食べまス'], ['食べまス！', '食べまス'], ['食べまｽ〜', '食べまス〜'], ['食べまスー', '食べまスー'],
+    ['食べまｽｰ', '食べまスー'], ['食べまｽよ', '食べまスよ'], ['食べまｽ♡', '食べまス'], ['唐揚げ食べまｽ🍗', '唐揚げ食べまス🍗'],
+    ['唐揚げを食べまｽ。', '唐揚げを食べまス'], ['食べまーｽ', '食べまース'], ['食べまっｽ', '食べまっス'], ['ラーメン食べに行きまｽ', 'ラーメン食べに行きまス']]) {
+    assert.deepEqual(plans(post, '12:00'), [['12-02', '12:00', name, 'guess']], post);
+  }
+  /* (ます with ♡ after it, as with ♪; まーす, まっす as ます) */
+  assert.deepEqual(plans('食べます♡', '12:00'), [['12-02', '12:00', '食べます', 'guess']]);
+  assert.deepEqual(plans('唐揚げ食べまーす', '12:00'), [['12-02', '12:00', '唐揚げ食べまーす', 'guess']]);
+  /* (a post that writes ます too: each as written) */
+  assert.deepEqual(plans('唐揚げ食べまｽ。よろしくお願いします', '12:00'), [['12-02', '12:00', '唐揚げ食べまス', 'guess']]);
+  /* None: asked, over, a katakana word, or ス at the head of one (いまスーパー is いま and スーパー). */
+  for (const none of ['唐揚げ食べまｽ？', '唐揚げ食べまｽた', '唐揚げ食べました', 'クリスマス', 'メリークリスマス！', '大好き♡']) assert.deepEqual(plans(none, '12:00'), [], none);
+  assert.deepEqual(plans('あまスイーツ食べる', '15:00'), [['12-02', '15:00', 'あまスイーツ食べる', 'guess']]);
+  assert.deepEqual(plans('いまスーパー行く', '15:00'), [['12-02', '15:00', 'スーパー行く', 'guess']]);
+});
+
 test('a stream about to begin: named by what comes up to the streaming word, three minutes after the post or at once', () => {
   /* The owner's example (2026-12-03): posted at 0:57, 「ちょっとだけ配信」 three minutes on, a guess. */
   assert.deepEqual(plans('こんな時間なんだけどちょっとだけ配信しようかな🥺', '00:57'), [['12-02', '01:00', 'ちょっとだけ配信🥺', 'guess']]);
